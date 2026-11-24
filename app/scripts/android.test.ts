@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { deviceToInstallOn, javaMajor, keyProblem } from './android.mjs';
+import { deviceToInstallOn, fingerprintProblem, javaMajor, keyProblem } from './android.mjs';
 
 const COMPLETE = [
   '# the KaapSpoor test key',
@@ -51,6 +51,27 @@ describe('keyProblem', () => {
     ] as const) {
       expect(keyProblem(props, exists)).not.toContain('not-a-real');
     }
+  });
+});
+
+describe('fingerprintProblem', () => {
+  const RECORDED = 'ab'.repeat(32);
+  const OTHER = 'cd'.repeat(32);
+
+  it('is null when the key is the recorded one, or none is recorded', () => {
+    expect(fingerprintProblem(RECORDED, RECORDED)).toBeNull();
+    expect(fingerprintProblem(`${RECORDED}
+`, RECORDED)).toBeNull();
+    expect(fingerprintProblem(null, OTHER)).toBeNull();
+  });
+
+  it('gives both fingerprints, and when the recorded one may be changed', () => {
+    const problem = fingerprintProblem(`${RECORDED}
+`, OTHER);
+    expect(problem).toContain(RECORDED);
+    expect(problem).toContain(OTHER);
+    expect(problem).toContain('signing-cert.sha256');
+    expect(problem).toContain('only if no phone has the app');
   });
 });
 

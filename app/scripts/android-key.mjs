@@ -2,10 +2,11 @@
 // Run once, as `npm run android:key`. It never overwrites anything: a second
 // key could not update an app installed with the first.
 import { spawnSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fail, findJdk, keystorePropertiesPath } from './android.mjs';
+import { createHash, randomBytes } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { fail, findJdk, fingerprintProblem, keystorePropertiesPath } from './android.mjs';
 
 const props = keystorePropertiesPath();
 const dir = dirname(props);
@@ -35,8 +36,10 @@ writeFileSync(
   { flag: 'wx', mode: 0o600 }
 );
 
+const keytool = join(jdk, 'bin', process.platform === 'win32' ? 'keytool.exe' : 'keytool');
+const env = { ...process.env, KAAPSPOOR_KEY_PASSWORD: password };
 const made = spawnSync(
-  join(jdk, 'bin', process.platform === 'win32' ? 'keytool.exe' : 'keytool'),
+  keytool,
   [
     '-genkeypair',
     '-keystore', store,
@@ -49,7 +52,7 @@ const made = spawnSync(
     '-storepass:env', 'KAAPSPOOR_KEY_PASSWORD',
     '-keypass:env', 'KAAPSPOOR_KEY_PASSWORD'
   ],
-  { stdio: 'inherit', env: { ...process.env, KAAPSPOOR_KEY_PASSWORD: password } }
+  { stdio: 'inherit', env }
 );
 if (made.status !== 0 || !existsSync(store)) {
   // Written a moment ago by this run, and no key uses it.
@@ -74,3 +77,21 @@ Created the signing key:
 Back up BOTH files now, somewhere other than this computer. The second holds the
 key's password. Without them no build can update the app on your phone, and
 uninstalling it deletes the hikes logged there.`);
+
+// The build refuses any key but the recorded one. The record is not rewritten
+// here: that is only right when no phone has the app, which this cannot know.
+const cert = spawnSync(
+  keytool,
+  ['-exportcert', '-keystore', store, '-alias', 'kaapspoor', '-storepass:env', 'KAAPSPOOR_KEY_PASSWORD'],
+  { env }
+);
+if (cert.status !== 0) {
+  console.warn('\nCould not read the new key back to compare it with android/signing-cert.sha256. The build will.');
+} else {
+  const recordFile = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'android', 'signing-cert.sha256');
+  const problem = fingerprintProblem(
+    existsSync(recordFile) ? readFileSync(recordFile, 'utf-8') : null,
+    createHash('sha256').update(cert.stdout).digest('hex')
+  );
+  if (problem) console.warn(`\n${problem}`);
+}

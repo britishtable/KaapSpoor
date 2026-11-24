@@ -65,6 +65,24 @@ export function keyProblem(propsText, storeExists) {
 }
 
 /**
+ * What to say about a new key that is not the one in android/signing-cert.sha256.
+ * @param {string | null} recorded the text of that file, null when there is none
+ * @param {string} actual the new key's certificate SHA-256, lowercase hex
+ * @returns {string | null}
+ */
+export function fingerprintProblem(recorded, actual) {
+  if (recorded === null || recorded.trim() === actual) return null;
+  return (
+    'This is not the key KaapSpoor is signed with, and the build will refuse it.\n' +
+    `  recorded in android/signing-cert.sha256: ${recorded.trim()}\n` +
+    `  this new key:                            ${actual}\n` +
+    'If you have the old key, restore it from your backup instead. ' +
+    'Change that file only if no phone has the app: a phone that has it can only take the new key ' +
+    'by deleting the app and its hikes.'
+  );
+}
+
+/**
  * The serial of the only connected device, or null when there is none, there
  * are several, or it has not allowed this computer.
  * @param {string} adbDevices the output of `adb devices`

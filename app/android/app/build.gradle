@@ -1,3 +1,7 @@
+import java.security.GeneralSecurityException
+import java.security.KeyStore
+import java.security.MessageDigest
+
 apply plugin: 'com.android.application'
 
 // Commits so far, so every build installs over the last one.
@@ -35,6 +39,36 @@ android {
             if (!signingKey.exists()) {
                 throw new GradleException("Not building: the signing key ${signingKey} is missing: restore it from your " +
                         "backup. A new key cannot update the installed app.")
+            }
+
+            // ../signing-cert.sha256 is the public fingerprint of the one key.
+            def certificate
+            try {
+                def store = KeyStore.getInstance(signingKey, keystoreProperties.getProperty('storePassword').toCharArray())
+                def alias = keystoreProperties.getProperty('keyAlias')
+                certificate = store.getCertificate(alias)
+                // Also proves the key password, which only the packaging step would use.
+                if (store.getKey(alias, keystoreProperties.getProperty('keyPassword').toCharArray()) == null) {
+                    certificate = null
+                }
+            } catch (IOException | GeneralSecurityException e) {
+                throw new GradleException("Not building: the signing key ${signingKey} could not be opened with the " +
+                        "passwords in ${keystorePropertiesFile} (${e.message}). Restore both files from your backup.")
+            }
+            if (certificate == null) {
+                throw new GradleException("Not building: ${signingKey} holds no key with the keyAlias in " +
+                        "${keystorePropertiesFile}. Restore both files from your backup.")
+            }
+            def fingerprintFile = rootProject.file('signing-cert.sha256')
+            if (!fingerprintFile.exists()) {
+                throw new GradleException("Not building: ${fingerprintFile}, which records the right signing key, is " +
+                        "missing. It is committed: restore it with git.")
+            }
+            def fingerprint = MessageDigest.getInstance('SHA-256').digest(certificate.encoded).encodeHex().toString()
+            if (fingerprint != fingerprintFile.text.trim()) {
+                throw new GradleException("Not building: this is not the key KaapSpoor is signed with. An APK signed " +
+                        "with it could not update the app on a phone without deleting the hikes there. Restore the " +
+                        "right key from your backup.")
             }
             storeFile signingKey
             storePassword keystoreProperties.getProperty('storePassword')

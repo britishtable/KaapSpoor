@@ -22,6 +22,10 @@ updates an app with a build signed by the same key. If either file is lost, the 
 build is to uninstall the app, which deletes the hikes logged on the phone. That is also why the build
 stops when the key is missing, rather than making another.
 
+The build also refuses any other key. `android/signing-cert.sha256` records the SHA-256 of the right key's
+public certificate, which is not a secret. Change it only if no phone has the app, such as when the first
+key was lost before anything was installed: take the new value from the warning `npm run android:key` prints.
+
 To restore: put both files back in `~/.kaapspoor/`. If the home folder has moved, correct `storeFile` in
 `keystore.properties` (a full path, with forward slashes). To keep the properties somewhere else, set
 `KAAPSPOOR_KEYSTORE_PROPERTIES` to the file's full path.
