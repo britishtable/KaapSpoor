@@ -293,24 +293,35 @@ describe('nativeSource fixes and errors', () => {
 		expect(vi.getTimerCount()).toBe(0);
 	});
 
-	it('fixes that stop with location still on are waited for, and looked into again', async () => {
+	it('fixes that stop with location still on are looked into once, and again after the next fix', async () => {
 		const stop = watch(true);
 		await settle();
 		report()(position);
 		plugin.checkPermissions.mockClear();
-		await vi.advanceTimersByTimeAsync(60_000);
-		expect(plugin.checkPermissions).toHaveBeenCalledTimes(2);
+		await vi.advanceTimersByTimeAsync(300_000);
+		expect(plugin.checkPermissions).toHaveBeenCalledTimes(1);
+		expect(vi.getTimerCount()).toBe(0);
 		expect(problems).toEqual([]);
 		report()(position);
 		expect(fixes).toHaveLength(2);
 		expect(plugin.watchPosition).toHaveBeenCalledTimes(1);
 		const check = deferred<unknown>();
 		plugin.checkPermissions.mockReturnValue(check.promise);
-		await vi.advanceTimersByTimeAsync(30_000);
+		await vi.advanceTimersByTimeAsync(300_000);
+		expect(plugin.checkPermissions).toHaveBeenCalledTimes(2);
 		stop();
 		check.reject(gloc(7));
 		await settle();
 		expect(problems).toEqual([]);
+		expect(vi.getTimerCount()).toBe(0);
+	});
+
+	it('a watch that never gets a fix is looked into once', async () => {
+		watch(true);
+		await settle();
+		plugin.checkPermissions.mockClear();
+		await vi.advanceTimersByTimeAsync(300_000);
+		expect(plugin.checkPermissions).toHaveBeenCalledTimes(1);
 		expect(vi.getTimerCount()).toBe(0);
 	});
 

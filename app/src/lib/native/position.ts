@@ -29,8 +29,8 @@ function problemOf(e: unknown): PositionProblem {
 
 /**
  * Ends a native watch. Cleared before the native side has registered its location request, the
- * plugin answers "not found" and then starts the GPS all the same, until its next fix. So an id it
- * doesn't know is cleared again, and one it never learns is given up on quietly.
+ * plugin answers "not found" and then starts the GPS all the same. So an id it doesn't know is
+ * cleared again. If the tries run out, the watch ends at its next fix or at the 120 s timeout.
  */
 function clear(id: string, tries = CLEAR_TRIES): void {
 	Geolocation.clearWatch({ id }).catch(() => {
@@ -91,7 +91,8 @@ export const nativeSource: PositionSource = {
 
 		/**
 		 * The plugin says nothing when location is switched off under a running watch, as the quick
-		 * settings can without hiding the page. So when the fixes stop, look.
+		 * settings can without hiding the page. So when the fixes stop, look: once for the watch's
+		 * start and once for each fix, because looking again and again would be a polling loop.
 		 */
 		function expectFix(): void {
 			clearTimeout(timer);
@@ -100,7 +101,6 @@ export const nativeSource: PositionSource = {
 				const problem = await permission(false).catch(problemOf);
 				if (stopped || id !== expected) return;
 				if (problem && problem !== 'unavailable') failed(problem);
-				else expectFix();
 			}, SILENCE_MS);
 		}
 
