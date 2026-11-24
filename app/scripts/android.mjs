@@ -78,7 +78,7 @@ export function fingerprintProblem(recorded, actual) {
     `  this new key:                            ${actual}\n` +
     'If you have the old key, restore it from your backup instead. ' +
     'Change that file only if no phone has the app: a phone that has it can only take the new key ' +
-    'by deleting the app and its hikes.'
+    'by deleting the app and its hikes. Do not overwrite a backup of the old key with this one.'
   );
 }
 

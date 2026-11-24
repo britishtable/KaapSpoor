@@ -5,17 +5,14 @@ The website, bundled into an app by Capacitor. Run the commands from `app/`.
 Needs Android Studio, for its JDK 21 and the Android SDK (platform 36), and the map tiles, fonts and
 route data in `app/static/`. `npm run android` stops and says so when something is missing.
 
-## First time: the signing key
+## The signing key
 
-    npm run android:key
-
-This creates two files outside the repo, and refuses if either already exists:
+KaapSpoor has one signing key, in two files outside the repo:
 
 - `~/.kaapspoor/kaapspoor-test.jks`, the key
 - `~/.kaapspoor/keystore.properties`, where the key is and its password
 
-Every build, debug or release, is signed with this key. Run it once, ever: on a second computer, copy
-both files across instead.
+Every build, debug or release, is signed with this key. On a second computer, copy both files across.
 
 **Back both files up now**, somewhere other than this computer, such as a password manager. Android only
 updates an app with a build signed by the same key. If either file is lost, the only way to install a new
@@ -23,8 +20,12 @@ build is to uninstall the app, which deletes the hikes logged on the phone. That
 stops when the key is missing, rather than making another.
 
 The build also refuses any other key. `android/signing-cert.sha256` records the SHA-256 of the right key's
-public certificate, which is not a secret. Change it only if no phone has the app, such as when the first
-key was lost before anything was installed: take the new value from the warning `npm run android:key` prints.
+public certificate, which is not a secret. Build with `npm run android`: the build refuses Android Studio's
+Generate Signed App Bundle or APK, which signs with whatever key it is given.
+
+`npm run android:key` made the key, and refuses to make another while one is recorded. Only if the key is
+lost for good and no phone has the app: `npm run android:key -- --replace-recorded-key`, then put the
+fingerprint it prints in `signing-cert.sha256`, and back up the new pair. It never overwrites either file.
 
 To restore: put both files back in `~/.kaapspoor/`. If the home folder has moved, correct `storeFile` in
 `keystore.properties` (a full path, with forward slashes). To keep the properties somewhere else, set
@@ -49,6 +50,9 @@ installing from that app.
 
 ## Version numbers
 
-The version code is the number of commits, so each build installs over the last one. To try an update
-without a commit: `./gradlew :app:assembleRelease -PversionCodeOverride=<n>` from `android/`, with
-`JAVA_HOME` set to a JDK 21. Android won't go back to a lower number without an uninstall.
+The version code is the number of commits, so each build installs over the last one.
+
+**On an emulator only**, `./gradlew :app:assembleDebug -PversionCodeOverride=<n>` from `android/`, with
+`JAVA_HOME` set to a JDK 21, builds another number, to try an update without a commit. Never install one
+on a phone: a high number blocks every later normal build, and the only way out, uninstalling, deletes
+the hikes.
