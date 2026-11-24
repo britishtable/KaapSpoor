@@ -5,12 +5,15 @@ import { WholeFileSource } from '$lib/native/tile-source';
 import { TILE_ARCHIVES, tileArchiveUrl } from './style';
 
 // Module-level and shared: the 8.7 MB of archives load once per app run, however
-// many maps are mounted. Built lazily so the web bundle (NATIVE false) drops it.
-let archives: PMTiles[] | undefined;
+// many maps are mounted. Only the sources are shared. PMTiles caches its header
+// promise and never evicts a rejected one, so a PMTiles kept for the whole run
+// would stay failed after one bad first load; each protocol makes its own, and
+// the source retries the load. Built lazily so the web bundle drops it.
+let sources: WholeFileSource[] | undefined;
 
-function nativeArchives(): PMTiles[] {
-  archives ??= TILE_ARCHIVES.map((name) => new PMTiles(new WholeFileSource(tileArchiveUrl(name, base))));
-  return archives;
+function nativeSources(): WholeFileSource[] {
+  sources ??= TILE_ARCHIVES.map((name) => new WholeFileSource(tileArchiveUrl(name, base)));
+  return sources;
 }
 
 /**
@@ -21,6 +24,6 @@ function nativeArchives(): PMTiles[] {
  */
 export function createTileProtocol(): Protocol {
   const protocol = new Protocol();
-  if (NATIVE) for (const archive of nativeArchives()) protocol.add(archive);
+  if (NATIVE) for (const source of nativeSources()) protocol.add(new PMTiles(source));
   return protocol;
 }
