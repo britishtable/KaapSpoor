@@ -16,6 +16,8 @@ vi.mock('$lib/account/session', () => {
   return { session: { subscribe: (fn: (v: unknown) => void) => user.current!.subscribe(fn) } };
 });
 
+const cfg = vi.hoisted(() => ({ url: 'http://srv' as string | null }));
+vi.mock('$lib/api/config', () => ({ apiBaseUrl: () => cfg.url }));
 import RouteReporting from './RouteReporting.svelte';
 import { hikes } from '$lib/journal/store';
 import type { Hike } from '$lib/data/types';
@@ -37,7 +39,7 @@ function setup() {
 const chip = (n: string | RegExp) => screen.getByRole('radio', { name: n }) as HTMLButtonElement;
 const handler = (modes: Handler[]) => modes[modes.length - 1];
 
-beforeEach(() => { fileReport.mockClear(); hikes.set(new Map()); user.current!.set({ id: 'u1', displayName: 'T', initials: 'T' }); });
+beforeEach(() => { cfg.url = 'http://srv'; fileReport.mockClear(); hikes.set(new Map()); user.current!.set({ id: 'u1', displayName: 'T', initials: 'T' }); });
 
 describe('RouteReporting', () => {
   it('signed out shows only the sign-in line', () => {
@@ -45,6 +47,14 @@ describe('RouteReporting', () => {
     setup();
     expect(screen.getByRole('link', { name: 'Sign in to report what you see.' }).getAttribute('href')).toMatch(/\/account$/);
     expect(screen.queryByRole('button', { name: /Report something/ })).toBeNull();
+  });
+
+  it('signed out with no server shows nothing, not even an empty box', () => {
+    cfg.url = null;
+    user.current!.set(null);
+    setup();
+    expect(screen.queryByRole('link', { name: 'Sign in to report what you see.' })).toBeNull();
+    expect(document.querySelector('.report')).toBeNull();
   });
 
   it('a pick and its tap keep the form open with the answers, and mark the spot', async () => {

@@ -27,4 +27,13 @@ body {
      the viewport. dvh, not vh: mobile browser chrome changes the viewport
      height. */
   height: 100dvh;
+  /* Keeps the page clear of the status and navigation bars in the Android app, where it is drawn
+     under them. Zero in a desktop browser. The variables come from Capacitor's SystemBars; env()
+     covers any WebView that sets none. border-box keeps 100dvh the whole height. */
+  box-sizing: border-box;
+  padding:
+    var(--safe-area-inset-top, env(safe-area-inset-top, 0px))
+    var(--safe-area-inset-right, env(safe-area-inset-right, 0px))
+    var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
+    var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
 }

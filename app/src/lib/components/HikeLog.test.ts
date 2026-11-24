@@ -14,6 +14,9 @@ vi.mock('../reports/outbox', async (original) => ({
   answerReport: (id: string, a: string) => rep.answer(id, a)
 }));
 
+const cfg = vi.hoisted(() => ({ url: 'http://srv' as string | null }));
+vi.mock('$lib/api/config', () => ({ apiBaseUrl: () => cfg.url }));
+
 import HikeLog from './HikeLog.svelte';
 import { configureSession, restoreSession } from '../account/session';
 import {
@@ -29,7 +32,7 @@ const stored = (id: string, over: Partial<Hike> = {}): Hike => ({
   owner: null, pending: false, ...over
 });
 
-beforeEach(async () => { await replaceAll({ hikes: [], routeNotes: [] }); });
+beforeEach(async () => { cfg.url = 'http://srv'; await replaceAll({ hikes: [], routeNotes: [] }); });
 afterEach(() => { setClockForTests(null); });
 
 describe('HikeLog', () => {
@@ -359,6 +362,15 @@ describe('HikeLog', () => {
       expect(screen.queryByRole('button', { name: 'Report something' })).toBeNull();
       const link = screen.getByRole('link', { name: 'Sign in to report what you see.' });
       expect(link.getAttribute('href')).toMatch(/\/account$/);
+    });
+
+    it('signed out with no server shows no sign-in line at all', async () => {
+      cfg.url = null;
+      await startHike('r1');
+      const { container } = render(HikeLog, { routeId: 'r1' });
+      await screen.findByRole('button', { name: 'Finish hike' });
+      expect(screen.queryByText('Sign in to report what you see.')).toBeNull();
+      expect(container.querySelector('a[href$="/account"]')).toBeNull();
     });
   });
 });

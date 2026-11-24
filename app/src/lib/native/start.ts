@@ -1,7 +1,30 @@
+import { App } from '@capacitor/app';
 import { setSource } from '../position/live';
 import { nativeSource } from './position';
+
+let backListener: { remove: () => Promise<void> } | null = null;
+
+/** Draws the page under the system bars, so the safe-area insets in app.css have a value. */
+function coverTheScreen(): void {
+	const meta = document.querySelector('meta[name="viewport"]');
+	const content = meta?.getAttribute('content') ?? '';
+	if (meta && !/viewport-fit=cover/.test(content)) {
+		meta.setAttribute('content', `${content}${content ? ', ' : ''}viewport-fit=cover`);
+	}
+}
 
 /** What the Android app sets up as it starts. Loaded only there, so the website bundles none of it. */
 export async function startNative(): Promise<void> {
 	setSource(nativeSource);
+	coverTheScreen();
+	await backListener?.remove();
+	const firstPage = location.pathname;
+	backListener = await App.addListener('backButton', ({ canGoBack }) => {
+		// Back goes up the page history; at the first page it puts the app away, as phone apps do,
+		// rather than exiting it (an exit would end an active hike's session). The WebView's own
+		// canGoBack stays false for pages SvelteKit reached with pushState (measured on API 36), so
+		// being anywhere but the first page counts as history too.
+		if (canGoBack || location.pathname !== firstPage) history.back();
+		else void App.minimizeApp();
+	});
 }

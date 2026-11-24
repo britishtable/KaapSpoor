@@ -2,10 +2,17 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { get } from 'svelte/store';
 import 'fake-indexeddb/auto';
+const native = vi.hoisted(() => ({ on: false, shareExport: vi.fn() }));
+vi.mock('$lib/native/flag', () => ({ get NATIVE() { return native.on; } }));
+vi.mock('$lib/native/export', () => ({ shareExport: native.shareExport }));
 import Page from './+page.svelte';
 import { hikes, viewer, replaceAll, logHike } from '$lib/journal/store';
 
-beforeEach(async () => { await replaceAll({ hikes: [], routeNotes: [] }); });
+beforeEach(async () => {
+  native.on = false;
+  native.shareExport.mockReset().mockResolvedValue(undefined);
+  await replaceAll({ hikes: [], routeNotes: [] });
+});
 
 describe('settings', () => {
   it('imports a v1 file and shows the converted hike in the store', async () => {
@@ -94,5 +101,41 @@ describe('settings', () => {
       r.readAsText(blob!);
     });
     expect(JSON.parse(text).hikes.map((x: { id: string }) => x.id)).toEqual(['free']);
+  });
+
+  describe('in the Android app', () => {
+    beforeEach(() => { native.on = true; });
+
+    it('shares exactly the JSON the download would hold, and does not download', async () => {
+      await logHike({ routeId: 'r1', date: '2026-07-01', notes: 'n' });
+      const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+      render(Page);
+      await fireEvent.click(screen.getByRole('button', { name: /export my data/i }));
+      await waitFor(() => expect(native.shareExport).toHaveBeenCalledOnce());
+      const out = JSON.parse(native.shareExport.mock.calls[0][0]);
+      expect(out.version).toBe(2);
+      expect(out.hikes).toHaveLength(1);
+      expect(click).not.toHaveBeenCalled();
+      click.mockRestore();
+    });
+
+    it('a failed export shows the failure copy', async () => {
+      native.shareExport.mockRejectedValue(new Error('boom'));
+      render(Page);
+      await fireEvent.click(screen.getByRole('button', { name: /export my data/i }));
+      await screen.findByText("Couldn't export your data. Try again.");
+    });
+
+    it('a double tap starts one share', async () => {
+      let release!: () => void;
+      native.shareExport.mockImplementation(() => new Promise<void>((r) => { release = r; }));
+      render(Page);
+      const b = screen.getByRole('button', { name: /export my data/i });
+      await fireEvent.click(b);
+      await fireEvent.click(b);
+      expect(native.shareExport).toHaveBeenCalledOnce();
+      release();
+      await waitFor(() => expect((b as HTMLButtonElement).disabled).toBe(false));
+    });
   });
 });

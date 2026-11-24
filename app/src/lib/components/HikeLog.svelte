@@ -1,5 +1,6 @@
 <script lang="ts">
   import { base } from '$app/paths';
+  import { apiBaseUrl } from '$lib/api/config';
   import {
     activeHike, hikesForRoute, routeNotes, setRouteNotes, startHike, finishHike,
     logHike, updateHike, deleteHike, ActiveHikeError, viewer, isLocked,
@@ -288,7 +289,7 @@
     <button type="button" class="wide primary" onclick={finish}>Finish hike</button>
     {#if $session}
       <button type="button" class="wide" onclick={() => onreport?.()}>Report something</button>
-    {:else}
+    {:else if apiBaseUrl()}
       <a class="btn wide" href="{base}/account">Sign in to report what you see.</a>
     {/if}
   {:else if activeElsewhere && active}

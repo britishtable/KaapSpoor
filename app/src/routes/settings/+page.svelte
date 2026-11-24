@@ -3,17 +3,39 @@
   import { base } from '$app/paths';
   import { hikes, routeNotes, viewer, replaceAll } from '$lib/journal/store';
   import { serialize, parse, merge, exportableHikes } from '$lib/journal/io';
+  import { NATIVE } from '$lib/native/flag';
 
   let mode = $state<'merge' | 'replace'>('merge');
   let pending = $state<string | null>(null);
   let error = $state<string | null>(null);
+  let exportError = $state(false);
+  let exporting = $state(false);
 
   function current() {
     return { hikes: [...get(hikes).values()], routeNotes: [...get(routeNotes).values()] };
   }
 
-  function exportData() {
-    const blob = new Blob([serialize({ hikes: exportableHikes([...get(hikes).values()], get(viewer)), routeNotes: [...get(routeNotes).values()] })], { type: 'application/json' });
+  function exportJson(): string {
+    return serialize({ hikes: exportableHikes([...get(hikes).values()], get(viewer)), routeNotes: [...get(routeNotes).values()] });
+  }
+
+  async function exportData() {
+    if (exporting) return;
+    exportError = false;
+    const json = exportJson();
+    if (NATIVE) {
+      exporting = true;
+      try {
+        const { shareExport } = await import('$lib/native/export');
+        await shareExport(json);
+      } catch {
+        exportError = true;
+      } finally {
+        exporting = false;
+      }
+      return;
+    }
+    const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = 'kaapspoor-data.json'; a.click();
@@ -43,7 +65,8 @@
 
   <section>
     <h2>Export</h2>
-    <button onclick={exportData}>Export my data</button>
+    <button onclick={exportData} disabled={exporting}>Export my data</button>
+    {#if exportError}<p class="error" role="alert">Couldn't export your data. Try again.</p>{/if}
   </section>
 
   <section>
@@ -61,5 +84,6 @@
 <style>
   .page { padding: 1rem; max-width: 60rem; margin: 0 auto; }
   section { margin: 1.5rem 0; }
+  button { min-height: 48px; padding: 0 1rem; }
   .error { color: var(--ks-error); }
 </style>

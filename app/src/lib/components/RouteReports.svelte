@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { base } from '$app/paths';
+  import { apiBaseUrl } from '$lib/api/config';
   import { session } from '$lib/account/session';
   import { loadRouteReports } from '$lib/reports/reports';
   import { answerReport, discardOutboxItem, pendingOutbox, waitsOnHike } from '$lib/reports/outbox';
@@ -250,7 +251,7 @@
             </li>
           {/each}
         </ul>
-        {#if !$session}
+        {#if !$session && apiBaseUrl()}
           <a class="btn wide" href="{base}/account">Sign in to report what you see.</a>
         {/if}
       {/if}

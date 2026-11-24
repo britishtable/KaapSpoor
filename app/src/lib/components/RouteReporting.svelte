@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
   import { base } from '$app/paths';
+  import { apiBaseUrl } from '$lib/api/config';
   import { session } from '$lib/account/session';
   import { activeHike } from '$lib/journal/store';
   import type { Point3 } from '$lib/map/profile';
@@ -61,6 +62,7 @@
   onDestroy(() => { endPick(null); onspot(null); });
 </script>
 
+{#if $session || apiBaseUrl()}
 <div class="report" bind:this={root}>
   {#if !$session}
     <a class="btn wide" href="{base}/account">Sign in to report what you see.</a>
@@ -71,6 +73,7 @@
     <button type="button" class="wide" onclick={open}>Report something on this route</button>
   {/if}
 </div>
+{/if}
 
 <style>
   .report { margin-top: 1.5rem; }

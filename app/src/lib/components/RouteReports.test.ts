@@ -12,6 +12,8 @@ const h = vi.hoisted(() => ({
   outbox: null as null | Writable<OutboxItem[]>,
   user: null as null | Writable<unknown>
 }));
+const cfg = vi.hoisted(() => ({ url: 'http://srv' as string | null }));
+vi.mock('$lib/api/config', () => ({ apiBaseUrl: () => cfg.url }));
 vi.mock('$lib/reports/reports', () => ({ loadRouteReports: (id: string) => h.load(id) }));
 vi.mock('$lib/reports/outbox', async () => {
   const { writable } = await import('svelte/store');
@@ -51,6 +53,7 @@ const view = (over: Partial<RouteReportsView> = {}): RouteReportsView =>
   ({ active: [], history: [], mineHeld: [], minePending: [], mineIds: [], ...over });
 
 beforeEach(() => {
+  cfg.url = 'http://srv';
   h.load.mockReset();
   h.answer.mockReset();
   // As the real outbox does: the answer is queued (replacing an older one) before the call resolves.
@@ -139,6 +142,15 @@ describe('RouteReports', () => {
     expect(screen.queryByRole('button', { name: 'Not sure' })).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: "It's gone now" }));
     expect(h.answer).toHaveBeenCalledWith('own', 'GONE');
+  });
+
+  it('signed out with no server: reports show and no sign-in line', async () => {
+    cfg.url = null;
+    h.user!.set(null);
+    h.load.mockResolvedValue(view({ active: [pub('a')] }));
+    render(RouteReports, { routeId: 'r1' });
+    await screen.findByText('Bongi');
+    expect(screen.queryByText('Sign in to report what you see.')).toBeNull();
   });
 
   it('signed out: reports show, offer no answers, and say how to answer', async () => {
