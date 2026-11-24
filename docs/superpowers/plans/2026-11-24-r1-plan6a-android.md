@@ -61,7 +61,7 @@ Throwaway. Nothing here is committed but the result.
 - [ ] **Step 3: Compare with Node** hashing the same ranges of the file on disk. `works` means every range and the tile match, in status 206 and in length, under at least one packaging. Anything else is `broken`.
 - [ ] **Step 4: Record and commit.** Fill in the result, including which packaging. `git commit -m "docs: plan 6a range-read measurement"`
 
-**Measurement result:** _(filled in by Step 4)_
+**Measurement result:** broken. Android emulator (API 36, WebView via Capacitor 8 WebViewLocalServer), both default packaging and `noCompress 'pmtiles'` behave identically. Range requests answer 206 with correct Content-Length and Content-Range, but the body runs from the requested offset to end of file (e.g. `bytes=0-16383` gives 5774061 bytes, `16384-32767` gives 5757677), so only ranges ending at EOF match Node. pmtiles `getZxy` fails with "Failed to fetch" for every existing tile (13/4514/4920, 13/4517/4918); (13,4514,4914) is not in the archive. Task 6 is needed.
 
 ---
 
