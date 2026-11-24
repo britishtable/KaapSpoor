@@ -1,6 +1,7 @@
 <script lang="ts">
   /** Where the hiker is, in words: the same facts the map's dot and the profile's marker show. */
   import { formatDistance } from '$lib/map/profile';
+  import { NATIVE } from '$lib/native/flag';
   import { STALE_S, type RouteStatus } from '$lib/position/route-status';
   import type { PositionProblem } from '$lib/position/source';
 
@@ -12,7 +13,12 @@
   } = $props();
 
   const PROBLEMS: Record<PositionProblem, string> = {
-    denied: "Location is off for this site. You can turn it on in your browser's settings.",
+    denied: NATIVE
+      ? "Location is off for KaapSpoor. You can turn it on in your phone's settings."
+      : "Location is off for this site. You can turn it on in your browser's settings.",
+    approximate:
+      "KaapSpoor only has your approximate location. Allow precise location in your phone's settings to see where you are on the route.",
+    off: 'Location is off on this phone. Turn it on in Settings.',
     unavailable: "Couldn't get your location just now. It will keep trying.",
     insecure: 'Location needs a secure (https) page.'
   };

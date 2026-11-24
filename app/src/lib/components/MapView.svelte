@@ -28,6 +28,7 @@
   import { selection, setHovered, setSelected } from '$lib/map/selection';
   import { doneRouteIds } from '$lib/journal/store';
   import { SHIPPED_REGION } from '$lib/map/region';
+  import { NATIVE } from '$lib/native/flag';
   import type { RouteIndexEntry } from '$lib/data/types';
 
   let {
@@ -89,10 +90,13 @@
 
     map.addControl(new AttributionControl({ compact: true }));
     map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
-    map.addControl(
-      new GeolocateControl({ trackUserLocation: true, showUserLocation: true }),
-      'top-right'
-    );
+    // Not in the app: it would run the GPS with no route page open.
+    if (!NATIVE) {
+      map.addControl(
+        new GeolocateControl({ trackUserLocation: true, showUserLocation: true }),
+        'top-right'
+      );
+    }
 
     const bounds = boundsOf(entries);
     if (bounds) map.fitBounds(bounds, { padding: 48, animate: false });

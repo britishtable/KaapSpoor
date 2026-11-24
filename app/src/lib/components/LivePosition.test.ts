@@ -1,7 +1,15 @@
 import { render, screen, fireEvent } from '@testing-library/svelte';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import LivePosition from './LivePosition.svelte';
 import type { RouteStatus } from '$lib/position/route-status';
+
+const flag = vi.hoisted(() => ({ native: false }));
+vi.mock('$lib/native/flag', () => ({
+  get NATIVE() {
+    return flag.native;
+  }
+}));
+afterEach(() => { flag.native = false; });
 
 type Measured = { kind: 'on' | 'off'; offM: number; doneM: number; remainingM: number; alongM: number; ageS: number };
 const on = (over: Partial<Measured> = {}): RouteStatus & Measured => ({
@@ -77,6 +85,23 @@ describe('LivePosition', () => {
     expect(screen.getByText("Couldn't get your location just now. It will keep trying.")).toBeTruthy();
     await rerender({ ...base, problem: 'insecure' });
     expect(screen.getByText('Location needs a secure (https) page.')).toBeTruthy();
+  });
+
+  it('approximate and off each show their copy', async () => {
+    const { rerender } = render(LivePosition, { ...base, problem: 'approximate' });
+    expect(screen.getByRole('status').textContent).toBe(
+      "KaapSpoor only has your approximate location. Allow precise location in your phone's settings to see where you are on the route."
+    );
+    await rerender({ ...base, problem: 'off' });
+    expect(screen.getByRole('status').textContent).toBe('Location is off on this phone. Turn it on in Settings.');
+  });
+
+  it("denied in the app points at the phone's settings, not the browser's", () => {
+    flag.native = true;
+    render(LivePosition, { ...base, problem: 'denied' });
+    expect(screen.getByRole('status').textContent).toBe(
+      "Location is off for KaapSpoor. You can turn it on in your phone's settings."
+    );
   });
 
   it('denied shows only its copy, with no finding-you line', () => {

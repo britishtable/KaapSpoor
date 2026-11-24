@@ -29,7 +29,8 @@ function endWatch(): void {
 	stop?.();
 }
 
-function beginWatch(): void {
+/** `ask` allows a permission dialog. */
+function beginWatch(ask: boolean): void {
 	if (stopWatch) return;
 	const mine = ++generation;
 	let errored = false;
@@ -46,7 +47,8 @@ function beginWatch(): void {
 				errored = true;
 				endWatch();
 			}
-		}
+		},
+		ask
 	);
 	// A source may report an error synchronously, before it returned its stop function.
 	if (errored) stop();
@@ -55,10 +57,11 @@ function beginWatch(): void {
 
 function onVisibility(): void {
 	if (document.visibilityState === 'visible') {
-		// insecure cannot be fixed by returning; denied is retried once per hidden-to-visible flip.
+		// insecure cannot be fixed by returning; denied, approximate and off are retried once per
+		// hidden-to-visible flip, never asking: a permission dialog may itself hide and show the page.
 		if (get(store).problem !== 'insecure') {
 			store.update((s) => ({ ...s, problem: null }));
-			beginWatch();
+			beginWatch(false);
 		}
 	} else {
 		endWatch();
@@ -80,7 +83,7 @@ export function startLive(): symbol {
 	listening = true;
 	store.set({ on: true, fix: null, problem: null });
 	document.addEventListener('visibilitychange', onVisibility);
-	if (document.visibilityState === 'visible') beginWatch();
+	if (document.visibilityState === 'visible') beginWatch(true);
 	return token;
 }
 

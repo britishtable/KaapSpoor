@@ -6,11 +6,13 @@
   import { restoreSession } from '$lib/account/session';
   import { startSync } from '$lib/sync/sync';
   import { hydrateOutbox } from '$lib/reports/outbox';
+  import { NATIVE } from '$lib/native/flag';
   import ActiveHikeBanner from '$lib/components/ActiveHikeBanner.svelte';
   import UpgradeBanner from '$lib/components/UpgradeBanner.svelte';
   import type { LayoutProps } from './$types';
   let { children }: LayoutProps = $props();
   onMount(() => {
+    if (NATIVE) void import('$lib/native/start').then((m) => m.startNative());
     restoreSession();
     // Sync only once the local hikes and queued reports are loaded, so the first run sees them.
     let stop: (() => void) | null = null;

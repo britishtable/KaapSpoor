@@ -173,6 +173,71 @@ describe('livePosition', () => {
 		expect(get(livePosition).problem).toBe('insecure');
 	});
 
+	it('startLive asks, and a return to view does not', () => {
+		const asks: boolean[] = [];
+		setSource({
+			watch(_f, _e, ask) {
+				asks.push(ask);
+				return () => {};
+			}
+		});
+		startLive();
+		visibility('hidden');
+		visibility('visible');
+		expect(asks).toEqual([true, false]);
+	});
+
+	it('started while hidden, the return to view does not ask', () => {
+		const asks: boolean[] = [];
+		setSource({
+			watch(_f, _e, ask) {
+				asks.push(ask);
+				return () => {};
+			}
+		});
+		visibility('hidden');
+		startLive();
+		visibility('visible');
+		expect(asks).toEqual([false]);
+	});
+
+	it.each(['approximate', 'off'] as const)(
+		'approximate and off clear the fix, stop the watch, and are retried on return (%s)',
+		(problem) => {
+			startLive();
+			onFix(fix);
+			onError(problem);
+			expect(stops).toBe(1);
+			expect(get(livePosition)).toEqual({ on: true, fix: null, problem });
+			visibility('hidden');
+			visibility('visible');
+			expect(watches).toBe(2);
+			expect(get(livePosition).problem).toBeNull();
+			onFix(fix);
+			expect(get(livePosition)).toEqual({ on: true, fix, problem: null });
+		}
+	);
+
+	it('a denial whose dialog hid and showed the page asks only once', () => {
+		const asks: boolean[] = [];
+		const errors: ((e: PositionProblem) => void)[] = [];
+		setSource({
+			watch(_f, e, ask) {
+				asks.push(ask);
+				errors.push(e);
+				return () => {};
+			}
+		});
+		startLive();
+		visibility('hidden'); // the dialog opens
+		visibility('visible'); // and closes
+		errors[0]('denied'); // the asking watch is over: it reports nothing
+		expect(get(livePosition).problem).toBeNull();
+		errors[1]('denied');
+		expect(get(livePosition).problem).toBe('denied');
+		expect(asks).toEqual([true, false]);
+	});
+
 	it("an old owner's stop after a newer start is ignored", () => {
 		const a = startLive();
 		const b = startLive();

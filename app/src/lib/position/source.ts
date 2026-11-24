@@ -1,12 +1,15 @@
 export type Fix = { lon: number; lat: number; accuracy: number; at: number };
-export type PositionProblem = 'denied' | 'unavailable' | 'insecure';
+export type PositionProblem = 'denied' | 'approximate' | 'off' | 'unavailable' | 'insecure';
 export type PositionSource = {
-	/** Starts watching; returns a function that stops the watch. */
-	watch(onFix: (f: Fix) => void, onError: (e: PositionProblem) => void): () => void;
+	/**
+	 * Starts watching; returns a function that stops the watch. `ask` allows a permission dialog:
+	 * only a hiker's own tap does. A browser asks as it sees fit and ignores it.
+	 */
+	watch(onFix: (f: Fix) => void, onError: (e: PositionProblem) => void, ask: boolean): () => void;
 };
 
 /** Browser geolocation. Touches window/navigator only when watch() is called. */
-export const webSource: PositionSource = {
+export const webSource = {
 	watch(onFix, onError) {
 		if (!window.isSecureContext || !navigator.geolocation) {
 			onError('insecure');
@@ -25,4 +28,4 @@ export const webSource: PositionSource = {
 		);
 		return () => navigator.geolocation.clearWatch(id);
 	}
-};
+} satisfies PositionSource;
