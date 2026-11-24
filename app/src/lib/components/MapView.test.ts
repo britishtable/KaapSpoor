@@ -45,8 +45,10 @@ vi.mock('maplibre-gl', () => {
 vi.mock('pmtiles', () => {
   class Protocol {
     tile = vi.fn();
+    add = vi.fn();
   }
-  return { Protocol };
+  class PMTiles {}
+  return { Protocol, PMTiles };
 });
 
 import MapView from './MapView.svelte';

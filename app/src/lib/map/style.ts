@@ -12,6 +12,13 @@ export type Basemap = 'opentopo' | 'selfhosted';
 // map UX was built; shipping it would reintroduce an external dependency.
 export const SHIPPED_BASEMAP: Basemap = 'selfhosted';
 
+/** The bundled PMTiles archives the self-hosted style reads, by name. */
+export const TILE_ARCHIVES = ['trails', 'contours', 'hillshade'] as const;
+
+/** Where an archive lives. The style's pmtiles:// URLs and the app's in-memory sources both derive from this. */
+export const tileArchiveUrl = (name: (typeof TILE_ARCHIVES)[number], base: string) =>
+  `${base}/tiles/${name}-${SHIPPED_REGION.id}.pmtiles`;
+
 export const ATTRIBUTION_OSM = '© OpenStreetMap contributors';
 const ATTRIBUTION_OPENTOPO = `${ATTRIBUTION_OSM}, © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)`;
 const ATTRIBUTION_SELF = `${ATTRIBUTION_OSM}, elevation data from Copernicus DEM`;
@@ -61,7 +68,7 @@ function selfHosted(base: string): StyleSpecification {
     sources: {
       trails: {
         type: 'vector',
-        url: `pmtiles://${base}/tiles/trails-${SHIPPED_REGION.id}.pmtiles`,
+        url: `pmtiles://${tileArchiveUrl('trails', base)}`,
         attribution: ATTRIBUTION_SELF
       },
       // Filled by MapView the first time a selection has a line: the file is
@@ -76,12 +83,12 @@ function selfHosted(base: string): StyleSpecification {
       },
       contours: {
         type: 'vector',
-        url: `pmtiles://${base}/tiles/contours-${SHIPPED_REGION.id}.pmtiles`,
+        url: `pmtiles://${tileArchiveUrl('contours', base)}`,
         attribution: ATTRIBUTION_SELF
       },
       hillshade: {
         type: 'raster',
-        url: `pmtiles://${base}/tiles/hillshade-${SHIPPED_REGION.id}.pmtiles`,
+        url: `pmtiles://${tileArchiveUrl('hillshade', base)}`,
         tileSize: 256,
         // Built z9-13 by tools/tiles/build-hillshade.sh. Declaring the range
         // makes MapLibre overzoom past 13 instead of requesting absent tiles.

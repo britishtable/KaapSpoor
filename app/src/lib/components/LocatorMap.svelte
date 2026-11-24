@@ -10,7 +10,7 @@
     Marker,
     AttributionControl
   } from 'maplibre-gl';
-  import { Protocol } from 'pmtiles';
+  import { createTileProtocol } from '$lib/map/tiles';
   import 'maplibre-gl/dist/maplibre-gl.css';
   import { buildStyle, SHIPPED_BASEMAP } from '$lib/map/style';
   import {
@@ -265,7 +265,7 @@
     // after a Vite build unless pointed at the copy in static/ explicitly.
     setWorkerUrl(`${base}/maplibre/maplibre-gl-worker.mjs`);
 
-    const protocol = new Protocol();
+    const protocol = createTileProtocol();
     addProtocol('pmtiles', protocol.tile);
     map = new MapLibreMap({
       container,

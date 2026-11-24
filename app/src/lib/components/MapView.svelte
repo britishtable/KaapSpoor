@@ -12,7 +12,7 @@
     AttributionControl,
     type GeoJSONSource
   } from 'maplibre-gl';
-  import { Protocol } from 'pmtiles';
+  import { createTileProtocol } from '$lib/map/tiles';
   import 'maplibre-gl/dist/maplibre-gl.css';
   import {
     buildStyle, SHIPPED_BASEMAP, pathNameFilter, NAMED_PATH_LAYER, type Basemap
@@ -71,7 +71,7 @@
     setWorkerUrl(`${base}/maplibre/maplibre-gl-worker.mjs`);
 
     // pmtiles:// URLs need their protocol registered before the style loads.
-    const protocol = new Protocol();
+    const protocol = createTileProtocol();
     addProtocol('pmtiles', protocol.tile);
 
     map = new MapLibreMap({
