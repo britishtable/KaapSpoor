@@ -127,7 +127,7 @@ Throwaway. Nothing here is committed but the result.
 **Files:**
 - Create: `app/src/lib/native/position.ts`, `app/src/lib/native/start.ts`
 - Modify: `app/src/lib/position/source.ts`, `app/src/lib/position/live.ts`, `app/src/lib/components/LivePosition.svelte`, `app/src/lib/components/MapView.svelte`, `app/src/routes/+layout.svelte`
-- Test: `app/src/lib/native/position.test.ts`, and the existing `live.test.ts`, `LivePosition.test.ts`, `MapView.test.ts`
+- Test: `app/src/lib/native/position.test.ts`, a new `app/src/lib/components/MapView.test.ts` (with the maplibre mock pattern of `LocatorMap.test.ts`), and the existing `live.test.ts`, `LivePosition.test.ts`
 
 **Interfaces:**
 - Produces:
