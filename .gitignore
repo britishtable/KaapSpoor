@@ -22,3 +22,7 @@ app/static/fonts/
 data/dem/
 
 server/target/
+
+# The Android signing key lives in ~/.kaapspoor, never here. A guard.
+*.jks
+keystore.properties

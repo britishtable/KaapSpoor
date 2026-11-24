@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">KaapSpoor</string>
+    <string name="title_activity_main">KaapSpoor</string>
+    <string name="package_name">za.kaapspoor.app</string>
+    <string name="custom_url_scheme">za.kaapspoor.app</string>
+</resources>

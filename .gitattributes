@@ -11,3 +11,7 @@ app/src/lib/api/schema.d.ts text eol=lf
 
 # cmd.exe needs CRLF: a lone LF makes it mis-parse multi-line blocks.
 *.cmd text eol=crlf
+
+# The Gradle wrapper: the same two reasons.
+app/android/gradlew text eol=lf
+*.bat text eol=crlf
