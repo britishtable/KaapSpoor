@@ -3,6 +3,7 @@ import {
   partition,
   largestComponent,
   outline,
+  outlines,
   seedPoints,
   cellCentre,
   type Grid
@@ -61,6 +62,26 @@ describe('partition', () => {
     }
     expect(far).toBeGreaterThan(0);
     expect(owned).toBeGreaterThan(0);
+  });
+
+  it('gives each in-reach cell to its nearest seed: a left of the midpoint, b right of it', () => {
+    const seeds = new Map<string, [number, number][]>([
+      ['a', [a]],
+      ['b', [b]]
+    ]);
+    const masks = partition(seeds, grid, () => true, reachM);
+    const mid = (a[0] + b[0]) / 2;
+    let checked = 0;
+    for (let r = 0; r < 20; r++) {
+      for (let c = 0; c < 20; c++) {
+        const p = cellCentre(grid, r, c);
+        if (Math.min(metres(p, a), metres(p, b)) > reachM - 1) continue;
+        checked++;
+        expect(masks.get('a')![r][c]).toBe(p[0] < mid);
+        expect(masks.get('b')![r][c]).toBe(p[0] > mid);
+      }
+    }
+    expect(checked).toBeGreaterThan(20);
   });
 
   it('gives a sea cell to no area', () => {
@@ -134,5 +155,71 @@ describe('seedPoints', () => {
       [1, 1],
       [5, 5]
     ]);
+  });
+});
+
+describe('outlines', () => {
+  function inside(ring: [number, number][], x: number, y: number): boolean {
+    let s = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i];
+      const [xj, yj] = ring[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) s = !s;
+    }
+    return s;
+  }
+
+  // Two areas side by side, meeting along a jagged edge, with none around them.
+  const grid = gridOf(12, 100);
+  const boundary = [5, 6, 4, 7, 5, 3, 6, 5, 7, 4];
+  const owner = Array.from({ length: 12 }, (_, r) =>
+    Array.from({ length: 12 }, (_, c) => {
+      if (r < 1 || r > 10 || c < 1 || c > 10) return -1;
+      return c < boundary[r - 1] ? 0 : 1;
+    })
+  );
+  const rings = outlines(
+    owner,
+    grid,
+    new Map([
+      ['a', new Set([0])],
+      ['b', new Set([1])],
+      ['ab', new Set([0, 1])]
+    ])
+  );
+  const ra = rings.get('a')!;
+  const rb = rings.get('b')!;
+  const key = (p: [number, number]) => `${p[0]},${p[1]}`;
+
+  it('gives neighbours the same coordinates along their shared edge, so they never overlap', () => {
+    expect(ra[0]).toEqual(ra[ra.length - 1]);
+    expect(rb[0]).toEqual(rb[rb.length - 1]);
+    const inA = new Set(ra.map(key));
+    const shared = new Set(rb.map(key).filter((k) => inA.has(k)));
+    expect(shared.size).toBeGreaterThanOrEqual(2);
+
+    // Zero overlapping area, sampled at a tenth of a cell.
+    const { west, south, east, north } = grid;
+    let both = 0;
+    let any = 0;
+    for (let i = 0.05; i < 120; i += 1) {
+      for (let j = 0.05; j < 120; j += 1) {
+        const x = west + ((east - west) * i) / 120;
+        const y = south + ((north - south) * j) / 120;
+        const ia = inside(ra, x, y);
+        const ib = inside(rb, x, y);
+        if (ia && ib) both++;
+        if (ia || ib) any++;
+      }
+    }
+    expect(any).toBeGreaterThan(5000);
+    expect(both).toBe(0);
+  });
+
+  it("builds the union's outline from its members' outer coordinates", () => {
+    const members = new Set([...ra, ...rb].map(key));
+    const ru = rings.get('ab')!;
+    expect(ru.length).toBeGreaterThan(4);
+    for (const p of ru) expect(members.has(key(p))).toBe(true);
   });
 });

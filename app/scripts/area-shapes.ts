@@ -227,104 +227,185 @@ function simplify(points: [number, number][], tol: number): [number, number][] {
   return points.filter((_, i) => keep[i]);
 }
 
+type XY = [number, number];
+
+/** Owner of a cell, or -1 for none / outside the grid. */
+function ownerAt(owner: number[][], r: number, c: number): number {
+  return r >= 0 && c >= 0 && r < owner.length && c < owner[0].length ? owner[r][c] : -1;
+}
+
 /**
- * The mask's outer boundary as a closed lon/lat ring, counter-clockwise.
- *
- * Marching squares over cell centres at the 0.5 iso-level, so the line runs
- * half a cell outside the outermost filled centres -- along the cells' edges'
- * midpoints. Saddles separate the diagonal cells, matching the 4-connectivity
- * of largestComponent. Of the rings found, the one with the largest area is
- * the outline (others are holes). Simplified with Douglas-Peucker at 30 m.
+ * Is the lattice corner (x, y) a junction of the whole partition? It is where
+ * three or more owners (none counts as one) meet, or two meet diagonally.
+ * Defined on the owner grid alone, so every area -- and the Table Mountain
+ * union -- cuts its boundary at the same corners.
  */
-export function outline(mask: boolean[][], grid: Grid): LonLat[] {
-  const rows = mask.length;
-  const cols = rows ? mask[0].length : 0;
-  const at = (r: number, c: number) => r >= 0 && c >= 0 && r < rows && c < cols && mask[r][c];
+function isJunction(owner: number[][], x: number, y: number): boolean {
+  const sw = ownerAt(owner, y - 1, x - 1);
+  const se = ownerAt(owner, y - 1, x);
+  const ne = ownerAt(owner, y, x);
+  const nw = ownerAt(owner, y, x - 1);
+  const distinct = new Set([sw, se, ne, nw]).size;
+  return distinct >= 3 || (distinct === 2 && sw === ne && se === nw);
+}
 
-  // Points in doubled index space ((2r, 2c) is a cell centre) so keys are exact.
-  const key = (y: number, x: number) => `${y},${x}`;
-  const adj = new Map<string, string[]>();
-  const link = (p: string, q: string) => {
-    (adj.get(p) ?? adj.set(p, []).get(p)!).push(q);
-    (adj.get(q) ?? adj.set(q, []).get(q)!).push(p);
+/**
+ * The outer boundary of the cells whose owner is in `set`, as lattice corners
+ * (x = column, y = row, row 0 south) in counter-clockwise order, not closed.
+ * Edges run with the set on their left; at a diagonal touch the walk turns
+ * left, keeping diagonal cells apart (4-connectivity, as largestComponent).
+ */
+function traceOuter(owner: number[][], set: Set<number>): XY[] {
+  const rows = owner.length;
+  const cols = rows ? owner[0].length : 0;
+  const inS = (r: number, c: number) => set.has(ownerAt(owner, r, c));
+  const out = new Map<string, XY[]>();
+  const add = (a: XY, b: XY) => {
+    const k = `${a[0]},${a[1]}`;
+    (out.get(k) ?? out.set(k, []).get(k)!).push(b);
   };
-
-  for (let r = -1; r < rows; r++) {
-    for (let c = -1; c < cols; c++) {
-      const a = at(r, c);
-      const b = at(r, c + 1);
-      const cc = at(r + 1, c + 1);
-      const d = at(r + 1, c);
-      const ab = key(2 * r, 2 * c + 1);
-      const bc = key(2 * r + 1, 2 * c + 2);
-      const cd = key(2 * r + 2, 2 * c + 1);
-      const da = key(2 * r + 1, 2 * c);
-      const edges: string[] = [];
-      if (a !== b) edges.push(ab);
-      if (b !== cc) edges.push(bc);
-      if (cc !== d) edges.push(cd);
-      if (d !== a) edges.push(da);
-      if (edges.length === 2) link(edges[0], edges[1]);
-      else if (edges.length === 4) {
-        if (a) {
-          link(ab, da);
-          link(bc, cd);
-        } else {
-          link(ab, bc);
-          link(cd, da);
-        }
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (!inS(r, c)) continue;
+      if (!inS(r - 1, c)) add([c, r], [c + 1, r]);
+      if (!inS(r, c + 1)) add([c + 1, r], [c + 1, r + 1]);
+      if (!inS(r + 1, c)) add([c + 1, r + 1], [c, r + 1]);
+      if (!inS(r, c - 1)) add([c, r + 1], [c, r]);
+    }
+  }
+  let best: XY[] = [];
+  let bestArea = 0;
+  for (const [startKey, ends] of out) {
+    while (ends.length) {
+      const start = startKey.split(',').map(Number) as XY;
+      const ring: XY[] = [start];
+      let prev = start;
+      let cur = ends.pop()!;
+      while (!(cur[0] === start[0] && cur[1] === start[1])) {
+        ring.push(cur);
+        const nexts = out.get(`${cur[0]},${cur[1]}`)!;
+        const dx = cur[0] - prev[0];
+        const dy = cur[1] - prev[1];
+        // Prefer the left turn (-dy, dx) at a saddle.
+        let i = nexts.findIndex((n) => n[0] - cur[0] === -dy && n[1] - cur[1] === dx);
+        if (i === -1) i = nexts.length - 1;
+        const [next] = nexts.splice(i, 1);
+        prev = cur;
+        cur = next;
+      }
+      let area = 0;
+      for (let k = 0; k < ring.length; k++) {
+        const [x1, y1] = ring[k];
+        const [x2, y2] = ring[(k + 1) % ring.length];
+        area += x1 * y2 - x2 * y1;
+      }
+      if (area > bestArea) {
+        bestArea = area;
+        best = ring;
       }
     }
   }
+  return best;
+}
 
-  // Chain the segments into rings.
-  const seen = new Set<string>();
-  let best: [number, number][] = [];
-  let bestArea = 0;
-  for (const start of adj.keys()) {
-    if (seen.has(start)) continue;
-    const ring: string[] = [start];
-    seen.add(start);
-    let prev = start;
-    let cur = adj.get(start)![0];
-    while (cur !== start && !seen.has(cur)) {
-      seen.add(cur);
-      ring.push(cur);
-      const [n1, n2] = adj.get(cur)!;
-      const nxt = n1 === prev ? n2 : n1;
-      prev = cur;
-      cur = nxt;
-    }
-    const pts = ring.map((k) => {
-      const [y, x] = k.split(',').map(Number);
-      return [(x / 2) * grid.cellM, (y / 2) * grid.cellM] as [number, number];
-    });
-    let area = 0;
-    for (let i = 0; i < pts.length; i++) {
-      const [x1, y1] = pts[i];
-      const [x2, y2] = pts[(i + 1) % pts.length];
-      area += x1 * y2 - x2 * y1;
-    }
-    if (Math.abs(area) > Math.abs(bestArea)) {
-      bestArea = area;
-      best = pts;
-    }
+/** A piece's corners -> its drawn line: junction ends kept, edges by their midpoints. */
+function smooth(corners: XY[], closed: boolean): XY[] {
+  const mids: XY[] = [];
+  for (let i = 0; i + 1 < corners.length; i++) {
+    mids.push([(corners[i][0] + corners[i + 1][0]) / 2, (corners[i][1] + corners[i + 1][1]) / 2]);
   }
-  if (best.length === 0) return [];
-  if (bestArea < 0) best.reverse(); // counter-clockwise, the GeoJSON exterior
+  return closed ? [...mids, mids[0]] : [corners[0], ...mids, corners[corners.length - 1]];
+}
 
-  // Simplify as an open line from a fixed vertex back to itself.
-  const simplified = simplify([...best, best[0]], SIMPLIFY_M);
+const keyOf = (pts: XY[]) => pts.map((p) => `${p[0]},${p[1]}`).join(';');
+
+/**
+ * Simplifies one piece of boundary the same way whichever area asks: the
+ * piece is put in a canonical direction first, so both neighbours (and the
+ * union) get identical coordinates and shared edges stay exactly shared.
+ */
+function simplifyPiece(corners: XY[], cellM: number): XY[] {
+  const rev = [...corners].reverse();
+  const flipped = keyOf(rev) < keyOf(corners);
+  const canon = flipped ? rev : corners;
+  const m = smooth(canon, false).map(([x, y]) => [x * cellM, y * cellM] as XY);
+  const s = simplify(m, SIMPLIFY_M).map(([x, y]) => [x / cellM, y / cellM] as XY);
+  return flipped ? s.reverse() : s;
+}
+
+/** A junction-free loop (an island), canonicalised the same way: CCW from its least corner. */
+function simplifyLoop(corners: XY[], cellM: number): XY[] {
+  let area = 0;
+  for (let k = 0; k < corners.length; k++) {
+    const [x1, y1] = corners[k];
+    const [x2, y2] = corners[(k + 1) % corners.length];
+    area += x1 * y2 - x2 * y1;
+  }
+  const ccw = area > 0 ? corners : [...corners].reverse();
+  let lo = 0;
+  for (let i = 1; i < ccw.length; i++) {
+    if (ccw[i][0] < ccw[lo][0] || (ccw[i][0] === ccw[lo][0] && ccw[i][1] < ccw[lo][1])) lo = i;
+  }
+  const rot = [...ccw.slice(lo), ...ccw.slice(0, lo), ccw[lo]];
+  const m = smooth(rot, true).map(([x, y]) => [x * cellM, y * cellM] as XY);
+  const s = simplify(m, SIMPLIFY_M).map(([x, y]) => [x / cellM, y / cellM] as XY);
+  return area > 0 ? s : s.reverse();
+}
+
+/**
+ * Every area's outer ring, as closed counter-clockwise lon/lat rings.
+ *
+ * `owner` holds one owner index per cell (-1 for none); each area is the set
+ * of owners it covers (one for a side, six for Table Mountain). Boundaries are
+ * traced on the cell-corner lattice and cut at the partition's junctions;
+ * each piece between two junctions is drawn through its edges' midpoints
+ * (marching-squares geometry) and simplified once with Douglas-Peucker at
+ * 30 m in a canonical direction. Neighbours therefore share their common edge
+ * coordinate for coordinate: no overlaps, no slivers.
+ */
+export function outlines(
+  owner: number[][],
+  grid: Grid,
+  areas: Map<string, Set<number>>
+): Map<string, LonLat[]> {
   const { dLat, dLon } = shape(grid);
-  const ring = simplified.map(
-    ([x, y]) =>
-      [
-        Math.round((grid.west + (x / grid.cellM + 0.5) * dLon) * 1e6) / 1e6,
-        Math.round((grid.south + (y / grid.cellM + 0.5) * dLat) * 1e6) / 1e6
-      ] as LonLat
-  );
-  ring[ring.length - 1] = ring[0];
-  return ring;
+  const toLonLat = ([x, y]: XY): LonLat => [
+    Math.round((grid.west + x * dLon) * 1e6) / 1e6,
+    Math.round((grid.south + y * dLat) * 1e6) / 1e6
+  ];
+  const result = new Map<string, LonLat[]>();
+  for (const [id, set] of areas) {
+    const ring = traceOuter(owner, set);
+    if (ring.length === 0) {
+      result.set(id, []);
+      continue;
+    }
+    const cut = ring.findIndex(([x, y]) => isJunction(owner, x, y));
+    let pts: XY[];
+    if (cut === -1) {
+      pts = simplifyLoop(ring, grid.cellM);
+    } else {
+      const rot = [...ring.slice(cut), ...ring.slice(0, cut), ring[cut]];
+      pts = [rot[0]];
+      let from = 0;
+      for (let i = 1; i < rot.length; i++) {
+        if (i === rot.length - 1 || isJunction(owner, rot[i][0], rot[i][1])) {
+          pts.push(...simplifyPiece(rot.slice(from, i + 1), grid.cellM).slice(1));
+          from = i;
+        }
+      }
+    }
+    const out = pts.map(toLonLat);
+    out[out.length - 1] = out[0];
+    result.set(id, out);
+  }
+  return result;
+}
+
+/** One mask's outer ring; see `outlines`. */
+export function outline(mask: boolean[][], grid: Grid): LonLat[] {
+  const owner = mask.map((row) => row.map((v) => (v ? 0 : -1)));
+  return outlines(owner, grid, new Map([['mask', new Set([0])]])).get('mask')!;
 }
 
 const OUT = resolve(process.cwd(), '..', 'data', 'areas.geojson');
@@ -356,17 +437,28 @@ async function main() {
   for (const [id, mask] of [...masks].sort(([a], [b]) => a.localeCompare(b))) {
     kept.set(id, largestComponent(mask));
   }
-  const sides = [...kept].filter(([id]) => id.startsWith(`${TABLE_MOUNTAIN}--`));
-  const union = sides[0][1].map((row, r) => row.map((_, c) => sides.some(([, m]) => m[r][c])));
-  kept.set(TABLE_MOUNTAIN, union);
 
-  const features = [...kept].map(([areaId, mask]) => ({
+  // One owner grid for every outline, so shared edges come out identical.
+  const ids = [...kept.keys()];
+  const owner = kept.get(ids[0])!.map((row, r) =>
+    row.map((_, c) => ids.findIndex((id) => kept.get(id)![r][c]))
+  );
+  const sets = new Map(ids.map((id, i) => [id, new Set([i])]));
+  const sideIdx = ids.flatMap((id, i) => (id.startsWith(`${TABLE_MOUNTAIN}--`) ? [i] : []));
+  sets.set(TABLE_MOUNTAIN, new Set(sideIdx));
+  kept.set(
+    TABLE_MOUNTAIN,
+    owner.map((row) => row.map((o) => sideIdx.includes(o)))
+  );
+  const rings = outlines(owner, grid, sets);
+
+  const features = [...kept.keys()].map((areaId) => ({
     type: 'Feature' as const,
     properties: {
       areaId,
       parent: areaId.startsWith(`${TABLE_MOUNTAIN}--`) ? TABLE_MOUNTAIN : null
     },
-    geometry: { type: 'Polygon' as const, coordinates: [outline(mask, grid)] }
+    geometry: { type: 'Polygon' as const, coordinates: [rings.get(areaId)!] }
   }));
 
   writeFileSync(OUT, JSON.stringify({ type: 'FeatureCollection', features }, null, 1) + '\n', 'utf-8');
