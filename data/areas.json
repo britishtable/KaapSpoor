@@ -1,0 +1,535 @@
+{
+  "areas": [
+    {
+      "id": "table-mountain",
+      "name": "Table Mountain",
+      "short": "Table Mountain",
+      "parent": null,
+      "color": "#9c5b3c",
+      "overview": "The mountain behind the city, seen through six sides: Lion's Head, the Front Face, Devil's Peak, the Atlantic (Twelve Apostles) side, Newlands and Orange Kloof. Together they hold everything from the easy Platteklip path to long exposed scrambles, and most routes end on the top plateau.",
+      "popular": [
+        {
+          "routeId": "table-mountain--front-face-north--platteklip-gorge",
+          "sources": [
+            {
+              "title": "Cape Town Tourism: six Table Mountain hiking trails",
+              "url": "https://capetown.travel/five-table-mountain-hikes-to-try/",
+              "note": "Listed among the headline Table Mountain hikes; described there as the direct, steep route up the front."
+            },
+            {
+              "title": "AllTrails: best trails in Table Mountain National Park",
+              "url": "https://www.alltrails.com/parks/south-africa/western-cape/table-mountain-national-park",
+              "note": "The park listing page names Platteklip Gorge; no review count read (page blocked to our fetch)."
+            },
+            {
+              "title": "SANParks: Table Mountain hikes, walks and trails",
+              "url": "https://www.sanparks.org/parks/table-mountain/what-to-do/activities/hikes-walks-trails"
+            }
+          ]
+        },
+        {
+          "routeId": "table-mountain--lions-head--lions-head-360-route",
+          "sources": [
+            {
+              "title": "Wesgro: 7 spectacular day hikes in Cape Town",
+              "url": "https://www.wesgro.co.za/travel/blog/7-spectacular-day-hikes-in-cape-town",
+              "note": "Lion's Head named as one of the most popular day hikes in Cape Town; guides advise early starts to beat crowds."
+            },
+            {
+              "title": "Mountain Meanders: Lion's Head",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/lions-head",
+              "note": "Guide calls it possibly the most hiked path on the massif."
+            }
+          ]
+        },
+        {
+          "routeId": "table-mountain--newlands-east--skeleton-gorge",
+          "sources": [
+            {
+              "title": "Cape Town Tourism: six Table Mountain hiking trails",
+              "url": "https://capetown.travel/five-table-mountain-hikes-to-try/"
+            },
+            {
+              "title": "SANParks: Table Mountain hikes, walks and trails",
+              "url": "https://www.sanparks.org/parks/table-mountain/what-to-do/activities/hikes-walks-trails"
+            },
+            {
+              "title": "Guides reviewed via search (Cape Town Tourism, SANParks)",
+              "note": "Treated as the classic shady Kirstenbosch route; SANParks lists it among the fairly strenuous hikes. No rank or review count seen."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "table-mountain--lions-head",
+      "name": "Lion's Head",
+      "short": "Lion's Head",
+      "parent": "table-mountain",
+      "color": "#b5466b",
+      "overview": "The compact peak between the city and Camps Bay, circled by a spiral path with the whole bowl of Cape Town below. Short and sociable, but narrow in places, so passing etiquette matters.",
+      "popular": [
+        {
+          "routeId": "table-mountain--lions-head--lions-head-360-route",
+          "sources": [
+            {
+              "title": "Wesgro: 7 spectacular day hikes in Cape Town",
+              "url": "https://www.wesgro.co.za/travel/blog/7-spectacular-day-hikes-in-cape-town",
+              "note": "Named as a top Cape Town day hike; no numeric rank."
+            },
+            {
+              "title": "Mountain Meanders: Lion's Head",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/lions-head",
+              "note": "Calls it possibly the most hiked path on the massif."
+            }
+          ]
+        },
+        {
+          "routeId": "table-mountain--lions-head--lions-head-b",
+          "sources": [
+            {
+              "title": "Mountain Meanders: Lion's Head B (Twirly-Whirly route)",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/lions-head/lions-head-b",
+              "note": "Only other route with real coverage; one guide notes parts of the original Twirly-Whirly are closed by SANParks, so check conditions."
+            }
+          ]
+        },
+        {
+          "routeId": "table-mountain--lions-head--lion-s-head-south-east-arete",
+          "sources": [
+            {
+              "title": "Mountain Meanders area page: 3 stars",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/lions-head",
+              "note": "Fallback pick: no tourist or trail-app source found for this route, so chosen by the guide's own star rating (3 stars)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "table-mountain--front-face-north",
+      "name": "Front (North)",
+      "short": "Front Face",
+      "parent": "table-mountain",
+      "color": "#c2553f",
+      "overview": "The face above the city, where the easy Platteklip path runs beside some of the mountain's most celebrated four-star scrambles. There is always an easy way down if a route turns out too much.",
+      "popular": [
+        {
+          "routeId": "table-mountain--front-face-north--platteklip-gorge",
+          "sources": [
+            {
+              "title": "Cape Town Tourism: six Table Mountain hiking trails",
+              "url": "https://capetown.travel/five-table-mountain-hikes-to-try/",
+              "note": "Listed among the headline Table Mountain hikes; direct route up the front."
+            },
+            {
+              "title": "AllTrails: best trails in Table Mountain National Park",
+              "url": "https://www.alltrails.com/parks/south-africa/western-cape/table-mountain-national-park",
+              "note": "Park listing page names Platteklip Gorge; no review count read."
+            }
+          ]
+        },
+        {
+          "routeId": "table-mountain--front-face-north--india-venster-path-b",
+          "sources": [
+            {
+              "title": "Cape Town Tourism: six Table Mountain hiking trails",
+              "url": "https://capetown.travel/five-table-mountain-hikes-to-try/",
+              "note": "India Venster is the scramble in the same list: boulders, chains for support, not for those afraid of heights."
+            },
+            {
+              "title": "SANParks: Table Mountain hikes, walks and trails",
+              "url": "https://www.sanparks.org/parks/table-mountain/what-to-do/activities/hikes-walks-trails"
+            }
+          ]
+        },
+        {
+          "routeId": "table-mountain--front-face-north--kloof-corner",
+          "sources": [
+            {
+              "title": "Mountain Meanders area page: 4 stars",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/front-face-north",
+              "note": "Fallback pick: no tourist or trail-app source found for this route, so chosen by the guide's own star rating (4 stars)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "table-mountain--devils-peak",
+      "name": "Devil's Peak",
+      "short": "Devil's Peak",
+      "parent": "table-mountain",
+      "color": "#8a5a9e",
+      "overview": "Windy and wild, with a zig-zag path to the Saddle, contour traverses and some of the best ridge scrambles in town. Several paths were damaged by the 2021 fire and are being rehabilitated, so check conditions first.",
+      "popular": [
+        {
+          "routeId": "table-mountain--devils-peak--devils-peak-via-the-saddle",
+          "sources": [
+            {
+              "title": "Komoot: Devil's Peak highlight",
+              "url": "https://www.komoot.com/highlight/189386",
+              "note": "Popular, crowded on weekends and holidays; the Saddle is the usual summit approach."
+            },
+            {
+              "title": "Cape Town Magazine: hiking up Devil's Peak",
+              "url": "https://www.capetownmagazine.com/devils-peak",
+              "note": "The Saddle is described as the one safe way to the summit."
+            }
+          ]
+        },
+        {
+          "routeId": "table-mountain--devils-peak--mobray-ridge",
+          "sources": [
+            {
+              "title": "Komoot: Devil's Peak highlight",
+              "url": "https://www.komoot.com/highlight/189386",
+              "note": "Mowbray Ridge named as the main strenuous alternative."
+            },
+            {
+              "title": "Mountain Meanders: Mowbray Ridge",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/devils-peak/mobray-ridge",
+              "note": "Described as a classic B scramble; also common up-and-down loop with the Saddle."
+            }
+          ]
+        },
+        {
+          "routeId": "table-mountain--devils-peak--devil-s-peak-oppelskop-ridge-b",
+          "sources": [
+            {
+              "title": "Gateway Guides: Devil's Peak map and notes",
+              "url": "https://www.gatewayguides.co.za/Downloads/DevilsPeak.pdf",
+              "note": "Oppelskop Ridge appears as one of the named approaches to the Saddle. Only light coverage, so ranked third; also rated 3 stars by the guide."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "table-mountain--atlantic-west",
+      "name": "Atlantic (West)",
+      "short": "Twelve Apostles",
+      "parent": "table-mountain",
+      "color": "#d9822b",
+      "overview": "The mountain's busiest side for routes: a row of buttresses above Camps Bay, from easy paths to four-star scrambles. Most climbs start from Theresa Avenue and join the Apostles Path along the top.",
+      "popular": [
+        {
+          "routeId": "table-mountain--atlantic-west--kasteelspoort",
+          "sources": [
+            {
+              "title": "Cape Town Tourism: the Kasteelspoort hike",
+              "url": "https://www.capetown.travel/a-guide-to-hiking-kasteelspoort-on-table-mountain/",
+              "note": "Has its own dedicated guide page."
+            },
+            {
+              "title": "AllTrails: best trails in Table Mountain National Park",
+              "url": "https://www.alltrails.com/parks/south-africa/western-cape/table-mountain-national-park",
+              "note": "Park listing page calls it one of the standout routes up the western slopes."
+            },
+            {
+              "title": "SANParks: Table Mountain hikes, walks and trails",
+              "url": "https://www.sanparks.org/parks/table-mountain/what-to-do/activities/hikes-walks-trails"
+            }
+          ]
+        },
+        {
+          "routeId": "table-mountain--atlantic-west--llandudno-ravine",
+          "sources": [
+            {
+              "title": "Hike Table Mountain: routes and prices",
+              "url": "https://hiketablemountain.co.za/hiking-routes-table-mountain/",
+              "note": "Offered as a guided route, about 4.5 hours return; also in the CapeTownETC ultimate guide to hiking Table Mountain."
+            },
+            {
+              "title": "Mountain Meanders: Atlantic (West)",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/atlantic-west",
+              "note": "Guide describes it as a popular way up."
+            }
+          ]
+        },
+        {
+          "routeId": "table-mountain--atlantic-west--kasteels-buttress",
+          "sources": [
+            {
+              "title": "Mountain Meanders: Atlantic (West)",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/atlantic-west",
+              "note": "Fallback pick: no tourist or app source found. Guide gives 4 stars and calls it an easy and popular scramble."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "table-mountain--newlands-east",
+      "name": "Newlands (East)",
+      "short": "Newlands",
+      "parent": "table-mountain",
+      "color": "#3f8f6a",
+      "overview": "Shady forest and the Kirstenbosch classics, including Skeleton Gorge and Nursery Ravine. This side has the mountain's biggest climb and a wide web of easier paths through Newlands and Cecilia forests.",
+      "popular": [
+        {
+          "routeId": "table-mountain--newlands-east--skeleton-gorge",
+          "sources": [
+            {
+              "title": "Cape Town Tourism: six Table Mountain hiking trails",
+              "url": "https://capetown.travel/five-table-mountain-hikes-to-try/"
+            },
+            {
+              "title": "SANParks: Table Mountain hikes, walks and trails",
+              "url": "https://www.sanparks.org/parks/table-mountain/what-to-do/activities/hikes-walks-trails"
+            },
+            {
+              "title": "Cape Town Magazine: hikes overview",
+              "url": "https://capetownmagazine.com/hikes-overview/amp",
+              "note": "Skeleton Gorge and Nursery Ravine treated as the Kirstenbosch classics; SANParks warns of slippery sections."
+            }
+          ]
+        },
+        {
+          "routeId": "table-mountain--newlands-east--constantia-nek-bridle-path",
+          "sources": [
+            {
+              "title": "Cape Town Magazine: hikes overview",
+              "url": "https://capetownmagazine.com/hikes-overview/amp",
+              "note": "Constantia Nek to Kirstenbosch described as the easy, family-friendly option, about 6 km."
+            },
+            {
+              "title": "SANParks: Table Mountain hikes, walks and trails",
+              "url": "https://www.sanparks.org/parks/table-mountain/what-to-do/activities/hikes-walks-trails"
+            }
+          ]
+        },
+        {
+          "routeId": "table-mountain--newlands-east--newlands-ravine",
+          "sources": [
+            {
+              "title": "Guides reviewed via search",
+              "note": "One guide recommends it for hot days because it stays in deep shade; another calls it gentler than Skeleton Gorge. Guide itself gives 2 stars and calls it the easiest way up from the east."
+            },
+            {
+              "title": "Mountain Meanders: Newlands (East)",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/newlands-east"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "table-mountain--orange-kloof",
+      "name": "Orange Kloof",
+      "short": "Orange Kloof",
+      "parent": "table-mountain",
+      "color": "#5f8f3a",
+      "overview": "Protected Afromontane forest with limited access. Permits are needed, and numbers are capped at 24 people a day, so book well ahead.",
+      "popular": [
+        {
+          "routeId": "table-mountain--orange-kloof--disa-gorge-slangolie",
+          "sources": [
+            {
+              "title": "Hike Table Mountain: Orange Kloof hikes",
+              "url": "https://hiketablemountain.co.za/table-mountain-hikes-orange-kloof/",
+              "note": "Described as the main Orange Kloof route."
+            },
+            {
+              "title": "sa-venues: About Orange Kloof hike",
+              "url": "https://www.sa-venues.com/things-to-do/westerncape/orange-kloof-hike"
+            }
+          ]
+        },
+        {
+          "routeId": "table-mountain--orange-kloof--hells-gates",
+          "sources": [
+            {
+              "title": "Mountain Meanders: Hell's Gates",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/orange-kloof/hells-gates",
+              "note": "A harder variation along the Disa Stream, passing a waterfall; appears in search coverage of Orange Kloof, no rank."
+            }
+          ]
+        },
+        {
+          "routeId": "table-mountain--orange-kloof--cavemans-overhang",
+          "sources": [
+            {
+              "title": "Guided hike listing (kkday)",
+              "url": "https://www.kkday.com/en/product/830651",
+              "note": "Hole in the Wall appears on a commercial guided Orange Kloof hike; only one source, no rank."
+            },
+            {
+              "title": "Mountain Meanders: Orange Kloof",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/orange-kloof",
+              "note": "Guide gives 4 stars."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "peninsula--hout-bay",
+      "name": "Hout Bay & Sandy Bay",
+      "short": "Hout Bay",
+      "parent": null,
+      "color": "#2f7fa8",
+      "overview": "Real gems, from short coastal walks to long, spectacular ridges above the bay. The Hout Bay to Sandy Bay coast is much longer than it looks, so go prepared.",
+      "popular": [
+        {
+          "routeId": "peninsula--hout-bay--suther-peak-from-hout-bay",
+          "sources": [
+            {
+              "title": "Quicket: Suther Peak scramble",
+              "url": "https://www.quicket.co.za/events/153266-suther-peak-scramble",
+              "note": "Guided outings run to Suther Peak; no rank."
+            },
+            {
+              "title": "Mountain Meanders: Suther Peak",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/hout-bay/suther-peak-from-hout-bay"
+            }
+          ]
+        },
+        {
+          "routeId": "peninsula--hout-bay--little-lion-s-head",
+          "sources": [
+            {
+              "title": "sa-venues: About Little Lion's Head trail",
+              "url": "https://www.sa-venues.com/things-to-do/westerncape/little-lions-head-trail",
+              "note": "Dedicated listing; about an hour, fairly strenuous with rock scrambling."
+            },
+            {
+              "title": "Mountain Meanders: Little Lion's Head",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/hout-bay/little-lion-s-head"
+            }
+          ]
+        },
+        {
+          "routeId": "peninsula--hout-bay--sentinel-se-ridge",
+          "sources": [
+            {
+              "title": "Mountain Meanders: Hout Bay & Sandy Bay",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/hout-bay",
+              "note": "Fallback pick by guide rating (4 stars). Local operators offer full-moon Sentinel hikes, but no ranked source was found."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "peninsula--chapmans-peak-drive-noordhoek",
+      "name": "Chapman's Peak",
+      "short": "Chapman's Peak",
+      "parent": null,
+      "color": "#4b6fb5",
+      "overview": "Buttress scrambles between Constantiaberg and Chapman's Peak. They can be reached from the Silvermine reserve or from Chapman's Peak Drive.",
+      "popular": [
+        {
+          "routeId": "peninsula--chapmans-peak-drive-noordhoek--noordhoek-minor",
+          "sources": [
+            {
+              "title": "Gaia GPS: Noordhoek Peak loop via Nordhoek Minor",
+              "url": "https://www.gaiagps.com/hike/484340/noordhoek-peak-loop-via-nordhoek-minor/",
+              "note": "The only one of the five routes found on a trail-app page; guide gives 4 stars."
+            }
+          ]
+        },
+        {
+          "routeId": "peninsula--chapmans-peak-drive-noordhoek--noordhoek-ridge-1",
+          "sources": [
+            {
+              "title": "Mountain Meanders: Chapman's Peak Drive",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/chapmans-peak-drive-noordhoek",
+              "note": "Fallback pick by guide rating (3 stars); no other source found."
+            }
+          ]
+        },
+        {
+          "routeId": "peninsula--chapmans-peak-drive-noordhoek--blackburn-major",
+          "sources": [
+            {
+              "title": "Mountain Meanders: Chapman's Peak Drive",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/chapmans-peak-drive-noordhoek",
+              "note": "Fallback pick by guide rating (2 stars); no other source found. Easy cross-country scrambling."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "peninsula--silvermine",
+      "name": "Silvermine",
+      "short": "Silvermine",
+      "parent": null,
+      "color": "#a08a2e",
+      "overview": "A network of easy paths and fynbos ridges, with short scrambles above Kalk Bay and Muizenberg. Walks here are mostly grade 0 or 1; only the scrambles are listed.",
+      "popular": [
+        {
+          "routeId": "peninsula--silvermine--circuit-of-the-ridges",
+          "sources": [
+            {
+              "title": "Cape Town Magazine: hikes overview",
+              "url": "https://www.capetownmagazine.com/hikes-overview",
+              "note": "Silvermine recommended generally as an easy to moderate day out. No source ranks this route specifically; guide gives 4 stars."
+            }
+          ]
+        },
+        {
+          "routeId": "peninsula--silvermine--steenberg-buttress",
+          "sources": [
+            {
+              "title": "Mountain Meanders: Silvermine",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/silvermine",
+              "note": "Fallback pick by guide rating (4 stars); no other source found."
+            }
+          ]
+        },
+        {
+          "routeId": "peninsula--silvermine--kalk-bay-kam",
+          "sources": [
+            {
+              "title": "Mountain Meanders: Silvermine",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/silvermine",
+              "note": "Fallback pick by guide rating (3 stars); no other source found."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "peninsula--simonstown",
+      "name": "Simon's Town & Fish Hoek",
+      "short": "Simon's Town",
+      "parent": null,
+      "color": "#2e8f8f",
+      "overview": "Quiet ridges above False Bay, from Swartkop and North Peak to Elsies Peak. Mostly gentler walks with sea views.",
+      "popular": [
+        {
+          "routeId": "peninsula--simonstown--elsies-pk-circumnavigation-traverse",
+          "sources": [
+            {
+              "title": "sa-venues: About Elsies Peak walk",
+              "url": "https://sa-venues.com/things-to-do/westerncape/elsies-peak-walk",
+              "note": "Dedicated listing: moderate, well marked, panoramic views, no shade or water."
+            }
+          ]
+        },
+        {
+          "routeId": "peninsula--simonstown--swartkops-traverse",
+          "sources": [
+            {
+              "title": "Loc.wiki: Swartkop mountain",
+              "url": "https://www.loc.wiki/hiking-trails/swartkop-mountain-15599100",
+              "note": "Hike listing; starts from a fire road above Seaforth, avoid in strong wind."
+            }
+          ]
+        },
+        {
+          "routeId": "peninsula--simonstown--north-peak",
+          "sources": [
+            {
+              "title": "Mountain Meanders: Simonstown & Fish Hoek",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/simonstown",
+              "note": "Fallback pick by guide rating (3 stars); no other source found."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
