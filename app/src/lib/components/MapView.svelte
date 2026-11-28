@@ -22,7 +22,7 @@
     ARROW_IMAGE, arrowImage
   } from '$lib/map/route-lines';
   import {
-    AREA_SOURCE, AREA_WASH_MAX_ZOOM, washFilter, areaFillPaint, areaLinePaint, areaLabelLayout, areaLabelPaint, areaBounds,
+    AREA_SOURCE, AREA_WASH_MAX_ZOOM, washFilter, enteredFilter, areaEnteredFillPaint, areaEnteredLinePaint, areaFillPaint, areaLinePaint, areaLabelLayout, areaLabelPaint, areaBounds,
     trailFilter, trailLabelFilter, areaTrailPaint, areaTrailLabelLayout, areaTrailLabelPaint
   } from '$lib/map/area-style';
   import type { FeatureCollection, LineString, MultiLineString, Polygon } from 'geojson';
@@ -43,6 +43,7 @@
     pathVocabulary = [],
     basemap = SHIPPED_BASEMAP,
     washes = [],
+    enteredArea = null,
     hoveredArea = null,
     areaColors = {},
     areaNames = {},
@@ -66,6 +67,8 @@
     basemap?: Basemap;
     /** Area ids to draw as washes. */
     washes?: string[];
+    /** The area gone into, drawn as a faint tint with a dashed outline. */
+    enteredArea?: string | null;
     /** Raised from outside (an AreaList row); paints the same state the pointer does. */
     hoveredArea?: string | null;
     areaColors?: Record<string, string>;
@@ -273,6 +276,16 @@
           layout: areaLabelLayout(areaNames),
           paint: areaLabelPaint()
         },
+        areaCeiling
+      );
+      // The entered area: faint and dashed, under its trails, and with no
+      // handlers, so it never answers the pointer the way a wash does.
+      map.addLayer(
+        { id: 'area-entered-fill', type: 'fill', source: AREA_SOURCE, filter: enteredFilter(enteredArea), paint: areaEnteredFillPaint(areaColors) },
+        areaCeiling
+      );
+      map.addLayer(
+        { id: 'area-entered-line', type: 'line', source: AREA_SOURCE, filter: enteredFilter(enteredArea), paint: areaEnteredLinePaint(areaColors) },
         areaCeiling
       );
       void loadAreas();
@@ -716,6 +729,13 @@
     untrack(dropPointerArea);
   });
 
+  $effect(() => {
+    const filter = enteredFilter(enteredArea);
+    if (!map || !loaded) return;
+    map.setFilter('area-entered-fill', filter);
+    map.setFilter('area-entered-line', filter);
+  });
+
   // Colours and names arrive with areas.json on the page, possibly after the
   // map loaded.
   $effect(() => {
@@ -725,6 +745,8 @@
     if (!map || !loaded) return;
     map.setPaintProperty('area-fill', 'fill-color', fill);
     map.setPaintProperty('area-line', 'line-color', line);
+    map.setPaintProperty('area-entered-fill', 'fill-color', fill);
+    map.setPaintProperty('area-entered-line', 'line-color', line);
     map.setLayoutProperty('area-label', 'text-field', label);
   });
 

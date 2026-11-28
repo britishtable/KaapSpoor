@@ -1,5 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/svelte';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { get } from 'svelte/store';
+import { selection, clearSelection } from '../map/selection';
 import AreaCard from './AreaCard.svelte';
 import { AREAS, ENTRIES } from './area-fixtures.test-helpers';
 
@@ -38,5 +40,29 @@ describe('AreaCard', () => {
     const hout = AREAS.find((a) => a.id === 'peninsula--hout-bay')!;
     render(AreaCard, { area: hout, entries: ENTRIES, titleOf, explore: false, onexplore: () => {} });
     expect(screen.getByTestId('area-summary').textContent).toBe('1 route');
+  });
+
+  describe('with choosable picks', () => {
+    afterEach(() => clearSelection());
+
+    it('lists the popular picks as route rows that select their route', async () => {
+      render(AreaCard, {
+        area: silvermine, entries: ENTRIES, titleOf, explore: false, onexplore: () => {},
+        choosable: true, doneIds: new Set(['peninsula--silvermine--b'])
+      });
+      const rows = screen.getAllByTestId('route-link');
+      expect(rows.map((r) => r.querySelector('.title')?.textContent)).toEqual([
+        'Circuit of the Ridges', 'Steenberg Buttress', 'Kalk Bay Kam'
+      ]);
+      // Done routes read as done here as everywhere else.
+      expect(rows[1].querySelector('[aria-label="done"]')).not.toBeNull();
+      await fireEvent.click(rows[0]);
+      expect(get(selection).selectedId).toBe('peninsula--silvermine--a');
+    });
+
+    it('keeps the picks as plain text when not choosable (the floating card cannot take a click)', () => {
+      render(AreaCard, { area: silvermine, entries: ENTRIES, titleOf, explore: false, onexplore: () => {} });
+      expect(screen.queryAllByTestId('route-link')).toHaveLength(0);
+    });
   });
 });

@@ -129,7 +129,23 @@
   }
 
   function enter(id: string | null) {
-    void goto(areaHref(base, id), { noScroll: true, keepFocus: true });
+    // The entry remembers where it came from, so a back link can tell when
+    // the level it wants is the one just behind it in history.
+    void goto(areaHref(base, id), { noScroll: true, keepFocus: true, state: { areaFrom: areaId } });
+  }
+
+  /**
+   * Out one level. When the history entry behind this one is that level
+   * (this page went in from it), step back to it rather than pushing a new
+   * entry: pushing left the area just left one Back press away, so after
+   * Atlantic -> back link -> Table Mountain, the browser's Back went into
+   * Atlantic again. The spec has Back walk out one level at a time. Arrived
+   * any other way (a shared link, a reload), push.
+   */
+  function leaveTo(parent: string | null) {
+    const from = page.state.areaFrom;
+    if (from !== undefined && from === parent) history.back();
+    else enter(parent);
   }
 
   /** A wash clicked or a row chosen: going in on a computer, its card on a phone. */
@@ -190,6 +206,7 @@
       openingEntries={regional}
       {pathVocabulary}
       {washes}
+      enteredArea={areaId}
       {hoveredArea}
       {areaColors}
       {areaNames}
@@ -237,8 +254,8 @@
         <h2 class="list-head">Hiking areas</h2>
         <AreaList areas={topAreas} entries={regional} onhover={onRowHover} onchoose={choose} />
       {:else if level.kind === 'sides' && tableMountain}
-        <button type="button" class="back" onclick={() => enter(null)}>← All areas</button>
-        <AreaCard area={tableMountain} entries={regional} {titleOf} explore={false} onexplore={() => {}} />
+        <button type="button" class="back" onclick={() => leaveTo(null)}>← All areas</button>
+        <AreaCard area={tableMountain} entries={regional} {titleOf} explore={false} onexplore={() => {}} choosable {doneIds} />
         <h3 class="list-head">Six sides</h3>
         <AreaList areas={sides} entries={regional} onhover={onRowHover} onchoose={choose} />
         {#if sideless.length}
@@ -253,7 +270,7 @@
           entries={shown}
           allEntries={regional}
           {doneIds}
-          onback={() => enter((insideArea as AreaDef).parent)}
+          onback={() => leaveTo((insideArea as AreaDef).parent)}
         />
       {/if}
     {/if}

@@ -44,14 +44,14 @@ async function renderedCount(page: Page, layer: string): Promise<number> {
 
 /**
  * Selects a route by clicking its row in the current panel: after openArea,
- * the FULL, unfiltered list of that area's routes.
+ * the full, unfiltered list of that area's routes.
  *
- * Deliberately not "filter to one route, then click it". Filtering leaves a
- * single feature in the pin source, which cannot cluster with anything -- and
- * that hid a real bug: with every route present, a selection framed on its
- * uncertainty bounds sits below clusterMaxZoom, so the selected point is inside
- * a cluster. The circle drew nothing in normal use while a filtered test passed.
- * The area's own list is the unfiltered path a reader takes today.
+ * Inside an area the pins are not clustered (each unlined route is its own
+ * dot), so this path does NOT exercise a selection inside a cluster. That case
+ * -- a selection framed on its uncertainty bounds sits below clusterMaxZoom,
+ * so the selected point is inside a cluster, and the circle once drew nothing
+ * in normal use while a single-pin test passed -- has its own test below,
+ * selecting from a broad search at the top level where clusters are on.
  */
 async function selectFromPanel(page: Page, title: string): Promise<void> {
   await page.getByTestId('route-link').filter({ hasText: title }).first().click();
@@ -538,7 +538,7 @@ test.describe('selection and uncertainty', () => {
     await expect(page).toHaveURL(/\/$|\/KaapSpoor\/$/);
   });
 
-  test('selecting an approximate route draws its uncertainty circle', async ({ page }) => {
+  test('selecting an approximate route draws its uncertainty circle, from inside its area', async ({ page }) => {
     await page.goto(`?area=${ATLANTIC}`);
     await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({
       timeout: 15_000
@@ -548,6 +548,28 @@ test.describe('selection and uncertainty', () => {
 
     await selectFromPanel(page, APPROX_TITLE);
 
+    expect(await renderedCount(page, 'uncertainty')).toBeGreaterThan(0);
+  });
+
+  test('selecting an approximate route draws its uncertainty circle when its pin is clustered', async ({
+    page
+  }) => {
+    // The case the circle's own unclustered source exists for. A broad search
+    // at the opening level leaves many routes on the map, clustered; the
+    // selection frames at z11-12, below clusterMaxZoom, so the selected point
+    // sits inside a cluster. A filter that left one pin could never cluster,
+    // which is how a passing test once hid a circle that drew nothing.
+    await page.goto('');
+    await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({
+      timeout: 15_000
+    });
+    await page.getByLabel('Search routes').fill('Ravine');
+    await expect.poll(() => renderedCount(page, 'pins-cluster'), { timeout: 15_000 }).toBeGreaterThan(0);
+    expect(await renderedCount(page, 'uncertainty')).toBe(0);
+
+    await selectFromPanel(page, APPROX_TITLE);
+    // Still clustered where the camera landed: the point is inside a cluster.
+    expect(await renderedCount(page, 'pins-cluster')).toBeGreaterThan(0);
     expect(await renderedCount(page, 'uncertainty')).toBeGreaterThan(0);
   });
 

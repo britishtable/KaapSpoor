@@ -23,8 +23,12 @@ import {
   trailLabelFilter,
   areaTrailPaint,
   areaTrailLabelLayout,
-  areaTrailLabelPaint
+  areaTrailLabelPaint,
+  enteredFilter,
+  areaEnteredFillPaint,
+  areaEnteredLinePaint
 } from './area-style';
+import { PIN_COLOR_DONE } from './pins';
 
 const COLORS = { 'table-mountain': '#9c5b3c', 'peninsula--hout-bay': '#2f7fa8' };
 
@@ -267,6 +271,27 @@ describe('area trails', () => {
     expect(String(trail('line-color', true))).toBe('rgba(217,130,43,1)');
   });
 
+  it('draws a done route in the done green, as its pin and selected line are', () => {
+    const value = areaTrailPaint('#d9822b');
+    const at = (prop: 'line-opacity' | 'line-width' | 'line-color', state: Record<string, boolean>) => {
+      const parsed = createPropertyExpression(value[prop], `layers[0].paint.${prop}`, paintSpec('paint_line', prop));
+      if (parsed.result !== 'success') throw new Error(parsed.value.map((e) => e.message).join('; '));
+      return parsed.value.evaluate({ zoom: 13 }, routeLine('r'), state);
+    };
+    const green = String(at('line-color', { done: true, lifted: false }));
+    expect(green).toBe('rgba(74,103,65,1)');
+    expect(PIN_COLOR_DONE).toBe('#4a6741');
+    // Done and soft, like any other trail.
+    expect(at('line-opacity', { done: true, lifted: false })).toBeCloseTo(0.45, 6);
+    expect(at('line-width', { done: true, lifted: false })).toBeCloseTo(4, 6);
+    // Lifting still wins the strength: full and wide, and still done-green.
+    expect(String(at('line-color', { done: true, lifted: true }))).toBe(green);
+    expect(at('line-opacity', { done: true, lifted: true })).toBeCloseTo(1, 6);
+    expect(at('line-width', { done: true, lifted: true })).toBeCloseTo(7, 6);
+    // Not done: the area colour, lifted or not.
+    expect(String(at('line-color', { done: false, lifted: true }))).toBe('rgba(217,130,43,1)');
+  });
+
   it('keeps the colour a feature-state expression, or the renderer garbles it', () => {
     // Measured in Chromium: a constant line-color beside feature-state
     // line-opacity and line-width drew the trails pale yellow and the lifted
@@ -342,6 +367,51 @@ describe('area trails', () => {
           layout: areaTrailLabelLayout({ a: 'A' }),
           paint: areaTrailLabelPaint()
         }
+      ]
+    } as unknown as StyleSpecification;
+    expect(validateStyleMin(style).map((e) => e.message)).toEqual([]);
+  });
+});
+
+describe('the entered area', () => {
+  const polygon = (areaId: string) => ({ type: 'Polygon', properties: { areaId } }) as never;
+  const matches = (id: string | null, areaId: string) =>
+    featureFilter(enteredFilter(id), 'layers[0].filter').filter({ zoom: 13 }, polygon(areaId));
+
+  it('matches the entered area alone, and nothing when none is entered', () => {
+    expect(matches('table-mountain--atlantic-west', 'table-mountain--atlantic-west')).toBe(true);
+    expect(matches('table-mountain--atlantic-west', 'table-mountain')).toBe(false);
+    expect(matches(null, 'table-mountain--atlantic-west')).toBe(false);
+  });
+
+  it('is a faint tint, fainter than a resting wash, and never fades out with zoom', () => {
+    const fillPaint = areaEnteredFillPaint(COLORS);
+    for (const z of [10, 12, 15]) {
+      expect(evaluate(fillPaint['fill-opacity'], 'paint_fill', 'fill-opacity', z, 'table-mountain')).toBeCloseTo(0.07, 6);
+    }
+    expect(String(evaluate(fillPaint['fill-color'], 'paint_fill', 'fill-color', 13, 'table-mountain'))).toBe(
+      'rgba(156,91,60,1)'
+    );
+    // A resting wash is 0.22: the entered one must not read as raised or resting.
+    expect(evaluate(fill['fill-opacity'], 'paint_fill', 'fill-opacity', 10, 'table-mountain')).toBeGreaterThan(0.07);
+  });
+
+  it("is outlined with a dashed line in the area's colour", () => {
+    const linePaint = areaEnteredLinePaint(COLORS);
+    expect(linePaint['line-dasharray']).toEqual([3, 2]);
+    expect(String(evaluate(linePaint['line-color'], 'paint_line', 'line-color', 13, 'peninsula--hout-bay'))).toBe(
+      'rgba(47,127,168,1)'
+    );
+    expect(evaluate(linePaint['line-opacity'], 'paint_line', 'line-opacity', 15, 'peninsula--hout-bay')).toBeGreaterThan(0.5);
+  });
+
+  it('makes valid layers', () => {
+    const style = {
+      version: 8,
+      sources: { s: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
+      layers: [
+        { id: 'f', type: 'fill', source: 's', filter: enteredFilter('a'), paint: areaEnteredFillPaint(COLORS) },
+        { id: 'l', type: 'line', source: 's', filter: enteredFilter(null), paint: areaEnteredLinePaint({}) }
       ]
     } as unknown as StyleSpecification;
     expect(validateStyleMin(style).map((e) => e.message)).toEqual([]);

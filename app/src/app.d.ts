@@ -5,7 +5,10 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** Set by the home page when it goes into an area: the area it came from (null: the top). */
+			areaFrom?: string | null;
+		}
 		// interface Platform {}
 	}
 }

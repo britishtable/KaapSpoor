@@ -39,6 +39,14 @@ const washesDrawn = (page: Page) =>
     [...new Set(map.queryRenderedFeatures(undefined, { layers: ['area-fill'] }).map((f) => f.properties.areaId))].sort()
   );
 
+/** The areas the entered-area layers draw, fill and outline. */
+const entered = (page: Page) =>
+  onMap(page, (map) => {
+    const ids = (layer: string) =>
+      [...new Set(map.queryRenderedFeatures(undefined, { layers: [layer] }).map((f) => f.properties.areaId))].sort();
+    return { fill: ids('area-entered-fill'), line: ids('area-entered-line') };
+  });
+
 const areaHovered = (page: Page, id: string) =>
   onMap(page, (map, areaId: string) => !!map.getFeatureState({ source: 'areas', id: areaId }).hovered, id);
 
@@ -84,6 +92,8 @@ test.describe('the opening map', () => {
     ]);
     expect(await renderedCount(page, 'pins')).toBe(0);
     expect(await renderedCount(page, 'pins-cluster')).toBe(0);
+    // Nothing is entered yet, so no area is marked as entered.
+    expect(await entered(page)).toEqual({ fill: [], line: [] });
     // The names are drawn too: a wash without its name is a coloured blob.
     expect(await renderedCount(page, 'area-label')).toBe(5);
     // And the panel lists the same five, in the same order as the file.
@@ -154,6 +164,9 @@ test.describe('going in', () => {
     // Inside an area no other area's wash draws, and the unlined routes are
     // single open dots, not clustered count badges.
     expect(await washesDrawn(page)).toEqual([]);
+    // The area gone into is marked by its own faint, dashed outline (spec:
+    // "its wash fades to a faint tint with a dashed outline").
+    expect(await entered(page)).toEqual({ fill: [ATLANTIC], line: [ATLANTIC] });
     expect(await renderedCount(page, 'pins')).toBeGreaterThan(0);
     expect(await renderedCount(page, 'pins-cluster')).toBe(0);
   });
@@ -201,6 +214,64 @@ test.describe('going in', () => {
     await expect(page).not.toHaveURL(/\?area=/);
     await expect(page.locator('.areas .name')).toHaveCount(5);
     await expect.poll(async () => (await washesDrawn(page)).length, { timeout: 15_000 }).toBe(5);
+  });
+
+  test("the panel's back link steps back through history, so Back keeps walking out", async ({ page }) => {
+    // Pushing a new entry for the back link left the area just left one Back
+    // press away: Atlantic -> back link -> Table Mountain, then Back went into
+    // Atlantic again. The spec has Back walk out one level at a time.
+    await ready(page);
+    const camera = () =>
+      onMap(page, (map) => ({ zoom: map.getZoom(), lng: map.getCenter().lng, lat: map.getCenter().lat }));
+    const opening = await camera();
+
+    await page.getByRole('button', { name: /^Table Mountain/ }).click();
+    await expect(page).toHaveURL(/\?area=table-mountain$/);
+    await page.getByRole('button', { name: /^Twelve Apostles/ }).click();
+    await expect(page).toHaveURL(new RegExp(`\\?area=${ATLANTIC}$`));
+    await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+
+    await page.getByRole('button', { name: '← All areas · Table Mountain' }).click();
+    await expect(page).toHaveURL(/\?area=table-mountain$/);
+    // The camera returns to the parent level as well.
+    await expect.poll(async () => (await framedOnArea(page, 'table-mountain')).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+    expectFramed(await framedOnArea(page, 'table-mountain'));
+
+    await page.goBack();
+    await expect(page).not.toHaveURL(/\?area=/);
+    await expect(page.locator('.areas .name')).toHaveCount(5);
+    // And back to the opening view.
+    await expect.poll(async () => Math.abs((await camera()).lat - opening.lat), { timeout: 15_000 }).toBeLessThan(0.002);
+    const back = await camera();
+    expect(back.zoom).toBeCloseTo(opening.zoom, 1);
+    expect(Math.abs(back.lng - opening.lng)).toBeLessThan(0.002);
+  });
+
+  test('a done route keeps its done styling on the trails', async ({ page }) => {
+    // Mark a lined route done the way journal.spec does, on its route page.
+    await page.goto(`route/${KASTEELSPOORT_ID}`);
+    const done = page.getByLabel(/mark done/i);
+    await done.check();
+    await expect(done).toBeChecked();
+
+    await ready(page, `?area=${ATLANTIC}`);
+    const trailState = () =>
+      onMap(page, (map, id: string) => {
+        const f = map.queryRenderedFeatures(undefined, { layers: ['area-trails'] }).filter((x) => x.properties.routeId === id);
+        return { drawn: f.length, done: f.length > 0 && f.every((x) => x.state.done === true) };
+      }, KASTEELSPOORT_ID);
+    await expect.poll(async () => (await trailState()).done, { timeout: 15_000 }).toBe(true);
+    // And the live layer turns that state into the done green. WebGL pixels
+    // are not readable here; area-style.test.ts evaluates this expression with
+    // MapLibre's own engine for done, lifted and both.
+    const colour = await onMap(page, (map) => JSON.stringify(map.getPaintProperty('area-trails', 'line-color')));
+    expect(colour).toContain('["feature-state","done"]');
+    expect(colour.toLowerCase()).toContain('#4a6741');
+    // A to-do neighbour is not done.
+    const other = await onMap(page, (map, id: string) =>
+      map.queryRenderedFeatures(undefined, { layers: ['area-trails'] }).filter((x) => x.properties.routeId !== id).some((x) => x.state.done === true),
+      KASTEELSPOORT_ID);
+    expect(other).toBe(false);
   });
 
   test('typing "Skeleton" inside Atlantic (West) finds Skeleton Gorge, and choosing it previews it', async ({ page }) => {

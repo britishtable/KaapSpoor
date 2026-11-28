@@ -6,6 +6,7 @@ import type {
   SymbolLayerSpecification
 } from 'maplibre-gl';
 import type { Polygon } from 'geojson';
+import { PIN_COLOR_DONE } from './pins';
 
 /**
  * The Mountain Meanders areas, drawn as colour washes on the opening map.
@@ -69,6 +70,34 @@ export function areaFillPaint(colors: Record<string, string>): NonNullable<FillL
     // Antialiasing draws a hairline at the fill's own opacity along every edge,
     // which doubles up with area-line; the line is the edge.
     'fill-antialias': false
+  };
+}
+
+/**
+ * The area the reader has gone into: its wash fades to a faint tint with a
+ * dashed outline (the spec's "Choosing an area"). Its own layers, apart from
+ * the washes, so it is never hoverable or clickable and never reads as raised:
+ * a wash is 0.22 at rest and 0.45 raised, this is 0.07. No fade with zoom, as
+ * an area is often fitted past z12, where the washes are gone.
+ */
+export function enteredFilter(id: string | null): FilterSpecification {
+  return washFilter(id ? [id] : []);
+}
+
+export function areaEnteredFillPaint(colors: Record<string, string>): NonNullable<FillLayerSpecification['paint']> {
+  return {
+    'fill-color': colorExpression(colors),
+    'fill-opacity': 0.07,
+    'fill-antialias': false
+  };
+}
+
+export function areaEnteredLinePaint(colors: Record<string, string>): NonNullable<LineLayerSpecification['paint']> {
+  return {
+    'line-color': colorExpression(colors),
+    'line-width': 1.6,
+    'line-opacity': 0.85,
+    'line-dasharray': [3, 2]
   };
 }
 
@@ -139,6 +168,7 @@ export function areaBounds(geometry: Polygon): [[number, number], [number, numbe
  * segments at once, which is what the reader is pointing at.
  */
 const LIFTED: ExpressionSpecification = ['boolean', ['feature-state', 'lifted'], false];
+const DONE: ExpressionSpecification = ['boolean', ['feature-state', 'done'], false];
 
 /** Route ids in the list draw, every segment of each; an empty list draws nothing. */
 export function trailFilter(ids: string[]): FilterSpecification {
@@ -153,7 +183,10 @@ export function areaTrailPaint(color: string | null): NonNullable<LineLayerSpeci
     // line-color beside feature-state line-opacity and line-width drew the
     // trails pale yellow and the lifted one near-white instead of the area
     // colour; with the colour data-driven as well it draws true.
-    'line-color': ['case', LIFTED, c, c],
+    // A done route keeps its done green, as its pin and its selected line do
+    // (spec: done routes keep their done styling). Lifting still wins the
+    // strength below, so a lifted done trail is full and wide, and green.
+    'line-color': ['case', DONE, PIN_COLOR_DONE, LIFTED, c, c],
     'line-opacity': ['case', LIFTED, 1, 0.45],
     'line-width': ['case', LIFTED, 7, 4]
   };

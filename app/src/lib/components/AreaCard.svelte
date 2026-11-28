@@ -2,13 +2,16 @@
   import { areaSummary, type AreaDef } from '../data/area-map';
   import type { RouteIndexEntry } from '../data/types';
   import { gradesText, routesText } from './area-summary';
+  import RouteRow from './RouteRow.svelte';
 
   let {
     area,
     entries,
     titleOf,
     explore,
-    onexplore
+    onexplore,
+    choosable = false,
+    doneIds = new Set<string>()
   }: {
     area: AreaDef;
     entries: RouteIndexEntry[];
@@ -16,7 +19,17 @@
     /** On a phone the card is a step before going in, so it carries the way in. */
     explore: boolean;
     onexplore: () => void;
+    /** In the panel, the picks are route rows that open their route; in the
+     *  floating card, which never takes the pointer, they are plain text. */
+    choosable?: boolean;
+    doneIds?: Set<string>;
   } = $props();
+
+  let pickRoutes = $derived(
+    area.popular
+      .map((p) => entries.find((e) => e.id === p.routeId))
+      .filter((e): e is RouteIndexEntry => e !== undefined)
+  );
 
   let summary = $derived(areaSummary(entries, area.id));
   let line = $derived([routesText(summary.routes), gradesText(summary)].filter(Boolean).join(' · '));
@@ -26,7 +39,12 @@
   <h2><span class="swatch" aria-hidden="true"></span>{area.name}</h2>
   <p class="summary" data-testid="area-summary">{line}</p>
   <p class="overview">{area.overview}</p>
-  {#if area.popular.length}
+  {#if choosable && pickRoutes.length}
+    <h3>Popular</h3>
+    {#each pickRoutes as route (route.id)}
+      <RouteRow {route} done={doneIds.has(route.id)} />
+    {/each}
+  {:else if !choosable && area.popular.length}
     <h3>Popular</h3>
     <ol class="popular">
       {#each area.popular as pick (pick.routeId)}
