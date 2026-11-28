@@ -22,7 +22,8 @@
     ARROW_IMAGE, arrowImage
   } from '$lib/map/route-lines';
   import {
-    AREA_SOURCE, AREA_WASH_MAX_ZOOM, washFilter, areaFillPaint, areaLinePaint, areaLabelLayout, areaLabelPaint, areaBounds
+    AREA_SOURCE, AREA_WASH_MAX_ZOOM, washFilter, areaFillPaint, areaLinePaint, areaLabelLayout, areaLabelPaint, areaBounds,
+    trailFilter, trailLabelFilter, areaTrailPaint, areaTrailLabelLayout, areaTrailLabelPaint
   } from '$lib/map/area-style';
   import type { FeatureCollection, LineString, MultiLineString, Polygon } from 'geojson';
   import { routesToGeoJSON, boundsOf } from '$lib/map/geojson';
@@ -47,7 +48,12 @@
     fitArea = null,
     onareahover = () => {},
     onareaclick = () => {},
-    onzoom = () => {}
+    onzoom = () => {},
+    trailIds = [],
+    trailColor = null,
+    trailNames = {},
+    liftedId = null,
+    dotColor = null
   }: {
     entries: RouteIndexEntry[];
     pathVocabulary?: string[];
@@ -64,6 +70,15 @@
     onareahover?: (id: string | null, point: { x: number; y: number } | null) => void;
     onareaclick?: (id: string) => void;
     onzoom?: (z: number) => void;
+    /** Inside an area: the routes whose drawn lines show, in trailColor. */
+    trailIds?: string[];
+    trailColor?: string | null;
+    /** Each trail's name, by route id, for the lifted trail's label. */
+    trailNames?: Record<string, string>;
+    /** The trail drawn lifted, with its name: the page passes $selection.hoveredId. */
+    liftedId?: string | null;
+    /** Given, the pins draw as open dots ringed in this colour. */
+    dotColor?: string | null;
   } = $props();
 
   let container: HTMLDivElement;
@@ -199,7 +214,7 @@
         type: 'circle',
         source: 'routes',
         filter: ['!', ['has', 'point_count']],
-        paint: pinsPaint()
+        paint: pinsPaint(dotColor)
       });
 
       // The area washes. Above the basemap, below every route line, pin and
@@ -254,6 +269,58 @@
       );
       void loadAreas();
 
+      // An area's trails. On the route-lines source, under every route-line*
+      // layer, so a selected route's own line still draws over its area's.
+      // The raster basemap has no route-lines source, and then no trails.
+      if (map.getSource(ROUTE_LINE_SOURCE)) {
+        map.addLayer(
+          {
+            id: 'area-trails',
+            type: 'line',
+            source: ROUTE_LINE_SOURCE,
+            filter: trailFilter([]),
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: areaTrailPaint(trailColor)
+          },
+          'route-line-casing'
+        );
+        map.addLayer(
+          {
+            id: 'area-trail-label',
+            type: 'symbol',
+            source: ROUTE_LINE_SOURCE,
+            filter: trailLabelFilter(null),
+            layout: areaTrailLabelLayout(trailNames),
+            paint: areaTrailLabelPaint()
+          },
+          'route-line-casing'
+        );
+
+        // As the pins do: hover is the selection store's hover, click selects.
+        // mousemove rather than mouseenter, because trails touch and cross:
+        // sliding from one onto another never leaves the layer, so mouseenter
+        // would keep the first one lifted. Only a change reaches the store.
+        map.on('mousemove', 'area-trails', (e) => {
+          const id = e.features?.[0]?.properties?.routeId;
+          if (typeof id !== 'string') return;
+          map!.getCanvas().style.cursor = 'pointer';
+          if (id === pointerTrail) return;
+          pointerTrail = id;
+          setHovered(id);
+        });
+        map.on('mouseleave', 'area-trails', () => {
+          map!.getCanvas().style.cursor = '';
+          pointerTrail = null;
+          setHovered(null);
+        });
+        map.on('click', 'area-trails', (e) => {
+          // A dot over a trail owns its own click, or one tap selects twice.
+          if (map!.queryRenderedFeatures(e.point, { layers: ['pins', 'pins-cluster'] }).length > 0) return;
+          const id = e.features?.[0]?.properties?.routeId;
+          if (typeof id === 'string') setSelected(id);
+        });
+      }
+
       loaded = true;
 
       map.on('mousemove', 'area-fill', (e) => {
@@ -269,9 +336,11 @@
         onareahover(null, null);
       });
       map.on('click', 'area-fill', (e) => {
-        // A pin or cluster drawn over the wash owns its own click; going into
+        // A pin, cluster or trail drawn over the wash owns its own click; going into
         // the area as well would answer one tap twice.
-        const onPin = map!.queryRenderedFeatures(e.point, { layers: ['pins', 'pins-cluster'] });
+        const onPin = map!.queryRenderedFeatures(e.point, {
+          layers: map!.getLayer('area-trails') ? ['pins', 'pins-cluster', 'area-trails'] : ['pins', 'pins-cluster']
+        });
         if (onPin.length > 0) return;
         const id = e.features?.[0]?.properties?.areaId;
         if (typeof id === 'string') onareaclick(id);
@@ -376,6 +445,9 @@
       });
       map.on('mouseleave', 'pins', () => {
         map!.getCanvas().style.cursor = '';
+        // Leaving a dot that sat on a trail: the next move over the trail
+        // must hover it again, not be swallowed as "no change".
+        pointerTrail = null;
         setHovered(null);
       });
     });
@@ -644,6 +716,56 @@
     const feature = shapes.features.find((f) => f.properties.areaId === request.id);
     const bounds = feature ? areaBounds(feature.geometry) : null;
     if (bounds) map.fitBounds(bounds, { padding: 32 });
+  });
+
+  // The trail under the pointer, so a mousemove along one line reaches the
+  // selection store once, not on every pixel.
+  let pointerTrail: string | null = null;
+
+  // Which trails draw. The lines are fetched the first time an area needs
+  // them; the filter can be set before they land, and applies when they do.
+  $effect(() => {
+    const ids = trailIds;
+    if (!map || !loaded || !map.getLayer('area-trails')) return;
+    if (ids.length > 0) void ensureRouteLines();
+    map.setFilter('area-trails', trailFilter(ids));
+  });
+
+  // The area colour arrives with the page's areas.json, as the wash colours do.
+  $effect(() => {
+    const color = areaTrailPaint(trailColor)['line-color'];
+    const label = areaTrailLabelLayout(trailNames)['text-field'];
+    if (!map || !loaded || !map.getLayer('area-trails')) return;
+    map.setPaintProperty('area-trails', 'line-color', color);
+    map.setLayoutProperty('area-trail-label', 'text-field', label);
+  });
+
+  // The route currently painted lifted. Plain, so writing it does not re-run
+  // the effect that reads it; this effect is the one owner of `lifted`.
+  let paintedLift: string | null = null;
+
+  // One lifted trail at a time, and only one this area draws: a hovered pin
+  // or a list row elsewhere must not lift a line that is not shown. Feature
+  // state rather than a filter, because promoteId makes routeId the feature
+  // id, so one state lifts every segment of the route together.
+  $effect(() => {
+    const id = liftedId && trailIds.includes(liftedId) ? liftedId : null;
+    if (!map || !loaded || !map.getLayer('area-trails')) return;
+    if (id === paintedLift) return;
+    if (paintedLift) map.setFeatureState({ source: ROUTE_LINE_SOURCE, id: paintedLift }, { lifted: false });
+    if (id) map.setFeatureState({ source: ROUTE_LINE_SOURCE, id }, { lifted: true });
+    // Labels cannot read feature-state, so the name follows by filter.
+    map.setFilter('area-trail-label', trailLabelFilter(id));
+    paintedLift = id;
+  });
+
+  // Open dots inside an area, today's pins everywhere else.
+  $effect(() => {
+    const paint = pinsPaint(dotColor);
+    if (!map || !loaded) return;
+    for (const [prop, value] of Object.entries(paint)) {
+      map.setPaintProperty('pins', prop as Parameters<MapLibreMap['setPaintProperty']>[1], value);
+    }
   });
 </script>
 

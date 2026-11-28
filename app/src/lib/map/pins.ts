@@ -31,11 +31,42 @@ const ROUTE_COLOR: ExpressionSpecification = [
   PIN_COLOR_TODO
 ];
 
-export function pinsPaint(): NonNullable<CircleLayerSpecification['paint']> {
+/** The paper an open dot is filled with, the same as the map's label halos. */
+const OPEN_DOT_FILL = '#fffdf8';
+
+const IS_DONE: ExpressionSpecification = ['boolean', ['feature-state', 'done'], false];
+
+/**
+ * Today's pins, or, given an area colour, open dots: inside an area the drawn
+ * routes are lines, and the routes without one are paper dots ringed in the
+ * area's colour, so they read as the same family as the lines without
+ * competing with them. Done stays the done green either way.
+ */
+export function pinsPaint(dotColor: string | null = null): NonNullable<CircleLayerSpecification['paint']> {
+  const radius: ExpressionSpecification = ['case', ['boolean', ['feature-state', 'active'], false], 9, 6];
+  if (dotColor) {
+    return {
+      'circle-color': ['case', IS_DONE, PIN_COLOR_DONE, OPEN_DOT_FILL],
+      'circle-radius': radius,
+      // Still hollow for an approximate position: the honesty signal holds here too.
+      'circle-opacity': ['case', IS_APPROX, 0, 1],
+      // A done dot is filled green and keeps today's white edge, unless it is
+      // hollow, when the edge is all there is and has to carry the green.
+      'circle-stroke-color': [
+        'case',
+        ['all', IS_DONE, IS_APPROX],
+        PIN_COLOR_DONE,
+        IS_DONE,
+        '#fff',
+        dotColor
+      ],
+      'circle-stroke-width': 2
+    };
+  }
   return {
     'circle-color': ROUTE_COLOR,
     // Hover/selection grows the pin.
-    'circle-radius': ['case', ['boolean', ['feature-state', 'active'], false], 9, 6],
+    'circle-radius': radius,
     // The hollow pin itself: an approximate position gets no fill.
     'circle-opacity': ['case', IS_APPROX, 0, 1],
     // ...which means the stroke has to carry the colour. Left white (the

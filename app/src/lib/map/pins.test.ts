@@ -2,7 +2,13 @@ import { describe, it, expect } from 'vitest';
 // MapLibre's own validator, via maplibre-gl's dependency. Unit-testing the
 // shape of an expression proves nothing about whether the renderer will take
 // it; this is the authority that decides.
-import { validateStyleMin, type StyleSpecification } from '@maplibre/maplibre-gl-style-spec';
+import {
+  createPropertyExpression,
+  latest,
+  validateStyleMin,
+  type StyleSpecification,
+  type StylePropertySpecification
+} from '@maplibre/maplibre-gl-style-spec';
 import {
   pinsPaint,
   uncertaintyPaint,
@@ -216,5 +222,57 @@ describe('uncertaintyBounds', () => {
     expect(east - west).toBeGreaterThan(north - south);
     const metresPerDegLon = 111320 * Math.cos((centre.lat * Math.PI) / 180);
     expect(((east - west) / 2) * metresPerDegLon).toBeCloseTo(3911, 0);
+  });
+});
+
+describe('open dots inside an area', () => {
+  const circleSpec = (prop: string) =>
+    (latest as unknown as Record<string, Record<string, StylePropertySpecification>>).paint_circle[prop];
+  /** One pins paint value, evaluated by MapLibre for one pin. */
+  const value = (
+    paint: ReturnType<typeof pinsPaint>,
+    prop: 'circle-color' | 'circle-stroke-color' | 'circle-opacity',
+    done: boolean,
+    coordsSource = 'osm'
+  ) => {
+    const parsed = createPropertyExpression(paint[prop], `layers[0].paint.${prop}`, circleSpec(prop));
+    if (parsed.result !== 'success') throw new Error(parsed.value.map((e) => e.message).join('; '));
+    const feature = { type: 'Point', properties: { coordsSource } } as never;
+    return String(parsed.value.evaluate({ zoom: 13 }, feature, { done }));
+  };
+  const hex = (h: string) => {
+    const n = parseInt(h.slice(1), 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},1)`;
+  };
+
+  const open = pinsPaint('#d9822b');
+
+  it('fills a to-do dot with paper and strokes it in the area colour', () => {
+    expect(value(open, 'circle-color', false)).toBe(hex('#fffdf8'));
+    expect(value(open, 'circle-stroke-color', false)).toBe(hex('#d9822b'));
+  });
+
+  it('keeps a done dot the done green', () => {
+    expect(value(open, 'circle-color', true)).toBe(hex(PIN_COLOR_DONE));
+  });
+
+  it('keeps an approximate dot hollow, its stroke still in colour', () => {
+    expect(value(open, 'circle-opacity', false, 'area-approx')).toBe('0');
+    expect(value(open, 'circle-stroke-color', false, 'area-approx')).toBe(hex('#d9822b'));
+    expect(value(open, 'circle-stroke-color', true, 'area-approx')).toBe(hex(PIN_COLOR_DONE));
+  });
+
+  it("draws today's pins when no colour is given", () => {
+    expect(pinsPaint(null)).toEqual(pinsPaint());
+    expect(value(pinsPaint(), 'circle-color', false)).toBe(hex(PIN_COLOR_TODO));
+  });
+
+  it('validates', () => {
+    const style = {
+      version: 8,
+      sources: { s: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
+      layers: [{ id: 'l', type: 'circle', source: 's', paint: open }]
+    } as unknown as StyleSpecification;
+    expect(validateStyleMin(style).map((e) => e.message)).toEqual([]);
   });
 });

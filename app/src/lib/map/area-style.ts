@@ -130,3 +130,81 @@ export function areaBounds(geometry: Polygon): [[number, number], [number, numbe
   }
   return [[west, south], [east, north]];
 }
+
+/**
+ * Inside an area: every drawn route line, softly, in the area's colour. These
+ * layers sit on the route-lines source (style.ts), whose promoteId is
+ * `routeId`, so every segment of a route (approach, main, exit) shares one
+ * feature id and one feature-state. Lifting a route therefore lifts all of its
+ * segments at once, which is what the reader is pointing at.
+ */
+const LIFTED: ExpressionSpecification = ['boolean', ['feature-state', 'lifted'], false];
+
+/** Route ids in the list draw, every segment of each; an empty list draws nothing. */
+export function trailFilter(ids: string[]): FilterSpecification {
+  return ['in', ['get', 'routeId'], ['literal', ids]];
+}
+
+export function areaTrailPaint(color: string | null): NonNullable<LineLayerSpecification['paint']> {
+  const c = color ?? FALLBACK_COLOR;
+  return {
+    // The same colour either way, but written as a feature-state expression on
+    // purpose. Measured in Chromium (Playwright, SwiftShader WebGL): a constant
+    // line-color beside feature-state line-opacity and line-width drew the
+    // trails pale yellow and the lifted one near-white instead of the area
+    // colour; with the colour data-driven as well it draws true.
+    'line-color': ['case', LIFTED, c, c],
+    'line-opacity': ['case', LIFTED, 1, 0.45],
+    'line-width': ['case', LIFTED, 7, 4]
+  };
+}
+
+/**
+ * The lifted route's label: its main segment only, so a route drawn as
+ * approach, main and exit is named once. Labels cannot read feature-state, so
+ * which route is labelled is this filter, not the `lifted` state; null labels
+ * nothing.
+ */
+export function trailLabelFilter(id: string | null): FilterSpecification {
+  return ['all', trailFilter(id ? [id] : []), ['==', ['get', 'role'], 'main']] as FilterSpecification;
+}
+
+/**
+ * The lifted trail's name. The route-lines file carries ids only, so names
+ * come in by route id as the area names do; an id with none draws nothing.
+ *
+ * A point label, set just above where the main segment starts, NOT along the
+ * line. Measured in the browser: along-line placement drew 0 of Atlantic
+ * (West)'s 20 names at the area's fit zoom (z12.8), because the hand-drawn
+ * lines turn more than text-max-angle allows within a name's length; raising
+ * the max angle far enough to place them bends the name round every wiggle.
+ * The point form placed every name in view.
+ */
+export function areaTrailLabelLayout(
+  names: Record<string, string> = {}
+): NonNullable<SymbolLayerSpecification['layout']> {
+  const pairs = Object.entries(names).flat();
+  return {
+    'text-field':
+      pairs.length === 0
+        ? ''
+        : (['match', ['get', 'routeId'], ...pairs, ''] as unknown as ExpressionSpecification),
+    'text-font': ['Open Sans Regular'],
+    'symbol-placement': 'point',
+    'text-size': 13,
+    'text-anchor': 'bottom',
+    'text-offset': [0, -0.6],
+    'text-max-width': 12,
+    // The one name the reader is pointing at: it draws even where a basemap
+    // label or a dot would otherwise win the collision (the halo keeps it legible).
+    'text-allow-overlap': true
+  };
+}
+
+export function areaTrailLabelPaint(): NonNullable<SymbolLayerSpecification['paint']> {
+  return {
+    'text-color': '#2b241d',
+    'text-halo-color': '#fffdf8',
+    'text-halo-width': 2
+  };
+}

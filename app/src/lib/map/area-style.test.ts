@@ -18,7 +18,12 @@ import {
   areaLabelLayout,
   areaLabelPaint,
   washFilter,
-  areaBounds
+  areaBounds,
+  trailFilter,
+  trailLabelFilter,
+  areaTrailPaint,
+  areaTrailLabelLayout,
+  areaTrailLabelPaint
 } from './area-style';
 
 const COLORS = { 'table-mountain': '#9c5b3c', 'peninsula--hout-bay': '#2f7fa8' };
@@ -221,5 +226,124 @@ describe('area label names', () => {
 
   it('is valid and draws nothing before any names are known', () => {
     expect(name({}, 'table-mountain')).toBe('');
+  });
+});
+
+describe('area trails', () => {
+  const routeLine = (routeId: string, role = 'main') =>
+    ({ type: 'LineString', properties: { routeId, role } }) as never;
+  const matches = (ids: string[], routeId: string) =>
+    featureFilter(trailFilter(ids), 'layers[0].filter').filter({ zoom: 13 }, routeLine(routeId));
+
+  /** One trail paint value, evaluated by MapLibre for a route-line feature. */
+  const trail = (prop: 'line-opacity' | 'line-width' | 'line-color', lifted: boolean) => {
+    const value = areaTrailPaint('#d9822b')[prop];
+    const parsed = createPropertyExpression(value, `layers[0].paint.${prop}`, paintSpec('paint_line', prop));
+    if (parsed.result !== 'success') throw new Error(parsed.value.map((e) => e.message).join('; '));
+    return parsed.value.evaluate({ zoom: 13 }, routeLine('r'), { lifted });
+  };
+
+  it('matches only the route ids it is given, every segment of each', () => {
+    expect(matches(['a', 'b'], 'a')).toBe(true);
+    expect(matches(['a', 'b'], 'c')).toBe(false);
+  });
+
+  it('matches nothing for an empty area', () => {
+    expect(matches([], 'a')).toBe(false);
+  });
+
+  it('draws softly: opacity 0.45 and 4 px', () => {
+    expect(trail('line-opacity', false)).toBeCloseTo(0.45, 6);
+    expect(trail('line-width', false)).toBeCloseTo(4, 6);
+  });
+
+  it('lifts to full strength and 7 px when the feature-state says so', () => {
+    expect(trail('line-opacity', true)).toBeCloseTo(1, 6);
+    expect(trail('line-width', true)).toBeCloseTo(7, 6);
+  });
+
+  it("is drawn in the area's colour, lifted or not", () => {
+    expect(String(trail('line-color', false))).toBe('rgba(217,130,43,1)');
+    expect(String(trail('line-color', true))).toBe('rgba(217,130,43,1)');
+  });
+
+  it('keeps the colour a feature-state expression, or the renderer garbles it', () => {
+    // Measured in Chromium: a constant line-color beside feature-state
+    // line-opacity and line-width drew the trails pale yellow and the lifted
+    // one near-white. With the colour data-driven too it draws true.
+    expect(JSON.stringify(areaTrailPaint('#d9822b')['line-color'])).toContain('feature-state');
+  });
+
+  it('still draws a valid colour before the area colour is known', () => {
+    const style = {
+      version: 8,
+      sources: { s: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
+      layers: [{ id: 't', type: 'line', source: 's', paint: areaTrailPaint(null) }]
+    } as unknown as StyleSpecification;
+    expect(validateStyleMin(style).map((e) => e.message)).toEqual([]);
+  });
+
+  describe('label', () => {
+    const layoutSpec = (prop: string) =>
+      (latest as unknown as Record<string, Spec>).layout_symbol[prop];
+    const name = (names: Record<string, string>, routeId: string) => {
+      const parsed = createPropertyExpression(
+        areaTrailLabelLayout(names)['text-field'],
+        'layers[0].layout.text-field',
+        layoutSpec('text-field')
+      );
+      if (parsed.result !== 'success') throw new Error(parsed.value.map((e) => e.message).join('; '));
+      return String(parsed.value.evaluate({ zoom: 13 }, routeLine(routeId), {}));
+    };
+
+    it("names the trail by its route id, and never shows the raw id", () => {
+      expect(name({ a: 'Kasteelspoort' }, 'a')).toBe('Kasteelspoort');
+      expect(name({ a: 'Kasteelspoort' }, 'b')).toBe('');
+      expect(name({}, 'a')).toBe('');
+    });
+
+    const labels = (id: string | null, routeId: string, role: string) =>
+      featureFilter(trailLabelFilter(id), 'layers[0].filter').filter({ zoom: 13 }, routeLine(routeId, role));
+
+    it("labels the lifted route once, at its main segment, not each segment", () => {
+      expect(labels('a', 'a', 'main')).toBe(true);
+      expect(labels('a', 'a', 'approach')).toBe(false);
+      expect(labels('a', 'a', 'exit')).toBe(false);
+      expect(labels('a', 'b', 'main')).toBe(false);
+    });
+
+    it('labels nothing when nothing is lifted', () => {
+      expect(labels(null, 'a', 'main')).toBe(false);
+    });
+
+    it('is a point label that always draws, in the one shipped font', () => {
+      // Measured: along-line placement drew 0 of Atlantic (West)'s 20 names at
+      // the area's fit zoom; the drawn lines turn more than text-max-angle
+      // allows within a name's length.
+      const layout = areaTrailLabelLayout({});
+      expect(layout['symbol-placement']).toBe('point');
+      expect(layout['text-allow-overlap']).toBe(true);
+      expect(layout['text-font']).toEqual(['Open Sans Regular']);
+    });
+  });
+
+  it('validates both layers', () => {
+    const style = {
+      version: 8,
+      glyphs: 'https://example.invalid/{fontstack}/{range}.pbf',
+      sources: { 'route-lines': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
+      layers: [
+        { id: 't', type: 'line', source: 'route-lines', filter: trailFilter(['a']), paint: areaTrailPaint('#d9822b') },
+        {
+          id: 'tl',
+          type: 'symbol',
+          source: 'route-lines',
+          filter: trailLabelFilter('a'),
+          layout: areaTrailLabelLayout({ a: 'A' }),
+          paint: areaTrailLabelPaint()
+        }
+      ]
+    } as unknown as StyleSpecification;
+    expect(validateStyleMin(style).map((e) => e.message)).toEqual([]);
   });
 });
