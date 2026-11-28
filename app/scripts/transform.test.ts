@@ -1,5 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
-import { transform, statValue, type RawDataset, type RouteLines } from './transform';
+import { readFileSync } from 'node:fs';
+import type { FeatureCollection, Polygon } from 'geojson';
+import { transform, statValue, validateAreas, type RawDataset, type RouteLines } from './transform';
+import type { AreasFile } from '../src/lib/data/area-map';
+import type { RouteIndexEntry } from '../src/lib/data/types';
 
 const raw: RawDataset = {
   attribution: 'x', source: 'y', license: 'z', generated: 'g', areas: [],
@@ -440,5 +444,55 @@ describe('transform with segments', () => {
     transform(raw, {}, [], twoMains);
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
+  });
+});
+
+describe('validateAreas', () => {
+  type Shapes = FeatureCollection<Polygon, { areaId: string; parent: string | null }>;
+  const entry = (area: string[], slug: string, coords = { lat: -33.95, lon: 18.4 }) =>
+    ({ id: `${area.join('--').toLowerCase()}--${slug}`, area, coords } as unknown as RouteIndexEntry);
+  const idx = [
+    entry(['Table-Mountain'], 'a'),
+    entry(['Cape-Country', 'Far'], 'z', { lat: -33.2, lon: 19.5 })
+  ];
+  const aId = 'table-mountain--a';
+  const shape = (areaId: string) => ({
+    type: 'Feature' as const, properties: { areaId, parent: null },
+    geometry: { type: 'Polygon' as const, coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] }
+  });
+  const shapes = (...ids: string[]): Shapes => ({ type: 'FeatureCollection', features: ids.map(shape) });
+  const def = (popular: AreasFile['areas'][number]['popular'] = []) => ({
+    id: 'table-mountain', name: 'T', short: 'T', parent: null, color: '#000', overview: 'o', popular
+  });
+  const good: AreasFile = { areas: [def([{ routeId: aId, sources: [{ title: 's' }] }])] };
+
+  it('passes a consistent set', () => {
+    expect(validateAreas(idx, good, shapes('table-mountain'))).toEqual([]);
+  });
+  it('reports an in-region area with no entry', () => {
+    expect(validateAreas(idx, { areas: [] }, shapes()).join('\n')).toMatch(/table-mountain.*no entry/);
+  });
+  it('reports an entry with no shape', () => {
+    expect(validateAreas(idx, good, shapes()).join('\n')).toMatch(/table-mountain.*no shape/);
+  });
+  it('reports a shape with an unknown areaId', () => {
+    expect(validateAreas(idx, good, shapes('table-mountain', 'nowhere')).join('\n')).toMatch(/nowhere.*unknown/);
+  });
+  it('reports a popular route that does not exist', () => {
+    const f = { areas: [def([{ routeId: 'nope', sources: [{ title: 's' }] }])] };
+    expect(validateAreas(idx, f, shapes('table-mountain')).join('\n')).toMatch(/nope.*does not exist/);
+  });
+  it('reports a popular pick from another area', () => {
+    const f = { areas: [def([{ routeId: idx[1].id, sources: [{ title: 's' }] }])] };
+    expect(validateAreas(idx, f, shapes('table-mountain')).join('\n')).toMatch(/not in area/);
+  });
+  it('reports a pick with no sources', () => {
+    const f = { areas: [def([{ routeId: aId, sources: [] }])] };
+    expect(validateAreas(idx, f, shapes('table-mountain')).join('\n')).toMatch(/no sources/);
+  });
+  it('passes on the real files', () => {
+    const rd = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf-8'));
+    const index = rd('../static/data/routes-index.json') as RouteIndexEntry[];
+    expect(validateAreas(index, rd('../../data/areas.json'), rd('../../data/areas.geojson'))).toEqual([]);
   });
 });

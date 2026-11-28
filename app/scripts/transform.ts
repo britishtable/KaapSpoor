@@ -11,6 +11,9 @@ import type {
   RouteLocation,
   RouteSegmentMeta
 } from '../src/lib/data/types';
+import { areaIdOf, routesInArea, type AreasFile } from '../src/lib/data/area-map';
+import { entriesInRegion } from '../src/lib/map/region';
+import type { FeatureCollection, Polygon } from 'geojson';
 import type { Point3 } from '../src/lib/map/profile';
 import { isRole } from '../src/lib/data/segments';
 import {
@@ -203,6 +206,38 @@ export function transform(
   return { index, content };
 }
 
+/** Cross-checks data/areas.json against the shapes and the route index; returns problems, empty when good. */
+export function validateAreas(
+  index: RouteIndexEntry[],
+  file: AreasFile,
+  shapes: FeatureCollection<Polygon, { areaId: string; parent: string | null }>
+): string[] {
+  const problems: string[] = [];
+  const defined = new Set(file.areas.map((a) => a.id));
+  const shaped = new Set(shapes.features.map((f) => f.properties.areaId));
+  const routeIds = new Set(index.map((e) => e.id));
+  // A one-segment id other than table-mountain is a lone route filed above any
+  // area (Cape Point sits directly under 'peninsula'); it has no area to show.
+  const areaIds = new Set(entriesInRegion(index).map(areaIdOf));
+  for (const id of areaIds) {
+    if (!id.includes('--') && id !== 'table-mountain') continue;
+    if (!defined.has(id)) problems.push(`in-region area ${id} has no entry in areas.json`);
+  }
+  for (const a of file.areas) {
+    if (!shaped.has(a.id)) problems.push(`area ${a.id} has no shape in areas.geojson`);
+    const members = new Set(routesInArea(index, a.id).map((e) => e.id));
+    for (const p of a.popular) {
+      if (!routeIds.has(p.routeId)) problems.push(`area ${a.id}: popular route ${p.routeId} does not exist`);
+      else if (!members.has(p.routeId)) problems.push(`area ${a.id}: popular route ${p.routeId} is not in area ${a.id}`);
+      if (p.sources.length === 0) problems.push(`area ${a.id}: popular route ${p.routeId} has no sources`);
+    }
+  }
+  for (const id of shaped) {
+    if (!defined.has(id)) problems.push(`shape ${id} has an unknown areaId (not in areas.json)`);
+  }
+  return problems;
+}
+
 async function main() {
   const here = dirname(fileURLToPath(import.meta.url));
   const raw = JSON.parse(readFileSync(resolve(here, '../../data/routes.json'), 'utf-8')) as RawDataset;
@@ -225,12 +260,19 @@ async function main() {
     ? (JSON.parse(readFileSync(linesPath, 'utf-8')) as RouteLines)
     : { features: [] };
   const { index, content } = transform(raw, locations, pathNames, lines);
+  const areasFile = JSON.parse(readFileSync(resolve(here, '../../data/areas.json'), 'utf-8')) as AreasFile;
+  const areaShapes = JSON.parse(readFileSync(resolve(here, '../../data/areas.geojson'), 'utf-8')) as
+    FeatureCollection<Polygon, { areaId: string; parent: string | null }>;
+  const areaProblems = validateAreas(index, areasFile, areaShapes);
+  if (areaProblems.length) throw new Error(`Area data is inconsistent:\n${areaProblems.join('\n')}`);
   const out = resolve(here, '../static/data');
   await mkdir(resolve(out, 'routes'), { recursive: true });
   await writeFile(resolve(out, 'routes-index.json'), JSON.stringify(index));
   // Copied rather than imported by the app: it is one static asset the map
   // fetches at runtime, and copying keeps data/ the single source of truth.
   await writeFile(resolve(out, 'route-lines.geojson'), JSON.stringify(lines));
+  await writeFile(resolve(out, 'areas.json'), JSON.stringify(areasFile));
+  await writeFile(resolve(out, 'areas.geojson'), JSON.stringify(areaShapes));
   for (const c of content) await writeFile(resolve(out, `routes/${c.id}.json`), JSON.stringify(c));
   const bySource = new Map<string, number>();
   for (const e of index) if (e.coordsSource) bySource.set(e.coordsSource, (bySource.get(e.coordsSource) ?? 0) + 1);
