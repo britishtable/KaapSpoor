@@ -21,7 +21,11 @@
     ROUTE_LINE_SOURCE, routeLineFilter, activeSegmentFilter, lineBounds,
     ARROW_IMAGE, arrowImage
   } from '$lib/map/route-lines';
-  import type { FeatureCollection, LineString, MultiLineString } from 'geojson';
+  import {
+    AREA_SOURCE, AREA_WASH_MAX_ZOOM, washFilter, areaFillPaint, areaLinePaint, areaLabelLayout, areaLabelPaint, areaBounds
+  } from '$lib/map/area-style';
+  import type { AreasFile } from '$lib/data/area-map';
+  import type { FeatureCollection, LineString, MultiLineString, Polygon } from 'geojson';
   import { routesToGeoJSON, boundsOf } from '$lib/map/geojson';
   import { pinsPaint, uncertaintyPaint, uncertaintyBounds } from '$lib/map/pins';
   import { summariseGrade } from '$lib/data/grade';
@@ -30,15 +34,46 @@
   import { SHIPPED_REGION } from '$lib/map/region';
   import type { RouteIndexEntry } from '$lib/data/types';
 
+  // The area props all default to inert: no washes drawn, nothing hovered,
+  // no fit, callbacks that do nothing. Until the page passes them the map
+  // looks and behaves exactly as it did before areas existed.
   let {
     entries,
     pathVocabulary = [],
-    basemap = SHIPPED_BASEMAP
-  }: { entries: RouteIndexEntry[]; pathVocabulary?: string[]; basemap?: Basemap } = $props();
+    basemap = SHIPPED_BASEMAP,
+    washes = [],
+    hoveredArea = null,
+    areaColors = {},
+    fitArea = null,
+    onareahover = () => {},
+    onareaclick = () => {},
+    onzoom = () => {}
+  }: {
+    entries: RouteIndexEntry[];
+    pathVocabulary?: string[];
+    basemap?: Basemap;
+    /** Area ids to draw as washes. */
+    washes?: string[];
+    /** Raised from outside (an AreaList row); paints the same state the pointer does. */
+    hoveredArea?: string | null;
+    areaColors?: Record<string, string>;
+    /** Fit this area's shape once per nonce. */
+    fitArea?: { id: string; nonce: number } | null;
+    onareahover?: (id: string | null, point: { x: number; y: number } | null) => void;
+    onareaclick?: (id: string) => void;
+    onzoom?: (z: number) => void;
+  } = $props();
 
   let container: HTMLDivElement;
   let map: MapLibreMap | undefined;
   let loaded = $state(false);
+
+  // The area shapes, once fetched. Null until then, and the fit effect waits
+  // on it, so a fit asked for before the file lands still happens.
+  let areaShapes = $state.raw<FeatureCollection<Polygon, { areaId: string; parent: string | null }> | null>(null);
+  // The area under the pointer, which wins over the hoveredArea prop while it
+  // is set: the thing the pointer is on is the thing that should light.
+  let pointerArea = $state<string | null>(null);
 
   // The map is a standalone region (see region.ts), not a window onto a
   // continuous world -- style.ts's region-mask layer paints everything
@@ -165,7 +200,83 @@
         paint: pinsPaint()
       });
 
+      // The area washes. Above the basemap, below every route line, pin and
+      // cluster: a wash says "this part of the mountain", and must never sit
+      // over the routes it groups. The route-line layers live in the base
+      // style (style.ts), so they are the ceiling when present; the raster
+      // basemap has none, and then the uncertainty circle, under every pin, is.
+      map.addSource(AREA_SOURCE, {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+        // Slug ids again: without promoteId the hovered state never matches.
+        promoteId: 'areaId'
+      });
+      const areaCeiling = map.getLayer('route-line-casing') ? 'route-line-casing' : 'uncertainty';
+      const washesNow = washFilter(washes);
+      map.addLayer(
+        {
+          id: 'area-fill',
+          type: 'fill',
+          source: AREA_SOURCE,
+          // maxzoom as well as the opacity fade: a wash faded to 0 still
+          // answers queries, so without it an invisible area took hovers and
+          // clicks at z12+ (measured). Past maxzoom the layer is not there.
+          maxzoom: AREA_WASH_MAX_ZOOM,
+          filter: washesNow,
+          paint: areaFillPaint(areaColors)
+        },
+        areaCeiling
+      );
+      map.addLayer(
+        {
+          id: 'area-line',
+          type: 'line',
+          source: AREA_SOURCE,
+          maxzoom: AREA_WASH_MAX_ZOOM,
+          filter: washesNow,
+          paint: areaLinePaint(areaColors)
+        },
+        areaCeiling
+      );
+      map.addLayer(
+        {
+          id: 'area-label',
+          type: 'symbol',
+          source: AREA_SOURCE,
+          maxzoom: AREA_WASH_MAX_ZOOM,
+          filter: washesNow,
+          layout: areaLabelLayout(),
+          paint: areaLabelPaint()
+        },
+        areaCeiling
+      );
+      void loadAreas();
+
       loaded = true;
+
+      map.on('mousemove', 'area-fill', (e) => {
+        const id = e.features?.[0]?.properties?.areaId;
+        if (typeof id !== 'string') return;
+        map!.getCanvas().style.cursor = 'pointer';
+        pointerArea = id;
+        onareahover(id, { x: e.point.x, y: e.point.y });
+      });
+      map.on('mouseleave', 'area-fill', () => {
+        map!.getCanvas().style.cursor = '';
+        pointerArea = null;
+        onareahover(null, null);
+      });
+      map.on('click', 'area-fill', (e) => {
+        // A pin or cluster drawn over the wash owns its own click; going into
+        // the area as well would answer one tap twice.
+        const onPin = map!.queryRenderedFeatures(e.point, { layers: ['pins', 'pins-cluster'] });
+        if (onPin.length > 0) return;
+        const id = e.features?.[0]?.properties?.areaId;
+        if (typeof id === 'string') onareaclick(id);
+      });
+      map.on('zoomend', () => {
+        if (map) onzoom(map.getZoom());
+      });
 
       map.on('click', 'pins-cluster', (e) => {
         // Use e.features rather than re-querying: a layer-scoped handler already
@@ -463,6 +574,85 @@
         }
       }
     }
+  });
+
+  // The area shapes, with each one's short name merged in for its label: the
+  // geojson carries only ids, and names live in areas.json beside the colours.
+  // Both are small, fetched once on load. A failure leaves the map without
+  // washes, which is the same as the page asking for none.
+  async function loadAreas(): Promise<void> {
+    try {
+      const [shapesRes, defsRes] = await Promise.all([
+        fetch(`${base}/data/areas.geojson`),
+        fetch(`${base}/data/areas.json`)
+      ]);
+      if (!shapesRes.ok) throw new Error(`HTTP ${shapesRes.status} for area shapes`);
+      if (!defsRes.ok) throw new Error(`HTTP ${defsRes.status} for area definitions`);
+      const shapes = (await shapesRes.json()) as NonNullable<typeof areaShapes>;
+      const defs = (await defsRes.json()) as AreasFile;
+      const names = new Map(defs.areas.map((a) => [a.id, a.short]));
+      const named = {
+        ...shapes,
+        features: shapes.features.map((f) => ({
+          ...f,
+          properties: { ...f.properties, name: names.get(f.properties.areaId) ?? '' }
+        }))
+      };
+      (map?.getSource(AREA_SOURCE) as GeoJSONSource | undefined)?.setData(named);
+      areaShapes = shapes;
+    } catch (err) {
+      console.warn('MapView: could not load areas', err);
+    }
+  }
+
+  // Which washes draw. Filter only, so it is cheap to run on every change.
+  $effect(() => {
+    const filter = washFilter(washes);
+    if (!map || !loaded) return;
+    map.setFilter('area-fill', filter);
+    map.setFilter('area-line', filter);
+    map.setFilter('area-label', filter);
+  });
+
+  // Colours arrive with areas.json on the page, possibly after the map loaded.
+  $effect(() => {
+    const fill = areaFillPaint(areaColors)['fill-color'];
+    const line = areaLinePaint(areaColors)['line-color'];
+    if (!map || !loaded) return;
+    map.setPaintProperty('area-fill', 'fill-color', fill);
+    map.setPaintProperty('area-line', 'line-color', line);
+  });
+
+  // The area currently painted hovered. Plain, so writing it does not re-run
+  // the effect that reads it.
+  let paintedHover: string | null = null;
+
+  // One hovered area at a time, from the pointer or from outside, so a panel
+  // row and its wash always agree. Only a change touches feature-state.
+  $effect(() => {
+    const id = pointerArea ?? hoveredArea;
+    if (!map || !loaded) return;
+    if (id === paintedHover) return;
+    if (paintedHover) map.setFeatureState({ source: AREA_SOURCE, id: paintedHover }, { hovered: false });
+    if (id) map.setFeatureState({ source: AREA_SOURCE, id }, { hovered: true });
+    paintedHover = id;
+  });
+
+  // The fit the camera has already made, by nonce. Plain and non-reactive for
+  // the reason cameraFollowedId is: this effect re-runs whenever anything it
+  // reads changes, and the camera must move once per request, never again on
+  // a later run, or a hand-panned view snaps back to the area.
+  let fittedNonce: number | null = null;
+
+  $effect(() => {
+    const request = fitArea;
+    const shapes = areaShapes;
+    if (!map || !loaded || !request || !shapes) return;
+    if (request.nonce === fittedNonce) return;
+    fittedNonce = request.nonce;
+    const feature = shapes.features.find((f) => f.properties.areaId === request.id);
+    const bounds = feature ? areaBounds(feature.geometry) : null;
+    if (bounds) map.fitBounds(bounds, { padding: 32 });
   });
 </script>
 
