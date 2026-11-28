@@ -8,7 +8,8 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node"]
+    "types": ["node"],
+    "paths": { "$lib/*": ["./src/lib/*"] }
   },
   "include": ["scripts/**/*.ts", "*.ts"]
 }
