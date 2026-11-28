@@ -21,3 +21,6 @@ app/static/fonts/
 data/dem/
 
 server/target/
+
+# Brainstorm mockups
+.superpowers/
