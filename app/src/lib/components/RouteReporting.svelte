@@ -24,7 +24,7 @@
   } = $props();
 
   let reporting = $state(false);
-  let root: HTMLElement | undefined;
+  let root = $state<HTMLElement>();
   // Deliberately not reactive: nothing here should re-run when a pick starts or ends.
   let pending: ((p: [number, number] | null) => void) | null = null;
 
