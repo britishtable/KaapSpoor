@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import type { FeatureCollection, Polygon } from 'geojson';
 import { transform, statValue, validateAreas, type RawDataset, type RouteLines } from './transform';
 import type { AreasFile } from '../src/lib/data/area-map';
@@ -491,8 +491,15 @@ describe('validateAreas', () => {
     expect(validateAreas(idx, f, shapes('table-mountain')).join('\n')).toMatch(/no sources/);
   });
   it('passes on the real files', () => {
+    // Built from the committed sources as main() does; nothing under static/.
     const rd = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf-8'));
-    const index = rd('../static/data/routes-index.json') as RouteIndexEntry[];
+    const opt = (p: string) => (existsSync(new URL(p, import.meta.url)) ? rd(p) : null);
+    const { index } = transform(
+      rd('../../data/routes.json') as RawDataset,
+      opt('../../data/route-locations.json')?.locations ?? {},
+      opt('../../data/osm-path-names.json')?.names ?? [],
+      opt('../../data/route-lines.geojson') ?? { features: [] }
+    );
     expect(validateAreas(index, rd('../../data/areas.json'), rd('../../data/areas.geojson'))).toEqual([]);
   });
 });
