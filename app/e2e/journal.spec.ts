@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
 
 test('a done-toggle persists across reload', async ({ page }) => {
-  await page.goto('');
+  // Route rows are an area's since the area map: the opening panel lists
+  // areas. Enter one, as a reader does, to have rows to open.
+  await page.goto('?area=table-mountain--atlantic-west');
   // Wait for hydration before clicking the row. A route row is a real <a href>,
   // and only the Svelte handler suppresses its navigation -- so a click landing
   // before hydration follows the link straight to the route page instead of
@@ -13,7 +15,7 @@ test('a done-toggle persists across reload', async ({ page }) => {
     timeout: 15_000
   });
 
-  // open the first route in the tree (not a nav link like "KaapSpoor" or "Settings")
+  // open the first route in the area's list (not a nav link like "KaapSpoor" or "Settings")
   await page.getByTestId('route-link').first().click();
   // Since Phase 4c a row click previews the route in the panel rather than
   // navigating. The journal controls live on the full route page, which the

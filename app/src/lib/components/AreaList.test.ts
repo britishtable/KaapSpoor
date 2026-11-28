@@ -31,11 +31,11 @@ describe('AreaList', () => {
     render(AreaList, { areas: top, entries: ENTRIES, onhover, onchoose });
     const row = screen.getByRole('button', { name: /Silvermine/ });
     await fireEvent.mouseEnter(row);
-    expect(onhover).toHaveBeenLastCalledWith('peninsula--silvermine', expect.anything());
+    expect(onhover).toHaveBeenLastCalledWith('peninsula--silvermine');
     await fireEvent.mouseLeave(row);
-    expect(onhover).toHaveBeenLastCalledWith(null, null);
+    expect(onhover).toHaveBeenLastCalledWith(null);
     await fireEvent.focus(row);
-    expect(onhover).toHaveBeenLastCalledWith('peninsula--silvermine', expect.anything());
+    expect(onhover).toHaveBeenLastCalledWith('peninsula--silvermine');
     await fireEvent.click(row);
     expect(onchoose).toHaveBeenCalledWith('peninsula--silvermine');
   });

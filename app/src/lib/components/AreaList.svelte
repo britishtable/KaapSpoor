@@ -10,19 +10,15 @@
   }: {
     areas: AreaDef[];
     entries: RouteIndexEntry[];
-    /** The row's box comes along, so a floating card can sit beside it. */
-    onhover: (id: string | null, row: DOMRect | null) => void;
+    onhover: (id: string | null) => void;
     onchoose: (id: string) => void;
   } = $props();
 
-  // A row and its wash are the same control: pointing at one raises the
-  // other. Focus counts as pointing, so a keyboard walk down the list shows
-  // each area the way a mouse does.
-  function point(id: string, e: Event) {
-    onhover(id, (e.currentTarget as HTMLElement).getBoundingClientRect());
-  }
 </script>
 
+<!-- A row and its wash are the same control: pointing at one raises the
+     other. Focus counts as pointing, so a keyboard walk down the list shows
+     each area the way a mouse does. -->
 <ul class="areas">
   {#each areas as area (area.id)}
     {@const n = areaSummary(entries, area.id).routes}
@@ -31,10 +27,10 @@
         type="button"
         class="row"
         aria-label="{area.short}, {n} {n === 1 ? 'route' : 'routes'}"
-        onmouseenter={(e) => point(area.id, e)}
-        onmouseleave={() => onhover(null, null)}
-        onfocus={(e) => point(area.id, e)}
-        onblur={() => onhover(null, null)}
+        onmouseenter={() => onhover(area.id)}
+        onmouseleave={() => onhover(null)}
+        onfocus={() => onhover(area.id)}
+        onblur={() => onhover(null)}
         onclick={() => onchoose(area.id)}
       >
         <span class="swatch" style:background={area.color} aria-hidden="true"></span>

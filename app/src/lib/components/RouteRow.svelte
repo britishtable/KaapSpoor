@@ -62,6 +62,9 @@
     background: color-mix(in srgb, currentColor 16%, transparent);
     box-shadow: inset 3px 0 0 0 currentColor;
   }
+  /* A thumb-sized target wherever the pointer is a finger: an area's list is
+     the way to its routes on a phone, so its rows must be easy to hit. */
+  @media (pointer: coarse) { .row { min-height: 48px; } }
   .title { flex: 1; }
   .grade { font-variant-numeric: tabular-nums; opacity: 0.7; font-size: 0.85em; }
   .glyph { opacity: 0.75; }

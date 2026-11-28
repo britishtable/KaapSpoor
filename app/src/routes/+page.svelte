@@ -1,14 +1,30 @@
 <script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import { get } from 'svelte/store';
+  import { browser } from '$app/environment';
+  import { base } from '$app/paths';
+  import { goto } from '$app/navigation';
+  import { page } from '$app/state';
   import { buildAreaTree } from '$lib/data/areas';
   import { filterEntries, type FilterOptions } from '$lib/data/filter';
+  import {
+    areaIdOf, levelFor, pinEntries, routesInArea, trailRouteIds, washIds, type AreaDef
+  } from '$lib/data/area-map';
   import { journal } from '$lib/journal/store';
   import AreaTree from '$lib/components/AreaTree.svelte';
+  import AreaList from '$lib/components/AreaList.svelte';
+  import AreaCard from '$lib/components/AreaCard.svelte';
+  import AreaPanel from '$lib/components/AreaPanel.svelte';
+  import RouteRow from '$lib/components/RouteRow.svelte';
   import Filters from '$lib/components/Filters.svelte';
   import MapView from '$lib/components/MapView.svelte';
   import BottomSheet from '$lib/components/BottomSheet.svelte';
   import RoutePreview from '$lib/components/RoutePreview.svelte';
   import { selection, clearSelection } from '$lib/map/selection';
+  import { areaState, enterArea, hoverArea, showCard, areaFromUrl, areaHref } from '$lib/map/area-state';
+  import { AREA_WASH_MAX_ZOOM } from '$lib/map/area-style';
   import { entriesInRegion } from '$lib/map/region';
+  import { cardPlacement } from '$lib/map/card-placement';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
@@ -24,25 +40,222 @@
   // NOT `shown`: searching the list must not un-label the mountain underneath
   // it. See the MapView effect that consumes this.
   let pathVocabulary = $derived([...new Set(regional.flatMap((e) => e.mentionedPaths))]);
+
+  // ---- Areas -------------------------------------------------------------
+
+  let areas = $derived(data.areas);
+  let byId = $derived(new Map(areas.map((a) => [a.id, a])));
+  let known = $derived(new Set(areas.map((a) => a.id)));
+  let areaColors = $derived(Object.fromEntries(areas.map((a) => [a.id, a.color])));
+  let areaNames = $derived(Object.fromEntries(areas.map((a) => [a.id, a.short])));
+  let titles = $derived(new Map(regional.map((e) => [e.id, e.title])));
+  let trailNames = $derived(Object.fromEntries(titles));
+  const titleOf = (id: string) => titles.get(id) ?? id;
+
+  // The address is the source of the current area, so Back walks out one
+  // level at a time and a shared link opens where it was shared. Browser only:
+  // the page is prerendered, and SvelteKit throws if a prerender reads the
+  // query string.
+  $effect(() => {
+    if (!browser) return;
+    const id = areaFromUrl(page.url, known);
+    if (id !== get(areaState).areaId) enterArea(id);
+  });
+
+  // Primitives first, so everything derived below recomputes only when the
+  // area or the selection really changes, not on every hover. An array that
+  // is new on each hover would re-filter the map on each hover too.
+  let areaId = $derived($areaState.areaId);
+  let selectedId = $derived($selection.selectedId);
+  let level = $derived(levelFor(areaId, areas));
+  let zoom = $state(0);
+  let query = $derived(opts.query.trim() !== '');
+  // Searching, or zoomed past where the washes help: the reader is looking for
+  // routes themselves, so every matching route's pin shows, as before areas.
+  let browsing = $derived(query || zoom >= AREA_WASH_MAX_ZOOM);
+  let washes = $derived(washIds(level, areas));
+  let pins = $derived(pinEntries({ level, shown, browsing, selectedId }));
+  let trailIds = $derived(trailRouteIds(level, shown));
+  let insideArea = $derived(level.kind === 'inside' ? (byId.get(level.areaId) ?? null) : null);
+  let topAreas = $derived(areas.filter((a) => a.parent === null));
+  let sides = $derived(areas.filter((a) => a.parent === 'table-mountain'));
+  let tableMountain = $derived(byId.get('table-mountain') ?? null);
+  // Table Mountain's routes that belong to no side (the Back Table).
+  let sideless = $derived(routesInArea(shown, 'table-mountain').filter((e) => areaIdOf(e) === 'table-mountain'));
+
+  // Hover on a computer, tap on a phone. Read on mount, not at prerender,
+  // where there is no pointer to ask about.
+  let canHover = $state(false);
+  onMount(() => {
+    canHover = typeof matchMedia === 'function' && matchMedia('(hover: hover)').matches;
+  });
+
+  // ---- The card ------------------------------------------------------------
+
+  let mapView: MapView | undefined = $state();
+  let paneWidth = $state(0);
+  let paneHeight = $state(0);
+  let cardHeight = $state(0);
+  /** The hovered area's box on screen, in map-pane pixels, taken when it was pointed at. */
+  let cardAt = $state<{ left: number; top: number; right: number; bottom: number } | null>(null);
+  const CARD_WIDTH = 272;
+
+  let floatingCard = $derived.by(() => {
+    const id = $areaState.hoveredAreaId;
+    if (!canHover || !id || !cardAt || selectedId || !washes.includes(id)) return null;
+    return byId.get(id) ?? null;
+  });
+  let sheetCard = $derived.by(() => {
+    const id = $areaState.cardAreaId;
+    if (canHover || !id || !washes.includes(id)) return null;
+    return byId.get(id) ?? null;
+  });
+
+  let cardStyle = $derived(
+    cardAt ? cardPlacement(cardAt, CARD_WIDTH, cardHeight, paneWidth, paneHeight) : ''
+  );
+
+  function onAreaHover(id: string | null) {
+    // On a phone a tap is a choice, made through the card; the synthetic
+    // mousemove a tap fires must not stand in for hover.
+    if (!canHover) return;
+    hoverArea(id);
+    cardAt = id ? (mapView?.areaBox(id) ?? null) : null;
+  }
+
+  function onRowHover(id: string | null) {
+    hoverArea(id);
+    cardAt = canHover && id ? (mapView?.areaBox(id) ?? null) : null;
+  }
+
+  function enter(id: string | null) {
+    void goto(areaHref(base, id), { noScroll: true, keepFocus: true });
+  }
+
+  /** A wash clicked or a row chosen: going in on a computer, its card on a phone. */
+  function choose(id: string) {
+    if (canHover) enter(id);
+    else showCard(id);
+  }
+
+  function dismissCard() {
+    showCard(null);
+    hoverArea(null);
+  }
+
+  // ---- The camera ----------------------------------------------------------
+
+  let fitArea = $state<{ id: string | null; nonce: number } | null>(null);
+  let fitNonce = 0;
+  // The area the camera was last sent to. Plain, so writing it re-runs nothing;
+  // undefined until the first run, which only fits a non-opening area (the map
+  // frames the opening view itself on mount).
+  let fittedFor: string | null | undefined = undefined;
+
+  $effect(() => {
+    const id = areaId;
+    untrack(() => {
+      const first = fittedFor === undefined;
+      if (!first && id === fittedFor) return;
+      fittedFor = id;
+      if (first && id === null) return;
+      fitArea = { id, nonce: ++fitNonce };
+    });
+  });
+
+  // Leaving a route's preview inside an area returns the camera to the area,
+  // which the selection had flown away from.
+  let lastSelected: string | null = null;
+  $effect(() => {
+    const id = selectedId;
+    untrack(() => {
+      if (lastSelected !== null && id === null && level.kind === 'inside') {
+        fitArea = { id: level.areaId, nonce: ++fitNonce };
+      }
+      lastSelected = id;
+    });
+  });
+
+  let hoveredArea = $derived(canHover ? $areaState.hoveredAreaId : ($areaState.cardAreaId ?? $areaState.hoveredAreaId));
 </script>
 
 <h1 class="visually-hidden">KaapSpoor</h1>
 
 <div class="split">
-  <div class="map-pane">
+  <div class="map-pane" bind:clientWidth={paneWidth} bind:clientHeight={paneHeight}>
     <!-- Pins follow the filters, so filtering the list filters the map too. -->
-    <MapView entries={shown} {pathVocabulary} />
+    <MapView
+      bind:this={mapView}
+      entries={pins}
+      openingEntries={regional}
+      {pathVocabulary}
+      {washes}
+      {hoveredArea}
+      {areaColors}
+      {areaNames}
+      {fitArea}
+      onareahover={onAreaHover}
+      onareaclick={choose}
+      onzoom={(z) => (zoom = z)}
+      onblankclick={() => {
+        if (!canHover) dismissCard();
+      }}
+      {trailIds}
+      trailColor={insideArea?.color ?? null}
+      {trailNames}
+      liftedId={$selection.hoveredId}
+      dotColor={insideArea?.color ?? null}
+    />
+    {#if floatingCard}
+      <!-- Beside the area, never over it (see cardPlacement). pointer-events:
+           none as well, so even where it must overlap a neighbour it never takes
+           the pointer off the wash it describes. -->
+      <div class="floating" style={cardStyle} bind:clientHeight={cardHeight} data-testid="floating-card">
+        <AreaCard area={floatingCard} entries={regional} {titleOf} explore={false} onexplore={() => {}} />
+      </div>
+    {/if}
   </div>
   <BottomSheet>
     <!-- Selecting a route turns the panel into that route, filters and all:
          leaving the search box up would let a filter drop the very route being
          read out of the list underneath it. The filter state itself survives in
          `opts`, so closing the preview restores the list exactly as it was. -->
-    {#if $selection.selectedId}
-      <RoutePreview routeId={$selection.selectedId} onclose={clearSelection} />
+    {#if selectedId}
+      <RoutePreview routeId={selectedId} onclose={clearSelection} />
+    {:else if sheetCard}
+      <button type="button" class="back" onclick={dismissCard}>
+        ← {level.kind === 'sides' ? 'Table Mountain' : 'All areas'}
+      </button>
+      <AreaCard area={sheetCard} entries={regional} {titleOf} explore onexplore={() => enter(sheetCard.id)} />
     {:else}
+      <!-- One Filters for every level, mounted once, so the search box keeps
+           its focus when typing switches the panel to matches. -->
       <Filters bind:value={opts} />
-      <AreaTree nodes={tree} {doneIds} />
+      {#if query}
+        <AreaTree nodes={tree} {doneIds} />
+      {:else if level.kind === 'top'}
+        <h2 class="list-head">Hiking areas</h2>
+        <AreaList areas={topAreas} entries={regional} onhover={onRowHover} onchoose={choose} />
+      {:else if level.kind === 'sides' && tableMountain}
+        <button type="button" class="back" onclick={() => enter(null)}>← All areas</button>
+        <AreaCard area={tableMountain} entries={regional} {titleOf} explore={false} onexplore={() => {}} />
+        <h3 class="list-head">Six sides</h3>
+        <AreaList areas={sides} entries={regional} onhover={onRowHover} onchoose={choose} />
+        {#if sideless.length}
+          <h3 class="list-head">On top</h3>
+          {#each sideless as route (route.id)}
+            <RouteRow {route} done={doneIds.has(route.id)} />
+          {/each}
+        {/if}
+      {:else if insideArea}
+        <AreaPanel
+          area={insideArea}
+          entries={shown}
+          allEntries={regional}
+          {doneIds}
+          onback={() => enter((insideArea as AreaDef).parent)}
+        />
+      {/if}
     {/if}
   </BottomSheet>
 </div>
@@ -60,10 +273,45 @@
      own min-height becomes this pane's min-content floor, which a 1fr track
      cannot shrink below — so a short landscape screen overflows the split
      and the page starts scrolling. */
-  .map-pane { min-width: 0; min-height: 0; }
+  .map-pane { min-width: 0; min-height: 0; position: relative; }
 
   @media (max-width: 48rem) {
     .split { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  }
+
+  .floating {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+    padding: 0.75rem 0.9rem 0.85rem;
+    background: Canvas;
+    color: CanvasText;
+    border-radius: 6px;
+    box-shadow: 0 4px 18px rgb(0 0 0 / 0.22);
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 0.5rem;
+    margin: 0 0 0.25rem -0.5rem;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .back:hover, .back:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); }
+
+  .list-head {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.7;
   }
 
   /* The h1 stays for document structure and the existing test, but the map is

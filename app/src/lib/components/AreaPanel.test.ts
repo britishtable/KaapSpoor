@@ -9,19 +9,19 @@ const silvermine = AREAS.find((a) => a.id === 'peninsula--silvermine')!;
 describe('AreaPanel', () => {
   it('names the way back through Table Mountain inside a side', async () => {
     const onback = vi.fn();
-    render(AreaPanel, { area: atlantic, entries: ENTRIES, allEntries: ENTRIES, doneIds: new Set(), onback });
+    render(AreaPanel, { area: atlantic, entries: ENTRIES, allEntries: ENTRIES, doneIds: new Set<string>(), onback });
     const back = screen.getByRole('button', { name: '← All areas · Table Mountain' });
     await fireEvent.click(back);
     expect(onback).toHaveBeenCalledOnce();
   });
 
   it('says only "All areas" for a top-level area', () => {
-    render(AreaPanel, { area: silvermine, entries: ENTRIES, allEntries: ENTRIES, doneIds: new Set(), onback: () => {} });
+    render(AreaPanel, { area: silvermine, entries: ENTRIES, allEntries: ENTRIES, doneIds: new Set<string>(), onback: () => {} });
     expect(screen.getByRole('button', { name: '← All areas' })).toBeTruthy();
   });
 
   it('shows the name, the summary with lines, the overview and every route as a row', () => {
-    render(AreaPanel, { area: atlantic, entries: ENTRIES, allEntries: ENTRIES, doneIds: new Set(), onback: () => {} });
+    render(AreaPanel, { area: atlantic, entries: ENTRIES, allEntries: ENTRIES, doneIds: new Set<string>(), onback: () => {} });
     expect(screen.getByRole('heading', { name: 'Atlantic (West)' })).toBeTruthy();
     expect(screen.getByTestId('area-summary').textContent).toBe('2 routes · 1 with a line · grades 2–4');
     expect(screen.getByText('Twelve Apostles overview.')).toBeTruthy();
@@ -30,7 +30,7 @@ describe('AreaPanel', () => {
   });
 
   it('lists the popular routes that pass the filters before all routes', () => {
-    render(AreaPanel, { area: silvermine, entries: ENTRIES.slice(0, 6), allEntries: ENTRIES, doneIds: new Set(), onback: () => {} });
+    render(AreaPanel, { area: silvermine, entries: ENTRIES.slice(0, 6), allEntries: ENTRIES, doneIds: new Set<string>(), onback: () => {} });
     const popular = screen.getByRole('region', { name: 'Popular' });
     const titles = [...popular.querySelectorAll('.title')].map((t) => t.textContent);
     // Kalk Bay Kam is filtered out, so it is not offered as popular either.
@@ -38,14 +38,14 @@ describe('AreaPanel', () => {
   });
 
   it('says so when the filters leave nothing', () => {
-    render(AreaPanel, { area: atlantic, entries: [], allEntries: ENTRIES, doneIds: new Set(), onback: () => {} });
+    render(AreaPanel, { area: atlantic, entries: [], allEntries: ENTRIES, doneIds: new Set<string>(), onback: () => {} });
     expect(screen.getByText('No routes here match the filters')).toBeTruthy();
     // The summary still describes the area, not the filtered list.
     expect(screen.getByTestId('area-summary').textContent).toBe('2 routes · 1 with a line · grades 2–4');
   });
 
   it('copes with an area that has no popular picks', () => {
-    render(AreaPanel, { area: def('peninsula--simonstown', "Simon's Town", null), entries: ENTRIES, allEntries: ENTRIES, doneIds: new Set(), onback: () => {} });
+    render(AreaPanel, { area: def('peninsula--simonstown', "Simon's Town", null), entries: ENTRIES, allEntries: ENTRIES, doneIds: new Set<string>(), onback: () => {} });
     expect(screen.queryByRole('region', { name: 'Popular' })).toBeNull();
   });
 });
