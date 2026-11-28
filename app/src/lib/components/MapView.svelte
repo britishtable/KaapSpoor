@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount, onDestroy, untrack } from 'svelte';
   import { base } from '$app/paths';
   import {
     addProtocol,
@@ -39,6 +39,7 @@
   // looks and behaves exactly as it did before areas existed.
   let {
     entries,
+    openingEntries,
     pathVocabulary = [],
     basemap = SHIPPED_BASEMAP,
     washes = [],
@@ -49,6 +50,7 @@
     onareahover = () => {},
     onareaclick = () => {},
     onzoom = () => {},
+    onblankclick = () => {},
     trailIds = [],
     trailColor = null,
     trailNames = {},
@@ -56,6 +58,10 @@
     dotColor = null
   }: {
     entries: RouteIndexEntry[];
+    /** What the opening view frames, and what a fit to no area returns to.
+     *  Defaults to `entries`; the page passes every in-region route, because at
+     *  the opening level `entries` (the pins) is empty. */
+    openingEntries?: RouteIndexEntry[];
     pathVocabulary?: string[];
     basemap?: Basemap;
     /** Area ids to draw as washes. */
@@ -65,11 +71,13 @@
     areaColors?: Record<string, string>;
     /** Each area's label, by id. Empty until the page has areas.json. */
     areaNames?: Record<string, string>;
-    /** Fit this area's shape once per nonce. */
-    fitArea?: { id: string; nonce: number } | null;
+    /** Fit this area's shape once per nonce; a null id returns to the opening view. */
+    fitArea?: { id: string | null; nonce: number } | null;
     onareahover?: (id: string | null, point: { x: number; y: number } | null) => void;
     onareaclick?: (id: string) => void;
     onzoom?: (z: number) => void;
+    /** A click on the map that hit no wash, pin, cluster or trail. */
+    onblankclick?: () => void;
     /** Inside an area: the routes whose drawn lines show, in trailColor. */
     trailIds?: string[];
     trailColor?: string | null;
@@ -146,7 +154,7 @@
       'top-right'
     );
 
-    const bounds = boundsOf(entries);
+    const bounds = openingBounds();
     if (bounds) map.fitBounds(bounds, { padding: 48, animate: false });
 
     map.on('load', () => {
@@ -301,6 +309,9 @@
         // sliding from one onto another never leaves the layer, so mouseenter
         // would keep the first one lifted. Only a change reaches the store.
         map.on('mousemove', 'area-trails', (e) => {
+          // The same guard the click has: a dot over a trail owns the pointer,
+          // or hover lifts trail A while a click selects dot B over it.
+          if (onDot(e.point)) return;
           const id = e.features?.[0]?.properties?.routeId;
           if (typeof id !== 'string') return;
           map!.getCanvas().style.cursor = 'pointer';
@@ -315,11 +326,20 @@
         });
         map.on('click', 'area-trails', (e) => {
           // A dot over a trail owns its own click, or one tap selects twice.
-          if (map!.queryRenderedFeatures(e.point, { layers: ['pins', 'pins-cluster'] }).length > 0) return;
+          if (onDot(e.point)) return;
           const id = e.features?.[0]?.properties?.routeId;
           if (typeof id === 'string') setSelected(id);
         });
       }
+
+      // The area names go on top of everything, the basemap's labels
+      // included. Placed first, they win every collision: a peak or place
+      // label that would sit on an area's name (Hout Bay's, Simon's Town's,
+      // "Table Mountain (Maclear's beacon)") gives way instead of printing
+      // over it. Measured as a jumble of two names in one spot before this.
+      // Nothing route-shaped is drawn while they are: the washes fade out at
+      // z12, which is where pins and lines begin to show.
+      map.moveLayer('area-label');
 
       loaded = true;
 
@@ -332,8 +352,7 @@
       });
       map.on('mouseleave', 'area-fill', () => {
         map!.getCanvas().style.cursor = '';
-        pointerArea = null;
-        onareahover(null, null);
+        dropPointerArea();
       });
       map.on('click', 'area-fill', (e) => {
         // A pin, cluster or trail drawn over the wash owns its own click; going into
@@ -346,7 +365,17 @@
         if (typeof id === 'string') onareaclick(id);
       });
       map.on('zoomend', () => {
-        if (map) onzoom(map.getZoom());
+        if (!map) return;
+        const z = map.getZoom();
+        // Past the washes' maxzoom the layer is gone, so no mouseleave will
+        // ever come for the area the pointer was on: a wheel zoom from inside
+        // a wash would leave it raised, and its card up, for good.
+        if (z >= AREA_WASH_MAX_ZOOM) dropPointerArea();
+        onzoom(z);
+      });
+      map.on('click', (e) => {
+        const layers = ['area-fill', 'pins', 'pins-cluster', 'area-trails'].filter((l) => map!.getLayer(l));
+        if (map!.queryRenderedFeatures(e.point, { layers }).length === 0) onblankclick();
       });
 
       map.on('click', 'pins-cluster', (e) => {
@@ -503,7 +532,9 @@
     const done = new Set([...$journal.values()].filter((e) => e.done).map((e) => e.routeId));
     dataVersion; // re-run after the source data above is swapped
     if (!map || !loaded) return;
-    for (const e of entries) {
+    // Every route the map can show, not only today's pins: inside an area the
+    // lined routes are not pins, and a selected one's line must still read done.
+    for (const e of openingEntries ?? entries) {
       if (!e.coords) continue;
       map.setFeatureState({ source: 'routes', id: e.id }, { done: done.has(e.id) });
       // The line reads done/to-do exactly as the pin does. promoteId on the
@@ -532,11 +563,18 @@
   // them. Deliberately not part of routes-index.json: 184 entries would each
   // carry a few hundred coordinates for a shape only the selected route draws.
   let routeLines: FeatureCollection<LineString | MultiLineString, { routeId: string }> | null = null;
-  let routeLinesRequested = false;
+  // The one fetch, shared by every caller. A second call while the first is
+  // in flight must wait for the SAME fetch, not resolve at once with
+  // routeLines still null: a route picked from an area's list just after
+  // entering it (whose trails had started the fetch) would otherwise fly to
+  // its pin instead of framing its line.
+  let routeLinesPromise: Promise<void> | null = null;
 
-  async function ensureRouteLines(): Promise<void> {
-    if (routeLinesRequested) return;
-    routeLinesRequested = true;
+  function ensureRouteLines(): Promise<void> {
+    return (routeLinesPromise ??= loadRouteLines());
+  }
+
+  async function loadRouteLines(): Promise<void> {
     try {
       const res = await fetch(`${base}/data/route-lines.geojson`);
       if (!res.ok) throw new Error(`HTTP ${res.status} for route lines`);
@@ -672,6 +710,10 @@
     map.setFilter('area-fill', filter);
     map.setFilter('area-line', filter);
     map.setFilter('area-label', filter);
+    // The wash under the pointer may just have gone (a click went into it, or
+    // a tap on a phone, where no mouseleave follows). Untracked: this must
+    // run when the washes change, not whenever the pointer moves.
+    untrack(dropPointerArea);
   });
 
   // Colours and names arrive with areas.json on the page, possibly after the
@@ -685,6 +727,22 @@
     map.setPaintProperty('area-line', 'line-color', line);
     map.setLayoutProperty('area-label', 'text-field', label);
   });
+
+  function openingBounds() {
+    return boundsOf(openingEntries ?? entries);
+  }
+
+  /** True when a pin or cluster is drawn at this point: those own the pointer over a trail. */
+  function onDot(point: { x: number; y: number }): boolean {
+    return !!map && map.queryRenderedFeatures([point.x, point.y], { layers: ['pins', 'pins-cluster'] }).length > 0;
+  }
+
+  /** The pointer is no longer over a wash: lower it, and tell the page so its card goes. */
+  function dropPointerArea(): void {
+    if (pointerArea === null) return;
+    pointerArea = null;
+    onareahover(null, null);
+  }
 
   // The area currently painted hovered. Plain, so writing it does not re-run
   // the effect that reads it.
@@ -713,6 +771,11 @@
     if (!map || !loaded || !request || !shapes) return;
     if (request.nonce === fittedNonce) return;
     fittedNonce = request.nonce;
+    if (request.id === null) {
+      const bounds = openingBounds();
+      if (bounds) map.fitBounds(bounds, { padding: 48 });
+      return;
+    }
     const feature = shapes.features.find((f) => f.properties.areaId === request.id);
     const bounds = feature ? areaBounds(feature.geometry) : null;
     if (bounds) map.fitBounds(bounds, { padding: 32 });
@@ -766,7 +829,32 @@
     for (const [prop, value] of Object.entries(paint)) {
       map.setPaintProperty('pins', prop as Parameters<MapLibreMap['setPaintProperty']>[1], value);
     }
+    // Inside an area every unlined route is its own small dot. Clustered, an
+    // area fitted at z12-13 (below clusterMaxZoom) drew grey count badges in
+    // place of most of its dots (measured: 3 clusters and 1 dot in Atlantic
+    // (West)). Outside an area the clusters stay, as they were.
+    void (map.getSource('routes') as GeoJSONSource | undefined)?.setClusterOptions({ cluster: dotColor === null });
   });
+
+  /**
+   * An area's shape on screen, in map-container pixels and cut to the visible
+   * map, or null when it is unknown or out of view. The page uses it to set a
+   * card beside an area rather than over it.
+   */
+  export function areaBox(id: string): { left: number; top: number; right: number; bottom: number } | null {
+    const feature = areaShapes?.features.find((f) => f.properties.areaId === id);
+    if (!map || !feature) return null;
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    for (const [lon, lat] of feature.geometry.coordinates[0] ?? []) {
+      const p = map.project([lon, lat]);
+      left = Math.min(left, p.x); right = Math.max(right, p.x);
+      top = Math.min(top, p.y); bottom = Math.max(bottom, p.y);
+    }
+    const canvas = map.getCanvas();
+    left = Math.max(0, left); top = Math.max(0, top);
+    right = Math.min(canvas.clientWidth, right); bottom = Math.min(canvas.clientHeight, bottom);
+    return left < right && top < bottom ? { left, top, right, bottom } : null;
+  }
 </script>
 
 <!-- data-map-ready flips only after the style loaded AND the pins layer was added,
