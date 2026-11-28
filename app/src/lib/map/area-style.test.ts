@@ -195,3 +195,31 @@ describe('area label placement', () => {
     expect(areaLabelLayout()['text-allow-overlap']).toBe(true);
   });
 });
+
+describe('area label names', () => {
+  const NAMES = { 'table-mountain': 'Table Mountain', 'peninsula--hout-bay': 'Hout Bay' };
+  const layoutSpec = (prop: string) => (latest as unknown as Record<string, Spec>).layout_symbol[prop];
+  const name = (names: Record<string, string>, areaId: string) => {
+    const parsed = createPropertyExpression(
+      areaLabelLayout(names)['text-field'],
+      'layers[0].layout.text-field',
+      layoutSpec('text-field')
+    );
+    if (parsed.result !== 'success') throw new Error(parsed.value.map((e) => e.message).join('; '));
+    const feature = { type: 'Polygon', properties: { areaId }, geometry: [] } as never;
+    return String(parsed.value.evaluate({ zoom: 10 }, feature, {}));
+  };
+
+  it("labels each area with the name it is given", () => {
+    expect(name(NAMES, 'table-mountain')).toBe('Table Mountain');
+    expect(name(NAMES, 'peninsula--hout-bay')).toBe('Hout Bay');
+  });
+
+  it('labels an area with no name as nothing, not its id', () => {
+    expect(name(NAMES, 'peninsula--silvermine')).toBe('');
+  });
+
+  it('is valid and draws nothing before any names are known', () => {
+    expect(name({}, 'table-mountain')).toBe('');
+  });
+});

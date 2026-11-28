@@ -24,7 +24,6 @@
   import {
     AREA_SOURCE, AREA_WASH_MAX_ZOOM, washFilter, areaFillPaint, areaLinePaint, areaLabelLayout, areaLabelPaint, areaBounds
   } from '$lib/map/area-style';
-  import type { AreasFile } from '$lib/data/area-map';
   import type { FeatureCollection, LineString, MultiLineString, Polygon } from 'geojson';
   import { routesToGeoJSON, boundsOf } from '$lib/map/geojson';
   import { pinsPaint, uncertaintyPaint, uncertaintyBounds } from '$lib/map/pins';
@@ -44,6 +43,7 @@
     washes = [],
     hoveredArea = null,
     areaColors = {},
+    areaNames = {},
     fitArea = null,
     onareahover = () => {},
     onareaclick = () => {},
@@ -57,6 +57,8 @@
     /** Raised from outside (an AreaList row); paints the same state the pointer does. */
     hoveredArea?: string | null;
     areaColors?: Record<string, string>;
+    /** Each area's label, by id. Empty until the page has areas.json. */
+    areaNames?: Record<string, string>;
     /** Fit this area's shape once per nonce. */
     fitArea?: { id: string; nonce: number } | null;
     onareahover?: (id: string | null, point: { x: number; y: number } | null) => void;
@@ -245,7 +247,7 @@
           source: AREA_SOURCE,
           maxzoom: AREA_WASH_MAX_ZOOM,
           filter: washesNow,
-          layout: areaLabelLayout(),
+          layout: areaLabelLayout(areaNames),
           paint: areaLabelPaint()
         },
         areaCeiling
@@ -576,29 +578,15 @@
     }
   });
 
-  // The area shapes, with each one's short name merged in for its label: the
-  // geojson carries only ids, and names live in areas.json beside the colours.
-  // Both are small, fetched once on load. A failure leaves the map without
+  // The area shapes. Only the shapes: names and colours are page data and
+  // arrive as props. Fetched once on load; a failure leaves the map without
   // washes, which is the same as the page asking for none.
   async function loadAreas(): Promise<void> {
     try {
-      const [shapesRes, defsRes] = await Promise.all([
-        fetch(`${base}/data/areas.geojson`),
-        fetch(`${base}/data/areas.json`)
-      ]);
-      if (!shapesRes.ok) throw new Error(`HTTP ${shapesRes.status} for area shapes`);
-      if (!defsRes.ok) throw new Error(`HTTP ${defsRes.status} for area definitions`);
-      const shapes = (await shapesRes.json()) as NonNullable<typeof areaShapes>;
-      const defs = (await defsRes.json()) as AreasFile;
-      const names = new Map(defs.areas.map((a) => [a.id, a.short]));
-      const named = {
-        ...shapes,
-        features: shapes.features.map((f) => ({
-          ...f,
-          properties: { ...f.properties, name: names.get(f.properties.areaId) ?? '' }
-        }))
-      };
-      (map?.getSource(AREA_SOURCE) as GeoJSONSource | undefined)?.setData(named);
+      const res = await fetch(`${base}/data/areas.geojson`);
+      if (!res.ok) throw new Error(`HTTP ${res.status} for area shapes`);
+      const shapes = (await res.json()) as NonNullable<typeof areaShapes>;
+      (map?.getSource(AREA_SOURCE) as GeoJSONSource | undefined)?.setData(shapes);
       areaShapes = shapes;
     } catch (err) {
       console.warn('MapView: could not load areas', err);
@@ -614,13 +602,16 @@
     map.setFilter('area-label', filter);
   });
 
-  // Colours arrive with areas.json on the page, possibly after the map loaded.
+  // Colours and names arrive with areas.json on the page, possibly after the
+  // map loaded.
   $effect(() => {
     const fill = areaFillPaint(areaColors)['fill-color'];
     const line = areaLinePaint(areaColors)['line-color'];
+    const label = areaLabelLayout(areaNames)['text-field'];
     if (!map || !loaded) return;
     map.setPaintProperty('area-fill', 'fill-color', fill);
     map.setPaintProperty('area-line', 'line-color', line);
+    map.setLayoutProperty('area-label', 'text-field', label);
   });
 
   // The area currently painted hovered. Plain, so writing it does not re-run

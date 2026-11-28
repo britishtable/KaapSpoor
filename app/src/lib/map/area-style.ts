@@ -38,6 +38,17 @@ function colorExpression(colors: Record<string, string>): ExpressionSpecificatio
 }
 
 /**
+ * Each area's name, by id, as colours are. Names come from the page as a prop,
+ * not from the shapes: the geojson carries only ids. No names yet, or an id
+ * with none, is an empty label, which draws nothing; never the raw id.
+ */
+function nameExpression(names: Record<string, string>): ExpressionSpecification | string {
+  const pairs = Object.entries(names).flat();
+  if (pairs.length === 0) return '';
+  return ['match', ['get', 'areaId'], ...pairs, ''] as unknown as ExpressionSpecification;
+}
+
+/**
  * Fades `value` to 0 between z11.5 and AREA_WASH_MAX_ZOOM. ["zoom"] may only be
  * the input of a top-level interpolate, so the feature-state branch goes inside
  * the stop, not around it.
@@ -77,9 +88,11 @@ export function areaLinePaint(colors: Record<string, string>): NonNullable<LineL
  * not there 404s and the layer draws nothing at all, so this uses the one font
  * there is until a serif's glyphs are added.
  */
-export function areaLabelLayout(): NonNullable<SymbolLayerSpecification['layout']> {
+export function areaLabelLayout(
+  names: Record<string, string> = {}
+): NonNullable<SymbolLayerSpecification['layout']> {
   return {
-    'text-field': ['get', 'name'],
+    'text-field': nameExpression(names),
     'text-font': ['Open Sans Regular'],
     'text-size': ['interpolate', ['linear'], ['zoom'], 9, 12, 12, 15],
     'text-max-width': 7,
