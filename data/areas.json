@@ -52,10 +52,6 @@
             {
               "title": "SANParks: Table Mountain hikes, walks and trails",
               "url": "https://www.sanparks.org/parks/table-mountain/what-to-do/activities/hikes-walks-trails"
-            },
-            {
-              "title": "Guides reviewed via search (Cape Town Tourism, SANParks)",
-              "note": "Treated as the classic shady Kirstenbosch route; SANParks lists it among the fairly strenuous hikes. No rank or review count seen."
             }
           ]
         }
@@ -303,12 +299,9 @@
           "routeId": "table-mountain--newlands-east--newlands-ravine",
           "sources": [
             {
-              "title": "Guides reviewed via search",
-              "note": "One guide recommends it for hot days because it stays in deep shade; another calls it gentler than Skeleton Gorge. Guide itself gives 2 stars and calls it the easiest way up from the east."
-            },
-            {
               "title": "Mountain Meanders: Newlands (East)",
-              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/newlands-east"
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/newlands-east",
+              "note": "Fallback pick by guide rating (2 stars); no other source found. Guide calls it the easiest way up to the Saddle from the east."
             }
           ]
         }
@@ -463,9 +456,9 @@
           "routeId": "peninsula--silvermine--circuit-of-the-ridges",
           "sources": [
             {
-              "title": "Cape Town Magazine: hikes overview",
-              "url": "https://www.capetownmagazine.com/hikes-overview",
-              "note": "Silvermine recommended generally as an easy to moderate day out. No source ranks this route specifically; guide gives 4 stars."
+              "title": "Mountain Meanders: Silvermine",
+              "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/silvermine",
+              "note": "Fallback pick by guide rating (4 stars); no other source found."
             }
           ]
         },
