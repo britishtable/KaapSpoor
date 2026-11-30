@@ -26,7 +26,11 @@ import {
   areaTrailLabelPaint,
   enteredFilter,
   areaEnteredFillPaint,
-  areaEnteredLinePaint
+  areaEnteredLinePaint,
+  SIDES_WASH_MAX_ZOOM,
+  washMaxZoom,
+  areaFitMaxZoom,
+  washFade
 } from './area-style';
 import { PIN_COLOR_DONE } from './pins';
 
@@ -415,5 +419,52 @@ describe('the entered area', () => {
       ]
     } as unknown as StyleSpecification;
     expect(validateStyleMin(style).map((e) => e.message)).toEqual([]);
+  });
+});
+
+describe('the wash threshold depends on the level', () => {
+  // Fitting Table Mountain lands at z11.9-12.6 on common desktop screens
+  // (1280x720 to 1920x1080), past the top level's z12. Its six sides must
+  // stay at full strength there, so the sides level has its own threshold.
+  it('is z12 at the top level and above it at the sides level', () => {
+    expect(washMaxZoom({ kind: 'top' })).toBe(AREA_WASH_MAX_ZOOM);
+    expect(washMaxZoom({ kind: 'sides' })).toBe(SIDES_WASH_MAX_ZOOM);
+    expect(SIDES_WASH_MAX_ZOOM).toBeGreaterThan(AREA_WASH_MAX_ZOOM);
+  });
+
+  it('caps a fit so the level it shows keeps its washes at full strength', () => {
+    expect(areaFitMaxZoom({ kind: 'top' })).toBe(AREA_WASH_MAX_ZOOM - 0.5);
+    expect(areaFitMaxZoom({ kind: 'sides' })).toBe(SIDES_WASH_MAX_ZOOM - 0.5);
+    // Inside an area no wash draws, so nothing caps its fit.
+    expect(areaFitMaxZoom({ kind: 'inside', areaId: 'x' })).toBeUndefined();
+  });
+
+  it('keeps every sides wash at full strength up to the capped fit zoom (z12.55 measured at 1920x1080)', () => {
+    const maxZoom = washMaxZoom({ kind: 'sides' });
+    const sidesFill = areaFillPaint(COLORS, maxZoom);
+    const at = (z: number) =>
+      evaluate(sidesFill['fill-opacity'], 'paint_fill', 'fill-opacity', z, 'table-mountain', { hovered: false });
+    expect(at(12.55)).toBeCloseTo(0.22, 6);
+    expect(at(areaFitMaxZoom({ kind: 'sides' })!)).toBeCloseTo(0.22, 6);
+    expect(at(maxZoom)).toBe(0);
+  });
+
+  it('fades line and label over the same band as the fill', () => {
+    const maxZoom = SIDES_WASH_MAX_ZOOM;
+    const lineOp = (z: number) =>
+      evaluate(areaLinePaint(COLORS, maxZoom)['line-opacity'], 'paint_line', 'line-opacity', z, 'table-mountain');
+    const labelOp = (z: number) =>
+      evaluate(areaLabelPaint(maxZoom)['text-opacity'], 'paint_symbol', 'text-opacity', z, 'table-mountain');
+    expect(lineOp(maxZoom - 0.5)).toBeCloseTo(0.9, 6);
+    expect(lineOp(maxZoom)).toBe(0);
+    expect(labelOp(maxZoom - 0.5)).toBe(1);
+    expect(labelOp(maxZoom)).toBe(0);
+  });
+
+  it('builds the three fades from one threshold', () => {
+    const f = washFade(SIDES_WASH_MAX_ZOOM);
+    expect(f['fill-opacity']).toEqual(areaFillPaint(COLORS, SIDES_WASH_MAX_ZOOM)['fill-opacity']);
+    expect(f['line-opacity']).toEqual(areaLinePaint(COLORS, SIDES_WASH_MAX_ZOOM)['line-opacity']);
+    expect(f['text-opacity']).toEqual(areaLabelPaint(SIDES_WASH_MAX_ZOOM)['text-opacity']);
   });
 });

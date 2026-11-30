@@ -1,4 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
+// MapLibre's own expression engine, run here in Node on the paint the live
+// layer carries, so an opacity is the renderer's answer and not a guess.
+import { createPropertyExpression, latest, type StylePropertySpecification } from '@maplibre/maplibre-gl-style-spec';
+import { AREA_WASH_MAX_ZOOM, SIDES_WASH_MAX_ZOOM } from '../src/lib/map/area-style';
 
 // The area map on the home page. Every navigation here is relative ('', '?area=…')
 // so it resolves under whichever config's base path is running (see
@@ -7,6 +11,14 @@ import { test, expect, type Page } from '@playwright/test';
 const ATLANTIC = 'table-mountain--atlantic-west';
 const KASTEELSPOORT_ID = 'table-mountain--atlantic-west--kasteelspoort';
 const KASTEELSPOORT_TITLE = 'Kasteelspoort path (KP)';
+const TABLE_MOUNTAIN = 'table-mountain';
+const SIDES = [
+  'table-mountain--atlantic-west', 'table-mountain--devils-peak', 'table-mountain--front-face-north',
+  'table-mountain--lions-head', 'table-mountain--newlands-east', 'table-mountain--orange-kloof'
+];
+/** The cap the page puts on a fit to each level (area-style's areaFitMaxZoom). */
+const fitCap = (areaId: string | null) =>
+  areaId === null ? AREA_WASH_MAX_ZOOM - 0.5 : areaId === TABLE_MOUNTAIN ? SIDES_WASH_MAX_ZOOM - 0.5 : undefined;
 
 type MapHandle = import('maplibre-gl').Map;
 
@@ -27,6 +39,45 @@ async function onMap<T, A>(page: Page, fn: (map: MapHandle, arg: A) => T | Promi
     },
     { src: fn.toString(), a: arg }
   );
+}
+
+/** Whether the journal in IndexedDB has this route stored as done. */
+const storedDone = (page: Page, routeId: string) =>
+  page.evaluate(
+    (id) =>
+      new Promise<boolean>((resolve) => {
+        // No version: opens whatever the app made, and never upgrades it.
+        const open = indexedDB.open('kaapspoor');
+        open.onerror = () => resolve(false);
+        open.onsuccess = () => {
+          const db = open.result;
+          if (!db.objectStoreNames.contains('journal')) {
+            db.close();
+            return resolve(false);
+          }
+          const get = db.transaction('journal').objectStore('journal').get(id);
+          get.onsuccess = () => { db.close(); resolve(get.result?.done === true); };
+          get.onerror = () => { db.close(); resolve(false); };
+        };
+      }),
+    routeId
+  );
+
+/**
+ * Ticks a route done on its own page, and waits until the tick is stored.
+ * Arriving by goto, the click can land on the prerendered checkbox before
+ * Svelte has hydrated it: the box shows checked, but no handler ran and
+ * nothing is saved (measured: 3 of 4 runs lost the tick under load). So the
+ * proof is the stored journal entry, and the tick is retried until it is there.
+ */
+async function markDone(page: Page, routeId: string): Promise<void> {
+  await page.goto(`route/${routeId}`);
+  const done = page.getByLabel(/mark done/i);
+  await expect(async () => {
+    if (await done.isChecked()) await done.uncheck();
+    await done.check();
+    await expect.poll(() => storedDone(page, routeId), { timeout: 2_000 }).toBe(true);
+  }).toPass({ timeout: 20_000 });
 }
 
 /** Rendered features in a layer; -1 when the style has no such layer. */
@@ -60,20 +111,22 @@ const lifted = (page: Page, id: string) =>
 async function framedOnArea(page: Page, areaId: string): Promise<{ zoom: number; want: number; dLng: number; dLat: number }> {
   return onMap(
     page,
-    async (map, id: string) => {
+    async (map, arg: { id: string; maxZoom: number | undefined }) => {
+      const id = arg.id;
       const shapes = (await (await fetch('data/areas.geojson')).json()) as GeoJSON.FeatureCollection<GeoJSON.Polygon>;
       const ring = shapes.features.find((f) => f.properties!.areaId === id)!.geometry.coordinates[0];
       const lons = ring.map((p) => p[0]);
       const lats = ring.map((p) => p[1]);
       const cam = map.cameraForBounds(
         [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
-        { padding: 32 }
+        // An explicit maxZoom: undefined makes MapLibre 6 answer NaN.
+        arg.maxZoom === undefined ? { padding: 32 } : { padding: 32, maxZoom: arg.maxZoom }
       )!;
       const c = map.getCenter();
       const want = cam.center as { lng: number; lat: number };
       return { zoom: map.getZoom(), want: cam.zoom!, dLng: Math.abs(c.lng - want.lng), dLat: Math.abs(c.lat - want.lat) };
     },
-    areaId
+    { id: areaId, maxZoom: fitCap(areaId) }
   );
 }
 
@@ -248,11 +301,7 @@ test.describe('going in', () => {
   });
 
   test('a done route keeps its done styling on the trails', async ({ page }) => {
-    // Mark a lined route done the way journal.spec does, on its route page.
-    await page.goto(`route/${KASTEELSPOORT_ID}`);
-    const done = page.getByLabel(/mark done/i);
-    await done.check();
-    await expect(done).toBeChecked();
+    await markDone(page, KASTEELSPOORT_ID);
 
     await ready(page, `?area=${ATLANTIC}`);
     const trailState = () =>
@@ -429,6 +478,105 @@ test.describe('MapView fixes found by wiring the page', () => {
     await expect(page).toHaveURL(/\?area=table-mountain$/);
     await expect.poll(async () => (await washesDrawn(page)).length, { timeout: 15_000 }).toBe(6);
     expect(await areaHovered(page, 'table-mountain')).toBe(false);
+  });
+});
+
+/**
+ * What the wash layer draws at the camera's zoom: its paint evaluated by
+ * MapLibre's engine at map.getZoom(), for a resting (unhovered) wash, and
+ * whether the zoom is inside the layer's zoom range at all.
+ */
+async function washStrength(page: Page): Promise<{ zoom: number; maxzoom: number; opacity: number }> {
+  const live = await onMap(page, (map) => ({
+    zoom: map.getZoom(),
+    maxzoom: map.getLayer('area-fill')!.maxzoom as number,
+    paint: map.getPaintProperty('area-fill', 'fill-opacity')
+  }));
+  const spec = (latest as unknown as Record<string, Record<string, StylePropertySpecification>>).paint_fill['fill-opacity'];
+  const parsed = createPropertyExpression(live.paint, 'fill-opacity', spec);
+  if (parsed.result !== 'success') throw new Error('fill-opacity did not parse');
+  const feature = { type: 'Polygon', properties: { areaId: TABLE_MOUNTAIN }, geometry: [] } as never;
+  const opacity = live.zoom < live.maxzoom ? (parsed.value.evaluate({ zoom: live.zoom }, feature, { hovered: false }) as number) : 0;
+  return { zoom: live.zoom, maxzoom: live.maxzoom, opacity };
+}
+
+for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
+  test.describe(`Table Mountain at ${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport });
+
+    test('its six sides draw at full strength, and no pins or clusters', async ({ page }) => {
+      // The fit lands at z11.9 (1280x720) to z12.6 (1920x1080). With the top
+      // level's z12 threshold the sides drew at 0.05 or not at all, and every
+      // route's pin turned on.
+      await ready(page);
+      await page.getByRole('button', { name: /^Table Mountain/ }).click();
+      await expect(page).toHaveURL(/\?area=table-mountain$/);
+      await expect.poll(async () => (await framedOnArea(page, TABLE_MOUNTAIN)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+      expectFramed(await framedOnArea(page, TABLE_MOUNTAIN));
+      expect(await washesDrawn(page)).toEqual(SIDES);
+      const w = await washStrength(page);
+      test.info().annotations.push({ type: 'zoom', description: `TM fit z${w.zoom.toFixed(2)}, wash maxzoom ${w.maxzoom}` });
+      expect(w.maxzoom).toBe(SIDES_WASH_MAX_ZOOM);
+      expect(w.opacity).toBeCloseTo(0.22, 6);
+      expect(await renderedCount(page, 'pins')).toBe(0);
+      expect(await renderedCount(page, 'pins-cluster')).toBe(0);
+    });
+
+    test('closing a popular pick returns to the Table Mountain fit, six washes showing', async ({ page }) => {
+      await ready(page, `?area=${TABLE_MOUNTAIN}`);
+      await expect.poll(async () => (await framedOnArea(page, TABLE_MOUNTAIN)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+      // The first of Table Mountain's popular picks, in its card.
+      await page.locator('.card').getByTestId('route-link').first().click();
+      await expect(page.getByTestId('preview-body')).toBeVisible();
+      await expect.poll(async () => (await framedOnArea(page, TABLE_MOUNTAIN)).dLat, { timeout: 15_000 }).toBeGreaterThan(0.002);
+
+      await page.getByRole('button', { name: 'Close preview' }).click();
+      await expect(page).toHaveURL(/\?area=table-mountain$/);
+      await expect.poll(async () => (await framedOnArea(page, TABLE_MOUNTAIN)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+      expectFramed(await framedOnArea(page, TABLE_MOUNTAIN));
+      expect(await washesDrawn(page)).toEqual(SIDES);
+      expect((await washStrength(page)).opacity).toBeCloseTo(0.22, 6);
+    });
+  });
+}
+
+test.describe('filters at the opening level', () => {
+  /** Route ids drawn as pins, and the number of clusters. */
+  const drawn = (page: Page) =>
+    onMap(page, (map) => ({
+      pins: [...new Set(map.queryRenderedFeatures(undefined, { layers: ['pins'] }).map((f) => String(f.properties.id)))].sort(),
+      clusters: map.queryRenderedFeatures(undefined, { layers: ['pins-cluster'] }).length
+    }));
+
+  test('choosing "Done" pins the done routes, as on the live site; the area counts stay facts', async ({ page }) => {
+    await markDone(page, KASTEELSPOORT_ID);
+
+    await ready(page);
+    const tmRow = page.getByRole('button', { name: /^Table Mountain, \d+ routes$/ });
+    const before = await tmRow.getAttribute('aria-label');
+    expect(await drawn(page)).toEqual({ pins: [], clusters: 0 });
+
+    await page.getByLabel('Done status').selectOption('done');
+    await expect.poll(() => drawn(page), { timeout: 15_000 }).toEqual({ pins: [KASTEELSPOORT_ID], clusters: 0 });
+    // The rows are facts about the areas, not about the filter.
+    expect(await tmRow.getAttribute('aria-label')).toBe(before);
+
+    // And "To do" pins the rest: something draws, and not the done route.
+    await page.getByLabel('Done status').selectOption('todo');
+    await expect.poll(async () => { const d = await drawn(page); return d.pins.length + d.clusters; }, { timeout: 15_000 }).toBeGreaterThan(0);
+    expect((await drawn(page)).pins).not.toContain(KASTEELSPOORT_ID);
+
+    // Back to "All": the opening map is washes again, with no pins.
+    await page.getByLabel('Done status').selectOption('all');
+    await expect.poll(() => drawn(page), { timeout: 15_000 }).toEqual({ pins: [], clusters: 0 });
+  });
+
+  test('choosing "Mapped" pins every located route', async ({ page }) => {
+    // "Unmapped" routes have no coordinates, so they never pin; "Mapped" is
+    // the location filter that shows on the map.
+    await ready(page);
+    await page.getByLabel('Location', { exact: true }).selectOption('mapped');
+    await expect.poll(async () => { const d = await drawn(page); return d.pins.length + d.clusters; }, { timeout: 15_000 }).toBeGreaterThan(0);
   });
 });
 

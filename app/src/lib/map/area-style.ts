@@ -7,6 +7,7 @@ import type {
 } from 'maplibre-gl';
 import type { Polygon } from 'geojson';
 import { PIN_COLOR_DONE } from './pins';
+import type { AreaLevel } from '$lib/data/area-map';
 
 /**
  * The Mountain Meanders areas, drawn as colour washes on the opening map.
@@ -21,10 +22,36 @@ export const AREA_SOURCE = 'areas';
 /**
  * Past this zoom the washes stop helping: the reader has zoomed in by hand and
  * wants the routes themselves. Everything area-drawn fades out over the half
- * level below it.
+ * level below it. This is the opening (top) level's threshold.
  */
 export const AREA_WASH_MAX_ZOOM = 12;
-const FADE_FROM = AREA_WASH_MAX_ZOOM - 0.5;
+
+/**
+ * The sides level's threshold. Fitting Table Mountain lands past z12 on most
+ * desktop screens (measured: z11.88 at 1280x720, z11.99 at 1366x768, z12.25
+ * at 1440x900, z12.55 at 1920x1080), so with the top level's z12 its six sides
+ * drew at a fraction of their strength, or not at all, and every pin showed.
+ * 13.5 fades from 13, which clears the 1920x1080 fit; areaFitMaxZoom caps the
+ * fit at 13 so a larger screen cannot pass it either.
+ */
+export const SIDES_WASH_MAX_ZOOM = 13.5;
+
+/** How far below the threshold the fade begins. */
+const FADE_BAND = 0.5;
+
+/** The zoom past which this level's washes are gone, and pins show instead. */
+export function washMaxZoom(level: AreaLevel): number {
+  return level.kind === 'sides' ? SIDES_WASH_MAX_ZOOM : AREA_WASH_MAX_ZOOM;
+}
+
+/**
+ * The highest zoom a fit to this level may choose, so the level's own washes
+ * are at full strength when the camera arrives. Inside an area no wash draws,
+ * and nothing caps the fit.
+ */
+export function areaFitMaxZoom(level: AreaLevel): number | undefined {
+  return level.kind === 'inside' ? undefined : washMaxZoom(level) - FADE_BAND;
+}
 
 const HOVERED: ExpressionSpecification = ['boolean', ['feature-state', 'hovered'], false];
 
@@ -50,12 +77,32 @@ function nameExpression(names: Record<string, string>): ExpressionSpecification 
 }
 
 /**
- * Fades `value` to 0 between z11.5 and AREA_WASH_MAX_ZOOM. ["zoom"] may only be
+ * Fades `value` to 0 over the half level below `maxZoom`. ["zoom"] may only be
  * the input of a top-level interpolate, so the feature-state branch goes inside
  * the stop, not around it.
  */
-function fadeOut(value: ExpressionSpecification | number): ExpressionSpecification {
-  return ['interpolate', ['linear'], ['zoom'], FADE_FROM, value, AREA_WASH_MAX_ZOOM, 0];
+function fadeOut(value: ExpressionSpecification | number, maxZoom: number): ExpressionSpecification {
+  return ['interpolate', ['linear'], ['zoom'], maxZoom - FADE_BAND, value, maxZoom, 0];
+}
+
+const FILL_OPACITY: ExpressionSpecification = ['case', HOVERED, 0.45, 0.22];
+const LINE_OPACITY = 0.9;
+const LABEL_OPACITY = 1;
+
+/**
+ * The three zoom fades for one threshold: what MapView sets on the wash
+ * layers when the level changes, alongside their zoom range.
+ */
+export function washFade(maxZoom: number): {
+  'fill-opacity': ExpressionSpecification;
+  'line-opacity': ExpressionSpecification;
+  'text-opacity': ExpressionSpecification;
+} {
+  return {
+    'fill-opacity': fadeOut(FILL_OPACITY, maxZoom),
+    'line-opacity': fadeOut(LINE_OPACITY, maxZoom),
+    'text-opacity': fadeOut(LABEL_OPACITY, maxZoom)
+  };
 }
 
 /** Ids in the list draw; an empty list draws nothing. */
@@ -63,10 +110,13 @@ export function washFilter(ids: string[]): FilterSpecification {
   return ['in', ['get', 'areaId'], ['literal', ids]];
 }
 
-export function areaFillPaint(colors: Record<string, string>): NonNullable<FillLayerSpecification['paint']> {
+export function areaFillPaint(
+  colors: Record<string, string>,
+  maxZoom: number = AREA_WASH_MAX_ZOOM
+): NonNullable<FillLayerSpecification['paint']> {
   return {
     'fill-color': colorExpression(colors),
-    'fill-opacity': fadeOut(['case', HOVERED, 0.45, 0.22]),
+    'fill-opacity': washFade(maxZoom)['fill-opacity'],
     // Antialiasing draws a hairline at the fill's own opacity along every edge,
     // which doubles up with area-line; the line is the edge.
     'fill-antialias': false
@@ -78,7 +128,7 @@ export function areaFillPaint(colors: Record<string, string>): NonNullable<FillL
  * dashed outline (the spec's "Choosing an area"). Its own layers, apart from
  * the washes, so it is never hoverable or clickable and never reads as raised:
  * a wash is 0.22 at rest and 0.45 raised, this is 0.07. No fade with zoom, as
- * an area is often fitted past z12, where the washes are gone.
+ * an area is often fitted past its level's wash threshold, where the washes are gone.
  */
 export function enteredFilter(id: string | null): FilterSpecification {
   return washFilter(id ? [id] : []);
@@ -101,11 +151,14 @@ export function areaEnteredLinePaint(colors: Record<string, string>): NonNullabl
   };
 }
 
-export function areaLinePaint(colors: Record<string, string>): NonNullable<LineLayerSpecification['paint']> {
+export function areaLinePaint(
+  colors: Record<string, string>,
+  maxZoom: number = AREA_WASH_MAX_ZOOM
+): NonNullable<LineLayerSpecification['paint']> {
   return {
     'line-color': colorExpression(colors),
     'line-width': ['case', HOVERED, 1.8, 0.8],
-    'line-opacity': fadeOut(0.9)
+    'line-opacity': washFade(maxZoom)['line-opacity']
   };
 }
 
@@ -137,12 +190,14 @@ export function areaLabelLayout(
   };
 }
 
-export function areaLabelPaint(): NonNullable<SymbolLayerSpecification['paint']> {
+export function areaLabelPaint(
+  maxZoom: number = AREA_WASH_MAX_ZOOM
+): NonNullable<SymbolLayerSpecification['paint']> {
   return {
     'text-color': '#2b241d',
     'text-halo-color': '#fffdf8',
     'text-halo-width': 2.6,
-    'text-opacity': fadeOut(1)
+    'text-opacity': washFade(maxZoom)['text-opacity']
   };
 }
 

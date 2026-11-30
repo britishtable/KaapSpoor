@@ -1,6 +1,7 @@
 import { slugify } from './ids';
 import { summariseGrade } from './grade';
 import type { RouteIndexEntry } from './types';
+import type { FilterOptions } from './filter';
 
 export interface AreaDef {
   id: string;
@@ -97,4 +98,21 @@ export function pinEntries(args: {
 export function trailRouteIds(level: AreaLevel, shown: RouteIndexEntry[]): string[] {
   if (level.kind !== 'inside') return [];
   return routesInArea(shown, level.areaId).filter((e) => e.hasLine).map((e) => e.id);
+}
+
+/**
+ * Whether the reader is looking for routes themselves, so every matching
+ * route's pin shows, as before areas: searching, choosing a status or
+ * location filter (on the live site those filter the opening map's pins),
+ * or zoomed past where this level's washes help. `washMaxZoom` is the
+ * level's own threshold (area-style's washMaxZoom), the one the washes fade
+ * by, so pins never appear while the washes are still at full strength.
+ */
+export function isBrowsing(args: {
+  opts: FilterOptions;
+  zoom: number;
+  washMaxZoom: number;
+}): boolean {
+  const { opts, zoom, washMaxZoom } = args;
+  return opts.query.trim() !== '' || opts.status !== 'all' || opts.located !== 'all' || zoom >= washMaxZoom;
 }

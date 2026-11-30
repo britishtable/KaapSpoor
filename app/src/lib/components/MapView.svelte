@@ -22,9 +22,10 @@
     ARROW_IMAGE, arrowImage
   } from '$lib/map/route-lines';
   import {
-    AREA_SOURCE, AREA_WASH_MAX_ZOOM, washFilter, enteredFilter, areaEnteredFillPaint, areaEnteredLinePaint, areaFillPaint, areaLinePaint, areaLabelLayout, areaLabelPaint, areaBounds,
-    trailFilter, trailLabelFilter, areaTrailPaint, areaTrailLabelLayout, areaTrailLabelPaint
+    AREA_SOURCE, AREA_WASH_MAX_ZOOM, washFilter, enteredFilter, areaFillPaint, areaLinePaint, areaLabelLayout, areaBounds,
+    trailFilter, trailLabelFilter, areaTrailPaint, areaTrailLabelLayout
   } from '$lib/map/area-style';
+  import { addAreaLayers, wireAreaEvents, setWashThreshold, WASH_LAYERS } from '$lib/map/area-layers';
   import type { FeatureCollection, LineString, MultiLineString, Polygon } from 'geojson';
   import { routesToGeoJSON, boundsOf } from '$lib/map/geojson';
   import { pinsPaint, uncertaintyPaint, uncertaintyBounds } from '$lib/map/pins';
@@ -48,6 +49,7 @@
     areaColors = {},
     areaNames = {},
     fitArea = null,
+    washMaxZoom = AREA_WASH_MAX_ZOOM,
     onareahover = () => {},
     onareaclick = () => {},
     onzoom = () => {},
@@ -74,8 +76,12 @@
     areaColors?: Record<string, string>;
     /** Each area's label, by id. Empty until the page has areas.json. */
     areaNames?: Record<string, string>;
-    /** Fit this area's shape once per nonce; a null id returns to the opening view. */
-    fitArea?: { id: string | null; nonce: number } | null;
+    /** Fit this area's shape once per nonce; a null id returns to the opening view.
+     *  `maxZoom` caps the fit, so a level's own washes arrive at full strength. */
+    fitArea?: { id: string | null; nonce: number; maxZoom?: number } | null;
+    /** The current level's wash threshold: the washes' zoom range and fade
+     *  follow it (area-style's washMaxZoom). */
+    washMaxZoom?: number;
     onareahover?: (id: string | null, point: { x: number; y: number } | null) => void;
     onareaclick?: (id: string) => void;
     onzoom?: (z: number) => void;
@@ -228,167 +234,34 @@
         paint: pinsPaint(dotColor)
       });
 
-      // The area washes. Above the basemap, below every route line, pin and
-      // cluster: a wash says "this part of the mountain", and must never sit
-      // over the routes it groups. The route-line layers live in the base
-      // style (style.ts), so they are the ceiling when present; the raster
-      // basemap has none, and then the uncertainty circle, under every pin, is.
-      map.addSource(AREA_SOURCE, {
-        type: 'geojson',
-        data: { type: 'FeatureCollection', features: [] },
-        // Slug ids again: without promoteId the hovered state never matches.
-        promoteId: 'areaId'
+      addAreaLayers(map, {
+        washes, enteredArea, areaColors, areaNames, washMaxZoom, trailColor, trailNames
       });
-      const areaCeiling = map.getLayer('route-line-casing') ? 'route-line-casing' : 'uncertainty';
-      const washesNow = washFilter(washes);
-      map.addLayer(
-        {
-          id: 'area-fill',
-          type: 'fill',
-          source: AREA_SOURCE,
-          // maxzoom as well as the opacity fade: a wash faded to 0 still
-          // answers queries, so without it an invisible area took hovers and
-          // clicks at z12+ (measured). Past maxzoom the layer is not there.
-          maxzoom: AREA_WASH_MAX_ZOOM,
-          filter: washesNow,
-          paint: areaFillPaint(areaColors)
-        },
-        areaCeiling
-      );
-      map.addLayer(
-        {
-          id: 'area-line',
-          type: 'line',
-          source: AREA_SOURCE,
-          maxzoom: AREA_WASH_MAX_ZOOM,
-          filter: washesNow,
-          paint: areaLinePaint(areaColors)
-        },
-        areaCeiling
-      );
-      map.addLayer(
-        {
-          id: 'area-label',
-          type: 'symbol',
-          source: AREA_SOURCE,
-          maxzoom: AREA_WASH_MAX_ZOOM,
-          filter: washesNow,
-          layout: areaLabelLayout(areaNames),
-          paint: areaLabelPaint()
-        },
-        areaCeiling
-      );
-      // The entered area: faint and dashed, under its trails, and with no
-      // handlers, so it never answers the pointer the way a wash does.
-      map.addLayer(
-        { id: 'area-entered-fill', type: 'fill', source: AREA_SOURCE, filter: enteredFilter(enteredArea), paint: areaEnteredFillPaint(areaColors) },
-        areaCeiling
-      );
-      map.addLayer(
-        { id: 'area-entered-line', type: 'line', source: AREA_SOURCE, filter: enteredFilter(enteredArea), paint: areaEnteredLinePaint(areaColors) },
-        areaCeiling
-      );
       void loadAreas();
-
-      // An area's trails. On the route-lines source, under every route-line*
-      // layer, so a selected route's own line still draws over its area's.
-      // The raster basemap has no route-lines source, and then no trails.
-      if (map.getSource(ROUTE_LINE_SOURCE)) {
-        map.addLayer(
-          {
-            id: 'area-trails',
-            type: 'line',
-            source: ROUTE_LINE_SOURCE,
-            filter: trailFilter([]),
-            layout: { 'line-cap': 'round', 'line-join': 'round' },
-            paint: areaTrailPaint(trailColor)
-          },
-          'route-line-casing'
-        );
-        map.addLayer(
-          {
-            id: 'area-trail-label',
-            type: 'symbol',
-            source: ROUTE_LINE_SOURCE,
-            filter: trailLabelFilter(null),
-            layout: areaTrailLabelLayout(trailNames),
-            paint: areaTrailLabelPaint()
-          },
-          'route-line-casing'
-        );
-
-        // As the pins do: hover is the selection store's hover, click selects.
-        // mousemove rather than mouseenter, because trails touch and cross:
-        // sliding from one onto another never leaves the layer, so mouseenter
-        // would keep the first one lifted. Only a change reaches the store.
-        map.on('mousemove', 'area-trails', (e) => {
-          // The same guard the click has: a dot over a trail owns the pointer,
-          // or hover lifts trail A while a click selects dot B over it.
-          if (onDot(e.point)) return;
-          const id = e.features?.[0]?.properties?.routeId;
-          if (typeof id !== 'string') return;
-          map!.getCanvas().style.cursor = 'pointer';
-          if (id === pointerTrail) return;
-          pointerTrail = id;
-          setHovered(id);
-        });
-        map.on('mouseleave', 'area-trails', () => {
-          map!.getCanvas().style.cursor = '';
-          pointerTrail = null;
-          setHovered(null);
-        });
-        map.on('click', 'area-trails', (e) => {
-          // A dot over a trail owns its own click, or one tap selects twice.
-          if (onDot(e.point)) return;
-          const id = e.features?.[0]?.properties?.routeId;
-          if (typeof id === 'string') setSelected(id);
-        });
-      }
-
-      // The area names go on top of everything, the basemap's labels
-      // included. Placed first, they win every collision: a peak or place
-      // label that would sit on an area's name (Hout Bay's, Simon's Town's,
-      // "Table Mountain (Maclear's beacon)") gives way instead of printing
-      // over it. Measured as a jumble of two names in one spot before this.
-      // Nothing route-shaped is drawn while they are: the washes fade out at
-      // z12, which is where pins and lines begin to show.
-      map.moveLayer('area-label');
 
       loaded = true;
 
-      map.on('mousemove', 'area-fill', (e) => {
-        const id = e.features?.[0]?.properties?.areaId;
-        if (typeof id !== 'string') return;
-        map!.getCanvas().style.cursor = 'pointer';
-        pointerArea = id;
-        onareahover(id, { x: e.point.x, y: e.point.y });
-      });
-      map.on('mouseleave', 'area-fill', () => {
-        map!.getCanvas().style.cursor = '';
-        dropPointerArea();
-      });
-      map.on('click', 'area-fill', (e) => {
-        // A pin, cluster or trail drawn over the wash owns its own click; going into
-        // the area as well would answer one tap twice.
-        const onPin = map!.queryRenderedFeatures(e.point, {
-          layers: map!.getLayer('area-trails') ? ['pins', 'pins-cluster', 'area-trails'] : ['pins', 'pins-cluster']
-        });
-        if (onPin.length > 0) return;
-        const id = e.features?.[0]?.properties?.areaId;
-        if (typeof id === 'string') onareaclick(id);
-      });
-      map.on('zoomend', () => {
-        if (!map) return;
-        const z = map.getZoom();
-        // Past the washes' maxzoom the layer is gone, so no mouseleave will
-        // ever come for the area the pointer was on: a wheel zoom from inside
-        // a wash would leave it raised, and its card up, for good.
-        if (z >= AREA_WASH_MAX_ZOOM) dropPointerArea();
-        onzoom(z);
-      });
-      map.on('click', (e) => {
-        const layers = ['area-fill', 'pins', 'pins-cluster', 'area-trails'].filter((l) => map!.getLayer(l));
-        if (map!.queryRenderedFeatures(e.point, { layers }).length === 0) onblankclick();
+      wireAreaEvents(map, {
+        onAreaMove: (id, point) => {
+          pointerArea = id;
+          onareahover(id, point);
+        },
+        onAreaLeave: dropPointerArea,
+        onAreaClick: (id) => onareaclick(id),
+        onTrailMove: (id) => {
+          // Only a change reaches the store.
+          if (id === pointerTrail) return;
+          pointerTrail = id;
+          setHovered(id);
+        },
+        onTrailLeave: () => {
+          pointerTrail = null;
+          setHovered(null);
+        },
+        onTrailClick: (id) => setSelected(id),
+        onBlankClick: () => onblankclick(),
+        onZoom: (z) => onzoom(z),
+        washMaxZoom: () => washMaxZoom
       });
 
       map.on('click', 'pins-cluster', (e) => {
@@ -720,13 +593,21 @@
   $effect(() => {
     const filter = washFilter(washes);
     if (!map || !loaded) return;
-    map.setFilter('area-fill', filter);
-    map.setFilter('area-line', filter);
-    map.setFilter('area-label', filter);
+    for (const id of WASH_LAYERS) map.setFilter(id, filter);
     // The wash under the pointer may just have gone (a click went into it, or
     // a tap on a phone, where no mouseleave follows). Untracked: this must
     // run when the washes change, not whenever the pointer moves.
     untrack(dropPointerArea);
+  });
+
+  // The level's wash threshold: the layers' zoom range and their fade, from
+  // the one value the page's `browsing` reads too.
+  $effect(() => {
+    const maxZoom = washMaxZoom;
+    if (!map || !loaded) return;
+    setWashThreshold(map, maxZoom);
+    // A wash the pointer is on may just have passed its new threshold.
+    if (map.getZoom() >= maxZoom) untrack(dropPointerArea);
   });
 
   $effect(() => {
@@ -752,11 +633,6 @@
 
   function openingBounds() {
     return boundsOf(openingEntries ?? entries);
-  }
-
-  /** True when a pin or cluster is drawn at this point: those own the pointer over a trail. */
-  function onDot(point: { x: number; y: number }): boolean {
-    return !!map && map.queryRenderedFeatures([point.x, point.y], { layers: ['pins', 'pins-cluster'] }).length > 0;
   }
 
   /** The pointer is no longer over a wash: lower it, and tell the page so its card goes. */
@@ -787,6 +663,10 @@
   // a later run, or a hand-panned view snaps back to the area.
   let fittedNonce: number | null = null;
 
+  /** fitBounds options with the request's cap; an explicit maxZoom: undefined makes MapLibre 6 frame on NaN. */
+  const fitOptions = (padding: number, maxZoom: number | undefined) =>
+    maxZoom === undefined ? { padding } : { padding, maxZoom };
+
   $effect(() => {
     const request = fitArea;
     const shapes = areaShapes;
@@ -795,12 +675,12 @@
     fittedNonce = request.nonce;
     if (request.id === null) {
       const bounds = openingBounds();
-      if (bounds) map.fitBounds(bounds, { padding: 48 });
+      if (bounds) map.fitBounds(bounds, fitOptions(48, request.maxZoom));
       return;
     }
     const feature = shapes.features.find((f) => f.properties.areaId === request.id);
     const bounds = feature ? areaBounds(feature.geometry) : null;
-    if (bounds) map.fitBounds(bounds, { padding: 32 });
+    if (bounds) map.fitBounds(bounds, fitOptions(32, request.maxZoom));
   });
 
   // The trail under the pointer, so a mousemove along one line reaches the

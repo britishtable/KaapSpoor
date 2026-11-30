@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  areaIdOf, routesInArea, areaSummary, levelFor, washIds, pinEntries, trailRouteIds,
+  areaIdOf, routesInArea, areaSummary, levelFor, washIds, pinEntries, trailRouteIds, isBrowsing,
   type AreaDef
 } from './area-map';
 import type { RouteIndexEntry } from './types';
@@ -113,5 +113,29 @@ describe('trailRouteIds', () => {
     const elsewhere = entry('a--c--3', ['a', 'c'], { hasLine: true });
     expect(trailRouteIds({ kind: 'inside', areaId: 'a--b' }, [lined, unlined, elsewhere])).toEqual([lined.id]);
     expect(trailRouteIds({ kind: 'top' }, [lined])).toEqual([]);
+  });
+});
+
+describe('isBrowsing', () => {
+  const none = { query: '', status: 'all', located: 'all' } as const;
+
+  it('is off at the opening level with no search, no filter and a low zoom', () => {
+    expect(isBrowsing({ opts: none, zoom: 10, washMaxZoom: 12 })).toBe(false);
+  });
+  it('is on while searching', () => {
+    expect(isBrowsing({ opts: { ...none, query: 'gorge' }, zoom: 10, washMaxZoom: 12 })).toBe(true);
+    expect(isBrowsing({ opts: { ...none, query: '   ' }, zoom: 10, washMaxZoom: 12 })).toBe(false);
+  });
+  it('is on when a status or location filter is chosen, as on the live site', () => {
+    expect(isBrowsing({ opts: { ...none, status: 'done' }, zoom: 10, washMaxZoom: 12 })).toBe(true);
+    expect(isBrowsing({ opts: { ...none, status: 'todo' }, zoom: 10, washMaxZoom: 12 })).toBe(true);
+    expect(isBrowsing({ opts: { ...none, located: 'unmapped' }, zoom: 10, washMaxZoom: 12 })).toBe(true);
+    expect(isBrowsing({ opts: { ...none, located: 'mapped' }, zoom: 10, washMaxZoom: 12 })).toBe(true);
+  });
+  it("is on from the level's own wash threshold", () => {
+    expect(isBrowsing({ opts: none, zoom: 11.99, washMaxZoom: 12 })).toBe(false);
+    expect(isBrowsing({ opts: none, zoom: 12, washMaxZoom: 12 })).toBe(true);
+    // The Table Mountain fit at 1920x1080 (z12.55) is not browsing at the sides level.
+    expect(isBrowsing({ opts: none, zoom: 12.55, washMaxZoom: 13.5 })).toBe(false);
   });
 });

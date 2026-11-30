@@ -8,7 +8,7 @@
   import { buildAreaTree } from '$lib/data/areas';
   import { filterEntries, type FilterOptions } from '$lib/data/filter';
   import {
-    areaIdOf, levelFor, pinEntries, routesInArea, trailRouteIds, washIds, type AreaDef
+    areaIdOf, isBrowsing, levelFor, pinEntries, routesInArea, trailRouteIds, washIds, type AreaDef
   } from '$lib/data/area-map';
   import { journal } from '$lib/journal/store';
   import AreaTree from '$lib/components/AreaTree.svelte';
@@ -22,7 +22,7 @@
   import RoutePreview from '$lib/components/RoutePreview.svelte';
   import { selection, clearSelection } from '$lib/map/selection';
   import { areaState, enterArea, hoverArea, showCard, areaFromUrl, areaHref } from '$lib/map/area-state';
-  import { AREA_WASH_MAX_ZOOM } from '$lib/map/area-style';
+  import { areaFitMaxZoom, washMaxZoom } from '$lib/map/area-style';
   import { entriesInRegion } from '$lib/map/region';
   import { cardPlacement } from '$lib/map/card-placement';
   import type { PageData } from './$types';
@@ -70,9 +70,13 @@
   let level = $derived(levelFor(areaId, areas));
   let zoom = $state(0);
   let query = $derived(opts.query.trim() !== '');
-  // Searching, or zoomed past where the washes help: the reader is looking for
-  // routes themselves, so every matching route's pin shows, as before areas.
-  let browsing = $derived(query || zoom >= AREA_WASH_MAX_ZOOM);
+  // The level's wash threshold: one value for the washes' zoom range and fade
+  // (MapView) and for browsing below, so pins never show under full washes.
+  let washZoom = $derived(washMaxZoom(level));
+  // Searching, filtering, or zoomed past where the washes help: the reader is
+  // looking for routes themselves, so every matching route's pin shows, as
+  // before areas. See isBrowsing.
+  let browsing = $derived(isBrowsing({ opts, zoom, washMaxZoom: washZoom }));
   let washes = $derived(washIds(level, areas));
   let pins = $derived(pinEntries({ level, shown, browsing, selectedId }));
   let trailIds = $derived(trailRouteIds(level, shown));
@@ -161,8 +165,13 @@
 
   // ---- The camera ----------------------------------------------------------
 
-  let fitArea = $state<{ id: string | null; nonce: number } | null>(null);
+  let fitArea = $state<{ id: string | null; nonce: number; maxZoom?: number } | null>(null);
   let fitNonce = 0;
+
+  /** A fit to an area, capped so the level it shows keeps its washes at full strength. */
+  function fitTo(id: string | null) {
+    fitArea = { id, nonce: ++fitNonce, maxZoom: areaFitMaxZoom(levelFor(id, areas)) };
+  }
   // The area the camera was last sent to. Plain, so writing it re-runs nothing;
   // undefined until the first run, which only fits a non-opening area (the map
   // frames the opening view itself on mount).
@@ -175,19 +184,18 @@
       if (!first && id === fittedFor) return;
       fittedFor = id;
       if (first && id === null) return;
-      fitArea = { id, nonce: ++fitNonce };
+      fitTo(id);
     });
   });
 
-  // Leaving a route's preview inside an area returns the camera to the area,
-  // which the selection had flown away from.
+  // Leaving a route's preview below the top level returns the camera to the
+  // area, which the selection had flown away from: inside an area, and at
+  // Table Mountain's sides, whose popular picks and "On top" rows preview too.
   let lastSelected: string | null = null;
   $effect(() => {
     const id = selectedId;
     untrack(() => {
-      if (lastSelected !== null && id === null && level.kind === 'inside') {
-        fitArea = { id: level.areaId, nonce: ++fitNonce };
-      }
+      if (lastSelected !== null && id === null && level.kind !== 'top') fitTo(areaId);
       lastSelected = id;
     });
   });
@@ -211,6 +219,7 @@
       {areaColors}
       {areaNames}
       {fitArea}
+      washMaxZoom={washZoom}
       onareahover={onAreaHover}
       onareaclick={choose}
       onzoom={(z) => (zoom = z)}
