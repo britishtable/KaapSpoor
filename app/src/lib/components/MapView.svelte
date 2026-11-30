@@ -472,6 +472,9 @@
     } catch (err) {
       // A failed fetch means no line draws, which is the same as a route that
       // has none — the map stays usable and the pin still carries the route.
+      // Forget the failed fetch, so the next caller (another area, a route
+      // chosen) tries again instead of sharing this failure for the session.
+      routeLinesPromise = null;
       console.warn('MapView: could not load route lines', err);
     }
   }

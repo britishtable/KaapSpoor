@@ -376,6 +376,25 @@ test.describe('MapView fixes found by wiring the page', () => {
     expectFramed(framing);
   });
 
+  test('a failed route-lines fetch is tried again by the next caller', async ({ page }) => {
+    // The fetch was memoised: one failure, and no line drew for the session.
+    let requests = 0;
+    await page.route('**/data/route-lines.geojson', async (route) => {
+      requests++;
+      if (requests === 1) await route.fulfill({ status: 503, body: 'down' });
+      else await route.continue();
+    });
+    await ready(page, `?area=${ATLANTIC}`);
+    // Entering the area asked for the lines, and that one fetch failed.
+    await expect.poll(() => requests, { timeout: 15_000 }).toBe(1);
+    expect(await renderedCount(page, 'area-trails')).toBe(0);
+    // Choosing a lined route asks again, and this time its line draws.
+    await page.getByTestId('route-link').filter({ hasText: KASTEELSPOORT_TITLE }).first().click();
+    await expect(page.getByTestId('preview-body')).toBeVisible();
+    await expect.poll(() => renderedCount(page, 'route-line'), { timeout: 20_000 }).toBeGreaterThan(0);
+    expect(requests).toBe(2);
+  });
+
   test('a dot over a trail owns the hover, so hover and click agree', async ({ page }) => {
     // Fix (b). The trails' mousemove now has the click's guard: a pointer on a
     // dot that sits on a trail must not lift the trail under it.
