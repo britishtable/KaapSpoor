@@ -15,10 +15,9 @@
  */
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDem } from '../dem-sample';
-import { DEM } from '../vite-plugin-route-lines';
 import { areaIdOf } from '../src/lib/data/area-map';
 import { entriesInRegion, SHIPPED_REGION } from '../src/lib/map/region';
 import type { RouteIndexEntry } from '../src/lib/data/types';
@@ -408,9 +407,13 @@ export function outline(mask: boolean[][], grid: Grid): LonLat[] {
   return outlines(owner, grid, new Map([['mask', new Set([0])]])).get('mask')!;
 }
 
-const OUT = resolve(process.cwd(), '..', 'data', 'areas.geojson');
-const INDEX = resolve(process.cwd(), 'static', 'data', 'routes-index.json');
-const LINES = resolve(process.cwd(), '..', 'data', 'route-lines.geojson');
+// From this file, not the working directory, as transform.ts does: run from
+// the repo root, process.cwd() put OUT one level above the repo.
+const HERE = dirname(fileURLToPath(import.meta.url));
+const OUT = resolve(HERE, '../../data/areas.geojson');
+const INDEX = resolve(HERE, '../static/data/routes-index.json');
+const LINES = resolve(HERE, '../../data/route-lines.geojson');
+const DEM = process.env.KAAPSPOOR_DEM ?? resolve(HERE, '../../data/dem/dem-cape-town.tif');
 
 async function main() {
   if (existsSync(OUT) && !process.argv.includes('--force')) {
@@ -471,4 +474,9 @@ async function main() {
   console.log(`\n${features.length} area(s) written to ${OUT}.`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) main();
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  main().catch((err: unknown) => {
+    console.error(`area-shapes failed: ${err instanceof Error ? err.message : String(err)}`);
+    process.exit(1);
+  });
+}
