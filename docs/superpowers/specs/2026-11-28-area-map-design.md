@@ -95,8 +95,13 @@ These were decided with mockups in the brainstorm, so the builder should not reo
 - **Zooming in by hand** at the opening level, without choosing an area: past the zoom where the washes
   stop helping (about z12), the washes fade out and every route's pins and lines show as they do today. A
   pinch or scroll still lets someone browse freely, and choosing an area remains the guided way in.
+  The threshold depends on the level: z12 at the opening level, and z13.5 at the Table Mountain level,
+  whose fit lands near z12.5 on a wide screen. An area fit is capped 0.5 below its level's threshold
+  (11.5 and 13), so a level's own washes are always at full strength when it opens. One definition,
+  `washMaxZoom(level)` in `area-style.ts`, drives the layers' zoom range, their fade and "browsing".
 - **The panel's filters** (To do / Done, Mapped / Unmapped) keep working inside an area, on both its list
-  and its map.
+  and its map. Outside an area, any filter other than "All" counts as browsing, so the filtered routes'
+  pins show as they did before the area map.
 - **Done routes** keep their done styling, as pins and lines do today.
 - **Tapping empty map** on a phone clears the selected area's card.
 
