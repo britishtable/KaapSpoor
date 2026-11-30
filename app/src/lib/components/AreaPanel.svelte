@@ -1,0 +1,95 @@
+<script lang="ts">
+  import { areaSummary, routesInArea, type AreaDef } from '../data/area-map';
+  import type { RouteIndexEntry } from '../data/types';
+  import RouteRow from './RouteRow.svelte';
+  import { gradesText, routesText } from './area-summary';
+
+  let {
+    area,
+    entries,
+    allEntries,
+    doneIds,
+    onback
+  }: {
+    area: AreaDef;
+    /** Filtered: what the list shows. */
+    entries: RouteIndexEntry[];
+    /** Unfiltered: what the summary describes, so the filters never change the facts about an area. */
+    allEntries: RouteIndexEntry[];
+    doneIds: Set<string>;
+    onback: () => void;
+  } = $props();
+
+  let summary = $derived(areaSummary(allEntries, area.id));
+  let line = $derived(
+    [
+      routesText(summary.routes),
+      `${summary.withLines} with ${summary.withLines === 1 ? 'a line' : 'lines'}`,
+      gradesText(summary)
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  );
+  let routes = $derived(routesInArea(entries, area.id));
+  // The picks that survive the filters, most popular first.
+  let popular = $derived(
+    area.popular
+      .map((p) => routes.find((r) => r.id === p.routeId))
+      .filter((r): r is RouteIndexEntry => r !== undefined)
+  );
+  let backText = $derived(area.parent === 'table-mountain' ? '← All areas · Table Mountain' : '← All areas');
+</script>
+
+<section class="panel" style:--area={area.color}>
+  <button type="button" class="back" onclick={onback}>{backText}</button>
+  <h2><span class="swatch" aria-hidden="true"></span>{area.name}</h2>
+  <p class="summary" data-testid="area-summary">{line}</p>
+  <p class="overview">{area.overview}</p>
+
+  {#if popular.length}
+    <section aria-label="Popular">
+      <h3>Popular</h3>
+      {#each popular as route (route.id)}
+        <RouteRow {route} done={doneIds.has(route.id)} />
+      {/each}
+    </section>
+  {/if}
+
+  <section aria-label="All routes">
+    <h3>All routes</h3>
+    {#each routes as route (route.id)}
+      <RouteRow {route} done={doneIds.has(route.id)} />
+    {:else}
+      <p class="empty">No routes here match the filters</p>
+    {/each}
+  </section>
+</section>
+
+<style>
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 0.5rem;
+    margin: 0 0 0.25rem -0.5rem;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .back:hover, .back:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); }
+  h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.2rem; font-size: 1.2rem; }
+  .swatch { width: 0.9rem; height: 0.9rem; border-radius: 3px; background: var(--area); flex: none; }
+  .summary { margin: 0 0 0.5rem; font-size: 0.85rem; opacity: 0.75; font-variant-numeric: tabular-nums; }
+  .overview { margin: 0 0 0.75rem; line-height: 1.45; font-size: 0.92rem; }
+  h3 {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.7;
+  }
+  .empty { margin: 0.25rem 0.5rem; opacity: 0.75; }
+</style>

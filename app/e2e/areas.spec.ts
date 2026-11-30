@@ -1,0 +1,617 @@
+import { test, expect, type Page } from '@playwright/test';
+// MapLibre's own expression engine, run here in Node on the paint the live
+// layer carries, so an opacity is the renderer's answer and not a guess.
+import { createPropertyExpression, latest, type StylePropertySpecification } from '@maplibre/maplibre-gl-style-spec';
+import { AREA_WASH_MAX_ZOOM, SIDES_WASH_MAX_ZOOM } from '../src/lib/map/area-style';
+
+// The area map on the home page. Every navigation here is relative ('', '?area=…')
+// so it resolves under whichever config's base path is running (see
+// playwright.config.ts): the same spec runs at '/' and at '/KaapSpoor/'.
+
+const ATLANTIC = 'table-mountain--atlantic-west';
+const KASTEELSPOORT_ID = 'table-mountain--atlantic-west--kasteelspoort';
+const KASTEELSPOORT_TITLE = 'Kasteelspoort path (KP)';
+const TABLE_MOUNTAIN = 'table-mountain';
+const SIDES = [
+  'table-mountain--atlantic-west', 'table-mountain--devils-peak', 'table-mountain--front-face-north',
+  'table-mountain--lions-head', 'table-mountain--newlands-east', 'table-mountain--orange-kloof'
+];
+/** The cap the page puts on a fit to each level (area-style's areaFitMaxZoom). */
+const fitCap = (areaId: string | null) =>
+  areaId === null ? AREA_WASH_MAX_ZOOM - 0.5 : areaId === TABLE_MOUNTAIN ? SIDES_WASH_MAX_ZOOM - 0.5 : undefined;
+
+type MapHandle = import('maplibre-gl').Map;
+
+async function ready(page: Page, path = ''): Promise<void> {
+  await page.goto(path);
+  await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({ timeout: 30_000 });
+}
+
+/** Waits for the map to settle, then runs `fn` against it in the page. */
+async function onMap<T, A>(page: Page, fn: (map: MapHandle, arg: A) => T | Promise<T>, arg?: A): Promise<T> {
+  return page.evaluate(
+    async ({ src, a }) => {
+      const map = (document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap: MapHandle })
+        .__maplibreMap;
+      if (!map.loaded() || map.isMoving()) await new Promise<void>((r) => map.once('idle', () => r()));
+      // eslint-disable-next-line no-new-func
+      return new Function('map', 'arg', `return (${src})(map, arg);`)(map, a);
+    },
+    { src: fn.toString(), a: arg }
+  );
+}
+
+/** Whether the journal in IndexedDB has this route stored as done. */
+async function markDone(page: Page, routeId: string): Promise<void> {
+  // Since release 1 a route is done when a hike is logged against it (doneRouteIds
+  // is derived from the hike log). Log a past hike with no date, the same way
+  // hikes.spec does, and wait for the settled UI that says it was stored.
+  await page.goto(`route/${routeId}`);
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Log a past hike' }).click();
+    await page.getByLabel("I don't remember the date").check();
+    await page.getByRole('button', { name: 'Save hike' }).click();
+    await expect(page.getByText('Date not recorded')).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
+}
+
+/** Rendered features in a layer; -1 when the style has no such layer. */
+const renderedCount = (page: Page, layer: string) =>
+  onMap(page, (map, id: string) => (map.getLayer(id) ? map.queryRenderedFeatures(undefined, { layers: [id] }).length : -1), layer);
+
+/** The distinct areas whose washes are drawn on screen. */
+const washesDrawn = (page: Page) =>
+  onMap(page, (map) =>
+    [...new Set(map.queryRenderedFeatures(undefined, { layers: ['area-fill'] }).map((f) => f.properties.areaId))].sort()
+  );
+
+/** The areas the entered-area layers draw, fill and outline. */
+const entered = (page: Page) =>
+  onMap(page, (map) => {
+    const ids = (layer: string) =>
+      [...new Set(map.queryRenderedFeatures(undefined, { layers: [layer] }).map((f) => f.properties.areaId))].sort();
+    return { fill: ids('area-entered-fill'), line: ids('area-entered-line') };
+  });
+
+const areaHovered = (page: Page, id: string) =>
+  onMap(page, (map, areaId: string) => !!map.getFeatureState({ source: 'areas', id: areaId }).hovered, id);
+
+const lifted = (page: Page, id: string) =>
+  onMap(page, (map, routeId: string) => !!map.getFeatureState({ source: 'route-lines', id: routeId }).lifted, id);
+
+/**
+ * The camera fitBounds would choose for an area's shape, against the one the
+ * map is on: equal means the map was framed on that area.
+ */
+async function framedOnArea(page: Page, areaId: string): Promise<{ zoom: number; want: number; dLng: number; dLat: number }> {
+  return onMap(
+    page,
+    async (map, arg: { id: string; maxZoom: number | undefined }) => {
+      const id = arg.id;
+      const shapes = (await (await fetch('data/areas.geojson')).json()) as GeoJSON.FeatureCollection<GeoJSON.Polygon>;
+      const ring = shapes.features.find((f) => f.properties!.areaId === id)!.geometry.coordinates[0];
+      const lons = ring.map((p) => p[0]);
+      const lats = ring.map((p) => p[1]);
+      const cam = map.cameraForBounds(
+        [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
+        // An explicit maxZoom: undefined makes MapLibre 6 answer NaN.
+        arg.maxZoom === undefined ? { padding: 32 } : { padding: 32, maxZoom: arg.maxZoom }
+      )!;
+      const c = map.getCenter();
+      const want = cam.center as { lng: number; lat: number };
+      return { zoom: map.getZoom(), want: cam.zoom!, dLng: Math.abs(c.lng - want.lng), dLat: Math.abs(c.lat - want.lat) };
+    },
+    { id: areaId, maxZoom: fitCap(areaId) }
+  );
+}
+
+function expectFramed(f: { zoom: number; want: number; dLng: number; dLat: number }) {
+  expect(f.zoom).toBeCloseTo(f.want, 1);
+  expect(f.dLng).toBeLessThan(0.002);
+  expect(f.dLat).toBeLessThan(0.002);
+}
+
+test.describe('the opening map', () => {
+  test('draws the five top-level washes and no pins', async ({ page }) => {
+    await ready(page);
+    expect(await washesDrawn(page)).toEqual([
+      'peninsula--chapmans-peak-drive-noordhoek', 'peninsula--hout-bay', 'peninsula--silvermine',
+      'peninsula--simonstown', 'table-mountain'
+    ]);
+    expect(await renderedCount(page, 'pins')).toBe(0);
+    expect(await renderedCount(page, 'pins-cluster')).toBe(0);
+    // Nothing is entered yet, so no area is marked as entered.
+    expect(await entered(page)).toEqual({ fill: [], line: [] });
+    // The names are drawn too: a wash without its name is a coloured blob.
+    expect(await renderedCount(page, 'area-label')).toBe(5);
+    // And the panel lists the same five, in the same order as the file.
+    const rows = page.locator('.areas .name');
+    await expect(rows).toHaveText(['Table Mountain', 'Hout Bay', "Chapman's Peak", 'Silvermine', "Simon's Town"]);
+  });
+
+  test('hovering the Silvermine row raises its wash and shows its card', async ({ page }) => {
+    await ready(page);
+    await expect(async () => {
+      await page.getByRole('button', { name: /^Silvermine/ }).hover();
+      expect(await areaHovered(page, 'peninsula--silvermine')).toBe(true);
+    }).toPass({ timeout: 15_000 });
+    const card = page.getByTestId('floating-card');
+    await expect(card.getByRole('heading', { name: 'Silvermine' })).toBeVisible();
+    await expect(card.getByTestId('area-summary')).toHaveText(/^\d+ routes · grades \d+–\d+$/);
+    // A computer goes in by clicking; the card has no Explore button.
+    await expect(card.getByRole('button')).toHaveCount(0);
+  });
+
+  test('every area can be reached from the keyboard', async ({ page }) => {
+    await ready(page);
+    const row = page.getByRole('button', { name: /^Silvermine/ });
+    await row.focus();
+    // Focus points at the area as hover does.
+    await expect.poll(() => areaHovered(page, 'peninsula--silvermine')).toBe(true);
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\?area=peninsula--silvermine$/);
+    await expect(page.getByRole('heading', { name: 'Silvermine' })).toBeVisible();
+  });
+
+  test('?area=nonsense opens the top level', async ({ page }) => {
+    await ready(page, '?area=nonsense');
+    await expect(page.locator('.areas .name')).toHaveCount(5);
+    expect((await washesDrawn(page)).length).toBe(5);
+  });
+});
+
+test.describe('going in', () => {
+  test('Table Mountain shows six sides; Atlantic (West) sets ?area=, fits the area and draws its trails', async ({ page }) => {
+    await ready(page);
+    await page.getByRole('button', { name: /^Table Mountain/ }).click();
+    await expect(page).toHaveURL(/\?area=table-mountain$/);
+    await expect.poll(async () => (await washesDrawn(page)).length, { timeout: 15_000 }).toBe(6);
+    await expect(page.getByRole('heading', { name: 'Table Mountain' })).toBeVisible();
+
+    await page.getByRole('button', { name: /^Twelve Apostles/ }).click();
+    await expect(page).toHaveURL(new RegExp(`\\?area=${ATLANTIC}$`));
+    await expect(page.getByRole('heading', { name: 'Atlantic (West)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '← All areas · Table Mountain' })).toBeVisible();
+    await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+    expectFramed(await framedOnArea(page, ATLANTIC));
+
+    // Every lined route in the area draws, one trail each. Counted from the
+    // committed index rather than hard-coded: it is 20 today (the brief's 15
+    // predates the last drawing session), and a new drawing must not fail this.
+    const lined = await page.evaluate(async (area) => {
+      const routes = (await (await fetch('data/routes-index.json')).json()) as { id: string; hasLine: boolean }[];
+      return routes.filter((r) => r.id.startsWith(`${area}--`) && r.hasLine).length;
+    }, ATLANTIC);
+    expect(lined).toBeGreaterThan(0);
+    await expect
+      .poll(
+        () => onMap(page, (map) => new Set(map.queryRenderedFeatures(undefined, { layers: ['area-trails'] }).map((f) => f.properties.routeId)).size),
+        { timeout: 15_000 }
+      )
+      .toBe(lined);
+    // Inside an area no other area's wash draws, and the unlined routes are
+    // single open dots, not clustered count badges.
+    expect(await washesDrawn(page)).toEqual([]);
+    // The area gone into is marked by its own faint, dashed outline (spec:
+    // "its wash fades to a faint tint with a dashed outline").
+    expect(await entered(page)).toEqual({ fill: [ATLANTIC], line: [ATLANTIC] });
+    expect(await renderedCount(page, 'pins')).toBeGreaterThan(0);
+    expect(await renderedCount(page, 'pins-cluster')).toBe(0);
+  });
+
+  test("hovering Kasteelspoort's row lifts its line and names it", async ({ page }) => {
+    await ready(page, `?area=${ATLANTIC}`);
+    await expect.poll(() => renderedCount(page, 'area-trails'), { timeout: 15_000 }).toBeGreaterThan(0);
+    const row = page.getByTestId('route-link').filter({ hasText: KASTEELSPOORT_TITLE }).first();
+    await expect(async () => {
+      await row.hover();
+      expect(await lifted(page, KASTEELSPOORT_ID)).toBe(true);
+    }).toPass({ timeout: 15_000 });
+    await expect.poll(() => renderedCount(page, 'area-trail-label')).toBe(1);
+    await page.mouse.move(0, 0);
+    await expect.poll(() => lifted(page, KASTEELSPOORT_ID)).toBe(false);
+  });
+
+  test('opening Kasteelspoort and closing the preview returns to Atlantic (West)', async ({ page }) => {
+    await ready(page, `?area=${ATLANTIC}`);
+    await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+    await page.getByTestId('route-link').filter({ hasText: KASTEELSPOORT_TITLE }).first().click();
+    await expect(page.getByTestId('preview-body')).toBeVisible();
+    await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 15_000 }).toBeGreaterThan(0.002);
+
+    await page.getByRole('button', { name: 'Close preview' }).click();
+    await expect(page.getByRole('heading', { name: 'Atlantic (West)' })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`\\?area=${ATLANTIC}$`));
+    await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+    expectFramed(await framedOnArea(page, ATLANTIC));
+  });
+
+  test("the browser's back button returns to Table Mountain, then to the top", async ({ page }) => {
+    await ready(page);
+    await page.getByRole('button', { name: /^Table Mountain/ }).click();
+    await expect(page).toHaveURL(/\?area=table-mountain$/);
+    await page.getByRole('button', { name: /^Twelve Apostles/ }).click();
+    await expect(page).toHaveURL(new RegExp(`\\?area=${ATLANTIC}$`));
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\?area=table-mountain$/);
+    await expect(page.getByRole('button', { name: /^Twelve Apostles/ })).toBeVisible();
+    await expect.poll(async () => (await washesDrawn(page)).length, { timeout: 15_000 }).toBe(6);
+
+    await page.goBack();
+    await expect(page).not.toHaveURL(/\?area=/);
+    await expect(page.locator('.areas .name')).toHaveCount(5);
+    await expect.poll(async () => (await washesDrawn(page)).length, { timeout: 15_000 }).toBe(5);
+  });
+
+  test("the panel's back link steps back through history, so Back keeps walking out", async ({ page }) => {
+    // Pushing a new entry for the back link left the area just left one Back
+    // press away: Atlantic -> back link -> Table Mountain, then Back went into
+    // Atlantic again. The spec has Back walk out one level at a time.
+    await ready(page);
+    const camera = () =>
+      onMap(page, (map) => ({ zoom: map.getZoom(), lng: map.getCenter().lng, lat: map.getCenter().lat }));
+    const opening = await camera();
+
+    await page.getByRole('button', { name: /^Table Mountain/ }).click();
+    await expect(page).toHaveURL(/\?area=table-mountain$/);
+    await page.getByRole('button', { name: /^Twelve Apostles/ }).click();
+    await expect(page).toHaveURL(new RegExp(`\\?area=${ATLANTIC}$`));
+    await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+
+    await page.getByRole('button', { name: '← All areas · Table Mountain' }).click();
+    await expect(page).toHaveURL(/\?area=table-mountain$/);
+    // The camera returns to the parent level as well.
+    await expect.poll(async () => (await framedOnArea(page, 'table-mountain')).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+    expectFramed(await framedOnArea(page, 'table-mountain'));
+
+    await page.goBack();
+    await expect(page).not.toHaveURL(/\?area=/);
+    await expect(page.locator('.areas .name')).toHaveCount(5);
+    // And back to the opening view.
+    await expect.poll(async () => Math.abs((await camera()).lat - opening.lat), { timeout: 15_000 }).toBeLessThan(0.002);
+    const back = await camera();
+    expect(back.zoom).toBeCloseTo(opening.zoom, 1);
+    expect(Math.abs(back.lng - opening.lng)).toBeLessThan(0.002);
+  });
+
+  test('a done route keeps its done styling on the trails', async ({ page }) => {
+    await markDone(page, KASTEELSPOORT_ID);
+
+    await ready(page, `?area=${ATLANTIC}`);
+    const trailState = () =>
+      onMap(page, (map, id: string) => {
+        const f = map.queryRenderedFeatures(undefined, { layers: ['area-trails'] }).filter((x) => x.properties.routeId === id);
+        return { drawn: f.length, done: f.length > 0 && f.every((x) => x.state.done === true) };
+      }, KASTEELSPOORT_ID);
+    await expect.poll(async () => (await trailState()).done, { timeout: 15_000 }).toBe(true);
+    // And the live layer turns that state into the done green. WebGL pixels
+    // are not readable here; area-style.test.ts evaluates this expression with
+    // MapLibre's own engine for done, lifted and both.
+    const colour = await onMap(page, (map) => JSON.stringify(map.getPaintProperty('area-trails', 'line-color')));
+    expect(colour).toContain('["feature-state","done"]');
+    expect(colour.toLowerCase()).toContain('#4a6741');
+    // A to-do neighbour is not done.
+    const other = await onMap(page, (map, id: string) =>
+      map.queryRenderedFeatures(undefined, { layers: ['area-trails'] }).filter((x) => x.properties.routeId !== id).some((x) => x.state.done === true),
+      KASTEELSPOORT_ID);
+    expect(other).toBe(false);
+  });
+
+  test('typing "Skeleton" inside Atlantic (West) finds Skeleton Gorge, and choosing it previews it', async ({ page }) => {
+    await ready(page, `?area=${ATLANTIC}`);
+    await page.getByLabel('Search routes').fill('Skeleton');
+    const hit = page.getByTestId('route-link').filter({ hasText: 'Skeleton Gorge' });
+    await expect(hit).toHaveCount(1);
+    await hit.click();
+    await expect(page.locator('.preview').getByRole('heading', { name: 'Nursery Ravine and Skeleton Gorge' })).toBeVisible();
+    // Its line draws, though it is in another area.
+    await expect.poll(() => renderedCount(page, 'route-line'), { timeout: 15_000 }).toBeGreaterThan(0);
+  });
+});
+
+test.describe('MapView fixes found by wiring the page', () => {
+  test('a route picked while the trails are still loading frames its line, not its pin', async ({ page }) => {
+    // Fix (a). Entering an area starts the route-lines fetch for its trails; a
+    // selection made while that fetch is in flight used to get an
+    // already-resolved promise with no lines, and flew to the pin instead.
+    // The delay makes the window certain rather than a race.
+    let delayed = false;
+    await page.route('**/data/route-lines.geojson', async (route) => {
+      if (!delayed) {
+        delayed = true;
+        await new Promise((r) => setTimeout(r, 2500));
+      }
+      await route.continue();
+    });
+    await ready(page, `?area=${ATLANTIC}`);
+    await page.getByTestId('route-link').filter({ hasText: KASTEELSPOORT_TITLE }).first().click();
+    await expect(page.getByTestId('preview-body')).toBeVisible();
+    await expect.poll(() => renderedCount(page, 'route-line'), { timeout: 20_000 }).toBeGreaterThan(0);
+
+    const framing = await onMap(
+      page,
+      async (map, id: string) => {
+        const lines = (await (await fetch('data/route-lines.geojson')).json()) as GeoJSON.FeatureCollection<GeoJSON.LineString | GeoJSON.MultiLineString>;
+        // The feature MapView frames: the route's first.
+        const g = lines.features.find((f) => f.properties!.routeId === id)!.geometry;
+        const pts = (g.type === 'LineString' ? [g.coordinates] : g.coordinates).flat();
+        const lons = pts.map((p) => p[0]);
+        const lats = pts.map((p) => p[1]);
+        const cam = map.cameraForBounds(
+          [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
+          { padding: 64, maxZoom: 15 }
+        )!;
+        const c = map.getCenter();
+        const want = cam.center as { lng: number; lat: number };
+        return { zoom: map.getZoom(), want: cam.zoom!, dLng: Math.abs(c.lng - want.lng), dLat: Math.abs(c.lat - want.lat) };
+      },
+      KASTEELSPOORT_ID
+    );
+    expectFramed(framing);
+  });
+
+  test('a failed route-lines fetch is tried again by the next caller', async ({ page }) => {
+    // The fetch was memoised: one failure, and no line drew for the session.
+    let requests = 0;
+    await page.route('**/data/route-lines.geojson', async (route) => {
+      requests++;
+      if (requests === 1) await route.fulfill({ status: 503, body: 'down' });
+      else await route.continue();
+    });
+    await ready(page, `?area=${ATLANTIC}`);
+    // Entering the area asked for the lines, and that one fetch failed.
+    await expect.poll(() => requests, { timeout: 15_000 }).toBe(1);
+    expect(await renderedCount(page, 'area-trails')).toBe(0);
+    // Choosing a lined route asks again, and this time its line draws.
+    await page.getByTestId('route-link').filter({ hasText: KASTEELSPOORT_TITLE }).first().click();
+    await expect(page.getByTestId('preview-body')).toBeVisible();
+    await expect.poll(() => renderedCount(page, 'route-line'), { timeout: 20_000 }).toBeGreaterThan(0);
+    expect(requests).toBe(2);
+  });
+
+  test('a dot over a trail owns the hover, so hover and click agree', async ({ page }) => {
+    // Fix (b). The trails' mousemove now has the click's guard: a pointer on a
+    // dot that sits on a trail must not lift the trail under it.
+    await ready(page, `?area=${ATLANTIC}`);
+    await expect.poll(() => renderedCount(page, 'area-trails'), { timeout: 15_000 }).toBeGreaterThan(0);
+    // A dot with a pixel that is on a trail and one that is not, found in the
+    // page rather than hard-coded, so a redrawn line cannot silently void it.
+    const spot = await onMap(page, (map) => {
+      for (const p of map.queryRenderedFeatures(undefined, { layers: ['pins'] })) {
+        const c = map.project((p.geometry as GeoJSON.Point).coordinates as [number, number]);
+        // A dot alone at its spot, so the click below has one route to select.
+        if (map.queryRenderedFeatures([c.x, c.y], { layers: ['pins'] }).length !== 1) continue;
+        // Pixels well inside the dot that are also well inside a trail, and one
+        // well inside the dot that is off every trail. "Well inside" means its
+        // neighbours hit too, so rounding the pointer to whole pixels cannot
+        // slip it across an edge.
+        const hits = (x: number, y: number, layer: string) => map.queryRenderedFeatures([x, y], { layers: [layer] }).length > 0;
+        const around = (x: number, y: number, layer: string) =>
+          [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([ox, oy]) => hits(x + ox, y + oy, layer));
+        const on: { x: number; y: number; trail: string }[] = [];
+        let off: [number, number] | null = null;
+        for (let dy = -3; dy <= 3; dy++) {
+          for (let dx = -3; dx <= 3; dx++) {
+            const x = c.x + dx;
+            const y = c.y + dy;
+            if (!around(x, y, 'pins')) continue;
+            if (around(x, y, 'area-trails')) on.push({ x, y, trail: map.queryRenderedFeatures([x, y], { layers: ['area-trails'] })[0].properties.routeId });
+            else if (!off && [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([ox, oy]) => !hits(x + ox, y + oy, 'area-trails'))) off = [x, y];
+          }
+        }
+        if (on.length && off) return { pin: String(p.properties.id), on, off };
+      }
+      return null;
+    });
+    expect(spot, 'no dot over a trail in this build').not.toBeNull();
+    const box = (await page.locator('[data-testid="map"]').boundingBox())!;
+    // Onto the dot where no trail is: the dot is hovered, as it should be.
+    await page.mouse.move(box.x + spot!.off[0], box.y + spot!.off[1]);
+    await expect.poll(() => onMap(page, (map, id: string) => !!map.getFeatureState({ source: 'routes', id }).active, spot!.pin)).toBe(true);
+    // Every on-trail pixel of the dot in turn: before the fix, the first move
+    // that landed on the trail lifted it, while the dot stayed the click target.
+    for (const { x, y, trail } of spot!.on) {
+      await page.mouse.move(box.x + x, box.y + y);
+      await page.waitForTimeout(50);
+      expect(await lifted(page, trail)).toBe(false);
+    }
+    expect(await onMap(page, (map, id: string) => !!map.getFeatureState({ source: 'routes', id }).active, spot!.pin)).toBe(true);
+    // And the click there selects that same dot.
+    const last = spot!.on[spot!.on.length - 1];
+    await page.mouse.click(box.x + last.x, box.y + last.y);
+    await expect(page.getByTestId('preview-body')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Open route' })).toHaveAttribute('href', new RegExp(`route/${spot!.pin}$`));
+  });
+
+  /** A point a few pixels inside an area's wash, found by scanning the map. */
+  const pointIn = (page: Page, id: string) =>
+    onMap(page, (map, areaId: string) => {
+      const c = map.getCanvas();
+      const at = (x: number, y: number) => map.queryRenderedFeatures([x, y], { layers: ['area-fill'] })[0]?.properties.areaId;
+      for (let y = 0; y < c.clientHeight; y += 6) {
+        for (let x = 0; x < c.clientWidth; x += 6) {
+          if (at(x, y) === areaId && at(x + 8, y + 8) === areaId) return { x: x + 8, y: y + 8 };
+        }
+      }
+      return null;
+    }, id);
+
+  test('a wash under the pointer is lowered, and its card goes, when a zoom passes the washes', async ({ page }) => {
+    // Fix (c), zoom. Past z12 the wash layer is gone, so no mouseleave ever
+    // came, and the wash and its card stayed up.
+    await ready(page);
+    const box = (await page.locator('[data-testid="map"]').boundingBox())!;
+    const silvermine = (await pointIn(page, 'peninsula--silvermine'))!;
+    await page.mouse.move(box.x + silvermine.x, box.y + silvermine.y);
+    await expect.poll(() => areaHovered(page, 'peninsula--silvermine')).toBe(true);
+    await expect(page.getByTestId('floating-card')).toBeVisible();
+    // The card is set beside the area it describes, never over the pointer on it.
+    const card = (await page.getByTestId('floating-card').boundingBox())!;
+    const px = box.x + silvermine.x;
+    const py = box.y + silvermine.y;
+    expect(px >= card.x && px <= card.x + card.width && py >= card.y && py <= card.y + card.height).toBe(false);
+
+    await page.evaluate(() => {
+      const map = (document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap: MapHandle }).__maplibreMap;
+      map.zoomTo(13, { around: map.getCenter(), duration: 0 });
+    });
+    await expect.poll(() => areaHovered(page, 'peninsula--silvermine')).toBe(false);
+    await expect(page.getByTestId('floating-card')).toHaveCount(0);
+  });
+
+  test('a wash clicked into is lowered when the washes change', async ({ page }) => {
+    // Fix (c), washes. Going in changes which washes draw; the one the
+    // pointer was on got no mouseleave and stayed raised under the new ones.
+    await ready(page);
+    const box = (await page.locator('[data-testid="map"]').boundingBox())!;
+    const tm = (await pointIn(page, 'table-mountain'))!;
+    await page.mouse.move(box.x + tm.x, box.y + tm.y);
+    await expect.poll(() => areaHovered(page, 'table-mountain')).toBe(true);
+    await page.mouse.click(box.x + tm.x, box.y + tm.y);
+    await expect(page).toHaveURL(/\?area=table-mountain$/);
+    await expect.poll(async () => (await washesDrawn(page)).length, { timeout: 15_000 }).toBe(6);
+    expect(await areaHovered(page, 'table-mountain')).toBe(false);
+  });
+});
+
+/**
+ * What the wash layer draws at the camera's zoom: its paint evaluated by
+ * MapLibre's engine at map.getZoom(), for a resting (unhovered) wash, and
+ * whether the zoom is inside the layer's zoom range at all.
+ */
+async function washStrength(page: Page): Promise<{ zoom: number; maxzoom: number; opacity: number }> {
+  const live = await onMap(page, (map) => ({
+    zoom: map.getZoom(),
+    maxzoom: map.getLayer('area-fill')!.maxzoom as number,
+    paint: map.getPaintProperty('area-fill', 'fill-opacity')
+  }));
+  const spec = (latest as unknown as Record<string, Record<string, StylePropertySpecification>>).paint_fill['fill-opacity'];
+  const parsed = createPropertyExpression(live.paint, 'fill-opacity', spec);
+  if (parsed.result !== 'success') throw new Error('fill-opacity did not parse');
+  const feature = { type: 'Polygon', properties: { areaId: TABLE_MOUNTAIN }, geometry: [] } as never;
+  const opacity = live.zoom < live.maxzoom ? (parsed.value.evaluate({ zoom: live.zoom }, feature, { hovered: false }) as number) : 0;
+  return { zoom: live.zoom, maxzoom: live.maxzoom, opacity };
+}
+
+for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
+  test.describe(`Table Mountain at ${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport });
+
+    test('its six sides draw at full strength, and no pins or clusters', async ({ page }) => {
+      // The fit lands at z11.9 (1280x720) to z12.6 (1920x1080). With the top
+      // level's z12 threshold the sides drew at 0.05 or not at all, and every
+      // route's pin turned on.
+      await ready(page);
+      await page.getByRole('button', { name: /^Table Mountain/ }).click();
+      await expect(page).toHaveURL(/\?area=table-mountain$/);
+      await expect.poll(async () => (await framedOnArea(page, TABLE_MOUNTAIN)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+      expectFramed(await framedOnArea(page, TABLE_MOUNTAIN));
+      expect(await washesDrawn(page)).toEqual(SIDES);
+      const w = await washStrength(page);
+      test.info().annotations.push({ type: 'zoom', description: `TM fit z${w.zoom.toFixed(2)}, wash maxzoom ${w.maxzoom}` });
+      expect(w.maxzoom).toBe(SIDES_WASH_MAX_ZOOM);
+      expect(w.opacity).toBeCloseTo(0.22, 6);
+      expect(await renderedCount(page, 'pins')).toBe(0);
+      expect(await renderedCount(page, 'pins-cluster')).toBe(0);
+    });
+
+    test('closing a popular pick returns to the Table Mountain fit, six washes showing', async ({ page }) => {
+      await ready(page, `?area=${TABLE_MOUNTAIN}`);
+      await expect.poll(async () => (await framedOnArea(page, TABLE_MOUNTAIN)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+      // The first of Table Mountain's popular picks, in its card.
+      await page.locator('.card').getByTestId('route-link').first().click();
+      await expect(page.getByTestId('preview-body')).toBeVisible();
+      await expect.poll(async () => (await framedOnArea(page, TABLE_MOUNTAIN)).dLat, { timeout: 15_000 }).toBeGreaterThan(0.002);
+
+      await page.getByRole('button', { name: 'Close preview' }).click();
+      await expect(page).toHaveURL(/\?area=table-mountain$/);
+      await expect.poll(async () => (await framedOnArea(page, TABLE_MOUNTAIN)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+      expectFramed(await framedOnArea(page, TABLE_MOUNTAIN));
+      expect(await washesDrawn(page)).toEqual(SIDES);
+      expect((await washStrength(page)).opacity).toBeCloseTo(0.22, 6);
+    });
+  });
+}
+
+test.describe('filters at the opening level', () => {
+  /** Route ids drawn as pins, and the number of clusters. */
+  const drawn = (page: Page) =>
+    onMap(page, (map) => ({
+      pins: [...new Set(map.queryRenderedFeatures(undefined, { layers: ['pins'] }).map((f) => String(f.properties.id)))].sort(),
+      clusters: map.queryRenderedFeatures(undefined, { layers: ['pins-cluster'] }).length
+    }));
+
+  test('choosing "Done" pins the done routes, as on the live site; the area counts stay facts', async ({ page }) => {
+    await markDone(page, KASTEELSPOORT_ID);
+
+    await ready(page);
+    const tmRow = page.getByRole('button', { name: /^Table Mountain, \d+ routes$/ });
+    const before = await tmRow.getAttribute('aria-label');
+    expect(await drawn(page)).toEqual({ pins: [], clusters: 0 });
+
+    await page.getByLabel('Done status').selectOption('done');
+    await expect.poll(() => drawn(page), { timeout: 15_000 }).toEqual({ pins: [KASTEELSPOORT_ID], clusters: 0 });
+    // The rows are facts about the areas, not about the filter.
+    expect(await tmRow.getAttribute('aria-label')).toBe(before);
+
+    // And "To do" pins the rest: something draws, and not the done route.
+    await page.getByLabel('Done status').selectOption('todo');
+    await expect.poll(async () => { const d = await drawn(page); return d.pins.length + d.clusters; }, { timeout: 15_000 }).toBeGreaterThan(0);
+    expect((await drawn(page)).pins).not.toContain(KASTEELSPOORT_ID);
+
+    // Back to "All": the opening map is washes again, with no pins.
+    await page.getByLabel('Done status').selectOption('all');
+    await expect.poll(() => drawn(page), { timeout: 15_000 }).toEqual({ pins: [], clusters: 0 });
+  });
+
+  test('choosing "Mapped" pins every located route', async ({ page }) => {
+    // "Unmapped" routes have no coordinates, so they never pin; "Mapped" is
+    // the location filter that shows on the map.
+    await ready(page);
+    await page.getByLabel('Location', { exact: true }).selectOption('mapped');
+    await expect.poll(async () => { const d = await drawn(page); return d.pins.length + d.clusters; }, { timeout: 15_000 }).toBeGreaterThan(0);
+  });
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test('tapping the Silvermine row shows its card with Explore, and Explore goes in', async ({ page }) => {
+    await ready(page);
+    await page.getByRole('button', { name: /^Silvermine/ }).tap();
+    const explore = page.getByRole('button', { name: 'Explore Silvermine' });
+    await expect(explore).toBeVisible();
+    await expect(page.getByTestId('area-summary')).toHaveText(/^\d+ routes · grades \d+–\d+$/);
+    // The card stands in for the list, and its wash is the one raised.
+    await expect(page.locator('.areas')).toHaveCount(0);
+    await expect.poll(() => areaHovered(page, 'peninsula--silvermine')).toBe(true);
+    // Touch targets are thumb-sized.
+    expect((await explore.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+
+    await explore.tap();
+    await expect(page).toHaveURL(/\?area=peninsula--silvermine$/);
+    await expect(page.getByRole('heading', { name: 'Silvermine' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '← All areas' })).toBeVisible();
+  });
+
+  test('a tap on empty map clears the card', async ({ page }) => {
+    await ready(page);
+    await page.getByRole('button', { name: /^Silvermine/ }).tap();
+    await expect(page.getByRole('button', { name: 'Explore Silvermine' })).toBeVisible();
+    const blank = await onMap(page, (map) => {
+      const c = map.getCanvas();
+      const layers = ['area-fill', 'pins', 'pins-cluster'];
+      for (let y = 40; y < c.clientHeight - 60; y += 10) {
+        for (let x = 10; x < c.clientWidth - 60; x += 10) {
+          if (map.queryRenderedFeatures([x, y], { layers }).length === 0) return { x, y };
+        }
+      }
+      return null;
+    });
+    const box = (await page.locator('[data-testid="map"]').boundingBox())!;
+    await page.touchscreen.tap(box.x + blank!.x, box.y + blank!.y);
+    await expect(page.getByRole('button', { name: 'Explore Silvermine' })).toHaveCount(0);
+    await expect(page.locator('.areas .name')).toHaveCount(5);
+  });
+});

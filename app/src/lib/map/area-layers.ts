@@ -1,0 +1,245 @@
+import type { Map as MapLibreMap } from 'maplibre-gl';
+import { ROUTE_LINE_SOURCE } from './route-lines';
+import {
+  AREA_SOURCE, washFilter, enteredFilter, washFade,
+  areaFillPaint, areaLinePaint, areaLabelLayout, areaLabelPaint,
+  areaEnteredFillPaint, areaEnteredLinePaint,
+  trailFilter, trailLabelFilter, areaTrailPaint, areaTrailLabelLayout, areaTrailLabelPaint
+} from './area-style';
+
+/**
+ * The area map's layers and pointer wiring, kept out of MapView so the area
+ * work stays one module (spec: release 1's MapView merge stays small).
+ * MapView keeps the props and effects and calls in here; nothing in this
+ * module holds state of its own.
+ */
+
+/** The three wash layers, which share a filter, a zoom range and a fade. */
+export const WASH_LAYERS = ['area-fill', 'area-line', 'area-label'] as const;
+
+export interface AreaLayerOptions {
+  washes: string[];
+  enteredArea: string | null;
+  areaColors: Record<string, string>;
+  areaNames: Record<string, string>;
+  /** The current level's wash threshold (area-style's washMaxZoom). */
+  washMaxZoom: number;
+  trailColor: string | null;
+  trailNames: Record<string, string>;
+}
+
+/**
+ * Adds the area source and every area layer. Call on load, after the pin
+ * layers exist (the raster basemap's ceiling is the uncertainty circle).
+ */
+export function addAreaLayers(map: MapLibreMap, opts: AreaLayerOptions): void {
+  // The area washes. Above the basemap, below every route line, pin and
+  // cluster: a wash says "this part of the mountain", and must never sit
+  // over the routes it groups. The route-line layers live in the base
+  // style (style.ts), so they are the ceiling when present; the raster
+  // basemap has none, and then the uncertainty circle, under every pin, is.
+  map.addSource(AREA_SOURCE, {
+    type: 'geojson',
+    data: { type: 'FeatureCollection', features: [] },
+    // Slug ids again: without promoteId the hovered state never matches.
+    promoteId: 'areaId'
+  });
+  const areaCeiling = map.getLayer('route-line-casing') ? 'route-line-casing' : 'uncertainty';
+  const washesNow = washFilter(opts.washes);
+  map.addLayer(
+    {
+      id: 'area-fill',
+      type: 'fill',
+      source: AREA_SOURCE,
+      // maxzoom as well as the opacity fade: a wash faded to 0 still
+      // answers queries, so without it an invisible area took hovers and
+      // clicks past the threshold (measured). Past maxzoom the layer is not
+      // there. setWashThreshold moves both together per level.
+      maxzoom: opts.washMaxZoom,
+      filter: washesNow,
+      paint: areaFillPaint(opts.areaColors, opts.washMaxZoom)
+    },
+    areaCeiling
+  );
+  map.addLayer(
+    {
+      id: 'area-line',
+      type: 'line',
+      source: AREA_SOURCE,
+      maxzoom: opts.washMaxZoom,
+      filter: washesNow,
+      paint: areaLinePaint(opts.areaColors, opts.washMaxZoom)
+    },
+    areaCeiling
+  );
+  map.addLayer(
+    {
+      id: 'area-label',
+      type: 'symbol',
+      source: AREA_SOURCE,
+      maxzoom: opts.washMaxZoom,
+      filter: washesNow,
+      layout: areaLabelLayout(opts.areaNames),
+      paint: areaLabelPaint(opts.washMaxZoom)
+    },
+    areaCeiling
+  );
+  // The entered area: faint and dashed, under its trails, and with no
+  // handlers, so it never answers the pointer the way a wash does.
+  map.addLayer(
+    {
+      id: 'area-entered-fill',
+      type: 'fill',
+      source: AREA_SOURCE,
+      filter: enteredFilter(opts.enteredArea),
+      paint: areaEnteredFillPaint(opts.areaColors)
+    },
+    areaCeiling
+  );
+  map.addLayer(
+    {
+      id: 'area-entered-line',
+      type: 'line',
+      source: AREA_SOURCE,
+      filter: enteredFilter(opts.enteredArea),
+      paint: areaEnteredLinePaint(opts.areaColors)
+    },
+    areaCeiling
+  );
+
+  // An area's trails. On the route-lines source, under every route-line*
+  // layer, so a selected route's own line still draws over its area's.
+  // The raster basemap has no route-lines source, and then no trails.
+  if (map.getSource(ROUTE_LINE_SOURCE)) {
+    map.addLayer(
+      {
+        id: 'area-trails',
+        type: 'line',
+        source: ROUTE_LINE_SOURCE,
+        filter: trailFilter([]),
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: areaTrailPaint(opts.trailColor)
+      },
+      'route-line-casing'
+    );
+    map.addLayer(
+      {
+        id: 'area-trail-label',
+        type: 'symbol',
+        source: ROUTE_LINE_SOURCE,
+        filter: trailLabelFilter(null),
+        layout: areaTrailLabelLayout(opts.trailNames),
+        paint: areaTrailLabelPaint()
+      },
+      'route-line-casing'
+    );
+  }
+
+  // The area names go on top of everything, the basemap's labels
+  // included. Placed first, they win every collision: a peak or place
+  // label that would sit on an area's name (Hout Bay's, Simon's Town's,
+  // "Table Mountain (Maclear's beacon)") gives way instead of printing
+  // over it. Measured as a jumble of two names in one spot before this.
+  // Nothing route-shaped is drawn while they are: the washes fade out at
+  // the level's threshold, which is where pins and lines begin to show.
+  map.moveLayer('area-label');
+}
+
+/**
+ * Moves the wash layers to a level's threshold: their zoom range, so a wash
+ * past it is not there to answer the pointer, and their fade, so it is at
+ * full strength until half a level below it. One value for both, the same
+ * one the page's `browsing` reads.
+ */
+export function setWashThreshold(map: MapLibreMap, maxZoom: number): void {
+  const fade = washFade(maxZoom);
+  for (const id of WASH_LAYERS) map.setLayerZoomRange(id, 0, maxZoom);
+  map.setPaintProperty('area-fill', 'fill-opacity', fade['fill-opacity']);
+  map.setPaintProperty('area-line', 'line-opacity', fade['line-opacity']);
+  map.setPaintProperty('area-label', 'text-opacity', fade['text-opacity']);
+}
+
+/** True when a pin or cluster is drawn at this point: those own the pointer over a trail. */
+export function onDot(map: MapLibreMap, point: { x: number; y: number }): boolean {
+  return map.queryRenderedFeatures([point.x, point.y], { layers: ['pins', 'pins-cluster'] }).length > 0;
+}
+
+export interface AreaEventCallbacks {
+  /** The pointer is over this wash, at this point. */
+  onAreaMove: (id: string, point: { x: number; y: number }) => void;
+  /** The pointer left the washes, or a zoom took them away from under it. */
+  onAreaLeave: () => void;
+  /** A wash clicked where no pin, cluster or trail is drawn over it. */
+  onAreaClick: (id: string) => void;
+  /** The pointer is over this trail, and no dot sits over it there. */
+  onTrailMove: (id: string) => void;
+  onTrailLeave: () => void;
+  onTrailClick: (id: string) => void;
+  /** A click on the map that hit no wash, pin, cluster or trail. */
+  onBlankClick: () => void;
+  onZoom: (z: number) => void;
+  /** The current level's wash threshold, read when a zoom ends. */
+  washMaxZoom: () => number;
+}
+
+/** Wires the washes' and trails' pointer events. Call once, after addAreaLayers. */
+export function wireAreaEvents(map: MapLibreMap, cb: AreaEventCallbacks): void {
+  if (map.getLayer('area-trails')) {
+    // As the pins do: hover is the selection store's hover, click selects.
+    // mousemove rather than mouseenter, because trails touch and cross:
+    // sliding from one onto another never leaves the layer, so mouseenter
+    // would keep the first one lifted. The caller passes on only a change.
+    map.on('mousemove', 'area-trails', (e) => {
+      // The same guard the click has: a dot over a trail owns the pointer,
+      // or hover lifts trail A while a click selects dot B over it.
+      if (onDot(map, e.point)) return;
+      const id = e.features?.[0]?.properties?.routeId;
+      if (typeof id !== 'string') return;
+      map.getCanvas().style.cursor = 'pointer';
+      cb.onTrailMove(id);
+    });
+    map.on('mouseleave', 'area-trails', () => {
+      map.getCanvas().style.cursor = '';
+      cb.onTrailLeave();
+    });
+    map.on('click', 'area-trails', (e) => {
+      // A dot over a trail owns its own click, or one tap selects twice.
+      if (onDot(map, e.point)) return;
+      const id = e.features?.[0]?.properties?.routeId;
+      if (typeof id === 'string') cb.onTrailClick(id);
+    });
+  }
+
+  map.on('mousemove', 'area-fill', (e) => {
+    const id = e.features?.[0]?.properties?.areaId;
+    if (typeof id !== 'string') return;
+    map.getCanvas().style.cursor = 'pointer';
+    cb.onAreaMove(id, { x: e.point.x, y: e.point.y });
+  });
+  map.on('mouseleave', 'area-fill', () => {
+    map.getCanvas().style.cursor = '';
+    cb.onAreaLeave();
+  });
+  map.on('click', 'area-fill', (e) => {
+    // A pin, cluster or trail drawn over the wash owns its own click; going into
+    // the area as well would answer one tap twice.
+    const onPin = map.queryRenderedFeatures(e.point, {
+      layers: map.getLayer('area-trails') ? ['pins', 'pins-cluster', 'area-trails'] : ['pins', 'pins-cluster']
+    });
+    if (onPin.length > 0) return;
+    const id = e.features?.[0]?.properties?.areaId;
+    if (typeof id === 'string') cb.onAreaClick(id);
+  });
+  map.on('zoomend', () => {
+    const z = map.getZoom();
+    // Past the washes' maxzoom the layer is gone, so no mouseleave will
+    // ever come for the area the pointer was on: a wheel zoom from inside
+    // a wash would leave it raised, and its card up, for good.
+    if (z >= cb.washMaxZoom()) cb.onAreaLeave();
+    cb.onZoom(z);
+  });
+  map.on('click', (e) => {
+    const layers = ['area-fill', 'pins', 'pins-cluster', 'area-trails'].filter((l) => map.getLayer(l));
+    if (map.queryRenderedFeatures(e.point, { layers }).length === 0) cb.onBlankClick();
+  });
+}
