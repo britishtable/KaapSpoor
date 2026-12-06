@@ -42,4 +42,14 @@ describe('InfoCard', () => {
     await fireEvent.click(await screen.findByRole('button', { name: 'Navigate here' }));
     expect(run).toHaveBeenCalled();
   });
+
+  it('edits a note and saves it', async () => {
+    const save = vi.fn();
+    render(InfoCard);
+    showCard({ title: 'Marked spot', edit: { value: '', placeholder: 'Add a note', save } });
+    const box = await screen.findByRole('textbox', { name: 'Note' });
+    await fireEvent.input(box, { target: { value: 'cairns start' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
+    expect(save).toHaveBeenCalledWith('cairns start');
+  });
 });

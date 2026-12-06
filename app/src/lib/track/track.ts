@@ -53,12 +53,20 @@ export function trackSummary(track: TrackPoint[]): string {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** The track as GPX 1.1, one segment, with each point's own time. */
-export function toGpx(track: TrackPoint[], name: string): string {
+export function toGpx(
+  track: TrackPoint[],
+  name: string,
+  marks: { id?: number; lon: number; lat: number; at: number; note: string }[] = []
+): string {
+  const wpts = marks
+    .map((w) => `<wpt lat="${w.lat}" lon="${w.lon}"><time>${new Date(w.at).toISOString()}</time><name>${esc(w.note || 'Marked spot')}</name></wpt>`)
+    .join('\n  ');
   const pts = track
     .map((p) => `<trkpt lat="${p.lat}" lon="${p.lon}"><time>${new Date(p.at).toISOString()}</time></trkpt>`)
     .join('\n      ');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="KaapSpoor" xmlns="http://www.topografix.com/GPX/1/1">
+  ${wpts}
   <trk>
     <name>${esc(name)}</name>
     <trkseg>

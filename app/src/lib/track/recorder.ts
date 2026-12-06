@@ -16,9 +16,19 @@ export interface TrackSource {
   start(onFix: (f: TrackPoint) => void, onError: (message: string) => void): Promise<() => Promise<void>>;
 }
 
+/** A spot the hiker marked, with an optional note. */
+export interface Waypoint {
+  id: number;
+  lon: number;
+  lat: number;
+  at: number;
+  note: string;
+}
+
 interface TrackDB extends DBSchema {
   points: { key: number; value: TrackPoint };
   meta: { key: string; value: unknown };
+  waypoints: { key: number; value: Omit<Waypoint, 'id'> };
 }
 
 export interface TrackState {
@@ -32,12 +42,46 @@ export const trackState: Readable<TrackState> = { subscribe: state.subscribe };
 
 let dbPromise: Promise<IDBPDatabase<TrackDB>> | null = null;
 const db = () =>
-  (dbPromise ??= openDB<TrackDB>('kaapspoor-track', 1, {
-    upgrade(d) {
-      d.createObjectStore('points', { autoIncrement: true });
-      d.createObjectStore('meta');
+  (dbPromise ??= openDB<TrackDB>('kaapspoor-track', 2, {
+    upgrade(d, oldVersion) {
+      if (oldVersion < 1) {
+        d.createObjectStore('points', { autoIncrement: true });
+        d.createObjectStore('meta');
+      }
+      if (oldVersion < 2) d.createObjectStore('waypoints', { autoIncrement: true });
     }
   }));
+
+const wpStore = writable<Waypoint[]>([]);
+export const waypoints: Readable<Waypoint[]> = { subscribe: wpStore.subscribe };
+
+async function loadWaypoints(): Promise<void> {
+  const d = await db();
+  const tx = d.transaction('waypoints');
+  const list: Waypoint[] = [];
+  for (let c = await tx.store.openCursor(); c; c = await c.continue()) list.push({ id: c.key as number, ...c.value });
+  wpStore.set(list);
+}
+
+/** Marks a spot; resolves to its id. */
+export async function addWaypoint(w: { lon: number; lat: number; at: number; note?: string }): Promise<number> {
+  const id = (await (await db()).add('waypoints', { lon: w.lon, lat: w.lat, at: w.at, note: w.note ?? '' })) as number;
+  await loadWaypoints();
+  return id;
+}
+
+export async function noteWaypoint(id: number, note: string): Promise<void> {
+  const d = await db();
+  const w = await d.get('waypoints', id);
+  if (!w) return;
+  await d.put('waypoints', { ...w, note }, id);
+  await loadWaypoints();
+}
+
+export async function deleteWaypoint(id: number): Promise<void> {
+  await (await db()).delete('waypoints', id);
+  await loadWaypoints();
+}
 
 let source: TrackSource | null = null;
 let stop: (() => Promise<void>) | null = null;
@@ -81,6 +125,7 @@ export async function initTrack(s: TrackSource): Promise<void> {
   points = await d.getAll('points');
   const recording = (await d.get('meta', 'recording')) === true;
   state.set({ recording, points, problem: null });
+  await loadWaypoints();
   if (recording) await beginWatch();
 }
 

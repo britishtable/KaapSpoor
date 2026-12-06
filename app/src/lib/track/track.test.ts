@@ -44,4 +44,10 @@ describe('toGpx', () => {
     expect(gpx).toContain('<name>Hex &lt;trip&gt;</name>');
     expect(gpx).toContain('<trkpt lat="-33.48" lon="19.32"><time>2026-12-09T06:00:00.000Z</time></trkpt>');
   });
+
+  it('adds marked spots as waypoints with their notes', () => {
+    const gpx = toGpx([p(19.32, -33.48, 0)], 'T', [{ id: 1, lon: 19.38, lat: -33.49, at: Date.UTC(2026, 11, 9), note: 'water & pools' }]);
+    expect(gpx).toContain('<wpt lat="-33.49" lon="19.38"><time>2026-12-09T00:00:00.000Z</time><name>water &amp; pools</name></wpt>');
+    expect(gpx.indexOf('<wpt')).toBeLessThan(gpx.indexOf('<trk>'));
+  });
 });

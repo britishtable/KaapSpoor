@@ -36,7 +36,10 @@
   import { livePosition, startLive, stopLive } from '$lib/position/live';
   import LocateButton from './LocateButton.svelte';
   import TrackButton from './TrackButton.svelte';
-  import { trackState, initTrack, startTrack, stopTrack, clearTrack } from '$lib/track/recorder';
+  import {
+    trackState, initTrack, startTrack, stopTrack, clearTrack,
+    waypoints, addWaypoint, noteWaypoint, deleteWaypoint, type Waypoint
+  } from '$lib/track/recorder';
   import { webTrackSource } from '$lib/track/web-source';
   import { toGpx } from '$lib/track/track';
   import { NATIVE } from '$lib/native/flag';
@@ -339,6 +342,18 @@
         paint: { 'line-color': '#1b2a4a', 'line-width': 3 }
       });
 
+      // Marked spots: small flags, above the lines and under the dot.
+      map.addSource('waypoints', { type: 'geojson', data: waypointFeatures($waypoints) });
+      map.addLayer({
+        id: 'waypoints-dot', type: 'circle', source: 'waypoints',
+        paint: { 'circle-radius': 7, 'circle-color': '#0f766e', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 }
+      });
+      map.addLayer({
+        id: 'waypoints-label', type: 'symbol', source: 'waypoints', minzoom: 12,
+        layout: { 'text-field': ['get', 'note'], 'text-font': ['Open Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-max-width': 10 },
+        paint: { 'text-color': '#0f766e', 'text-halo-color': '#fff', 'text-halo-width': 1.4 }
+      });
+
       // The straight line from the dot to what the hiker is being guided to.
       map.addSource('guide', { type: 'geojson', data: guideLine() });
       map.addLayer({
@@ -559,6 +574,45 @@
     if ($emergencyOpen && !$livePosition.on) liveToken = startLive();
   });
 
+  function waypointFeatures(list: Waypoint[]) {
+    return {
+      type: 'FeatureCollection' as const,
+      features: list.map((w) => ({
+        type: 'Feature' as const, properties: { id: w.id, note: w.note },
+        geometry: { type: 'Point' as const, coordinates: [w.lon, w.lat] }
+      }))
+    };
+  }
+  $effect(() => {
+    const list = $waypoints;
+    if (!map || !loaded) return;
+    (map.getSource('waypoints') as GeoJSONSource | undefined)?.setData(waypointFeatures(list) as never);
+  });
+
+  function showWaypoint(w: Waypoint): void {
+    const t = new Date(w.at);
+    const when = `${t.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+    open({
+      title: w.note || 'Marked spot', sub: `Marked ${when}`, at: [w.lon, w.lat],
+      edit: { value: w.note, placeholder: 'Add a note: water, cairns, a good bivvy…', save: (v) => { void noteWaypoint(w.id, v.trim()); closeCard(); } },
+      actions: [
+        { label: 'Navigate here', tone: 'primary', run: () => navigateTo(w.note || 'Marked spot', w.lon, w.lat) },
+        { label: 'Delete', tone: 'danger', run: () => { void deleteWaypoint(w.id); closeCard(); } }
+      ]
+    });
+  }
+
+  /** Marks the hiker's spot, or the map's centre with no fix, and opens it for a note. */
+  async function markSpot(): Promise<void> {
+    const fix = $livePosition.fix ?? lastTrackFix();
+    const c = map?.getCenter();
+    const at = fix ? { lon: fix.lon, lat: fix.lat } : c ? { lon: c.lng, lat: c.lat } : null;
+    if (!at) return;
+    const id = await addWaypoint({ ...at, at: Date.now() });
+    const w = $waypoints.find((x) => x.id === id);
+    if (w) showWaypoint(w);
+  }
+
   /** Follows a trip day: on or off its line, distance, climb and time left. */
   function followDay(id: string, label: string): void {
     dayStatus = null;
@@ -609,6 +663,13 @@
       if (!map) return;
       // A landmark answers a tap before any line under it.
       map.on('click', (e) => {
+        const wp = map!.getLayer('waypoints-dot')
+          ? map!.queryRenderedFeatures([[e.point.x - 12, e.point.y - 12], [e.point.x + 12, e.point.y + 12]], { layers: ['waypoints-dot'] })[0]
+          : null;
+        if (wp) {
+          const w = $waypoints.find((x) => x.id === Number(wp.properties?.id));
+          if (w) return showWaypoint(w);
+        }
         const lm = landmarkAt(e.point);
         if (lm) return showLandmark(lm);
         // A tap on nothing in particular puts the card away; the handlers below reopen it.
@@ -769,7 +830,7 @@
     const pts = $trackState.points;
     const day = new Date(pts[0]?.at ?? Date.now()).toISOString().slice(0, 10);
     const name = `kaapspoor-track-${day}.gpx`;
-    const gpx = toGpx(pts, `KaapSpoor track ${day}`);
+    const gpx = toGpx(pts, `KaapSpoor track ${day}`, $waypoints);
     if (NATIVE) {
       const { shareFile } = await import('$lib/native/export');
       await shareFile(name, gpx, 'KaapSpoor track');
@@ -1245,6 +1306,9 @@
   <InfoCard />
   <EmergencySheet fix={sheetFix} shelters={shelterList} exits={exits.exits} />
   <div class="locate-slot" class:under-card={!!$infoCard}>
+    <button type="button" class="mark" aria-label="Mark this spot" title="Mark this spot" onclick={() => void markSpot()}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 21V4h10l-2 4 2 4H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+    </button>
     <TrackButton
       recording={$trackState.recording}
       points={$trackState.points}
@@ -1268,6 +1332,10 @@
   .map { width: 100%; height: 100%; min-height: 20rem; }
   /* Above the compact attribution, where a thumb reaches on a phone. */
   .locate-slot.under-card { visibility: hidden; }
+  .mark {
+    width: 44px; height: 44px; border: 0; border-radius: 50%; display: grid; place-items: center;
+    background: var(--ks-surface, #fffdf9); color: #0f766e; box-shadow: 0 2px 10px rgb(20 16 8 / 0.18);
+  }
   .locate-slot {
     position: absolute; right: 10px; bottom: 36px; z-index: 2;
     display: flex; flex-direction: column; align-items: flex-end; gap: 8px;

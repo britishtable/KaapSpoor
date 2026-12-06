@@ -94,3 +94,28 @@ describe('track recorder start-up', () => {
     expect(src.starts).toBe(1);
   });
 });
+
+describe('waypoints', () => {
+  it('adds, notes, keeps across a restart and deletes a waypoint', async () => {
+    await mod.initTrack(fakeSource());
+    const id = await mod.addWaypoint({ lon: 19.38, lat: -33.49, at: 5 });
+    await mod.noteWaypoint(id, 'water here');
+    expect(get(mod.waypoints)).toEqual([{ id, lon: 19.38, lat: -33.49, at: 5, note: 'water here' }]);
+    vi.resetModules();
+    const again = await import('./recorder');
+    await again.initTrack(fakeSource());
+    expect(get(again.waypoints)).toEqual([{ id, lon: 19.38, lat: -33.49, at: 5, note: 'water here' }]);
+    await again.deleteWaypoint(id);
+    expect(get(again.waypoints)).toEqual([]);
+  });
+
+  it('keeps the track when the database moves from version 1 to 2', async () => {
+    const { openDB } = await import('idb');
+    const v1 = await openDB('kaapspoor-track', 1, { upgrade(d) { d.createObjectStore('points', { autoIncrement: true }); d.createObjectStore('meta'); } });
+    await v1.add('points', p(-33.48, 1));
+    v1.close();
+    await mod.initTrack(fakeSource());
+    expect(get(mod.trackState).points).toHaveLength(1);
+    expect(get(mod.waypoints)).toEqual([]);
+  });
+});

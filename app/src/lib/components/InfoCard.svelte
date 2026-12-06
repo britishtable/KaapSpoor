@@ -1,6 +1,13 @@
 <script lang="ts">
   /** The card a tap on the map opens, docked at the bottom of the map. */
   import { infoCard, closeCard } from '$lib/map/info-card';
+
+  // The note being typed, until saved; a new card starts from its own value.
+  let draft = $state<string | null>(null);
+  $effect(() => {
+    void $infoCard;
+    draft = null;
+  });
 </script>
 
 {#if $infoCard}
@@ -24,6 +31,14 @@
     </div>
     <div class="body">
       {#if c.text}<p class="text">{c.text}</p>{/if}
+      {#if c.edit}
+        {@const ed = c.edit}
+        <form class="edit" onsubmit={(e) => { e.preventDefault(); ed.save(draft ?? ed.value); }}>
+          <textarea aria-label="Note" rows="2" placeholder={ed.placeholder} value={ed.value}
+            oninput={(e) => (draft = (e.currentTarget as HTMLTextAreaElement).value)}></textarea>
+          <button type="submit" class="act primary">Save note</button>
+        </form>
+      {/if}
       {#each c.lines ?? [] as l, i (i)}
         <p class="line {l.tone ?? ''}">{l.text}</p>
       {/each}
@@ -79,6 +94,11 @@
   .line.warn { color: #9a3412; }
   .src { margin: 0.55rem 0 0; font-size: 0.74rem; color: var(--ks-muted, #6b655c); }
   .src a { color: #2f6f9f; }
+  .edit { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; align-items: flex-start; }
+  .edit textarea {
+    width: 100%; box-sizing: border-box; font: inherit; font-size: 0.9rem; padding: 0.5rem 0.6rem;
+    border: 1px solid #ddd5c8; border-radius: 10px; background: #fff; color: inherit; resize: vertical;
+  }
   .acts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
   .act {
     min-height: 40px; padding: 0 0.95rem; border: 0; border-radius: 999px; font: inherit; font-size: 0.85rem;
