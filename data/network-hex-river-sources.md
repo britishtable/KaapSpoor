@@ -50,3 +50,6 @@ route stays high and warns against that path, so the line now leaves it at Croqu
 Removed 2026-12-06: "Pells Hut down the Witels to Adderley Street". Entering the Witels needs a UCT MSC Witels permit
 (experienced leader, club member in the party), and the servitude excludes the Witels River and its campsites in the
 summer kloofing season (MCSA Cape Town, Zuurberg page: https://www.mcsacapetown.co.za/zuurberg/).
+
+The user's trip (`data/trip-hex-river.geojson`) is built from `tools/network/hex-river-trip.json`: each day is a
+stretch of network routes; distance, ascent and descent come from the DEM (30 m samples, 5-point smoothing).

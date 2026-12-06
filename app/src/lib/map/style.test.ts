@@ -668,3 +668,25 @@ describe('rivers and streams', () => {
     expect((layer('waterways-label')?.layout as Record<string, unknown>)['symbol-placement']).toBe('line');
   });
 });
+
+describe('my trip', () => {
+  const style = buildStyle('selfhosted', '/b', regionById('hex-river'));
+  const ids = style.layers.map((l) => l.id);
+  it("reads the region's trip file", () => {
+    expect((style.sources.trip as { data: string }).data).toBe('/b/data/trip-hex-river.geojson');
+  });
+  it('highlights the trip under the network lines, so their dashes still show', () => {
+    expect(ids.indexOf('trip-line')).toBeGreaterThan(-1);
+    expect(ids.indexOf('trip-line')).toBeLessThan(ids.indexOf('network-line'));
+    expect(ids.indexOf('trip-line')).toBeLessThan(ids.indexOf('network-approx'));
+  });
+  it('labels days from their label points', () => {
+    const l = style.layers.find((x) => x.id === 'trip-label') as { filter: unknown; layout: Record<string, unknown> };
+    expect(l.filter).toEqual(['==', ['geometry-type'], 'Point']);
+    expect(l.layout['text-field']).toEqual(['get', 'label']);
+  });
+  it('names network routes from their label points', () => {
+    const l = style.layers.find((x) => x.id === 'network-label') as { layout: Record<string, unknown> };
+    expect(l.layout['text-field']).toEqual(['get', 'label']);
+  });
+});

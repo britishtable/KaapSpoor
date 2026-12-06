@@ -16,6 +16,10 @@ describe('LAYER_GROUPS', () => {
     expect(LAYER_GROUPS.network).toEqual(['network-line', 'network-approx', 'network-label']);
   });
 
+  it('has a toggle for my trip', () => {
+    expect(LAYER_GROUPS.trip).toEqual(['trip-line', 'trip-label']);
+  });
+
   it('has a rivers toggle', () => {
     expect(LAYER_GROUPS.rivers).toEqual(['waterways', 'waterways-label']);
   });

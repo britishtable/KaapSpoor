@@ -56,6 +56,7 @@ const NO_PATHS = pathNameFilter([]);
 
 const NETWORK_COLOUR = '#b3261e';
 const APPROX_COLOUR = '#6a4c93';
+const TRIP_COLOUR = '#f28c28';
 
 /** Landmarks from the trails archive's `pois` layer: kind, colour, first zoom. Huts first, so they win collisions. */
 export const POI_KINDS: [string, string, number][] = [
@@ -163,6 +164,11 @@ function selfHosted(base: string, region: Region): StyleSpecification {
       network: {
         type: 'geojson',
         data: `${base}/data/network-${region.id}.geojson`
+      },
+      // The user's own trip, day by day, from static/data/trip-<region>.geojson.
+      trip: {
+        type: 'geojson',
+        data: `${base}/data/trip-${region.id}.geojson`
       },
       contours: {
         type: 'vector',
@@ -382,6 +388,20 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         }
       },
       {
+        // The trip as a highlighter stroke under the network lines, so their solid or
+        // dashed basis still reads on top of it.
+        id: 'trip-line',
+        type: 'line',
+        source: 'trip',
+        filter: ['==', ['geometry-type'], 'LineString'],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': TRIP_COLOUR,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 9, 5, 14, 11],
+          'line-opacity': 0.45
+        }
+      },
+      {
         // Network lines that follow mapped ways or a recorded track: solid.
         id: 'network-line',
         type: 'line',
@@ -595,21 +615,34 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         minzoom: 11,
         filter: ['==', ['geometry-type'], 'Point'],
         layout: {
-          'text-field': [
-            'case', ['==', ['get', 'basis'], 'approximate'],
-            ['concat', ['get', 'name'], ' (approx)'],
-            ['get', 'name']
-          ],
+          'text-field': ['get', 'label'],
           'text-font': ['Open Sans Regular'],
           'text-size': 11,
           'text-max-width': 9,
           'text-padding': 4
         },
         paint: {
-          'text-color': ['case', ['==', ['get', 'basis'], 'approximate'], APPROX_COLOUR, NETWORK_COLOUR],
+          'text-color': ['case', ['==', ['get', 'routeBasis'], 'osm'], NETWORK_COLOUR, APPROX_COLOUR],
           'text-halo-color': '#fff',
           'text-halo-width': 1.6
         }
+      },
+      {
+        id: 'trip-label',
+        type: 'symbol',
+        source: 'trip',
+        minzoom: 10,
+        filter: ['==', ['geometry-type'], 'Point'],
+        layout: {
+          'text-field': ['get', 'label'],
+          'text-font': ['Open Sans Regular'],
+          'text-size': 13,
+          'text-max-width': 12,
+          'text-padding': 6,
+          // Days win collisions over route names: they are what this trip is about.
+          'symbol-sort-key': -1
+        },
+        paint: { 'text-color': '#8a3d00', 'text-halo-color': '#fff', 'text-halo-width': 2 }
       },
       ...POI_KINDS.flatMap(([kind, colour, minzoom]) => poiLayers(kind, colour, minzoom)),
       {

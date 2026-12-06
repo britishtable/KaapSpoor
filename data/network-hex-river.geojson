@@ -4,13 +4,15 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Waaihoek path",
-    "source": "SummitPost Waaihoek; Buffelshoek Peak (stage 1). OSM ways w260896810, w260903140",
     "id": "waaihoek-path",
+    "route": "waaihoek-path",
+    "name": "Zuurberg parking – Pells Hut",
     "from": "Zuurberg track",
     "to": "Pells Hut",
+    "source": "SummitPost Waaihoek; Buffelshoek Peak (stage 1). OSM ways w260896810, w260903140",
     "note": "UCT Mountain and Ski Club permit for Zuurberg; Hoare Hut locked (key from the club), Pells Hut open.",
-    "basis": "osm"
+    "basis": "osm",
+    "routeBasis": "osm"
    },
    "geometry": {
     "type": "LineString",
@@ -2101,12 +2103,14 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Pells Hut to Waaihoek Peak",
+    "id": "waaihoek-peak",
+    "route": "waaihoek-peak",
+    "name": "Pells Hut – Waaihoek Peak",
     "from": "Pells Hut",
     "to": "Waaihoek Peak",
     "source": "SummitPost Waaihoek: Pells, Hoare and Mamacos huts below the summit. OSM ways w610631547, w1047855463",
-    "id": "waaihoek-peak",
-    "basis": "osm"
+    "basis": "osm",
+    "routeBasis": "osm"
    },
    "geometry": {
     "type": "LineString",
@@ -2685,13 +2689,15 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Pells Hut to Perry Refuge",
+    "id": "pells-perry-1",
+    "route": "pells-perry",
+    "name": "Pells Hut – Perry Refuge",
     "from": "Pells Hut",
     "to": "Croquet Green",
     "source": "SummitPost 'Standard route from Hoare Hut': east over the Pells river to Croquet Green, faint path round a deep valley, two steep gullies, a neck, then cairns over three hills to Perry. Croquet Green taken as the mapped path's high point 1.1 km east of Pells (1668 m). OSM ways w610631544",
-    "id": "pells-perry-1",
     "note": "No water in summer between Hoare Hut and Perry. Path faint; stay on it through the gullies.",
-    "basis": "osm"
+    "basis": "osm",
+    "routeBasis": "mixed"
    },
    "geometry": {
     "type": "LineString",
@@ -2798,19 +2804,21 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Pells Hut to Perry Refuge",
+    "id": "pells-perry-2",
+    "route": "pells-perry",
+    "name": "Pells Hut – Perry Refuge",
     "from": "Croquet Green",
     "to": "Perry Refuge",
     "source": "SummitPost 'Standard route from Hoare Hut': east over the Pells river to Croquet Green, faint path round a deep valley, two steep gullies, a neck, then cairns over three hills to Perry. Croquet Green taken as the mapped path's high point 1.1 km east of Pells (1668 m).",
-    "id": "pells-perry-2",
     "note": "High traverse: faint path round the head of the Witels valley, two steep gullies, a neck, then cairns over three hills. Do NOT take the mapped path down the far side of Croquet Green into the Witels. Line placed from the description and terrain, held above 1450 m.",
-    "basis": "approximate"
+    "basis": "approximate",
+    "routeBasis": "mixed"
    },
    "geometry": {
     "type": "LineString",
     "coordinates": [
      [
-      19.32727,
+      19.327268,
       -33.49524
      ],
      [
@@ -3107,13 +3115,15 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Perry Refuge to Sentinel Peak",
+    "id": "perry-sentinel",
+    "route": "perry-sentinel",
+    "name": "Perry Refuge – Sentinel Peak",
     "from": "Perry Refuge",
     "to": "Sentinel Peak",
     "source": "SummitPost 'Standard route from Hoare Hut': walk just right of the big scree, traverse left at its top, scramble to the summit.",
-    "id": "perry-sentinel",
     "note": "Scramble. No path.",
-    "basis": "approximate"
+    "basis": "approximate",
+    "routeBasis": "approximate"
    },
    "geometry": {
     "type": "LineString",
@@ -3200,13 +3210,15 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Sentinel Peak to Buffelshoekpiek",
+    "id": "sentinel-buffelshoek",
+    "route": "sentinel-buffelshoek",
+    "name": "Sentinel Peak – Buffelshoekpiek",
     "from": "Sentinel Peak",
     "to": "Buffelshoekpiek",
     "source": "SummitPost Buffelshoek Peak, stages 3-4: down to the Sentinel-Buffelshoek saddle, a little left, then a small gully up through the rock bands.",
-    "id": "sentinel-buffelshoek",
     "note": "Scramble through rock bands. Harder with snow.",
-    "basis": "approximate"
+    "basis": "approximate",
+    "routeBasis": "approximate"
    },
    "geometry": {
     "type": "LineString",
@@ -3369,13 +3381,15 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Perry Refuge to Pulpit Nek",
+    "id": "perry-pulpit",
+    "route": "perry-pulpit",
+    "name": "Perry Refuge – Pulpit Nek (via Mount Brodie)",
     "from": "Perry Refuge",
     "to": "Pulpit Nek",
     "source": "Hex traverse trip reports (Ghaznavid 2021, Leo Rust 2008); SummitPost Buffelshoek (southern alternative): up a steep grassy slope to Mount Brodie, down the Brodie Gully to the Brodie-Horseshoe saddle, long side-slope round Horseshoe Peak to Pulpit Nek.",
-    "id": "perry-pulpit",
     "note": "Brodie Gully crux is a proper scramble on an exposed ledge. Intricate route finding; cairns in places.",
-    "basis": "approximate"
+    "basis": "approximate",
+    "routeBasis": "approximate"
    },
    "geometry": {
     "type": "LineString",
@@ -3385,20 +3399,24 @@
       -33.49599
      ],
      [
-      19.383398,
-      -33.497916
+      19.383563,
+      -33.497484
      ],
      [
-      19.383186,
-      -33.498326
+      19.383272,
+      -33.497928
      ],
      [
-      19.383129,
-      -33.498616
+      19.383138,
+      -33.498286
      ],
      [
-      19.38342,
-      -33.499106
+      19.38316,
+      -33.498559
+     ],
+     [
+      19.383385,
+      -33.498976
      ],
      [
       19.383494,
@@ -3433,12 +3451,12 @@
       -33.503128
      ],
      [
-      19.384308,
-      -33.503275
+      19.384416,
+      -33.503228
      ],
      [
-      19.384308,
-      -33.503379
+      19.3842,
+      -33.50327
      ],
      [
       19.384576,
@@ -3525,20 +3543,16 @@
       -33.508819
      ],
      [
-      19.382266,
-      -33.509162
+      19.382361,
+      -33.509366
      ],
      [
-      19.3825,
-      -33.509592
+      19.382682,
+      -33.509839
      ],
      [
-      19.382908,
-      -33.510109
-     ],
-     [
-      19.38349,
-      -33.510712
+      19.383177,
+      -33.510399
      ],
      [
       19.384102,
@@ -3574,13 +3588,15 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Pulpit Nek to Thomas Hut",
+    "id": "pulpit-thomas",
+    "route": "pulpit-thomas",
+    "name": "Pulpit Nek – Thomas Hut (via Fonteintjiesberg)",
     "from": "Pulpit Nek",
     "to": "Thomas Hut",
     "source": "Hex traverse trip reports: steep cairned ground between cliff bands up from Pulpit Nek to Fonteintjiesberg, then a gradual ridge down to Thomas Hut.",
-    "id": "pulpit-thomas",
     "note": "The Fonteintjiesberg-Pulpit Nek section is the hardest ground of the traverse. No water between Thomas Hut and Perry.",
-    "basis": "approximate"
+    "basis": "approximate",
+    "routeBasis": "approximate"
    },
    "geometry": {
     "type": "LineString",
@@ -3654,48 +3670,44 @@
       -33.5202
      ],
      [
-      19.395456,
-      -33.520924
+      19.395417,
+      -33.520764
      ],
      [
-      19.395651,
-      -33.521311
+      19.395534,
+      -33.521107
      ],
      [
       19.396003,
       -33.521784
      ],
      [
-      19.396823,
-      -33.522656
+      19.39651,
+      -33.522344
      ],
      [
-      19.397609,
-      -33.523358
+      19.397372,
+      -33.523164
      ],
      [
       19.398007,
       -33.52363
      ],
      [
-      19.398414,
-      -33.523744
+      19.398303,
+      -33.523746
      ],
      [
-      19.398747,
-      -33.523925
+      19.3988,
+      -33.52374
      ],
      [
-      19.399528,
-      -33.524654
+      19.400647,
+      -33.525933
      ],
      [
-      19.401006,
-      -33.52639
-     ],
-     [
-      19.40157,
-      -33.527212
+      19.401314,
+      -33.526816
      ],
      [
       19.401929,
@@ -3706,12 +3718,8 @@
       -33.52849
      ],
      [
-      19.402057,
-      -33.529154
-     ],
-     [
-      19.401953,
-      -33.529622
+      19.401997,
+      -33.529488
      ],
      [
       19.40171,
@@ -3746,16 +3754,12 @@
       -33.537782
      ],
      [
-      19.399149,
-      -33.538108
-     ],
-     [
-      19.399071,
-      -33.538524
+      19.399093,
+      -33.538368
      ],
      [
       19.399028,
-      -33.539566
+      -33.539323
      ],
      [
       19.39908,
@@ -3794,28 +3798,24 @@
       -33.545022
      ],
      [
-      19.399449,
-      -33.545907
+      19.399492,
+      -33.546089
      ],
      [
-      19.399549,
-      -33.546215
+      19.399618,
+      -33.546285
      ],
      [
-      19.399822,
-      -33.546398
-     ],
-     [
-      19.400291,
-      -33.546502
+      19.399957,
+      -33.546441
      ],
      [
       19.401181,
       -33.546545
      ],
      [
-      19.40158,
-      -33.546632
+      19.401753,
+      -33.546701
      ],
      [
       19.402049,
@@ -3842,8 +3842,8 @@
       -33.548223
      ],
      [
-      19.40529,
-      -33.54942
+      19.405287,
+      -33.549421
      ]
     ]
    }
@@ -3851,13 +3851,15 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Fairy Glen to Thomas Hut",
+    "id": "fairy-glen-thomas",
+    "route": "fairy-glen-thomas",
+    "name": "Fairy Glen – Thomas Hut",
     "from": "Fairy Glen",
     "to": "Thomas Hut",
     "source": "Leo Rust 2008 (95 min up); OSM path tagged foot=permit. OSM ways w774977583, w330809235, w771537492, w771537491, w666827460, w666827459",
-    "id": "fairy-glen-thomas",
     "note": "MCSA (Worcester section) permission for Thomas Hut and the Fairy Glen approach.",
-    "basis": "osm"
+    "basis": "osm",
+    "routeBasis": "osm"
    },
    "geometry": {
     "type": "LineString",
@@ -4592,20 +4594,22 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Waaihoek Peak to Mostertshoek Twins",
-    "from": "Waaihoek Peak",
-    "to": "Mostertshoek Twins (south)",
-    "source": "SummitPost Mostertshoek Twins: gully off Waaihoek, knife-edge ridge, cairned gullies past the pinnacle to the summit pyramid.",
     "id": "waaihoek-mostertshoek",
+    "route": "waaihoek-mostertshoek",
+    "name": "Waaihoek Peak – Mostertshoek Twins",
+    "from": "Waaihoek Peak",
+    "to": "Mostertshoek Twins",
+    "source": "SummitPost Mostertshoek Twins: gully off Waaihoek, knife-edge ridge, cairned gullies past the pinnacle to the summit pyramid.",
     "note": "Old SA grade B scrambling, exposed. Cairned. Not on Zuurberg land.",
-    "basis": "approximate"
+    "basis": "approximate",
+    "routeBasis": "approximate"
    },
    "geometry": {
     "type": "LineString",
     "coordinates": [
      [
-      19.3158,
-      -33.4715
+      19.315089,
+      -33.472008
      ],
      [
       19.315116,
@@ -4905,13 +4909,15 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Matroosberg from the Ski Hut",
+    "id": "matroosberg-track",
+    "route": "matroosberg-track",
+    "name": "Ski Hut – Matroosberg",
     "from": "Ski Hut",
     "to": "Matroosberg",
     "source": "Matroosberg Private Nature Reserve 4x4/hiking route (sa-venues, dangerousroads); OSM tracks and path. OSM ways w89432446, w169761309, w169761306, w169762336",
-    "id": "matroosberg-track",
     "note": "Private reserve: book and pay entry (Erfdeel farm). Snow in winter.",
-    "basis": "osm"
+    "basis": "osm",
+    "routeBasis": "osm"
    },
    "geometry": {
     "type": "LineString",
@@ -6062,13 +6068,15 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Matroosberg south route",
-    "from": "Matroosberg",
-    "to": "Hex River valley (Tweespruit)",
-    "source": "mountain-forecast climbing notes: route from the farm Tweespruit, ~1750 m of climb; OSM path sac_scale=mountain_hiking. OSM ways w169762336, w783847675",
     "id": "matroosberg-south",
+    "route": "matroosberg-south",
+    "name": "Matroosberg – Tweespruit",
+    "from": "Matroosberg",
+    "to": "Tweespruit",
+    "source": "mountain-forecast climbing notes: route from the farm Tweespruit, ~1750 m of climb; OSM path sac_scale=mountain_hiking. OSM ways w169762336, w783847675",
     "note": "Farm access: ask the farmer at Tweespruit.",
-    "basis": "osm"
+    "basis": "osm",
+    "routeBasis": "osm"
    },
    "geometry": {
     "type": "LineString",
@@ -10691,13 +10699,15 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Eselfontein to Milner Vlakte",
-    "from": "Eselfontein farm",
+    "id": "eselfontein-milner-vlakte-1",
+    "route": "eselfontein-milner-vlakte",
+    "name": "Eselfontein – Milner Vlakte",
+    "from": "Eselfontein",
     "to": "end of mapped path",
     "source": "MCSA Cape Town 'Buffels Dome' (2018): 'set off from Eselfontein farm for the 800m climb to Milner's meadow'; MCSA PW: off-trail from the north. Vlakte placed at the largest flat ground at ~1350 m below the Shale Peaks (DEM), matching 'north facing, perennial water' and the Milner Vlakte cave page. OSM ways w1100627194",
-    "id": "eselfontein-milner-vlakte-1",
     "note": "UCT MSC permit for parking and access on the Ceres side. Vlakte position is inferred from the terrain, not surveyed. Perennial water and pools on the vlakte.",
-    "basis": "osm"
+    "basis": "osm",
+    "routeBasis": "mixed"
    },
    "geometry": {
     "type": "LineString",
@@ -11108,20 +11118,22 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Eselfontein to Milner Vlakte",
+    "id": "eselfontein-milner-vlakte-2",
+    "route": "eselfontein-milner-vlakte",
+    "name": "Eselfontein – Milner Vlakte",
     "from": "end of mapped path",
     "to": "Milner Vlakte",
     "source": "MCSA Cape Town 'Buffels Dome' (2018): 'set off from Eselfontein farm for the 800m climb to Milner's meadow'; MCSA PW: off-trail from the north. Vlakte placed at the largest flat ground at ~1350 m below the Shale Peaks (DEM), matching 'north facing, perennial water' and the Milner Vlakte cave page.",
-    "id": "eselfontein-milner-vlakte-2",
     "note": "Off-trail ('bundu bash'); the 1998 UCT journal finds 'a little gully that breaks through the rock band onto Milner Vlakte'.",
-    "basis": "approximate"
+    "basis": "approximate",
+    "routeBasis": "mixed"
    },
    "geometry": {
     "type": "LineString",
     "coordinates": [
      [
-      19.4624,
-      -33.4361
+      19.462403,
+      -33.436101
      ],
      [
       19.455326,
@@ -11269,13 +11281,15 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Milner Vlakte to Milner Peak",
+    "id": "milner-vlakte-milner-peak",
+    "route": "milner-vlakte-milner-peak",
+    "name": "Milner Vlakte – Milner Peak",
     "from": "Milner Vlakte",
     "to": "Milner Peak",
     "source": "MCSA Cape Town 2018: up Milner 'hugging the rim' of the amphitheatre with 'a detour to take in the Milner's Needle'; SummitPost Milner Peak (33.46148S 19.47477E).",
-    "id": "milner-vlakte-milner-peak",
     "note": "Little water on the summit outside winter. The amphitheatre rim is a big drop: stay back from the edge in mist.",
-    "basis": "approximate"
+    "basis": "approximate",
+    "routeBasis": "approximate"
    },
    "geometry": {
     "type": "LineString",
@@ -11405,32 +11419,32 @@
       -33.462222
      ],
      [
-      19.469184,
-      -33.462899
+      19.469288,
+      -33.463073
      ],
      [
       19.469366,
       -33.463342
      ],
      [
-      19.469197,
-      -33.463659
+      19.469193,
+      -33.463741
      ],
      [
-      19.46921,
-      -33.463828
+      19.46931,
+      -33.464015
      ],
      [
       19.469758,
       -33.464602
      ],
      [
-      19.469795,
-      -33.464773
+      19.469791,
+      -33.464853
      ],
      [
-      19.46974,
-      -33.46502
+      19.4697,
+      -33.4652
      ],
      [
       19.469784,
@@ -11478,13 +11492,15 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Milner Vlakte to Buffelshoekpiek via the Shale Peaks",
+    "id": "milner-vlakte-buffelshoek",
+    "route": "milner-vlakte-buffelshoek",
+    "name": "Milner Vlakte – Buffelshoekpiek (via the Shale Peaks)",
     "from": "Milner Vlakte",
     "to": "Buffelshoekpiek",
     "source": "Ghaznavid trip report (via search): from Milner Vlakte 'first summiting Milner Ridge Peak then the Shale Peaks and soon after Buffelshoekpiek'.",
-    "id": "milner-vlakte-buffelshoek",
     "note": "No path; scrambling. Only the order of summits is described; the line between them is placed from the terrain.",
-    "basis": "approximate"
+    "basis": "approximate",
+    "routeBasis": "approximate"
    },
    "geometry": {
     "type": "LineString",
@@ -11594,28 +11610,28 @@
       -33.470964
      ],
      [
-      19.443593,
-      -33.471419
+      19.443627,
+      -33.471486
      ],
      [
       19.443623,
       -33.471629
      ],
      [
-      19.443533,
-      -33.471702
+      19.44346,
+      -33.47176
      ],
      [
-      19.443679,
-      -33.471512
+      19.443669,
+      -33.471556
      ],
      [
-      19.44355,
-      -33.471141
+      19.443628,
+      -33.471285
      ],
      [
-      19.443203,
-      -33.470707
+      19.44329,
+      -33.470803
      ],
      [
       19.442782,
@@ -11670,48 +11686,40 @@
       -33.467839
      ],
      [
-      19.436918,
-      -33.467643
-     ],
-     [
-      19.436684,
-      -33.467357
-     ],
-     [
-      19.436319,
-      -33.467161
+      19.436458,
+      -33.467214
      ],
      [
       19.43599,
       -33.467096
      ],
      [
-      19.435095,
-      -33.467057
+      19.434974,
+      -33.46704
      ],
      [
-      19.434466,
-      -33.466871
+      19.434614,
+      -33.466897
      ],
      [
-      19.433685,
-      -33.466819
+      19.434262,
+      -33.466849
      ],
      [
-      19.432396,
-      -33.466806
+      19.43194,
+      -33.466836
      ],
      [
       19.43112,
       -33.466988
      ],
      [
-      19.430755,
-      -33.467109
+      19.430421,
+      -33.467261
      ],
      [
-      19.430117,
-      -33.467444
+      19.429844,
+      -33.467656
      ],
      [
       19.428802,
@@ -11726,12 +11734,12 @@
       -33.468837
      ],
      [
-      19.427496,
-      -33.469123
+      19.427348,
+      -33.469175
      ],
      [
-      19.426936,
-      -33.469253
+      19.426671,
+      -33.46928
      ],
      [
       19.425291,
@@ -11754,20 +11762,24 @@
       -33.470104
      ],
      [
-      19.421389,
-      -33.47043
+      19.421667,
+      -33.470352
      ],
      [
-      19.420556,
-      -33.470794
+      19.421111,
+      -33.47053
+     ],
+     [
+      19.420278,
+      -33.470959
      ],
      [
       19.41944,
       -33.471536
      ],
      [
-      19.418863,
-      -33.471823
+      19.418568,
+      -33.471927
      ],
      [
       19.417964,
@@ -11778,8 +11790,12 @@
       -33.472135
      ],
      [
-      19.416107,
-      -33.472344
+      19.416311,
+      -33.472257
+     ],
+     [
+      19.415924,
+      -33.472448
      ],
      [
       19.415113,
@@ -11790,16 +11806,16 @@
       -33.473295
      ],
      [
-      19.414104,
-      -33.473645
+      19.414207,
+      -33.473477
      ],
      [
-      19.413948,
-      -33.473593
+      19.41408,
+      -33.47384
      ],
      [
-      19.413628,
-      -33.47322
+      19.413738,
+      -33.473321
      ],
      [
       19.413307,
@@ -11810,36 +11826,40 @@
       -33.472931
      ],
      [
-      19.411571,
-      -33.472951
+      19.411579,
+      -33.472943
      ],
      [
-      19.41092,
-      -33.473125
+      19.410966,
+      -33.473074
      ],
      [
-      19.410304,
-      -33.473437
+      19.410418,
+      -33.473309
      ],
      [
-      19.409722,
-      -33.473889
+      19.409936,
+      -33.473649
      ],
      [
-      19.408941,
-      -33.474618
+      19.40896,
+      -33.47459
      ],
      [
-      19.408316,
-      -33.475035
+      19.408615,
+      -33.474959
      ],
      [
-      19.407847,
-      -33.475139
+      19.408235,
+      -33.475113
      ],
      [
-      19.407422,
-      -33.475095
+      19.407609,
+      -33.475126
+     ],
+     [
+      19.407348,
+      -33.475074
      ],
      [
       19.407205,
@@ -11870,20 +11890,24 @@
       -33.478177
      ],
      [
-      19.404553,
-      -33.478672
+      19.404596,
+      -33.478585
      ],
      [
-      19.404605,
-      -33.478984
+      19.40454,
+      -33.478767
      ],
      [
-      19.405155,
-      -33.479634
+      19.404683,
+      -33.479106
      ],
      [
-      19.405356,
-      -33.479978
+      19.405307,
+      -33.479869
+     ],
+     [
+      19.405401,
+      -33.480176
      ],
      [
       19.40538,
@@ -11895,13 +11919,15 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Adderley Street",
-    "from": "farm road (Kweperfontein)",
+    "id": "adderley-street-1",
+    "route": "adderley-street",
+    "name": "Kweperfontein road – The Alder Ring (Adderley Street)",
+    "from": "Kweperfontein road",
     "to": "dam",
     "source": "UCT MSC Journal 1998: 'Adderley Street' route of entry to the upper Witels, access over Kweperfontein farm; the user's account of a jeep track from Kweperfontein to a signed dam, then a path to the Witels; OSM track and path. OSM ways w813825364",
-    "id": "adderley-street-1",
     "note": "UCT MSC permit. The path ends at The Alder Ring, a Witels campsite: the Witels River and its campsites need a separate Witels permit and are closed under the servitude in the summer kloofing season. The path leaves the jeep track at the small dam.",
-    "basis": "osm"
+    "basis": "osm",
+    "routeBasis": "osm"
    },
    "geometry": {
     "type": "LineString",
@@ -12280,13 +12306,15 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Adderley Street",
-    "from": "dam",
-    "to": "Witels (The Alder Ring)",
-    "source": "UCT MSC Journal 1998: 'Adderley Street' route of entry to the upper Witels, access over Kweperfontein farm; the user's account of a jeep track from Kweperfontein to a signed dam, then a path to the Witels; OSM track and path. OSM ways w813825369",
     "id": "adderley-street-2",
+    "route": "adderley-street",
+    "name": "Kweperfontein road – The Alder Ring (Adderley Street)",
+    "from": "dam",
+    "to": "The Alder Ring",
+    "source": "UCT MSC Journal 1998: 'Adderley Street' route of entry to the upper Witels, access over Kweperfontein farm; the user's account of a jeep track from Kweperfontein to a signed dam, then a path to the Witels; OSM track and path. OSM ways w813825369",
     "note": "UCT MSC permit. The path ends at The Alder Ring, a Witels campsite: the Witels River and its campsites need a separate Witels permit and are closed under the servitude in the summer kloofing season. The path leaves the jeep track at the small dam.",
-    "basis": "osm"
+    "basis": "osm",
+    "routeBasis": "osm"
    },
    "geometry": {
     "type": "LineString",
@@ -13021,20 +13049,22 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Adderley Street dam to Milner Vlakte",
-    "from": "dam on Adderley Street",
+    "id": "adderley-milner-vlakte",
+    "route": "adderley-milner-vlakte",
+    "name": "Adderley Street dam – Milner Vlakte",
+    "from": "Adderley Street dam",
     "to": "Milner Vlakte",
     "source": "The user's itinerary (Adderley Street to Milner Vlakte); UCT MSC Journal 1998: 'the non-existent path going off towards Milner Vlakte' and a gully through the rock band onto the vlakte.",
-    "id": "adderley-milner-vlakte",
     "note": "Off-trail. Line placed from the terrain only.",
-    "basis": "approximate"
+    "basis": "approximate",
+    "routeBasis": "approximate"
    },
    "geometry": {
     "type": "LineString",
     "coordinates": [
      [
-      19.40463,
-      -33.4346
+      19.404631,
+      -33.434595
      ],
      [
       19.4089,
@@ -13126,13 +13156,15 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "Perry Refuge to Adderley Street (high route)",
+    "id": "perry-adderley",
+    "route": "perry-adderley",
+    "name": "Perry Refuge – Adderley Street",
     "from": "Perry Refuge",
-    "to": "Adderley Street high point",
+    "to": "Adderley Street",
     "source": "Placed by Claude from the terrain to link Hoare Hut and Adderley Street without entering the Witels: held above ~1150 m and at least 400 m from the Witels and its campsites (closed in the summer kloofing season). No published route; the 1998 UCT journal mentions 'the eastern tributary, traversing Groenwater kloof' north of Perry.",
-    "id": "perry-adderley-1",
-    "note": "No path and no published description: a terrain line only. Check it with your trip leaders before relying on it. Joins the Adderley Street path at its high point, 1.5 km above The Alder Ring.",
-    "basis": "approximate"
+    "note": "No path and no published description: a terrain line only. Check it with your trip leaders before relying on it. Joins the Adderley Street path at its high point, 1.5 km above The Alder Ring; follow Adderley Street down to the dam.",
+    "basis": "approximate",
+    "routeBasis": "approximate"
    },
    "geometry": {
     "type": "LineString",
@@ -13178,116 +13210,104 @@
       -33.489926
      ],
      [
-      19.391128,
-      -33.489822
+      19.391135,
+      -33.489826
      ],
      [
-      19.391649,
-      -33.489731
+      19.391891,
+      -33.489685
      ],
      [
-      19.392031,
-      -33.489588
+      19.392232,
+      -33.489532
      ],
      [
-      19.392387,
-      -33.489301
+      19.39278,
+      -33.48911
      ],
      [
-      19.392778,
-      -33.489106
+      19.393614,
+      -33.48905
      ],
      [
-      19.393854,
-      -33.488984
+      19.393904,
+      -33.488967
      ],
      [
-      19.393915,
-      -33.488937
+      19.393845,
+      -33.488793
      ],
      [
-      19.393863,
-      -33.488776
+      19.394145,
+      -33.488715
      ],
      [
-      19.394128,
-      -33.488737
+      19.394349,
+      -33.488542
      ],
      [
-      19.394297,
-      -33.48862
+      19.395087,
+      -33.4875
      ],
      [
-      19.394644,
-      -33.487943
+      19.395278,
+      -33.48697
      ],
      [
-      19.395208,
-      -33.487292
+      19.395295,
+      -33.486719
      ],
      [
-      19.395343,
-      -33.486975
+      19.395174,
+      -33.486241
      ],
      [
-      19.395339,
-      -33.486797
+      19.395035,
+      -33.486016
      ],
      [
-      19.395187,
-      -33.486402
-     ],
-     [
-      19.394232,
-      -33.485278
+      19.394397,
+      -33.485386
      ],
      [
       19.394019,
-      -33.484913
+      -33.4848
      ],
      [
       19.393963,
-      -33.484618
+      -33.484431
      ],
      [
-      19.394253,
-      -33.484019
+      19.394167,
+      -33.483516
      ],
      [
-      19.394297,
-      -33.483646
+      19.394115,
+      -33.483312
      ],
      [
-      19.394219,
-      -33.483438
+      19.393802,
+      -33.482795
      ],
      [
-      19.393837,
-      -33.482899
+      19.393698,
+      -33.482008
      ],
      [
-      19.39375,
-      -33.482292
+      19.393386,
+      -33.481414
      ],
      [
-      19.393529,
-      -33.481806
+      19.39264,
+      -33.48056
      ],
      [
-      19.392643,
-      -33.480556
+      19.389874,
+      -33.477182
      ],
      [
-      19.390577,
-      -33.478047
-     ],
-     [
-      19.389766,
-      -33.476962
-     ],
-     [
-      19.389249,
-      -33.47612
+      19.389197,
+      -33.476061
      ],
      [
       19.389028,
@@ -13306,104 +13326,108 @@
       -33.473607
      ],
      [
-      19.39184,
-      -33.471684
+      19.391792,
+      -33.471732
      ],
      [
-      19.392205,
-      -33.471163
+      19.392069,
+      -33.471297
      ],
      [
-      19.39227,
-      -33.47092
+      19.39205,
+      -33.471
      ],
      [
-      19.3924,
-      -33.468316
+      19.392225,
+      -33.470828
      ],
      [
-      19.392556,
-      -33.467587
+      19.392312,
+      -33.470456
      ],
      [
-      19.39283,
-      -33.46717
+      19.392439,
+      -33.468038
      ],
      [
-      19.392999,
-      -33.466649
+      19.392635,
+      -33.467413
      ],
      [
-      19.393181,
-      -33.464358
+      19.392919,
+      -33.466978
      ],
      [
-      19.393177,
-      -33.461749
+      19.3931,
+      -33.465878
      ],
      [
-      19.393021,
-      -33.459835
+      19.393149,
+      -33.46399
      ],
      [
-      19.39283,
-      -33.459058
+      19.39309,
+      -33.46037
      ],
      [
-      19.392708,
-      -33.458819
+      19.393149,
+      -33.459771
      ],
      [
-      19.392257,
-      -33.458264
+      19.393074,
+      -33.459368
      ],
      [
-      19.392083,
-      -33.457708
+      19.392828,
+      -33.458958
      ],
      [
-      19.39217,
-      -33.457101
+      19.392344,
+      -33.458403
      ],
      [
-      19.392587,
-      -33.456406
+      19.392101,
+      -33.457847
+     ],
+     [
+      19.392135,
+      -33.457205
+     ],
+     [
+      19.392509,
+      -33.456606
+     ],
+     [
+      19.39263,
+      -33.456172
      ],
      [
       19.392609,
       -33.455764
      ],
      [
-      19.392457,
-      -33.455486
-     ],
-     [
-      19.392183,
-      -33.455208
+      19.392335,
+      -33.455347
      ],
      [
       19.391545,
       -33.454792
      ],
      [
-      19.391033,
-      -33.454553
+      19.390764,
+      -33.454453
      ],
      [
-      19.3902,
-      -33.454293
+      19.389905,
+      -33.454232
      ],
      [
-      19.389002,
-      -33.454106
+      19.388507,
+      -33.453993
      ],
      [
-      19.388299,
-      -33.453924
-     ],
-     [
-      19.38796,
-      -33.453759
+      19.388116,
+      -33.453845
      ],
      [
       19.387507,
@@ -13416,675 +13440,6 @@
      [
       19.3863,
       -33.45327
-     ]
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "name": "Perry Refuge to Adderley Street (high route)",
-    "from": "Adderley Street high point",
-    "to": "dam",
-    "source": "Placed by Claude from the terrain to link Hoare Hut and Adderley Street without entering the Witels: held above ~1150 m and at least 400 m from the Witels and its campsites (closed in the summer kloofing season). No published route; the 1998 UCT journal mentions 'the eastern tributary, traversing Groenwater kloof' north of Perry. OSM ways w813825369",
-    "id": "perry-adderley-2",
-    "note": "No path and no published description: a terrain line only. Check it with your trip leaders before relying on it. Joins the Adderley Street path at its high point, 1.5 km above The Alder Ring.",
-    "basis": "osm"
-   },
-   "geometry": {
-    "type": "LineString",
-    "coordinates": [
-     [
-      19.386301,
-      -33.453268
-     ],
-     [
-      19.386616,
-      -33.45218
-     ],
-     [
-      19.386257,
-      -33.451851
-     ],
-     [
-      19.38621,
-      -33.451659
-     ],
-     [
-      19.386339,
-      -33.450925
-     ],
-     [
-      19.386876,
-      -33.450979
-     ],
-     [
-      19.387584,
-      -33.450513
-     ],
-     [
-      19.387541,
-      -33.449905
-     ],
-     [
-      19.387648,
-      -33.449672
-     ],
-     [
-      19.388421,
-      -33.449314
-     ],
-     [
-      19.389064,
-      -33.448866
-     ],
-     [
-      19.389772,
-      -33.448454
-     ],
-     [
-      19.389772,
-      -33.448043
-     ],
-     [
-      19.39018,
-      -33.447774
-     ],
-     [
-      19.390297,
-      -33.44735
-     ],
-     [
-      19.390547,
-      -33.4471
-     ],
-     [
-      19.390726,
-      -33.446847
-     ],
-     [
-      19.390954,
-      -33.446822
-     ],
-     [
-      19.391215,
-      -33.446843
-     ],
-     [
-      19.391327,
-      -33.446804
-     ],
-     [
-      19.391386,
-      -33.446661
-     ],
-     [
-      19.391574,
-      -33.446641
-     ],
-     [
-      19.391791,
-      -33.446337
-     ],
-     [
-      19.392033,
-      -33.44622
-     ],
-     [
-      19.392258,
-      -33.445927
-     ],
-     [
-      19.392928,
-      -33.445484
-     ],
-     [
-      19.393194,
-      -33.445449
-     ],
-     [
-      19.393441,
-      -33.445297
-     ],
-     [
-      19.393543,
-      -33.44532
-     ],
-     [
-      19.393725,
-      -33.445154
-     ],
-     [
-      19.393859,
-      -33.445114
-     ],
-     [
-      19.393773,
-      -33.445051
-     ],
-     [
-      19.393773,
-      -33.44497
-     ],
-     [
-      19.393687,
-      -33.444841
-     ],
-     [
-      19.393741,
-      -33.444764
-     ],
-     [
-      19.39387,
-      -33.444693
-     ],
-     [
-      19.393961,
-      -33.444581
-     ],
-     [
-      19.394202,
-      -33.444621
-     ],
-     [
-      19.394551,
-      -33.44446
-     ],
-     [
-      19.394766,
-      -33.44442
-     ],
-     [
-      19.395136,
-      -33.444411
-     ],
-     [
-      19.395431,
-      -33.444456
-     ],
-     [
-      19.395688,
-      -33.444308
-     ],
-     [
-      19.39578,
-      -33.444192
-     ],
-     [
-      19.395957,
-      -33.444156
-     ],
-     [
-      19.396026,
-      -33.444012
-     ],
-     [
-      19.396182,
-      -33.443959
-     ],
-     [
-      19.396289,
-      -33.443838
-     ],
-     [
-      19.396375,
-      -33.443829
-     ],
-     [
-      19.396439,
-      -33.443659
-     ],
-     [
-      19.396729,
-      -33.443287
-     ],
-     [
-      19.39667,
-      -33.443229
-     ],
-     [
-      19.396783,
-      -33.443171
-     ],
-     [
-      19.397008,
-      -33.442947
-     ],
-     [
-      19.397169,
-      -33.442786
-     ],
-     [
-      19.397185,
-      -33.44271
-     ],
-     [
-      19.397266,
-      -33.442679
-     ],
-     [
-      19.397378,
-      -33.442692
-     ],
-     [
-      19.397437,
-      -33.442647
-     ],
-     [
-      19.397357,
-      -33.442513
-     ],
-     [
-      19.397335,
-      -33.442397
-     ],
-     [
-      19.397378,
-      -33.442365
-     ],
-     [
-      19.397459,
-      -33.44237
-     ],
-     [
-      19.397453,
-      -33.442289
-     ],
-     [
-      19.397544,
-      -33.442213
-     ],
-     [
-      19.397448,
-      -33.442168
-     ],
-     [
-      19.397582,
-      -33.442074
-     ],
-     [
-      19.397668,
-      -33.441953
-     ],
-     [
-      19.397636,
-      -33.441895
-     ],
-     [
-      19.397797,
-      -33.441765
-     ],
-     [
-      19.397936,
-      -33.441846
-     ],
-     [
-      19.39799,
-      -33.441761
-     ],
-     [
-      19.397936,
-      -33.441645
-     ],
-     [
-      19.397866,
-      -33.441618
-     ],
-     [
-      19.397904,
-      -33.441519
-     ],
-     [
-      19.39785,
-      -33.441421
-     ],
-     [
-      19.397947,
-      -33.441358
-     ],
-     [
-      19.397995,
-      -33.441246
-     ],
-     [
-      19.398049,
-      -33.441224
-     ],
-     [
-      19.398086,
-      -33.441067
-     ],
-     [
-      19.398049,
-      -33.441022
-     ],
-     [
-      19.398105,
-      -33.44088
-     ],
-     [
-      19.39825,
-      -33.440829
-     ],
-     [
-      19.398309,
-      -33.44084
-     ],
-     [
-      19.398333,
-      -33.440802
-     ],
-     [
-      19.398558,
-      -33.440724
-     ],
-     [
-      19.398591,
-      -33.44069
-     ],
-     [
-      19.398639,
-      -33.440697
-     ],
-     [
-      19.398789,
-      -33.440654
-     ],
-     [
-      19.398776,
-      -33.440591
-     ],
-     [
-      19.398797,
-      -33.440556
-     ],
-     [
-      19.39884,
-      -33.44054
-     ],
-     [
-      19.398947,
-      -33.440404
-     ],
-     [
-      19.39899,
-      -33.440383
-     ],
-     [
-      19.398988,
-      -33.440294
-     ],
-     [
-      19.399041,
-      -33.440249
-     ],
-     [
-      19.399111,
-      -33.440115
-     ],
-     [
-      19.399175,
-      -33.440081
-     ],
-     [
-      19.399167,
-      -33.440036
-     ],
-     [
-      19.399191,
-      -33.439992
-     ],
-     [
-      19.399189,
-      -33.439958
-     ],
-     [
-      19.399253,
-      -33.439844
-     ],
-     [
-      19.399358,
-      -33.43977
-     ],
-     [
-      19.399406,
-      -33.439725
-     ],
-     [
-      19.399473,
-      -33.439723
-     ],
-     [
-      19.399545,
-      -33.439627
-     ],
-     [
-      19.399733,
-      -33.43956
-     ],
-     [
-      19.399822,
-      -33.43954
-     ],
-     [
-      19.399857,
-      -33.439555
-     ],
-     [
-      19.399865,
-      -33.439504
-     ],
-     [
-      19.39984,
-      -33.439452
-     ],
-     [
-      19.399849,
-      -33.439403
-     ],
-     [
-      19.399902,
-      -33.439338
-     ],
-     [
-      19.399908,
-      -33.439298
-     ],
-     [
-      19.399953,
-      -33.439246
-     ],
-     [
-      19.399934,
-      -33.439211
-     ],
-     [
-      19.399908,
-      -33.43915
-     ],
-     [
-      19.399867,
-      -33.439123
-     ],
-     [
-      19.399873,
-      -33.439083
-     ],
-     [
-      19.399961,
-      -33.43907
-     ],
-     [
-      19.399975,
-      -33.439101
-     ],
-     [
-      19.40005,
-      -33.439108
-     ],
-     [
-      19.400146,
-      -33.439081
-     ],
-     [
-      19.40016,
-      -33.439029
-     ],
-     [
-      19.400213,
-      -33.438984
-     ],
-     [
-      19.400213,
-      -33.438951
-     ],
-     [
-      19.400385,
-      -33.438718
-     ],
-     [
-      19.400393,
-      -33.438669
-     ],
-     [
-      19.400495,
-      -33.438546
-     ],
-     [
-      19.400535,
-      -33.438412
-     ],
-     [
-      19.400613,
-      -33.438288
-     ],
-     [
-      19.400677,
-      -33.438255
-     ],
-     [
-      19.400766,
-      -33.438049
-     ],
-     [
-      19.40105,
-      -33.437834
-     ],
-     [
-      19.401136,
-      -33.437778
-     ],
-     [
-      19.401141,
-      -33.43772
-     ],
-     [
-      19.401227,
-      -33.437653
-     ],
-     [
-      19.401292,
-      -33.43765
-     ],
-     [
-      19.401404,
-      -33.437595
-     ],
-     [
-      19.401833,
-      -33.437207
-     ],
-     [
-      19.402083,
-      -33.437104
-     ],
-     [
-      19.40233,
-      -33.436928
-     ],
-     [
-      19.402485,
-      -33.436728
-     ],
-     [
-      19.40277,
-      -33.436672
-     ],
-     [
-      19.402869,
-      -33.436701
-     ],
-     [
-      19.402971,
-      -33.43661
-     ],
-     [
-      19.403115,
-      -33.436601
-     ],
-     [
-      19.40318,
-      -33.436554
-     ],
-     [
-      19.403266,
-      -33.436437
-     ],
-     [
-      19.40325,
-      -33.436366
-     ],
-     [
-      19.403942,
-      -33.43646
-     ],
-     [
-      19.404327,
-      -33.436484
-     ],
-     [
-      19.40462,
-      -33.436411
-     ],
-     [
-      19.404942,
-      -33.436355
-     ],
-     [
-      19.405095,
-      -33.435857
-     ],
-     [
-      19.404716,
-      -33.435273
-     ],
-     [
-      19.404583,
-      -33.435157
-     ],
-     [
-      19.404679,
-      -33.435112
-     ],
-     [
-      19.404668,
-      -33.435036
-     ],
-     [
-      19.404609,
-      -33.434978
-     ],
-     [
-      19.40455,
-      -33.434911
-     ],
-     [
-      19.404537,
-      -33.434754
-     ],
-     [
-      19.404631,
-      -33.434595
      ]
     ]
    }

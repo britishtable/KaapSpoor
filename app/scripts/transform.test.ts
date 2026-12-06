@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { transform, statValue, readNetwork, type RawDataset, type RouteLines } from './transform';
+import { transform, statValue, readNetwork, readRegionData, type RawDataset, type RouteLines } from './transform';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -473,5 +473,14 @@ describe('readNetwork', () => {
   it('is an empty collection for a region without one', () => {
     const dir = mkdtempSync(join(tmpdir(), 'ks-net-'));
     expect(readNetwork(dir, 'cape-town')).toEqual({ type: 'FeatureCollection', features: [] });
+  });
+});
+
+describe('readRegionData', () => {
+  it("reads a region's trip file, empty when it has none", () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ks-trip-'));
+    writeFileSync(join(dir, 'trip-hex-river.geojson'), '{"type":"FeatureCollection","features":[{"x":1}]}');
+    expect(readRegionData(dir, 'trip', 'hex-river').features).toHaveLength(1);
+    expect(readRegionData(dir, 'trip', 'cape-town')).toEqual({ type: 'FeatureCollection', features: [] });
   });
 });

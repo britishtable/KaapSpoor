@@ -179,47 +179,163 @@ def chaikin(pts, rounds=3):
     return pts
 
 
+def seg_dist(p, a, b):
+    """Metres from p to segment ab, and the nearest point on it."""
+    ax, ay, bx, by = a[0] * MX, a[1] * MY, b[0] * MX, b[1] * MY
+    px, py = p[0] * MX, p[1] * MY
+    dx, dy = bx - ax, by - ay
+    t = 0 if dx == dy == 0 else max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    qx, qy = ax + t * dx, ay + t * dy
+    return math.hypot(px - qx, py - qy), [qx / MX, qy / MY]
+
+
+def nearest_on(p, lines):
+    best = (float('inf'), None)
+    for line in lines:
+        for a, b in zip(line, line[1:]):
+            d, q = seg_dist(p, a, b)
+            if d < best[0]:
+                best = (d, q)
+    return best
+
+
+def trim_overlap(line, others, near_m=50, min_run_m=150, hub_m=150):
+    """Drops a run at either end that lies along another route, and joins the line to it there.
+    Routes that start or end at the same place as this end (a hut, a peak) are not overlaps:
+    lines naturally converge on a shared place."""
+    for _ in range(2):
+        along = [o for o in others if min(metres(o[0], line[0]), metres(o[-1], line[0])) > hub_m]
+        run, i = 0.0, 0
+        while along and i < len(line) - 2 and nearest_on(line[i], along)[0] < near_m:
+            run += metres(line[i], line[i + 1])
+            i += 1
+        if run >= min_run_m:
+            line = [nearest_on(line[i], along)[1]] + line[i:]
+        line = line[::-1]
+    return line
+
+
+def approx_line(d, leg):
+    """Least-time pieces between consecutive landmarks, each smoothed on its own so the line
+    passes exactly through every landmark the description names."""
+    pts = leg['approx']
+    line = []
+    for a, b in zip(pts, pts[1:]):
+        seg = d.least_time(a, b, min_ele=leg.get('min_ele'))
+        seg[0], seg[-1] = list(a), list(b)
+        seg = simplify(chaikin(simplify(seg, 20)), 4)
+        line += seg if not line else seg[1:]
+    return line
+
+
+def profile(d, line, step=30):
+    """Distance, ascent and descent along a line from the DEM, sampled every `step` m and smoothed."""
+    pts = [line[0]]
+    for a, b in zip(line, line[1:]):
+        n = max(1, int(metres(a, b) // step))
+        pts += [[a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n] for k in range(1, n + 1)]
+    e = np.array([d.a[d.rc(*p)] for p in pts], float)
+    if len(e) >= 5:
+        e = np.convolve(np.pad(e, 2, mode='edge'), np.ones(5) / 5, mode='valid')
+    dist = sum(metres(a, b) for a, b in zip(line, line[1:]))
+    diff = np.diff(e)
+    return round(dist), round(float(diff[diff > 0].sum())), round(float(-diff[diff < 0].sum()))
+
+
+def slice_route(feats, route, a, b):
+    """The part of a route's line between the vertices nearest a and b, in the a-to-b direction."""
+    line = []
+    for f in feats:
+        if f['properties']['route'] == route:
+            c = f['geometry']['coordinates']
+            line += c if not line else c[1:]
+    if not line:
+        raise SystemExit(f'trip: no route {route}')
+    ia = min(range(len(line)), key=lambda i: metres(line[i], a))
+    ib = min(range(len(line)), key=lambda i: metres(line[i], b))
+    for pt, i in ((a, ia), (b, ib)):
+        if metres(line[i], pt) > 200:
+            raise SystemExit(f'trip: {pt} is {metres(line[i], pt):.0f} m from route {route}')
+    return line[ia:ib + 1] if ia <= ib else line[ib:ia + 1][::-1]
+
+
+def build_trip(trip_path, feats, d, out):
+    trip = json.load(open(trip_path, encoding='utf-8'))
+    days = []
+    for n, day in enumerate(trip['days']):
+        line = []
+        for part in day['parts']:
+            seg = slice_route(feats, part['route'], part['from'], part['to'])
+            line += seg if not line else seg[1:]
+        dist, up, down = profile(d, line)
+        props = {k: day[k] for k in ('id', 'label', 'date', 'note') if k in day}
+        props.update(order=n, distanceM=dist, ascentM=up, descentM=down,
+                     routes=[p['route'] for p in day['parts']])
+        days.append({'type': 'Feature', 'properties': props,
+                     'geometry': {'type': 'LineString', 'coordinates': [[round(x, 6), round(y, 6)] for x, y in line]}})
+        print(f"trip {day['id']}: {dist / 1000:.1f} km, +{up} -{down} m")
+    json.dump({'type': 'FeatureCollection', 'name': trip.get('name'), 'features': days},
+              open(out, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+
+
 def main():
     spec, osm, dem, W, S, E, N, out = sys.argv[1:9]
+    trip_spec, trip_out = (sys.argv[9], sys.argv[10]) if len(sys.argv) > 10 else (None, None)
     routes = json.load(open(spec, encoding='utf-8'))['routes']
     g = load_graph(osm)
     nodes = np.array(list(g.nodes))
     d = Dem(dem, float(W), float(S), float(E), float(N))
     feats = []
     for r in routes:
+        bases = set()
         for i, leg in enumerate(r['legs']):
-            props = {k: r[k] for k in ('name', 'from', 'to', 'source') if k in r}
-            props['id'] = r['id'] if len(r['legs']) == 1 else f"{r['id']}-{i + 1}"
-            for k in ('from', 'to', 'note'):
-                if k in leg:
-                    props[k] = leg[k]
-            if 'note' in r and 'note' not in props:
-                props['note'] = r['note']
+            props = {'id': r['id'] if len(r['legs']) == 1 else f"{r['id']}-{i + 1}", 'route': r['id'],
+                     'name': r['name'], 'from': leg.get('from', r['from'] if i == 0 else None),
+                     'to': leg.get('to', r['to'] if i == len(r['legs']) - 1 else None),
+                     'source': r.get('source', '')}
+            props = {k: v for k, v in props.items() if v is not None}
+            if 'note' in leg or 'note' in r:
+                props['note'] = leg.get('note', r.get('note'))
             if 'river' in leg:
                 line = river_leg(osm, leg['river'], leg['between'])
                 props['basis'] = 'approximate'
-                props['source'] = props.get('source', '') + f" OSM river {leg['river']}"
-                print(f"{props['id']}: approximate along river {leg['river']}, {len(line)} points")
             elif 'osm' in leg:
                 line, ways, snaps = osm_leg(g, nodes, leg['osm'])
                 props['basis'] = 'osm'
-                props['source'] = props.get('source', '') + f" OSM ways {', '.join(ways)}"
+                props['source'] += f" OSM ways {', '.join(ways)}"
                 print(f"{props['id']}: osm, {len(ways)} ways, snaps {snaps} m")
             else:
-                pts = leg['approx']
-                line = []
-                for a, b in zip(pts, pts[1:]):
-                    seg = d.least_time(a, b, min_ele=leg.get('min_ele'))
-                    seg[0], seg[-1] = list(a), list(b)
-                    line += seg if not line else seg[1:]
-                line = simplify(chaikin(simplify(line, 20)), 4)
+                line = approx_line(d, leg)
                 props['basis'] = 'approximate'
-                print(f"{props['id']}: approximate, {len(line)} points")
-            line = [[round(x, 6), round(y, 6)] for x, y in line]
+            bases.add(props['basis'])
             feats.append({'type': 'Feature', 'properties': props,
                           'geometry': {'type': 'LineString', 'coordinates': line}})
-    json.dump({'type': 'FeatureCollection', 'features': feats}, open(out, 'w', encoding='utf-8'), indent=1)
+        route_basis = next(iter(bases)) if len(bases) == 1 else 'mixed'
+        for f in feats:
+            if f['properties']['route'] == r['id']:
+                f['properties']['routeBasis'] = route_basis
+    # Settle routes once against each other: a dashed end near a mapped end meets it exactly,
+    # and a dashed end that runs along another route starts where it leaves it.
+    osm_ends = [c for f in feats if f['properties']['basis'] == 'osm'
+                for c in (f['geometry']['coordinates'][0], f['geometry']['coordinates'][-1])]
+    for f in feats:
+        if f['properties']['basis'] != 'approximate':
+            continue
+        others = [o['geometry']['coordinates'] for o in feats if o['properties']['route'] != f['properties']['route']]
+        line = trim_overlap(f['geometry']['coordinates'], others)
+        for end in (0, -1):
+            near = min(osm_ends, key=lambda c: metres(c, line[end]))
+            if 0 < metres(near, line[end]) <= 150:
+                line[end] = list(near)
+        f['geometry']['coordinates'] = line
+        print(f"{f['properties']['id']}: approximate, {len(line)} points")
+    for f in feats:
+        f['geometry']['coordinates'] = [[round(x, 6), round(y, 6)] for x, y in f['geometry']['coordinates']]
+    json.dump({'type': 'FeatureCollection', 'features': feats}, open(out, 'w', encoding='utf-8'),
+              indent=1, ensure_ascii=False)
     print(f'{len(feats)} features -> {out}')
+    if trip_spec:
+        build_trip(trip_spec, feats, d, trip_out)
 
 
 if __name__ == '__main__':

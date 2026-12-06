@@ -208,7 +208,16 @@ export function transform(
 
 /** A region's route network from data/, or an empty collection when it has none. */
 export function readNetwork(dataDir: string, regionId: string): { type: 'FeatureCollection'; features: unknown[] } {
-  const path = resolve(dataDir, `network-${regionId}.geojson`);
+  return readRegionData(dataDir, 'network', regionId);
+}
+
+/** A region's `<kind>-<region>.geojson` from data/, or an empty collection when it has none. */
+export function readRegionData(
+  dataDir: string,
+  kind: 'network' | 'trip',
+  regionId: string
+): { type: 'FeatureCollection'; features: unknown[] } {
+  const path = resolve(dataDir, `${kind}-${regionId}.geojson`);
   return existsSync(path)
     ? JSON.parse(readFileSync(path, 'utf-8'))
     : { type: 'FeatureCollection', features: [] };
@@ -247,7 +256,9 @@ async function main() {
   const regionsPath = resolve(here, '../../tools/tiles/regions.json');
   const regionIds = (JSON.parse(readFileSync(regionsPath, 'utf-8')).regions as { id: string }[]).map((r) => r.id);
   for (const id of regionIds) {
-    await writeFile(resolve(out, `network-${id}.geojson`), JSON.stringify(readNetwork(resolve(here, '../../data'), id)));
+    for (const kind of ['network', 'trip'] as const) {
+      await writeFile(resolve(out, `${kind}-${id}.geojson`), JSON.stringify(readRegionData(resolve(here, '../../data'), kind, id)));
+    }
   }
   const bySource = new Map<string, number>();
   for (const e of index) if (e.coordsSource) bySource.set(e.coordsSource, (bySource.get(e.coordsSource) ?? 0) + 1);

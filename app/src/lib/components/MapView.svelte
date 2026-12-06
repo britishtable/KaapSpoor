@@ -33,7 +33,9 @@
   import LocateButton from './LocateButton.svelte';
   import { layerVisibility, applyVisibility } from '$lib/map/layer-groups';
   import { terrain3d, TERRAIN_EXAGGERATION, TERRAIN_PITCH } from '$lib/map/terrain';
-  import { NETWORK_LAYERS, networkSummary, fullFeature, withLabelPoints } from '$lib/map/network';
+  import {
+    NETWORK_LAYERS, networkSummary, fullFeature, withLabelPoints, tripLabelPoints, tripSummary
+  } from '$lib/map/network';
   import type { RouteIndexEntry } from '$lib/data/types';
 
   let {
@@ -202,6 +204,7 @@
       applyVisibility(map, $layerVisibility);
       if ($terrain3d) showTerrain();
       void loadNetwork(shownRegion.id);
+      void loadTrip(shownRegion.id);
 
       loaded = true;
       dataVersion = ++dataVersionCounter;
@@ -256,6 +259,17 @@
     }
   }
 
+  // The trip's days plus a label point each (name, distance, climb).
+  async function loadTrip(id: string): Promise<void> {
+    try {
+      const res = await fetch(`${base}/data/trip-${id}.geojson`);
+      if (!res.ok || !map || shownRegion.id !== id) return;
+      (map.getSource('trip') as GeoJSONSource | undefined)?.setData(tripLabelPoints(await res.json()) as never);
+    } catch {
+      /* the day lines still draw from the style's own URL; only their labels are missing */
+    }
+  }
+
   // Popups are DOM, not style: a region switch closes them by hand.
   const openPopups = new Set<Popup>();
   function track(p: Popup): Popup {
@@ -268,6 +282,26 @@
   // style swap and are registered once.
   function registerHandlers(): void {
       if (!map) return;
+      // A day of the trip says its distance, climb and what to know.
+      map.on('click', 'trip-line', (e) => {
+        const f = e.features?.[0];
+        // A network line on top of the trip answers the tap instead.
+        if (!f || map!.queryRenderedFeatures(e.point, { layers: [...NETWORK_LAYERS] }).length) return;
+        const t = tripSummary(f as never);
+        const box = document.createElement('div');
+        box.className = 'np';
+        for (const [cls, text] of [['np-title', t.title], ['np-dist', t.stats], ['np-note', t.note]] as const) {
+          if (!text) continue;
+          const line = document.createElement('div');
+          line.className = cls;
+          line.textContent = text;
+          box.appendChild(line);
+        }
+        track(new Popup({ closeButton: true, className: 'net-popup', maxWidth: '18rem' }))
+          .setLngLat(e.lngLat)
+          .setDOMContent(box)
+          .addTo(map!);
+      });
       // A network line says what it is, how long, how it was placed, and what to know.
       for (const layer of NETWORK_LAYERS) {
         map.on('click', layer, (e) => {

@@ -47,21 +47,72 @@ export function fullFeature<T extends Line>(
 
 type Collection = { type: 'FeatureCollection'; features: { type: 'Feature'; properties: Record<string, unknown> | null; geometry: { type: string; coordinates: unknown } }[] };
 
+const SUFFIX: Record<string, string> = { approximate: ' (approx)', mixed: ' (part approx)' };
+
+/** A point at half a line's length. */
+function midpoint(coords: number[][]): number[] {
+  const c = coords.filter(isPoint3);
+  return pointAtDistance(c, totalDistanceM(c) / 2);
+}
+
 /**
- * The network plus one point halfway along each line, for its name. Labels placed
- * along the lines themselves almost never fit on these winding, tile-clipped paths.
+ * The network plus one name point per route, halfway along all its legs. Labels placed
+ * along the lines themselves almost never fit on these winding, tile-clipped paths, and a
+ * route split into a mapped and a dashed leg is still one route with one name.
  */
 export function withLabelPoints<T extends Collection>(fc: T): Collection {
+  const routes = new Map<string, { coords: number[][]; props: Record<string, unknown> }>();
+  for (const f of fc.features) {
+    if (f.geometry.type !== 'LineString') continue;
+    const p = f.properties ?? {};
+    const key = String(p.route ?? p.id);
+    const coords = f.geometry.coordinates as number[][];
+    const r = routes.get(key);
+    if (r) r.coords.push(...coords.slice(1));
+    else routes.set(key, { coords: [...coords], props: p });
+  }
+  const points = [...routes].map(([route, { coords, props }]) => ({
+    type: 'Feature' as const,
+    properties: {
+      labelOf: route,
+      routeBasis: props.routeBasis ?? props.basis,
+      label: `${props.name}${SUFFIX[String(props.routeBasis ?? props.basis)] ?? ''}`
+    },
+    geometry: { type: 'Point', coordinates: midpoint(coords) }
+  }));
+  return { type: 'FeatureCollection', features: [...fc.features, ...points] };
+}
+
+type DayProps = { label?: unknown; distanceM?: unknown; ascentM?: unknown; descentM?: unknown; note?: unknown };
+
+const km = (m: unknown) => formatDistance(Number(m));
+
+/**
+ * The trip's days plus a label point halfway along each: name, distance and climb.
+ * "+" rather than an arrow: the map's glyph set (Open Sans) has no arrows.
+ */
+export function tripLabelPoints<T extends Collection>(fc: T): Collection {
   const points = fc.features
     .filter((f) => f.geometry.type === 'LineString')
     .map((f) => {
-      const coords = (f.geometry.coordinates as number[][]).filter(isPoint3);
-      const p = f.properties ?? {};
+      const p = (f.properties ?? {}) as DayProps & Record<string, unknown>;
       return {
         type: 'Feature' as const,
-        properties: { labelOf: p.id, name: p.name, basis: p.basis },
-        geometry: { type: 'Point', coordinates: pointAtDistance(coords, totalDistanceM(coords) / 2) }
+        properties: { labelOf: p.id, label: `${p.label} · ${km(p.distanceM)} · +${p.ascentM} m` },
+        geometry: { type: 'Point', coordinates: midpoint(f.geometry.coordinates as number[][]) }
       };
     });
   return { type: 'FeatureCollection', features: [...fc.features, ...points] };
+}
+
+/** What a tapped day of the trip says about itself. */
+export function tripSummary(f: { properties: Record<string, unknown> | null }): {
+  title: string; stats: string; note: string | null;
+} {
+  const p = (f.properties ?? {}) as DayProps;
+  return {
+    title: String(p.label ?? 'Day'),
+    stats: `${km(p.distanceM)} · ↑${p.ascentM} m ↓${p.descentM} m`,
+    note: p.note ? String(p.note) : null
+  };
 }

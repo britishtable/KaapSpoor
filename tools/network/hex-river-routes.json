@@ -3,7 +3,7 @@
   "routes": [
     {
       "id": "waaihoek-path",
-      "name": "Waaihoek path",
+      "name": "Zuurberg parking – Pells Hut",
       "source": "SummitPost Waaihoek; Buffelshoek Peak (stage 1).",
       "note": "UCT Mountain and Ski Club permit for Zuurberg; Hoare Hut locked (key from the club), Pells Hut open.",
       "legs": [
@@ -25,11 +25,13 @@
             ]
           ]
         }
-      ]
+      ],
+      "from": "Zuurberg parking",
+      "to": "Pells Hut"
     },
     {
       "id": "waaihoek-peak",
-      "name": "Pells Hut to Waaihoek Peak",
+      "name": "Pells Hut – Waaihoek Peak",
       "from": "Pells Hut",
       "to": "Waaihoek Peak",
       "source": "SummitPost Waaihoek: Pells, Hoare and Mamacos huts below the summit.",
@@ -58,7 +60,7 @@
     },
     {
       "id": "pells-perry",
-      "name": "Pells Hut to Perry Refuge",
+      "name": "Pells Hut – Perry Refuge",
       "from": "Pells Hut",
       "to": "Perry Refuge",
       "source": "SummitPost 'Standard route from Hoare Hut': east over the Pells river to Croquet Green, faint path round a deep valley, two steep gullies, a neck, then cairns over three hills to Perry. Croquet Green taken as the mapped path's high point 1.1 km east of Pells (1668 m).",
@@ -96,7 +98,7 @@
     },
     {
       "id": "perry-sentinel",
-      "name": "Perry Refuge to Sentinel Peak",
+      "name": "Perry Refuge – Sentinel Peak",
       "from": "Perry Refuge",
       "to": "Sentinel Peak",
       "source": "SummitPost 'Standard route from Hoare Hut': walk just right of the big scree, traverse left at its top, scramble to the summit.",
@@ -118,7 +120,7 @@
     },
     {
       "id": "sentinel-buffelshoek",
-      "name": "Sentinel Peak to Buffelshoekpiek",
+      "name": "Sentinel Peak – Buffelshoekpiek",
       "from": "Sentinel Peak",
       "to": "Buffelshoekpiek",
       "source": "SummitPost Buffelshoek Peak, stages 3-4: down to the Sentinel-Buffelshoek saddle, a little left, then a small gully up through the rock bands.",
@@ -140,7 +142,7 @@
     },
     {
       "id": "perry-pulpit",
-      "name": "Perry Refuge to Pulpit Nek",
+      "name": "Perry Refuge – Pulpit Nek (via Mount Brodie)",
       "from": "Perry Refuge",
       "to": "Pulpit Nek",
       "source": "Hex traverse trip reports (Ghaznavid 2021, Leo Rust 2008); SummitPost Buffelshoek (southern alternative): up a steep grassy slope to Mount Brodie, down the Brodie Gully to the Brodie-Horseshoe saddle, long side-slope round Horseshoe Peak to Pulpit Nek.",
@@ -166,7 +168,7 @@
     },
     {
       "id": "pulpit-thomas",
-      "name": "Pulpit Nek to Thomas Hut",
+      "name": "Pulpit Nek – Thomas Hut (via Fonteintjiesberg)",
       "from": "Pulpit Nek",
       "to": "Thomas Hut",
       "source": "Hex traverse trip reports: steep cairned ground between cliff bands up from Pulpit Nek to Fonteintjiesberg, then a gradual ridge down to Thomas Hut.",
@@ -192,7 +194,7 @@
     },
     {
       "id": "fairy-glen-thomas",
-      "name": "Fairy Glen to Thomas Hut",
+      "name": "Fairy Glen – Thomas Hut",
       "from": "Fairy Glen",
       "to": "Thomas Hut",
       "source": "Leo Rust 2008 (95 min up); OSM path tagged foot=permit.",
@@ -218,9 +220,9 @@
     },
     {
       "id": "waaihoek-mostertshoek",
-      "name": "Waaihoek Peak to Mostertshoek Twins",
+      "name": "Waaihoek Peak – Mostertshoek Twins",
       "from": "Waaihoek Peak",
-      "to": "Mostertshoek Twins (south)",
+      "to": "Mostertshoek Twins",
       "source": "SummitPost Mostertshoek Twins: gully off Waaihoek, knife-edge ridge, cairned gullies past the pinnacle to the summit pyramid.",
       "note": "Old SA grade B scrambling, exposed. Cairned. Not on Zuurberg land.",
       "legs": [
@@ -240,7 +242,7 @@
     },
     {
       "id": "matroosberg-track",
-      "name": "Matroosberg from the Ski Hut",
+      "name": "Ski Hut – Matroosberg",
       "from": "Ski Hut",
       "to": "Matroosberg",
       "source": "Matroosberg Private Nature Reserve 4x4/hiking route (sa-venues, dangerousroads); OSM tracks and path.",
@@ -262,9 +264,9 @@
     },
     {
       "id": "matroosberg-south",
-      "name": "Matroosberg south route",
+      "name": "Matroosberg – Tweespruit",
       "from": "Matroosberg",
-      "to": "Hex River valley (Tweespruit)",
+      "to": "Tweespruit",
       "source": "mountain-forecast climbing notes: route from the farm Tweespruit, ~1750 m of climb; OSM path sac_scale=mountain_hiking.",
       "note": "Farm access: ask the farmer at Tweespruit.",
       "legs": [
@@ -284,8 +286,8 @@
     },
     {
       "id": "eselfontein-milner-vlakte",
-      "name": "Eselfontein to Milner Vlakte",
-      "from": "Eselfontein farm",
+      "name": "Eselfontein – Milner Vlakte",
+      "from": "Eselfontein",
       "to": "Milner Vlakte",
       "source": "MCSA Cape Town 'Buffels Dome' (2018): 'set off from Eselfontein farm for the 800m climb to Milner's meadow'; MCSA PW: off-trail from the north. Vlakte placed at the largest flat ground at ~1350 m below the Shale Peaks (DEM), matching 'north facing, perennial water' and the Milner Vlakte cave page.",
       "note": "UCT MSC permit for parking and access on the Ceres side. Vlakte position is inferred from the terrain, not surveyed. Perennial water and pools on the vlakte.",
@@ -321,7 +323,7 @@
     },
     {
       "id": "milner-vlakte-milner-peak",
-      "name": "Milner Vlakte to Milner Peak",
+      "name": "Milner Vlakte – Milner Peak",
       "from": "Milner Vlakte",
       "to": "Milner Peak",
       "source": "MCSA Cape Town 2018: up Milner 'hugging the rim' of the amphitheatre with 'a detour to take in the Milner's Needle'; SummitPost Milner Peak (33.46148S 19.47477E).",
@@ -347,7 +349,7 @@
     },
     {
       "id": "milner-vlakte-buffelshoek",
-      "name": "Milner Vlakte to Buffelshoekpiek via the Shale Peaks",
+      "name": "Milner Vlakte – Buffelshoekpiek (via the Shale Peaks)",
       "from": "Milner Vlakte",
       "to": "Buffelshoekpiek",
       "source": "Ghaznavid trip report (via search): from Milner Vlakte 'first summiting Milner Ridge Peak then the Shale Peaks and soon after Buffelshoekpiek'.",
@@ -381,9 +383,9 @@
     },
     {
       "id": "adderley-street",
-      "name": "Adderley Street",
-      "from": "farm road (Kweperfontein)",
-      "to": "Witels (The Alder Ring)",
+      "name": "Kweperfontein road – The Alder Ring (Adderley Street)",
+      "from": "Kweperfontein road",
+      "to": "The Alder Ring",
       "source": "UCT MSC Journal 1998: 'Adderley Street' route of entry to the upper Witels, access over Kweperfontein farm; the user's account of a jeep track from Kweperfontein to a signed dam, then a path to the Witels; OSM track and path.",
       "note": "UCT MSC permit. The path ends at The Alder Ring, a Witels campsite: the Witels River and its campsites need a separate Witels permit and are closed under the servitude in the summer kloofing season. The path leaves the jeep track at the small dam.",
       "legs": [
@@ -417,8 +419,8 @@
     },
     {
       "id": "adderley-milner-vlakte",
-      "name": "Adderley Street dam to Milner Vlakte",
-      "from": "dam on Adderley Street",
+      "name": "Adderley Street dam – Milner Vlakte",
+      "from": "Adderley Street dam",
       "to": "Milner Vlakte",
       "source": "The user's itinerary (Adderley Street to Milner Vlakte); UCT MSC Journal 1998: 'the non-existent path going off towards Milner Vlakte' and a gully through the rock band onto the vlakte.",
       "note": "Off-trail. Line placed from the terrain only.",
@@ -439,14 +441,13 @@
     },
     {
       "id": "perry-adderley",
-      "name": "Perry Refuge to Adderley Street (high route)",
+      "name": "Perry Refuge – Adderley Street",
       "from": "Perry Refuge",
-      "to": "Adderley Street dam",
+      "to": "Adderley Street",
       "source": "Placed by Claude from the terrain to link Hoare Hut and Adderley Street without entering the Witels: held above ~1150 m and at least 400 m from the Witels and its campsites (closed in the summer kloofing season). No published route; the 1998 UCT journal mentions 'the eastern tributary, traversing Groenwater kloof' north of Perry.",
-      "note": "No path and no published description: a terrain line only. Check it with your trip leaders before relying on it. Joins the Adderley Street path at its high point, 1.5 km above The Alder Ring.",
+      "note": "No path and no published description: a terrain line only. Check it with your trip leaders before relying on it. Joins the Adderley Street path at its high point, 1.5 km above The Alder Ring; follow Adderley Street down to the dam.",
       "legs": [
         {
-          "to": "Adderley Street high point",
           "min_ele": 1150,
           "approx": [
             [
@@ -472,20 +473,6 @@
             [
               19.3863,
               -33.45327
-            ]
-          ]
-        },
-        {
-          "from": "Adderley Street high point",
-          "to": "dam",
-          "osm": [
-            [
-              19.3863,
-              -33.45327
-            ],
-            [
-              19.40463,
-              -33.4346
             ]
           ]
         }
