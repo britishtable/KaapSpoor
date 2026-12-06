@@ -26,3 +26,5 @@ server/target/
 # The Android signing key lives in ~/.kaapspoor, never here. A guard.
 *.jks
 keystore.properties
+# Brainstorm mockups
+.superpowers/

@@ -7,6 +7,21 @@ const KASTEELSPOORT_TITLE = 'Kasteelspoort path (KP)';
 // known limitation. Its title is unique in the dataset, so the panel's search
 // narrows to it alone.
 const APPROX_TITLE = 'Slangolie Ravine';
+// Both routes above are in this area. The opening map shows areas, not pins
+// or route rows (the area map), so a test that needs either enters the area
+// first, exactly as a reader does: choosing it puts its rows in the panel and
+// its unlined routes on the map as dots.
+const ATLANTIC = 'table-mountain--atlantic-west';
+
+async function openArea(page: Page, areaId: string): Promise<void> {
+  await page.goto(`?area=${areaId}`);
+  await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({
+    timeout: 30_000
+  });
+}
+
+/** The area a route belongs to: its id's first two segments. */
+const areaOf = (routeId: string) => routeId.split('--').slice(0, 2).join('--');
 
 /**
  * Rendered feature count for a layer, or -1 if the style has no such layer --
@@ -28,13 +43,15 @@ async function renderedCount(page: Page, layer: string): Promise<number> {
 }
 
 /**
- * Selects a route by clicking its row in the FULL, unfiltered tree.
+ * Selects a route by clicking its row in the current panel: after openArea,
+ * the full, unfiltered list of that area's routes.
  *
- * Deliberately not "filter to one route, then click it". Filtering leaves a
- * single feature in the pin source, which cannot cluster with anything -- and
- * that hid a real bug: with every route present, a selection framed on its
- * uncertainty bounds sits below clusterMaxZoom, so the selected point is inside
- * a cluster. The circle drew nothing in normal use while a filtered test passed.
+ * Inside an area the pins are not clustered (each unlined route is its own
+ * dot), so this path does NOT exercise a selection inside a cluster. That case
+ * -- a selection framed on its uncertainty bounds sits below clusterMaxZoom,
+ * so the selected point is inside a cluster, and the circle once drew nothing
+ * in normal use while a single-pin test passed -- has its own test below,
+ * selecting from a broad search at the top level where clusters are on.
  */
 async function selectFromPanel(page: Page, title: string): Promise<void> {
   await page.getByTestId('route-link').filter({ hasText: title }).first().click();
@@ -64,6 +81,14 @@ async function jumpToKasteelspoort(page: Page): Promise<{ x: number; y: number }
     map.jumpTo({ center: [target.coords.lon, target.coords.lat], zoom: 15 });
     await new Promise<void>((resolve) => map.once('idle', () => resolve()));
     const point = map.project([target.coords.lon, target.coords.lat]);
+    // Pins show at the opening level only once the reader zooms past the
+    // washes (z12), and the page hears of the zoom after it ends; wait for
+    // this route's pin to be drawn rather than assuming it already is.
+    for (let i = 0; i < 100; i++) {
+      const pins = map.queryRenderedFeatures([point.x, point.y], { layers: ['pins'] });
+      if (pins.some((f) => f.properties?.id === id)) break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
     return { x: point.x, y: point.y };
   }, KASTEELSPOORT_ID);
 }
@@ -132,7 +157,8 @@ test.describe('map', () => {
   });
 
   test('hovering a panel row highlights it, proving the map/panel sync', async ({ page }) => {
-    await page.goto('');
+    // Route rows are an area's: enter one (see openArea).
+    await page.goto(`?area=${ATLANTIC}`);
     // Wait for the map before touching the panel. Not because this test needs
     // the map, but because it needs the page to have stopped moving: until the
     // style loads, the sidebar is still reflowing under the pointer.
@@ -208,7 +234,11 @@ test.describe('map', () => {
     // +page.svelte passes the *filtered* entries into MapView. Before the fix,
     // MapView wrote the GeoJSON source once inside map.on('load') and never
     // again, so this would have stayed at the unfiltered count.
-    await page.goto('');
+    //
+    // Inside an area, where the pins are its routes without a line (the
+    // opening map has none to filter). Filtering narrows the area's list and
+    // its map together, so the search is for one of its unlined routes.
+    await page.goto(`?area=${ATLANTIC}`);
     await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({
       timeout: 15_000
     });
@@ -229,7 +259,7 @@ test.describe('map', () => {
     const before = await pinCount();
     expect(before).toBeGreaterThan(1);
 
-    await page.getByLabel('Search routes').fill('Kasteelspoort');
+    await page.getByLabel('Search routes').fill(APPROX_TITLE);
     await expect.poll(pinCount).toBeLessThan(before);
     expect(await pinCount()).toBeGreaterThanOrEqual(1);
   });
@@ -247,7 +277,10 @@ test.describe('map', () => {
     // its box was unbounded. This asserts the map pane stays viewport-sized,
     // the home page itself does not scroll, and the sidebar scrolls
     // internally instead.
-    await page.goto('');
+    //
+    // Inside Atlantic (West), whose 37 routes overflow the sidebar: the
+    // opening list of five areas would not, so could not prove it scrolls.
+    await page.goto(`?area=${ATLANTIC}`);
     await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({
       timeout: 15_000
     });
@@ -274,9 +307,9 @@ test.describe('map', () => {
     const sidebar = await page
       .locator('.split aside')
       .evaluate((el) => ({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }));
-    // All 184 routes are rendered at once, so the sidebar's content is
-    // guaranteed to overflow its box -- proving it scrolls internally rather
-    // than growing the page.
+    // All of the area's routes are rendered at once, so the sidebar's content
+    // is guaranteed to overflow its box -- proving it scrolls internally
+    // rather than growing the page.
     expect(sidebar.scrollHeight).toBeGreaterThan(sidebar.clientHeight);
   });
 
@@ -372,6 +405,8 @@ test.describe('map', () => {
             peaksMajor: of('peaks-major'),
             roadsMajor: of('roads-major'),
             pins: of('pins') + of('pins-cluster'),
+            washes: of('area-fill'),
+            areaNames: of('area-label'),
             landcover: of('landcover'),
             placesSettlement: of('places-settlement'),
             placesSuburb: of('places-suburb'),
@@ -397,9 +432,14 @@ test.describe('map', () => {
     expect(overview.roadsMajor).not.toBe(-1);
     expect(overview.paths).toBe(0);
     expect(overview.peaksMinor).toBe(0);
-    // The pins are the point of the map: at the zoom it opens on, they must be
-    // the thing that renders.
-    expect(overview.pins).toBeGreaterThan(0);
+    // The areas are the point of the opening map: at the zoom it opens on,
+    // they must be the thing that renders, named. Before the area map this
+    // asserted the pins rendered; the opening map now deliberately has none
+    // (they show inside an area, or once zoomed past the washes), and pins
+    // here would bury the areas exactly as paths and minor peaks would.
+    expect(overview.washes).toBeGreaterThan(0);
+    expect(overview.areaNames).toBe(5);
+    expect(overview.pins).toBe(0);
     // Regression proof for the over-correction this fix addresses: hiding
     // roads entirely left the overview blank apart from background, water and
     // pins. Trunk/primary roads must still render at the opening view.
@@ -418,7 +458,9 @@ test.describe('map', () => {
     // point, but it makes this assertion viewport-dependent and flaky. Town
     // labels (placesSettlement, asserted above, rendered 6 in the browser)
     // are what actually orient the overview; peak labels are asserted at the
-    // close-in camera below, where clusters have broken apart.
+    // close-in camera below, where clusters have broken apart. (Since the
+    // area map the opening shows no clusters; the area names, drawn on top,
+    // win those collisions instead, so the reasoning stands.)
     // Suburbs are 231 features against 14 settlements — they must NOT be here.
     expect(overview.placesSuburb).toBe(0);
     // Absent layers return -1; a rename must fail loudly, not silently pass.
@@ -532,8 +574,8 @@ test.describe('selection and uncertainty', () => {
     await expect(page).toHaveURL(/\/$|\/KaapSpoor\/$/);
   });
 
-  test('selecting an approximate route draws its uncertainty circle', async ({ page }) => {
-    await page.goto('');
+  test('selecting an approximate route draws its uncertainty circle, from inside its area', async ({ page }) => {
+    await page.goto(`?area=${ATLANTIC}`);
     await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({
       timeout: 15_000
     });
@@ -545,8 +587,30 @@ test.describe('selection and uncertainty', () => {
     expect(await renderedCount(page, 'uncertainty')).toBeGreaterThan(0);
   });
 
-  test('selecting a surveyed route draws no uncertainty circle', async ({ page }) => {
+  test('selecting an approximate route draws its uncertainty circle when its pin is clustered', async ({
+    page
+  }) => {
+    // The case the circle's own unclustered source exists for. A broad search
+    // at the opening level leaves many routes on the map, clustered; the
+    // selection frames at z11-12, below clusterMaxZoom, so the selected point
+    // sits inside a cluster. A filter that left one pin could never cluster,
+    // which is how a passing test once hid a circle that drew nothing.
     await page.goto('');
+    await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({
+      timeout: 15_000
+    });
+    await page.getByLabel('Search routes').fill('Ravine');
+    await expect.poll(() => renderedCount(page, 'pins-cluster'), { timeout: 15_000 }).toBeGreaterThan(0);
+    expect(await renderedCount(page, 'uncertainty')).toBe(0);
+
+    await selectFromPanel(page, APPROX_TITLE);
+    // Still clustered where the camera landed: the point is inside a cluster.
+    expect(await renderedCount(page, 'pins-cluster')).toBeGreaterThan(0);
+    expect(await renderedCount(page, 'uncertainty')).toBeGreaterThan(0);
+  });
+
+  test('selecting a surveyed route draws no uncertainty circle', async ({ page }) => {
+    await page.goto(`?area=${ATLANTIC}`);
     await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({
       timeout: 15_000
     });
@@ -563,6 +627,25 @@ test.describe('selection and uncertainty', () => {
     await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({
       timeout: 15_000
     });
+    // Every route's pin shows once the reader zooms past the washes, as the
+    // whole map did before areas; the opening map itself has none.
+    await page.evaluate(() => {
+      const el = document.querySelector('[data-testid="map"]') as HTMLElement & {
+        __maplibreMap?: import('maplibre-gl').Map;
+      };
+      el.__maplibreMap!.zoomTo(13, { duration: 0 });
+    });
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const el = document.querySelector('[data-testid="map"]') as HTMLElement & {
+            __maplibreMap?: import('maplibre-gl').Map;
+          };
+          const source = el.__maplibreMap!.getSource('routes') as import('maplibre-gl').GeoJSONSource;
+          return (source.serialize().data as GeoJSON.FeatureCollection).features.length;
+        })
+      )
+      .toBeGreaterThan(0);
 
     const bySource = await page.evaluate(() => {
       const el = document.querySelector('[data-testid="map"]') as HTMLElement & {
@@ -611,7 +694,7 @@ test.describe('camera ownership', () => {
     // route yanked you back the moment the cursor passed a pin. Measured before
     // the fix: two flyTo calls from pointer movement alone, returning the centre
     // to the selection exactly.
-    await page.goto('');
+    await page.goto(`?area=${ATLANTIC}`);
     await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({
       timeout: 15_000
     });
@@ -657,7 +740,7 @@ test.describe('camera ownership', () => {
     // The other half of the contract above. Suppressing the camera on every
     // re-run must not suppress it on a real change of selection -- that failure
     // would look like "selection does nothing" and no other test would catch it.
-    await page.goto('');
+    await page.goto(`?area=${ATLANTIC}`);
     await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({
       timeout: 15_000
     });
@@ -711,6 +794,13 @@ test.describe('pin popup', () => {
       map.jumpTo({ center: [t.coords!.lon, t.coords!.lat], zoom: 16 });
       await new Promise<void>((r) => map.once('idle', () => r()));
       const p = map.project([t.coords!.lon, t.coords!.lat]);
+      // Pins show at the opening level once zoomed past the washes; the page
+      // hears of the zoom after it ends, so wait for this pin to be drawn.
+      for (let i = 0; i < 100; i++) {
+        const pins = map.queryRenderedFeatures([p.x, p.y], { layers: ['pins'] });
+        if (pins.some((f) => f.properties?.id === t.id)) break;
+        await new Promise((r) => setTimeout(r, 100));
+      }
       return { x: p.x, y: p.y };
     });
 
@@ -782,6 +872,7 @@ test.describe('route lines', () => {
     const target = await withLine(page);
     test.skip(!target, 'no route in this build has a line yet');
 
+    await openArea(page, areaOf(target!.id));
     await selectFromPanel(page, target!.title);
     await expect
       .poll(() => renderedCount(page, 'route-line'), { timeout: 15_000 })
@@ -793,6 +884,7 @@ test.describe('route lines', () => {
     const target = await withLine(page);
     test.skip(!target, 'no route in this build has a line yet');
 
+    await openArea(page, areaOf(target!.id));
     await selectFromPanel(page, target!.title);
     await expect
       .poll(() => renderedCount(page, 'route-line'), { timeout: 15_000 })
@@ -804,14 +896,15 @@ test.describe('route lines', () => {
 
   test('a route with no line draws none, and still previews', async ({ page }) => {
     await ready(page);
-    const title = await page.evaluate(async () => {
+    const hit = await page.evaluate(async () => {
       const routes = (await (await fetch('data/routes-index.json')).json()) as Array<{
-        title: string; hasLine: boolean; coords: unknown;
+        id: string; title: string; hasLine: boolean; coords: unknown;
       }>;
       const unique = (t: string) => routes.filter((r) => r.title.includes(t)).length === 1;
-      return routes.find((r) => !r.hasLine && r.coords && unique(r.title))?.title ?? null;
+      return routes.find((r) => !r.hasLine && r.coords && unique(r.title)) ?? null;
     });
-    await selectFromPanel(page, title!);
+    await openArea(page, areaOf(hit!.id));
+    await selectFromPanel(page, hit!.title);
     expect(await renderedCount(page, 'route-line')).toBe(0);
     await expect(page.getByTestId('preview-body')).toBeVisible();
   });
