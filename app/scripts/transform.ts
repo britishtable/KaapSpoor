@@ -305,6 +305,8 @@ async function main() {
   const regionIds = (JSON.parse(readFileSync(regionsPath, 'utf-8')).regions as { id: string }[]).map((r) => r.id);
   for (const id of regionIds) {
     await writeFile(resolve(out, `landmarks-${id}.json`), JSON.stringify(readLandmarks(resolve(here, '../../data'), id)));
+    const exitsPath = resolve(here, '../../data', `exits-${id}.json`);
+    await writeFile(resolve(out, `exits-${id}.json`), existsSync(exitsPath) ? readFileSync(exitsPath, 'utf-8') : '{"exits":[],"shelters":[]}');
     for (const kind of ['network', 'trip'] as const) {
       await writeFile(resolve(out, `${kind}-${id}.geojson`), JSON.stringify(readRegionData(resolve(here, '../../data'), kind, id)));
     }

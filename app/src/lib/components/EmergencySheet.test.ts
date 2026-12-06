@@ -1,0 +1,48 @@
+import { render, screen, fireEvent } from '@testing-library/svelte';
+import { get } from 'svelte/store';
+import { beforeEach, describe, expect, it } from 'vitest';
+import EmergencySheet from './EmergencySheet.svelte';
+import { emergencyOpen } from '$lib/map/emergency';
+
+const shelters = [{ name: 'Perry Refuge', lon: 19.38486, lat: -33.49599 }, { name: 'Hoare Hut', lon: 19.32052, lat: -33.48213 }];
+const exits = [{ name: 'Zuurberg (Waaihoek) parking', lon: 19.28247, lat: -33.50124, note: 'UCT MSC parking' }];
+const fix = { lon: 19.39, lat: -33.49, accuracy: 9, at: Date.now() - 60_000 };
+
+beforeEach(() => emergencyOpen.set(true));
+
+describe('EmergencySheet', () => {
+  it('shows where you are in two forms, with accuracy and age', () => {
+    render(EmergencySheet, { fix, shelters, exits });
+    const d = screen.getByRole('dialog', { name: 'Emergency' });
+    expect(d.textContent).toContain('-33.49000, 19.39000');
+    expect(d.textContent).toContain('33°29\'24.0"S 19°23\'24.0"E');
+    expect(d.textContent).toContain('±9 m');
+    expect(d.textContent).toContain('1 min ago');
+  });
+
+  it('names the nearest shelter and way out, with distance and bearing', () => {
+    render(EmergencySheet, { fix, shelters, exits });
+    const d = screen.getByRole('dialog', { name: 'Emergency' });
+    expect(d.textContent).toContain('Perry Refuge');
+    expect(d.textContent).toContain('Zuurberg (Waaihoek) parking');
+  });
+
+  it('calls rescue and sends the position by SMS', () => {
+    render(EmergencySheet, { fix, shelters, exits });
+    expect(screen.getByRole('link', { name: /021 937 0300/ }).getAttribute('href')).toBe('tel:0219370300');
+    expect(screen.getByRole('link', { name: /112/ }).getAttribute('href')).toBe('tel:112');
+    expect(screen.getByRole('link', { name: 'Send my location by SMS' }).getAttribute('href')).toMatch(/^sms:\?body=/);
+  });
+
+  it('says it is finding you with no fix yet, and still offers the numbers', () => {
+    render(EmergencySheet, { fix: null, shelters, exits });
+    expect(screen.getByRole('dialog').textContent).toContain('Finding your position');
+    expect(screen.getByRole('link', { name: /021 937 0300/ })).toBeTruthy();
+  });
+
+  it('closes', async () => {
+    render(EmergencySheet, { fix, shelters, exits });
+    await fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(get(emergencyOpen)).toBe(false);
+  });
+});

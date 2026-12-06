@@ -3,6 +3,7 @@ import { get } from 'svelte/store';
 import { beforeEach, describe, expect, it } from 'vitest';
 import MapToolbar from './MapToolbar.svelte';
 import { currentRegion, regionById } from '$lib/map/region';
+import { emergencyOpen } from '$lib/map/emergency';
 
 beforeEach(() => currentRegion.set(regionById('cape-town')));
 
@@ -26,5 +27,15 @@ describe('MapToolbar', () => {
     render(MapToolbar);
     expect(screen.getByRole('button', { name: '3D' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Layers' })).toBeTruthy();
+  });
+
+  it('opens Emergency first from the menu', async () => {
+    emergencyOpen.set(false);
+    render(MapToolbar);
+    await fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    const items = screen.getAllByRole('menuitem');
+    expect(items[0].textContent).toContain('Emergency');
+    await fireEvent.click(items[0]);
+    expect(get(emergencyOpen)).toBe(true);
   });
 });

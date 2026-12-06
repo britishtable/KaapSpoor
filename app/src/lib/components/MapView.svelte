@@ -44,6 +44,8 @@
   import { featureInfo } from '$lib/map/feature-info';
   import InfoCard from './InfoCard.svelte';
   import GuideStrip from './GuideStrip.svelte';
+  import EmergencySheet from './EmergencySheet.svelte';
+  import { emergencyOpen } from '$lib/map/emergency';
   import { guidance } from '$lib/map/guidance';
   import { dayProgress, paceFactor } from '$lib/map/trip-progress';
   import type { RouteStatus } from '$lib/position/route-status';
@@ -357,6 +359,7 @@
       void loadNetwork(shownRegion.id);
       void loadTrip(shownRegion.id);
       void loadLandmarks(shownRegion.id);
+      void loadExits(shownRegion.id);
 
       loaded = true;
       dataVersion = ++dataVersionCounter;
@@ -471,7 +474,7 @@
   }
 
   // What each landmark is, from landmarks-<region>.json (sourced text, loaded once per region).
-  let landmarks: { id: string; list: Landmark[] } = { id: '', list: [] };
+  let landmarks = $state.raw<{ id: string; list: Landmark[] }>({ id: '', list: [] });
   async function loadLandmarks(id: string): Promise<void> {
     try {
       if (landmarks.id !== id) {
@@ -527,6 +530,34 @@
     const f = tripData?.features.find((x) => x.properties?.id === id && x.geometry.coordinates.length > 1);
     return f ? f.geometry.coordinates[f.geometry.coordinates.length - 1] : null;
   }
+
+  // Ways out and extra shelters for the emergency sheet, per region.
+  let exits = $state.raw<{ id: string; exits: { name: string; lon: number; lat: number; note?: string }[]; shelters: { name: string; lon: number; lat: number }[] }>(
+    { id: '', exits: [], shelters: [] });
+  async function loadExits(id: string): Promise<void> {
+    try {
+      const res = await fetch(`${base}/data/exits-${id}.json`);
+      if (res.ok) exits = { id, ...(await res.json()) };
+    } catch {
+      /* the sheet still shows position and rescue numbers */
+    }
+  }
+  let shelterList = $derived([
+    ...landmarksForSheet(),
+    ...(exits.id === $currentRegion.id ? exits.shelters : [])
+  ]);
+  function landmarksForSheet() {
+    return landmarks.list.filter((l) => l.kind === 'hut').map((l) => ({ name: l.name, lon: l.lon, lat: l.lat }));
+  }
+  // The best position there is: the live fix, else the last breadcrumb point.
+  let sheetFix = $derived($livePosition.fix ?? lastTrackFix());
+  function lastTrackFix() {
+    const p = $trackState.points.at(-1);
+    return p ? { lon: p.lon, lat: p.lat, accuracy: p.accuracy, at: p.at } : null;
+  }
+  $effect(() => {
+    if ($emergencyOpen && !$livePosition.on) liveToken = startLive();
+  });
 
   /** Follows a trip day: on or off its line, distance, climb and time left. */
   function followDay(id: string, label: string): void {
@@ -1212,6 +1243,7 @@
   <div class="map" bind:this={container} data-testid="map" data-map-ready={loaded}></div>
   <GuideStrip fix={$livePosition.fix} {mapBearing} day={dayInfo} />
   <InfoCard />
+  <EmergencySheet fix={sheetFix} shelters={shelterList} exits={exits.exits} />
   <div class="locate-slot" class:under-card={!!$infoCard}>
     <TrackButton
       recording={$trackState.recording}

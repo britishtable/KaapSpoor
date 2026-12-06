@@ -1,0 +1,86 @@
+<script lang="ts">
+  /** What to say and who to call: where you are, the nearest shelter and way out, rescue. */
+  import { emergencyOpen, nearest, RESCUE, smsHref, toDMS } from '$lib/map/emergency';
+  import type { Fix } from '$lib/position/source';
+
+  type Place = { name: string; lon: number; lat: number; note?: string };
+  let { fix, shelters, exits }: { fix: Fix | null; shelters: Place[]; exits: Place[] } = $props();
+
+  let shelter = $derived(fix ? nearest(shelters, fix) : null);
+  let exit = $derived(fix ? nearest(exits, fix) : null);
+  let age = $derived.by(() => {
+    if (!fix) return '';
+    const min = Math.round((Date.now() - fix.at) / 60_000);
+    return min < 1 ? 'just now' : `${min} min ago`;
+  });
+</script>
+
+{#if $emergencyOpen}
+  <div class="scrim">
+    <div class="sheet" role="dialog" aria-label="Emergency">
+      <div class="head">
+        <h2>Emergency</h2>
+        <button type="button" class="close" aria-label="Close" onclick={() => emergencyOpen.set(false)}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+
+      <section>
+        <h3>Where you are</h3>
+        {#if fix}
+          <p class="big">{fix.lat.toFixed(5)}, {fix.lon.toFixed(5)}</p>
+          <p class="mono">{toDMS(fix.lat, fix.lon)}</p>
+          <p class="muted">±{Math.round(fix.accuracy)} m · {age}</p>
+          <a class="sms" href={smsHref(fix, shelter ? shelter.name : null)}>Send my location by SMS</a>
+          <p class="muted small">Works with one bar of signal and no data.</p>
+        {:else}
+          <p class="muted">Finding your position… Stay where you can see the sky.</p>
+        {/if}
+      </section>
+
+      <section>
+        <h3>Call for help</h3>
+        {#each RESCUE as r (r.number)}
+          <a class="call" href="tel:{r.number.replace(/\s/g, '')}">
+            <span class="num">{r.number}</span><span class="who">{r.name}</span>
+          </a>
+        {/each}
+        <p class="muted small">Wilderness rescue in the Western Cape is free.</p>
+      </section>
+
+      {#if shelter || exit}
+        <section>
+          <h3>Nearest, as the crow flies</h3>
+          {#if shelter}<p><strong>{shelter.name}</strong> · {shelter.distance} {shelter.bearing}</p>{/if}
+          {#if exit}<p><strong>{exit.name}</strong> · {exit.distance} {exit.bearing}{#if exit.note}<br /><span class="muted small">{exit.note}</span>{/if}</p>{/if}
+        </section>
+      {/if}
+    </div>
+  </div>
+{/if}
+
+<style>
+  .scrim { position: absolute; inset: 0; z-index: 6; background: rgb(20 16 8 / 0.35); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet {
+    width: 100%; max-width: 30rem; max-height: 92%; overflow-y: auto; margin: 8px;
+    background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c); border-radius: 18px;
+    padding: 0.4rem 1rem 1.1rem; box-shadow: 0 10px 30px rgb(20 16 8 / 0.3);
+  }
+  .head { display: flex; align-items: center; justify-content: space-between; padding-top: 0.4rem; }
+  h2 { margin: 0; font-size: 1.2rem; color: #b3261e; }
+  h3 { margin: 0.9rem 0 0.3rem; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ks-muted, #6b655c); }
+  p { margin: 0.2rem 0; font-size: 0.92rem; line-height: 1.4; }
+  .big { font-size: 1.3rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .mono { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--ks-muted, #6b655c); }
+  .small { font-size: 0.78rem; }
+  .close { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--ks-chip, #f1ece3); display: grid; place-items: center; }
+  .sms, .call {
+    display: flex; align-items: center; gap: 0.7rem; min-height: 48px; margin-top: 0.5rem; padding: 0 1rem;
+    border-radius: 12px; text-decoration: none; font-weight: 650;
+  }
+  .sms { background: var(--ks-ink, #22201c); color: #fff; justify-content: center; }
+  .call { background: #fdecea; color: #8c1d18; }
+  .num { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .who { font-size: 0.8rem; font-weight: 500; }
+</style>

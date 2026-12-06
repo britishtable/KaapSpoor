@@ -7,6 +7,7 @@
   import { REGIONS, currentRegion } from '$lib/map/region';
   import TerrainToggle from './TerrainToggle.svelte';
   import LayersSheet from './LayersSheet.svelte';
+  import { emergencyOpen } from '$lib/map/emergency';
 
   let menu = $state(false);
   let regions = $state(false);
@@ -20,6 +21,7 @@
       </button>
       {#if menu}
         <div class="pop" role="menu">
+          <button type="button" role="menuitem" class="sos" onclick={() => { emergencyOpen.set(true); menu = false; }}>Emergency</button>
           <a role="menuitem" href="{base}/settings">Settings</a>
           <a role="menuitem" href="{base}/account">Account</a>
         </div>
@@ -73,5 +75,6 @@
     display: flex; align-items: center; min-height: 44px; padding: 0 0.8rem; border: 0; border-radius: 10px;
     background: none; color: var(--ks-ink, #22201c); font: inherit; font-size: 0.92rem; text-align: left; text-decoration: none;
   }
+  .pop .sos { color: #b3261e; font-weight: 700; }
   .pop [aria-checked='true'] { font-weight: 650; background: var(--ks-chip, #f1ece3); }
 </style>
