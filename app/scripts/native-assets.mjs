@@ -12,11 +12,11 @@ const tiles = [
   ['hillshade-cape-town.pmtiles', 1468006],
   // Built locally by tools/tiles for the app only; floors are about half the
   // first build's sizes, enough to catch an absent or truncated file.
-  ['terrain-cape-town.pmtiles', 1000000],
+  ['terrain-cape-town.pmtiles', 500000],
   ['trails-hex-river.pmtiles', 2000000],
   ['contours-hex-river.pmtiles', 5000000],
   ['hillshade-hex-river.pmtiles', 5000000],
-  ['terrain-hex-river.pmtiles', 10000000]
+  ['terrain-hex-river.pmtiles', 5000000]
 ];
 const MIN_FONT_GLYPHS = 100;
 
@@ -44,7 +44,7 @@ export function missingAssets(staticDir) {
   if (countFiles(join(staticDir, 'fonts'), '.pbf') <= MIN_FONT_GLYPHS) {
     missing.push(`fonts (${MIN_FONT_GLYPHS} or fewer .pbf glyph files)`);
   }
-  for (const f of ['data/routes-index.json', 'data/route-lines.geojson', 'maplibre/maplibre-gl-worker.mjs']) {
+  for (const f of ['data/routes-index.json', 'data/route-lines.geojson', 'data/network-hex-river.geojson', 'maplibre/maplibre-gl-worker.mjs']) {
     if (sizeOf(join(staticDir, f)) < 0) missing.push(f);
   }
   if (countFiles(join(staticDir, 'data', 'routes'), '.json') < 1) {

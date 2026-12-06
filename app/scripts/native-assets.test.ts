@@ -17,14 +17,15 @@ function complete() {
   put('tiles/trails-cape-town.pmtiles', 4041843);
   put('tiles/contours-cape-town.pmtiles', 780114);
   put('tiles/hillshade-cape-town.pmtiles', 1468007);
-  put('tiles/terrain-cape-town.pmtiles', 1000001);
+  put('tiles/terrain-cape-town.pmtiles', 500001);
   put('tiles/trails-hex-river.pmtiles', 2000001);
   put('tiles/contours-hex-river.pmtiles', 5000001);
   put('tiles/hillshade-hex-river.pmtiles', 5000001);
-  put('tiles/terrain-hex-river.pmtiles', 10000001);
+  put('tiles/terrain-hex-river.pmtiles', 5000001);
   for (let i = 0; i < 101; i++) put(`fonts/Open Sans Regular/${i}.pbf`);
   put('data/routes-index.json');
   put('data/route-lines.geojson');
+  put('data/network-hex-river.geojson');
   put('data/routes/a.json');
   put('maplibre/maplibre-gl-worker.mjs');
 }
@@ -51,6 +52,7 @@ describe('missingAssets', () => {
     ['tiles/terrain-hex-river.pmtiles', 'terrain-hex-river.pmtiles'],
     ['data/routes-index.json', 'routes-index.json'],
     ['data/route-lines.geojson', 'route-lines.geojson'],
+    ['data/network-hex-river.geojson', 'network-hex-river.geojson'],
     ['data/routes/a.json', 'data/routes'],
     ['maplibre/maplibre-gl-worker.mjs', 'maplibre-gl-worker.mjs']
   ])('names %s when it is absent', (rel, name) => {

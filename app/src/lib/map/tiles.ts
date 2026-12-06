@@ -2,7 +2,8 @@ import { base } from '$app/paths';
 import { PMTiles, Protocol } from 'pmtiles';
 import { NATIVE } from '$lib/native/flag';
 import { WholeFileSource } from '$lib/native/tile-source';
-import { allTileArchiveUrls } from './style';
+import { allTileArchiveUrls, tileArchiveUrl, TILE_ARCHIVES } from './style';
+import { regionById } from './region';
 
 // Every region's archives are registered, but a WholeFileSource fetches only on
 // its first read, so only the region on screen is ever held in memory.
@@ -28,4 +29,15 @@ export function createTileProtocol(): Protocol {
   const protocol = new Protocol();
   if (NATIVE) for (const source of nativeSources()) protocol.add(new PMTiles(source));
   return protocol;
+}
+
+/**
+ * Frees a region's archives once the map has left it. Only the app holds them in
+ * memory (the web reads ranges), and a later visit simply loads them again.
+ */
+export function releaseRegion(regionId: string): void {
+  if (!sources) return;
+  const region = regionById(regionId);
+  const urls = new Set(TILE_ARCHIVES.map((name) => tileArchiveUrl(name, base, region)));
+  for (const s of sources) if (urls.has(s.getKey())) s.evict();
 }

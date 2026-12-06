@@ -16,7 +16,7 @@ describe('createTileProtocol (native)', () => {
     const urls = Object.values(style.sources)
       .map((s) => ('url' in s ? s.url : undefined))
       .filter((u): u is string => !!u && u.startsWith('pmtiles://'));
-    expect(urls).toHaveLength(4);
+    expect(urls).toHaveLength(3);
     for (const u of urls) {
       const key = u.substring('pmtiles://'.length);
       expect(protocol.get(key), key).toBeDefined();
@@ -97,5 +97,16 @@ describe('createTileProtocol (native)', () => {
     await protocol.tilev4({ url, type: 'json' } as never, new AbortController() as never);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe('/tiles/trails-hex-river.pmtiles');
+  });
+
+  it("releases a region's archives, so leaving it frees their memory", async () => {
+    const fetchMock = vi.fn(async () => new Response(archive(), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.resetModules();
+    const { createTileProtocol, releaseRegion } = await import('./tiles');
+    await jsonRequest(createTileProtocol());
+    releaseRegion('cape-town');
+    await jsonRequest(createTileProtocol());
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

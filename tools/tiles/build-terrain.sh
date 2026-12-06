@@ -17,9 +17,10 @@ command -v pmtiles >/dev/null || { echo "pmtiles CLI not found" >&2; exit 1; }
 T="$WORK/work/terrain-$REGION"
 rm -f "$T".*
 
-# z12's ground resolution in EPSG:3857 metres, so the MBTiles top zoom is 12.
+# Just coarser than z12 (38.2 m): UPPER then picks z12 every time. Exactly 38.2 sat on the
+# boundary, and rounding picked z12 for one region and z13 for another.
 echo "==> warping"
-gdalwarp -q -t_srs EPSG:3857 -tr 38.21851414258813 38.21851414258813 -r bilinear \
+gdalwarp -q -t_srs EPSG:3857 -tr 40 40 -r bilinear \
   -ot Float32 "$DEM" "$T.3857.tif"
 echo "==> encoding"
 python3 -I "$REPO_TILES_DIR/terrain-rgb.py" "$T.3857.tif" "$T.rgb.tif"

@@ -96,7 +96,8 @@ describe('MapView region switch', () => {
     currentRegion.set(regionById('hex-river'));
     flushSync();
     expect(styles.at(-1)?.sources.trails.url).toMatch(/trails-hex-river\.pmtiles$/);
-    expect(bounds.at(-1)).toEqual([[19.25 - 0.3, -33.7 - 0.3], [20.05 + 0.3, -33.1 + 0.3]]);
+    const b = regionById('hex-river').bbox;
+    expect(bounds.at(-1)).toEqual([[b.west - 0.3, b.south - 0.3], [b.east + 0.3, b.north + 0.3]]);
   });
 
   it('drops a selection from the region it leaves', () => {

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   buildStyle, ATTRIBUTION_OSM, SHIPPED_BASEMAP,
-  pathNameFilter, NAMED_PATH_LAYER
+  pathNameFilter, NAMED_PATH_LAYER, terrainSource
 } from './style';
 import { SHIPPED_REGION, regionById } from './region';
 
@@ -383,7 +383,7 @@ describe('zoom scoping', () => {
     // The archive is built z9-13. Declaring the range lets MapLibre overzoom
     // rather than request tiles that do not exist.
     expect(src.minzoom).toBe(9);
-    expect(src.maxzoom).toBe(13);
+    expect(src.maxzoom).toBe(12);
     expect(src.attribution).toContain('Copernicus');
   });
 
@@ -644,13 +644,14 @@ describe('landmarks', () => {
 });
 
 describe('terrain', () => {
-  it.each(['cape-town', 'hex-river'])('declares a raster-dem source for %s from its own archive', (id) => {
-    const src = buildStyle('selfhosted', '', regionById(id)).sources.terrain as {
-      type: string; url: string; encoding: string; tileSize: number; maxzoom: number;
-    };
+  it.each(['cape-town', 'hex-river'])('is not in the %s style, so its archive loads only when 3D is on', (id) => {
+    expect(buildStyle('selfhosted', '', regionById(id)).sources.terrain).toBeUndefined();
+  });
+  it.each(['cape-town', 'hex-river'])('is a raster-dem source for %s from its own archive', (id) => {
+    const src = terrainSource('', regionById(id)) as { type: string; url: string; encoding: string; maxzoom: number };
     expect(src.type).toBe('raster-dem');
     expect(src.url).toBe(`pmtiles:///tiles/terrain-${id}.pmtiles`);
     expect(src.encoding).toBe('mapbox');
-    expect(src.maxzoom).toBe(13);
+    expect(src.maxzoom).toBe(12);
   });
 });

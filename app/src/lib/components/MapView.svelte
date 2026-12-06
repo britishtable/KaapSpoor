@@ -11,10 +11,10 @@
     AttributionControl,
     type GeoJSONSource
   } from 'maplibre-gl';
-  import { createTileProtocol } from '$lib/map/tiles';
+  import { createTileProtocol, releaseRegion } from '$lib/map/tiles';
   import 'maplibre-gl/dist/maplibre-gl.css';
   import {
-    buildStyle, SHIPPED_BASEMAP, pathNameFilter, NAMED_PATH_LAYER, type Basemap
+    buildStyle, SHIPPED_BASEMAP, pathNameFilter, NAMED_PATH_LAYER, terrainSource, type Basemap
   } from '$lib/map/style';
   import {
     ROUTE_LINE_SOURCE, routeLineFilter, activeSegmentFilter, lineBounds,
@@ -33,7 +33,7 @@
   import LocateButton from './LocateButton.svelte';
   import { layerVisibility, applyVisibility } from '$lib/map/layer-groups';
   import { terrain3d, TERRAIN_EXAGGERATION, TERRAIN_PITCH } from '$lib/map/terrain';
-  import { NETWORK_LAYERS, networkSummary } from '$lib/map/network';
+  import { NETWORK_LAYERS, networkSummary, fullFeature } from '$lib/map/network';
   import type { RouteIndexEntry } from '$lib/data/types';
 
   let {
@@ -200,7 +200,8 @@
 
       // A new style starts with every layer visible and no terrain: both go on again.
       applyVisibility(map, $layerVisibility);
-      if ($terrain3d) map.setTerrain({ source: 'terrain', exaggeration: TERRAIN_EXAGGERATION });
+      if ($terrain3d) showTerrain();
+      void loadNetwork(shownRegion.id);
 
       loaded = true;
       dataVersion = ++dataVersionCounter;
@@ -221,13 +222,41 @@
     if (!map || !loaded || on === terrainShown) return;
     terrainShown = on;
     if (on) {
-      map.setTerrain({ source: 'terrain', exaggeration: TERRAIN_EXAGGERATION });
+      showTerrain();
       map.easeTo({ pitch: TERRAIN_PITCH, duration: 600 });
     } else {
       map.setTerrain(null);
+      // Removed, not just detached: a declared source keeps its archive in memory.
+      if (map.getSource('terrain')) map.removeSource('terrain');
       map.easeTo({ pitch: 0, bearing: 0, duration: 600 });
     }
   });
+
+  function showTerrain(): void {
+    if (!map) return;
+    if (!map.getSource('terrain')) map.addSource('terrain', terrainSource(base, shownRegion));
+    map.setTerrain({ source: 'terrain', exaggeration: TERRAIN_EXAGGERATION });
+  }
+
+  // The current region's whole network, so a tapped line is measured end to end.
+  let network: { id: string; data: { features: never[] } } | null = null;
+  async function loadNetwork(id: string): Promise<void> {
+    if (network?.id === id) return;
+    try {
+      const res = await fetch(`${base}/data/network-${id}.geojson`);
+      if (res.ok) network = { id, data: await res.json() };
+    } catch {
+      /* the popup falls back to the tapped piece */
+    }
+  }
+
+  // Popups are DOM, not style: a region switch closes them by hand.
+  const openPopups = new Set<Popup>();
+  function track(p: Popup): Popup {
+    openPopups.add(p);
+    p.on('close', () => openPopups.delete(p));
+    return p;
+  }
 
   // Layer-scoped handlers belong to the map, not the style, so they survive a
   // style swap and are registered once.
@@ -238,7 +267,8 @@
         map.on('click', layer, (e) => {
           const f = e.features?.[0];
           if (!f) return;
-          const s = networkSummary(f as never);
+          const whole = network?.id === shownRegion.id ? network.data : null;
+          const s = networkSummary(fullFeature(whole, f as never) as never);
           const box = document.createElement('div');
           box.className = 'np';
           for (const [cls, text] of [['np-title', s.title], ['np-dist', s.distance], ['np-basis', s.basis], ['np-note', s.note]] as const) {
@@ -248,7 +278,7 @@
             line.textContent = text;
             box.appendChild(line);
           }
-          new Popup({ closeButton: true, className: 'net-popup', maxWidth: '18rem' })
+          track(new Popup({ closeButton: true, className: 'net-popup', maxWidth: '18rem' }))
             .setLngLat(e.lngLat)
             .setDOMContent(box)
             .addTo(map!);
@@ -339,7 +369,7 @@
         // contradicting the thing the user just clicked.
         if (map!.getFeatureState({ source: 'routes', id })?.done) content.classList.add('is-done');
 
-        new Popup({ closeButton: true, className: 'route-popup', maxWidth: '17rem' })
+        track(new Popup({ closeButton: true, className: 'route-popup', maxWidth: '17rem' }))
           .setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number])
           .setDOMContent(content)
           .addTo(map!);
@@ -362,13 +392,17 @@
   $effect(() => {
     const region = $currentRegion;
     if (!map || region.id === shownRegion.id) return;
+    const left = shownRegion;
     shownRegion = region;
     clearSelection();
+    for (const p of [...openPopups]) p.remove();
     loaded = false;
     map.setMaxBounds(null);
     map.setStyle(buildStyle(basemap, base, region), { diff: false });
     map.fitBounds(regionFrame(region), { padding: 48, animate: false });
     map.setMaxBounds(regionMaxBounds(region));
+    // The old style's sources are gone with setStyle; their archives can go too.
+    releaseRegion(left.id);
   });
 
   onDestroy(() => {
@@ -403,7 +437,8 @@
     }
     following = true;
     const fix = $livePosition.fix;
-    if (fix && map) map.easeTo({ center: [fix.lon, fix.lat], zoom: Math.max(map.getZoom(), 14) });
+    // A fix in the other region is offered as a switch; panning would only hit the mask.
+    if (fix && map && !elsewhere) map.easeTo({ center: [fix.lon, fix.lat], zoom: Math.max(map.getZoom(), 14) });
   }
 
   // The region the fix is in, when it is not the one on screen: the camera is

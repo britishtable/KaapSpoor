@@ -17,6 +17,11 @@ export class WholeFileSource implements Source {
 
   constructor(private readonly url: string) {}
 
+  /** Drops the loaded archive; the next read loads it again. */
+  evict(): void {
+    this.loading = undefined;
+  }
+
   getKey(): string {
     return this.url;
   }

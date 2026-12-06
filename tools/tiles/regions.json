@@ -19,9 +19,9 @@
       "id": "hex-river",
       "label": "Hex River",
       "bbox": {
-        "west": 19.25,
-        "south": -33.7,
-        "east": 20.05,
+        "west": 19.15,
+        "south": -33.75,
+        "east": 20.1,
         "north": -33.1
       },
       "areas": []

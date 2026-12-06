@@ -22,7 +22,7 @@ export const REGIONS: Region[] = [
   // The 133 Table Mountain and peninsula routes plus a ~6 km margin.
   { id: 'cape-town', label: 'Cape Town', bbox: { west: 18.27, south: -34.33, east: 18.51, north: -33.89 } },
   // The whole Hex River range, for navigating between huts, peaks and passes.
-  { id: 'hex-river', label: 'Hex River', bbox: { west: 19.25, south: -33.7, east: 20.05, north: -33.1 } }
+  { id: 'hex-river', label: 'Hex River', bbox: { west: 19.15, south: -33.75, east: 20.1, north: -33.1 } }
 ];
 
 export function regionById(id: string): Region {

@@ -30,3 +30,17 @@ export function networkSummary(f: {
     note: p.note ? String(p.note) : null
   };
 }
+
+type Line = { properties: Record<string, unknown> | null; geometry: { type: string; coordinates: number[][] } };
+
+/**
+ * The whole network line a tap landed on. A tapped feature comes from a map tile:
+ * clipped to that tile and simplified, so measuring it gives the length of a piece.
+ */
+export function fullFeature<T extends Line>(
+  collection: { features: Line[] } | null,
+  tapped: T
+): T | Line {
+  const id = tapped.properties?.id;
+  return collection?.features.find((f) => f.properties?.id === id) ?? tapped;
+}

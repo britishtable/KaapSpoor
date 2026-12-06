@@ -1,4 +1,6 @@
-import type { FilterSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import type {
+  FilterSpecification, LayerSpecification, RasterDEMSourceSpecification, StyleSpecification
+} from 'maplibre-gl';
 import { SHIPPED_REGION, REGIONS, type Region } from './region';
 import {
   routeLineFilter, routeLinePaint, routeLineCasingPaint,
@@ -102,6 +104,23 @@ function poiLayers(kind: string, colour: string, minzoom: number): LayerSpecific
   ];
 }
 
+/**
+ * Heights for the 3D view, Mapbox Terrain-RGB from tools/tiles/build-terrain.sh (z8-12).
+ * Not part of the style: MapView adds it only while 3D is on, because a declared
+ * source is read at once, and on the phone that means its whole archive in memory.
+ */
+export function terrainSource(base: string, region: Region = SHIPPED_REGION): RasterDEMSourceSpecification {
+  return {
+    type: 'raster-dem',
+    url: `pmtiles://${tileArchiveUrl('terrain', base, region)}`,
+    encoding: 'mapbox',
+    tileSize: 256,
+    minzoom: 8,
+    maxzoom: 12,
+    attribution: ATTRIBUTION_SELF
+  };
+}
+
 function openTopo(base: string): StyleSpecification {
   return {
     version: 8,
@@ -156,17 +175,6 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         tileSize: 256,
         // Built z9-13 by tools/tiles/build-hillshade.sh. Declaring the range
         // makes MapLibre overzoom past 13 instead of requesting absent tiles.
-        minzoom: 9,
-        maxzoom: 13,
-        attribution: ATTRIBUTION_SELF
-      },
-      // Heights for the 3D view, Mapbox Terrain-RGB from tools/tiles/build-terrain.sh
-      // (z9-13). Declared always; MapView attaches it as terrain only when 3D is on.
-      terrain: {
-        type: 'raster-dem',
-        url: `pmtiles://${tileArchiveUrl('terrain', base, region)}`,
-        encoding: 'mapbox',
-        tileSize: 256,
         minzoom: 9,
         maxzoom: 13,
         attribution: ATTRIBUTION_SELF

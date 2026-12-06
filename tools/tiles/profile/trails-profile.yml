@@ -129,3 +129,25 @@ layers:
           - key: kind
             value: camp
           - key: name
+      # The same landmarks mapped as areas (Groothoek Hut, Conradie Hut, reserve camps):
+      # one point on the area, so they draw exactly like the node ones.
+      - source: osm
+        geometry: polygon_point_on_surface
+        min_zoom: 10
+        include_when:
+          tourism: [alpine_hut, wilderness_hut]
+          amenity: [shelter]
+        attributes:
+          - key: kind
+            value: hut
+          - key: name
+          - key: ele
+      - source: osm
+        geometry: polygon_point_on_surface
+        min_zoom: 10
+        include_when:
+          tourism: [camp_site]
+        attributes:
+          - key: kind
+            value: camp
+          - key: name
