@@ -7,17 +7,57 @@
  */
 export interface Region {
   id: string;
+  label: string;
   bbox: { west: number; south: number; east: number; north: number };
 }
 
+import { writable } from 'svelte/store';
 import type { RouteIndexEntry } from '$lib/data/types';
 
-export const SHIPPED_REGION: Region = {
-  id: 'cape-town',
-  // Must equal the `cape-town` entry in tools/tiles/regions.json. It is the
-  // extent of the 133 Table Mountain and peninsula routes plus a ~6 km margin.
-  bbox: { west: 18.27, south: -34.33, east: 18.51, north: -33.89 }
-};
+/**
+ * Every region the app ships, each a standalone map. Must equal the entries in
+ * tools/tiles/regions.json, which builds their archives; a test pins the two.
+ */
+export const REGIONS: Region[] = [
+  // The 133 Table Mountain and peninsula routes plus a ~6 km margin.
+  { id: 'cape-town', label: 'Cape Town', bbox: { west: 18.27, south: -34.33, east: 18.51, north: -33.89 } },
+  // The whole Hex River range, for navigating between huts, peaks and passes.
+  { id: 'hex-river', label: 'Hex River', bbox: { west: 19.25, south: -33.7, east: 20.05, north: -33.1 } }
+];
+
+export function regionById(id: string): Region {
+  const r = REGIONS.find((x) => x.id === id);
+  if (!r) throw new Error(`unknown region: ${id}`);
+  return r;
+}
+
+/** Cape Town: the region the website ships and the app opens on by default. */
+export const SHIPPED_REGION: Region = regionById('cape-town');
+
+const STORAGE_KEY = 'kaapspoor.region';
+
+/** The stored id's region, or Cape Town for anything missing or unknown. */
+export function readStoredRegion(stored: string | null): Region {
+  return REGIONS.find((r) => r.id === stored) ?? SHIPPED_REGION;
+}
+
+function initialRegion(): Region {
+  try {
+    return readStoredRegion(globalThis.localStorage?.getItem(STORAGE_KEY) ?? null);
+  } catch {
+    return SHIPPED_REGION;
+  }
+}
+
+/** The region the map shows, remembered on this device. */
+export const currentRegion = writable<Region>(initialRegion());
+currentRegion.subscribe((r) => {
+  try {
+    globalThis.localStorage?.setItem(STORAGE_KEY, r.id);
+  } catch {
+    /* private mode or blocked storage: the choice just isn't remembered */
+  }
+});
 
 /** Is this coordinate inside the region the build ships tiles for? */
 export function isInRegion(

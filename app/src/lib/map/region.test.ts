@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { SHIPPED_REGION, entriesInRegion } from './region';
+import { SHIPPED_REGION, REGIONS, regionById, isInRegion, readStoredRegion, entriesInRegion } from './region';
 import type { RouteIndexEntry } from '$lib/data/types';
 import regions from '../../../../tools/tiles/regions.json';
 
@@ -86,5 +86,24 @@ describe('entriesInRegion', () => {
     // set and pinning it.
     const invented = entry('new-thing', ['somewhere-new'], { lat: -34.0, lon: 18.4 });
     expect(entriesInRegion([invented]).map((e) => e.id)).toEqual(['new-thing']);
+  });
+});
+
+describe('REGIONS', () => {
+  it('lists exactly the regions tools/tiles/regions.json builds, with equal bboxes', () => {
+    expect(REGIONS.map((r) => r.id)).toEqual(regions.regions.map((r) => r.id));
+    for (const r of regions.regions) expect(regionById(r.id).bbox).toEqual(r.bbox);
+  });
+
+  it('includes Hex River with Matroosberg inside it', () => {
+    const hex = regionById('hex-river');
+    expect(hex.label).toBe('Hex River');
+    expect(isInRegion({ lon: 19.66, lat: -33.38 }, hex)).toBe(true);
+  });
+
+  it('remembers the chosen region and falls back to Cape Town', () => {
+    expect(readStoredRegion(null).id).toBe('cape-town');
+    expect(readStoredRegion('nowhere').id).toBe('cape-town');
+    expect(readStoredRegion('hex-river').id).toBe('hex-river');
   });
 });

@@ -2,9 +2,11 @@ import { base } from '$app/paths';
 import { PMTiles, Protocol } from 'pmtiles';
 import { NATIVE } from '$lib/native/flag';
 import { WholeFileSource } from '$lib/native/tile-source';
-import { TILE_ARCHIVES, tileArchiveUrl } from './style';
+import { allTileArchiveUrls } from './style';
 
-// Module-level and shared: the 8.7 MB of archives load once per app run, however
+// Every region's archives are registered, but a WholeFileSource fetches only on
+// its first read, so only the region on screen is ever held in memory.
+// Module-level and shared: the archives load once per app run, however
 // many maps are mounted. Only the sources are shared. PMTiles caches its header
 // promise and never evicts a rejected one, so a PMTiles kept for the whole run
 // would stay failed after one bad first load; each protocol makes its own, and
@@ -12,7 +14,7 @@ import { TILE_ARCHIVES, tileArchiveUrl } from './style';
 let sources: WholeFileSource[] | undefined;
 
 function nativeSources(): WholeFileSource[] {
-  sources ??= TILE_ARCHIVES.map((name) => new WholeFileSource(tileArchiveUrl(name, base)));
+  sources ??= allTileArchiveUrls(base).map((url) => new WholeFileSource(url));
   return sources;
 }
 

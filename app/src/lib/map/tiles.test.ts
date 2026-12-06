@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildStyle } from './style';
+import { regionById } from './region';
 
 // NATIVE is a build-time constant; the native branch is exercised here by
 // forcing the flag on for this file only.
@@ -82,5 +83,19 @@ describe('createTileProtocol (native)', () => {
     await jsonRequest(createTileProtocol());
     await jsonRequest(createTileProtocol());
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("registers every region's archives but fetches none until a map reads one", async () => {
+    const fetchMock = vi.fn(async () => new Response(archive(), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.resetModules();
+    const { createTileProtocol } = await import('./tiles');
+    const protocol = createTileProtocol();
+    expect(protocol.get('/tiles/trails-hex-river.pmtiles')).toBeDefined();
+    expect(fetchMock).not.toHaveBeenCalled();
+    const { url } = buildStyle('selfhosted', '', regionById('hex-river')).sources.trails as { url: string };
+    await protocol.tilev4({ url, type: 'json' } as never, new AbortController() as never);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe('/tiles/trails-hex-river.pmtiles');
   });
 });

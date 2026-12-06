@@ -1,5 +1,5 @@
 import type { FilterSpecification, StyleSpecification } from 'maplibre-gl';
-import { SHIPPED_REGION } from './region';
+import { SHIPPED_REGION, REGIONS, type Region } from './region';
 import {
   routeLineFilter, routeLinePaint, routeLineCasingPaint,
   activeSegmentFilter, routeLineActivePaint,
@@ -16,8 +16,15 @@ export const SHIPPED_BASEMAP: Basemap = 'selfhosted';
 export const TILE_ARCHIVES = ['trails', 'contours', 'hillshade'] as const;
 
 /** Where an archive lives. The style's pmtiles:// URLs and the app's in-memory sources both derive from this. */
-export const tileArchiveUrl = (name: (typeof TILE_ARCHIVES)[number], base: string) =>
-  `${base}/tiles/${name}-${SHIPPED_REGION.id}.pmtiles`;
+export const tileArchiveUrl = (
+  name: (typeof TILE_ARCHIVES)[number],
+  base: string,
+  region: Region = SHIPPED_REGION
+) => `${base}/tiles/${name}-${region.id}.pmtiles`;
+
+/** Every archive of every region, for the app's up-front protocol registration. */
+export const allTileArchiveUrls = (base: string) =>
+  REGIONS.flatMap((r) => TILE_ARCHIVES.map((name) => tileArchiveUrl(name, base, r)));
 
 export const ATTRIBUTION_OSM = '© OpenStreetMap contributors';
 const ATTRIBUTION_OPENTOPO = `${ATTRIBUTION_OSM}, © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)`;
@@ -61,14 +68,14 @@ function openTopo(base: string): StyleSpecification {
   };
 }
 
-function selfHosted(base: string): StyleSpecification {
+function selfHosted(base: string, region: Region): StyleSpecification {
   return {
     version: 8,
     glyphs: glyphs(base),
     sources: {
       trails: {
         type: 'vector',
-        url: `pmtiles://${tileArchiveUrl('trails', base)}`,
+        url: `pmtiles://${tileArchiveUrl('trails', base, region)}`,
         attribution: ATTRIBUTION_SELF
       },
       // Filled by MapView the first time a selection has a line: the file is
@@ -83,12 +90,12 @@ function selfHosted(base: string): StyleSpecification {
       },
       contours: {
         type: 'vector',
-        url: `pmtiles://${tileArchiveUrl('contours', base)}`,
+        url: `pmtiles://${tileArchiveUrl('contours', base, region)}`,
         attribution: ATTRIBUTION_SELF
       },
       hillshade: {
         type: 'raster',
-        url: `pmtiles://${tileArchiveUrl('hillshade', base)}`,
+        url: `pmtiles://${tileArchiveUrl('hillshade', base, region)}`,
         tileSize: 256,
         // Built z9-13 by tools/tiles/build-hillshade.sh. Declaring the range
         // makes MapLibre overzoom past 13 instead of requesting absent tiles.
@@ -120,15 +127,15 @@ function selfHosted(base: string): StyleSpecification {
               ],
               // Hole: the shipped region, wound clockwise (the opposite of
               // the exterior) so it reads as a hole rather than a second
-              // filled ring. Derived from SHIPPED_REGION.bbox, never
+              // filled ring. Derived from region.bbox, never
               // hard-coded, so a region change cannot desynchronise the mask
               // from the tiles it was built for.
               [
-                [SHIPPED_REGION.bbox.west, SHIPPED_REGION.bbox.south],
-                [SHIPPED_REGION.bbox.west, SHIPPED_REGION.bbox.north],
-                [SHIPPED_REGION.bbox.east, SHIPPED_REGION.bbox.north],
-                [SHIPPED_REGION.bbox.east, SHIPPED_REGION.bbox.south],
-                [SHIPPED_REGION.bbox.west, SHIPPED_REGION.bbox.south]
+                [region.bbox.west, region.bbox.south],
+                [region.bbox.west, region.bbox.north],
+                [region.bbox.east, region.bbox.north],
+                [region.bbox.east, region.bbox.south],
+                [region.bbox.west, region.bbox.south]
               ]
             ]
           }
@@ -511,6 +518,10 @@ function selfHosted(base: string): StyleSpecification {
   };
 }
 
-export function buildStyle(basemap: Basemap, base: string): StyleSpecification {
-  return basemap === 'opentopo' ? openTopo(base) : selfHosted(base);
+export function buildStyle(
+  basemap: Basemap,
+  base: string,
+  region: Region = SHIPPED_REGION
+): StyleSpecification {
+  return basemap === 'opentopo' ? openTopo(base) : selfHosted(base, region);
 }

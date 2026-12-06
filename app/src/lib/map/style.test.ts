@@ -3,7 +3,7 @@ import {
   buildStyle, ATTRIBUTION_OSM, SHIPPED_BASEMAP,
   pathNameFilter, NAMED_PATH_LAYER
 } from './style';
-import { SHIPPED_REGION } from './region';
+import { SHIPPED_REGION, regionById } from './region';
 
 describe('route lines and named paths', () => {
   const ids = () => buildStyle('selfhosted', '').layers.map((l) => l.id);
@@ -601,5 +601,20 @@ describe('region mask', () => {
     const [outer, hole] = maskSource.data.geometry.coordinates;
     expect(outer[0]).toEqual(outer[outer.length - 1]);
     expect(hole[0]).toEqual(hole[hole.length - 1]);
+  });
+});
+
+describe('buildStyle per region', () => {
+  const hex = regionById('hex-river');
+  const style = buildStyle('selfhosted', '/b', hex);
+  it("reads the region's own archives", () => {
+    const trails = style.sources.trails as { url: string };
+    expect(trails.url).toBe('pmtiles:///b/tiles/trails-hex-river.pmtiles');
+  });
+  it("cuts the mask's hole to the region's bbox", () => {
+    const mask = style.sources['region-mask'] as { data: { geometry: { coordinates: number[][][] } } };
+    const hole = mask.data.geometry.coordinates[1];
+    expect(hole[0]).toEqual([hex.bbox.west, hex.bbox.south]);
+    expect(hole[2]).toEqual([hex.bbox.east, hex.bbox.north]);
   });
 });

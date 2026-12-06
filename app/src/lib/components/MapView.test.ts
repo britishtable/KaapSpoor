@@ -11,6 +11,8 @@ vi.mock('$lib/native/flag', () => ({
 }));
 
 const controls: string[] = [];
+const styles: { sources: Record<string, { url?: string }> }[] = [];
+const bounds: unknown[] = [];
 
 vi.mock('maplibre-gl', () => {
   class Map {
@@ -22,6 +24,14 @@ vi.mock('maplibre-gl', () => {
       return this;
     }
     fitBounds() {
+      return this;
+    }
+    setStyle(style: { sources: Record<string, { url?: string }> }) {
+      styles.push(style);
+      return this;
+    }
+    setMaxBounds(b: unknown) {
+      bounds.push(b);
       return this;
     }
     remove() {}
@@ -51,10 +61,17 @@ vi.mock('pmtiles', () => {
   return { Protocol, PMTiles };
 });
 
+import { get } from 'svelte/store';
+import { flushSync } from 'svelte';
 import MapView from './MapView.svelte';
+import { currentRegion, regionById } from '$lib/map/region';
+import { selection, setSelected } from '$lib/map/selection';
 
 beforeEach(() => {
   controls.length = 0;
+  styles.length = 0;
+  bounds.length = 0;
+  currentRegion.set(regionById('cape-town'));
   flag.native = false;
 });
 
@@ -68,5 +85,23 @@ describe('MapView controls', () => {
     flag.native = true;
     render(MapView, { entries: [] });
     expect(controls).toEqual(['attribution', 'navigation']);
+  });
+});
+
+describe('MapView region switch', () => {
+  it("rebuilds the style from the new region's archives and clamps the camera to it", () => {
+    render(MapView, { entries: [] });
+    currentRegion.set(regionById('hex-river'));
+    flushSync();
+    expect(styles.at(-1)?.sources.trails.url).toMatch(/trails-hex-river\.pmtiles$/);
+    expect(bounds.at(-1)).toEqual([[19.25 - 0.3, -33.7 - 0.3], [20.05 + 0.3, -33.1 + 0.3]]);
+  });
+
+  it('drops a selection from the region it leaves', () => {
+    render(MapView, { entries: [] });
+    setSelected('table-mountain--x');
+    currentRegion.set(regionById('hex-river'));
+    flushSync();
+    expect(get(selection).selectedId).toBeNull();
   });
 });

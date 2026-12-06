@@ -8,7 +8,8 @@
   import BottomSheet from '$lib/components/BottomSheet.svelte';
   import RoutePreview from '$lib/components/RoutePreview.svelte';
   import { selection, clearSelection } from '$lib/map/selection';
-  import { entriesInRegion } from '$lib/map/region';
+  import { entriesInRegion, currentRegion } from '$lib/map/region';
+  import RegionSwitch from '$lib/components/RegionSwitch.svelte';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
@@ -17,7 +18,7 @@
   // Only what this build can actually show. The camera is clamped to the region
   // and there is no basemap beyond it, so the other areas offered routes that
   // could never be reached — 51 of them, pinned over blank background.
-  let regional = $derived(entriesInRegion(data.entries));
+  let regional = $derived(entriesInRegion(data.entries, $currentRegion));
   let shown = $derived(filterEntries(regional, opts, doneIds));
   let tree = $derived(buildAreaTree(shown));
   // The union of every in-region route's named paths. Derived from `regional`,
@@ -32,6 +33,9 @@
   <div class="map-pane">
     <!-- Pins follow the filters, so filtering the list filters the map too. -->
     <MapView entries={shown} {pathVocabulary} />
+    <div class="map-tools">
+      <RegionSwitch />
+    </div>
   </div>
   <BottomSheet>
     <!-- Selecting a route turns the panel into that route, filters and all:
@@ -60,7 +64,19 @@
      own min-height becomes this pane's min-content floor, which a 1fr track
      cannot shrink below — so a short landscape screen overflows the split
      and the page starts scrolling. */
-  .map-pane { min-width: 0; min-height: 0; }
+  .map-pane { min-width: 0; min-height: 0; position: relative; }
+  /* Map controls of the app's own, over the map's top-left corner: MapLibre's
+     own controls hold the right side. */
+  .map-tools {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: calc(100% - 70px);
+  }
 
   @media (max-width: 48rem) {
     .split { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }

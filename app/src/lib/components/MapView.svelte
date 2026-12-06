@@ -22,12 +22,12 @@
     ARROW_IMAGE, arrowImage
   } from '$lib/map/route-lines';
   import type { FeatureCollection, LineString, MultiLineString } from 'geojson';
-  import { routesToGeoJSON, boundsOf } from '$lib/map/geojson';
+  import { routesToGeoJSON } from '$lib/map/geojson';
   import { pinsPaint, uncertaintyPaint, uncertaintyBounds } from '$lib/map/pins';
   import { summariseGrade } from '$lib/data/grade';
-  import { selection, setHovered, setSelected } from '$lib/map/selection';
+  import { selection, setHovered, setSelected, clearSelection } from '$lib/map/selection';
   import { doneRouteIds } from '$lib/journal/store';
-  import { SHIPPED_REGION } from '$lib/map/region';
+  import { currentRegion, type Region } from '$lib/map/region';
   import { NATIVE } from '$lib/native/flag';
   import type { RouteIndexEntry } from '$lib/data/types';
 
@@ -56,10 +56,18 @@
   // constraints fought each other. 0.3° was measured to sit below the floor
   // in the Playwright viewport (opening zoom unchanged at 9.924), leaving
   // fitBounds' own camera as the one that wins.
-  const REGION_MAX_BOUNDS: [[number, number], [number, number]] = [
-    [SHIPPED_REGION.bbox.west - 0.3, SHIPPED_REGION.bbox.south - 0.3],
-    [SHIPPED_REGION.bbox.east + 0.3, SHIPPED_REGION.bbox.north + 0.3]
+  const regionMaxBounds = (r: Region): [[number, number], [number, number]] => [
+    [r.bbox.west - 0.3, r.bbox.south - 0.3],
+    [r.bbox.east + 0.3, r.bbox.north + 0.3]
   ];
+  const regionFrame = (r: Region): [[number, number], [number, number]] => [
+    [r.bbox.west, r.bbox.south],
+    [r.bbox.east, r.bbox.north]
+  ];
+
+  // The region whose style the map is showing. Plain, not $state: the effect
+  // that swaps styles compares against it and must not depend on its own write.
+  let shownRegion: Region = $currentRegion;
 
   onMount(() => {
     // maplibre-gl resolves its worker script relative to import.meta.url of
@@ -76,9 +84,9 @@
 
     map = new MapLibreMap({
       container,
-      style: buildStyle(basemap, base),
+      style: buildStyle(basemap, base, shownRegion),
       attributionControl: false, // added explicitly below so it is never dropped
-      maxBounds: REGION_MAX_BOUNDS
+      maxBounds: regionMaxBounds(shownRegion)
     });
 
     // Test-only hook: WebGL pixels are not queryable from Playwright, and
@@ -98,11 +106,24 @@
       );
     }
 
-    const bounds = boundsOf(entries);
-    if (bounds) map.fitBounds(bounds, { padding: 48, animate: false });
+    // boundsOf frames the shipped region's own bbox, so framing the current
+    // region directly is the same camera for Cape Town and right for the rest.
+    map.fitBounds(regionFrame(shownRegion), { padding: 48, animate: false });
 
-    map.on('load', () => {
+    // Runtime sources and layers live in the style, so a region switch's new
+    // style drops them: they are added again on every style load, not once.
+    map.on('style.load', addRuntimeLayers);
+
+    registerHandlers();
+  });
+
+  function addRuntimeLayers(): void {
       if (!map) return;
+      // A style swapped in by a region switch starts with an empty line source.
+      if (routeLines) {
+        (map.getSource(ROUTE_LINE_SOURCE) as GeoJSONSource | undefined)?.setData(routeLines);
+        if (!map.hasImage(ARROW_IMAGE)) map.addImage(ARROW_IMAGE, arrowImage());
+      }
       map.addSource('routes', {
         type: 'geojson',
         data: routesToGeoJSON(entries),
@@ -170,7 +191,13 @@
       });
 
       loaded = true;
+      dataVersion = ++dataVersionCounter;
+  }
 
+  // Layer-scoped handlers belong to the map, not the style, so they survive a
+  // style swap and are registered once.
+  function registerHandlers(): void {
+      if (!map) return;
       map.on('click', 'pins-cluster', (e) => {
         // Use e.features rather than re-querying: a layer-scoped handler already
         // carries the hit features, and indexing a possibly-empty query result
@@ -269,7 +296,21 @@
         map!.getCanvas().style.cursor = '';
         setHovered(null);
       });
-    });
+  }
+
+  // A region switch: the other region's selection means nothing here, the
+  // camera is clamped to the new bbox, and its archives replace the old ones.
+  // Only the shown region's archives are read, so only they are held in memory.
+  $effect(() => {
+    const region = $currentRegion;
+    if (!map || region.id === shownRegion.id) return;
+    shownRegion = region;
+    clearSelection();
+    loaded = false;
+    map.setMaxBounds(null);
+    map.setStyle(buildStyle(basemap, base, region), { diff: false });
+    map.fitBounds(regionFrame(region), { padding: 48, animate: false });
+    map.setMaxBounds(regionMaxBounds(region));
   });
 
   onDestroy(() => {
