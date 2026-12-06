@@ -618,3 +618,27 @@ describe('buildStyle per region', () => {
     expect(hole[2]).toEqual([hex.bbox.east, hex.bbox.north]);
   });
 });
+
+describe('route network', () => {
+  const layers = buildStyle('selfhosted', '', regionById('hex-river')).layers;
+  const layer = (id: string) => layers.find((l) => l.id === id) as { filter: unknown; paint: Record<string, unknown> };
+  it('draws mapped and recorded lines solid, never the approximate ones', () => {
+    expect(layer('network-line').filter).toEqual(['match', ['get', 'basis'], ['osm', 'track'], true, false]);
+    expect(layer('network-line').paint['line-dasharray']).toBeUndefined();
+  });
+  it('draws approximate lines dashed, in a colour of their own', () => {
+    expect(layer('network-approx').filter).toEqual(['==', ['get', 'basis'], 'approximate']);
+    expect(layer('network-approx').paint['line-dasharray']).toBeDefined();
+    expect(layer('network-approx').paint['line-color']).not.toEqual(layer('network-line').paint['line-color']);
+  });
+});
+
+describe('landmarks', () => {
+  const layers = buildStyle('selfhosted', '', regionById('hex-river')).layers;
+  it.each(['hut', 'pass', 'viewpoint', 'water', 'cave', 'camp'])('draws %s points from the pois layer', (kind) => {
+    const dot = layers.find((l) => l.id === `pois-${kind}-dot`) as { filter: unknown; 'source-layer': string };
+    expect(dot['source-layer']).toBe('pois');
+    expect(dot.filter).toEqual(['==', ['get', 'kind'], kind]);
+    expect(layers.some((l) => l.id === `pois-${kind}`)).toBe(true);
+  });
+});

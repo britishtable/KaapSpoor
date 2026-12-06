@@ -1,5 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
-import { transform, statValue, type RawDataset, type RouteLines } from './transform';
+import { transform, statValue, readNetwork, type RawDataset, type RouteLines } from './transform';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const raw: RawDataset = {
   attribution: 'x', source: 'y', license: 'z', generated: 'g', areas: [],
@@ -458,5 +461,17 @@ describe('transform with segments', () => {
     transform(raw, {}, [], twoMains);
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
+  });
+});
+
+describe('readNetwork', () => {
+  it("returns the region's committed network", () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ks-net-'));
+    writeFileSync(join(dir, 'network-hex-river.geojson'), '{"type":"FeatureCollection","features":[{"x":1}]}');
+    expect(readNetwork(dir, 'hex-river').features).toHaveLength(1);
+  });
+  it('is an empty collection for a region without one', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ks-net-'));
+    expect(readNetwork(dir, 'cape-town')).toEqual({ type: 'FeatureCollection', features: [] });
   });
 });

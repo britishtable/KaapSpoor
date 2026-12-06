@@ -31,6 +31,7 @@
   import { POSITION_SOURCE, POSITION_LAYERS, positionFeatures } from '$lib/map/position-layer';
   import { livePosition, startLive, stopLive } from '$lib/position/live';
   import LocateButton from './LocateButton.svelte';
+  import { layerVisibility, applyVisibility } from '$lib/map/layer-groups';
   import type { RouteIndexEntry } from '$lib/data/types';
 
   let {
@@ -193,9 +194,17 @@
       map.addSource(POSITION_SOURCE, { type: 'geojson', data: positionFeatures($livePosition.fix) });
       for (const layer of POSITION_LAYERS) map.addLayer(layer);
 
+      // A new style starts with every layer visible: the toggles go on again.
+      applyVisibility(map, $layerVisibility);
+
       loaded = true;
       dataVersion = ++dataVersionCounter;
   }
+
+  $effect(() => {
+    const vis = $layerVisibility;
+    if (map && loaded) applyVisibility(map, vis);
+  });
 
   // Layer-scoped handlers belong to the map, not the style, so they survive a
   // style swap and are registered once.

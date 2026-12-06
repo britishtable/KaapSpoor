@@ -1,4 +1,4 @@
-import type { FilterSpecification, StyleSpecification } from 'maplibre-gl';
+import type { FilterSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
 import { SHIPPED_REGION, REGIONS, type Region } from './region';
 import {
   routeLineFilter, routeLinePaint, routeLineCasingPaint,
@@ -51,6 +51,57 @@ export function pathNameFilter(names: string[]): FilterSpecification {
 
 const NO_PATHS = pathNameFilter([]);
 
+
+const NETWORK_COLOUR = '#b3261e';
+const APPROX_COLOUR = '#6a4c93';
+
+/** Landmarks from the trails archive's `pois` layer: kind, colour, first zoom. Huts first, so they win collisions. */
+export const POI_KINDS: [string, string, number][] = [
+  ['hut', '#b5442c', 10],
+  ['water', '#1f78b4', 12],
+  ['pass', '#7a5a42', 11],
+  ['viewpoint', '#2a7f62', 12],
+  ['cave', '#444444', 12],
+  ['camp', '#8a6d00', 12]
+];
+
+function poiLayers(kind: string, colour: string, minzoom: number): LayerSpecification[] {
+  const filter: FilterSpecification = ['==', ['get', 'kind'], kind];
+  return [
+    {
+      id: `pois-${kind}-dot`,
+      type: 'circle',
+      source: 'trails',
+      'source-layer': 'pois',
+      minzoom,
+      filter,
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], minzoom, 3.5, 15, 6],
+        'circle-color': colour,
+        'circle-stroke-color': '#fff',
+        'circle-stroke-width': 1.5
+      }
+    },
+    {
+      id: `pois-${kind}`,
+      type: 'symbol',
+      source: 'trails',
+      'source-layer': 'pois',
+      minzoom: Math.max(minzoom, 11),
+      filter,
+      layout: {
+        'text-field': ['coalesce', ['get', 'name'], ''],
+        'text-font': ['Open Sans Regular'],
+        'text-size': kind === 'hut' ? 12 : 11,
+        'text-anchor': 'top',
+        'text-offset': [0, 0.6],
+        'symbol-sort-key': kind === 'hut' ? 0 : 1
+      },
+      paint: { 'text-color': colour, 'text-halo-color': '#fff', 'text-halo-width': 1.4 }
+    }
+  ];
+}
+
 function openTopo(base: string): StyleSpecification {
   return {
     version: 8,
@@ -87,6 +138,12 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
         promoteId: 'routeId'
+      },
+      // Lines for travelling between places: the region's route network, from
+      // static/data/network-<region>.geojson. A region without one draws nothing.
+      network: {
+        type: 'geojson',
+        data: `${base}/data/network-${region.id}.geojson`
       },
       contours: {
         type: 'vector',
@@ -287,6 +344,35 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         }
       },
       {
+        // Network lines that follow mapped ways or a recorded track: solid.
+        id: 'network-line',
+        type: 'line',
+        source: 'network',
+        filter: ['match', ['get', 'basis'], ['osm', 'track'], true, false],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': NETWORK_COLOUR,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.5, 14, 3.5],
+          'line-opacity': 0.85
+        }
+      },
+      {
+        // Lines placed from written descriptions and the terrain, not from a
+        // mapped way: dashed and in a colour of their own, so they are never
+        // mistaken for a path on the ground.
+        id: 'network-approx',
+        type: 'line',
+        source: 'network',
+        filter: ['==', ['get', 'basis'], 'approximate'],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': APPROX_COLOUR,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.5, 14, 3.5],
+          'line-dasharray': [2, 2],
+          'line-opacity': 0.9
+        }
+      },
+      {
         // A pale casing under the route line, for the same reason the 4e
         // highlight had one: a coloured line over brown contours reads as more
         // contour unless something separates it from them.
@@ -445,6 +531,30 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         },
         paint: { 'text-color': '#5b4636', 'text-halo-color': '#fff', 'text-halo-width': 1.2 }
       },
+      {
+        id: 'network-label',
+        type: 'symbol',
+        source: 'network',
+        minzoom: 11,
+        layout: {
+          'text-field': [
+            'case', ['==', ['get', 'basis'], 'approximate'],
+            ['concat', ['get', 'name'], ' (approx)'],
+            ['get', 'name']
+          ],
+          'text-font': ['Open Sans Regular'],
+          'symbol-placement': 'line',
+          'text-size': 11,
+          'symbol-spacing': 350,
+          'text-max-angle': 45
+        },
+        paint: {
+          'text-color': ['case', ['==', ['get', 'basis'], 'approximate'], APPROX_COLOUR, NETWORK_COLOUR],
+          'text-halo-color': '#fff',
+          'text-halo-width': 1.4
+        }
+      },
+      ...POI_KINDS.flatMap(([kind, colour, minzoom]) => poiLayers(kind, colour, minzoom)),
       {
         // 14 features in this region against suburb's 231 — the density that
         // makes an overview readable. This is what orients the map; peak labels

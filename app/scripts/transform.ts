@@ -206,6 +206,14 @@ export function transform(
   return { index, content };
 }
 
+/** A region's route network from data/, or an empty collection when it has none. */
+export function readNetwork(dataDir: string, regionId: string): { type: 'FeatureCollection'; features: unknown[] } {
+  const path = resolve(dataDir, `network-${regionId}.geojson`);
+  return existsSync(path)
+    ? JSON.parse(readFileSync(path, 'utf-8'))
+    : { type: 'FeatureCollection', features: [] };
+}
+
 async function main() {
   const here = dirname(fileURLToPath(import.meta.url));
   const raw = JSON.parse(readFileSync(resolve(here, '../../data/routes.json'), 'utf-8')) as RawDataset;
@@ -235,6 +243,12 @@ async function main() {
   // fetches at runtime, and copying keeps data/ the single source of truth.
   await writeFile(resolve(out, 'route-lines.geojson'), JSON.stringify(lines));
   for (const c of content) await writeFile(resolve(out, `routes/${c.id}.json`), JSON.stringify(c));
+  // Every region gets a network file, empty or not, so the map's source never 404s.
+  const regionsPath = resolve(here, '../../tools/tiles/regions.json');
+  const regionIds = (JSON.parse(readFileSync(regionsPath, 'utf-8')).regions as { id: string }[]).map((r) => r.id);
+  for (const id of regionIds) {
+    await writeFile(resolve(out, `network-${id}.geojson`), JSON.stringify(readNetwork(resolve(here, '../../data'), id)));
+  }
   const bySource = new Map<string, number>();
   for (const e of index) if (e.coordsSource) bySource.set(e.coordsSource, (bySource.get(e.coordsSource) ?? 0) + 1);
   const withPaths = index.filter((e) => e.mentionedPaths.length).length;

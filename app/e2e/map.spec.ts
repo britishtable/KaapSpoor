@@ -96,6 +96,21 @@ test.describe('map', () => {
     await expect(page.locator('.maplibregl-ctrl-geolocate')).toHaveCount(0);
   });
 
+  test('keeps a layer turned off across a region switch', async ({ page }) => {
+    await page.goto('');
+    const ready = page.locator('[data-testid="map"][data-map-ready="true"]');
+    await expect(ready).toBeAttached({ timeout: 15_000 });
+    await page.getByRole('button', { name: 'Layers' }).click();
+    await page.getByRole('checkbox', { name: 'Peaks' }).uncheck();
+    await page.getByRole('button', { name: 'Hex River' }).click();
+    await expect(ready).toBeAttached({ timeout: 15_000 });
+    const vis = await page.getByTestId('map').evaluate((el) => {
+      const map = (el as HTMLElement & { __maplibreMap: import('maplibre-gl').Map }).__maplibreMap;
+      return [map.getLayoutProperty('peaks-headline', 'visibility'), map.getLayoutProperty('pois-hut', 'visibility')];
+    });
+    expect(vis).toEqual(['none', 'visible']);
+  });
+
   test('switches to the Hex River map, with its own tiles and its huts', async ({ page }) => {
     await page.goto('');
     const ready = page.locator('[data-testid="map"][data-map-ready="true"]');

@@ -10,6 +10,7 @@
   import { selection, clearSelection } from '$lib/map/selection';
   import { entriesInRegion, currentRegion } from '$lib/map/region';
   import RegionSwitch from '$lib/components/RegionSwitch.svelte';
+  import LayersSheet from '$lib/components/LayersSheet.svelte';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
@@ -35,6 +36,7 @@
     <MapView entries={shown} {pathVocabulary} />
     <div class="map-tools">
       <RegionSwitch />
+      <LayersSheet />
     </div>
   </div>
   <BottomSheet>
