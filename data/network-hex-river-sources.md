@@ -53,3 +53,15 @@ summer kloofing season (MCSA Cape Town, Zuurberg page: https://www.mcsacapetown.
 
 The user's trip (`data/trip-hex-river.geojson`) is built from `tools/network/hex-river-trip.json`: each day is a
 stretch of network routes; distance, ascent and descent come from the DEM (30 m samples, 5-point smoothing).
+
+## After a trip: recorded tracks into the network
+
+Export the breadcrumb (Export GPX), copy it here, then:
+
+    python tools/network/import-recorded.py <track.gpx>            # report what each day covers
+    python tools/network/import-recorded.py <track.gpx> --apply    # swap covered dashed legs for the recording
+    python tools/network/build_network.py ...                      # rebuild (same arguments as before)
+
+A dashed leg counts as covered when at least 70 % of it lies within 60 m of the track (`--cover` changes that).
+Checked against mostertshoek.gpx on 2026-12-06: the old dashed Waaihoek-Mostertshoek line scored 68 %, because it
+started on Waaihoek's summit and the track went by Foucheshoek; with `--cover 0.6` it was replaced and rebuilt.

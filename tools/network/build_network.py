@@ -360,6 +360,10 @@ def main():
                 pts = gpx_track(leg['gpx'], leg.get('track'))
                 if 'until' in leg:  # an out-and-back track, kept to its turning point
                     pts = pts[:min(range(len(pts)), key=lambda i: metres(pts[i], leg['until'])) + 1]
+                if 'between' in leg:  # the stretch of a recorded day between two points
+                    ia = min(range(len(pts)), key=lambda i: metres(pts[i], leg['between'][0]))
+                    ib = min(range(len(pts)), key=lambda i: metres(pts[i], leg['between'][1]))
+                    pts = pts[ia:ib + 1] if ia <= ib else pts[ib:ia + 1][::-1]
                 line = simplify(pts, 4)
                 props['basis'] = 'track'
                 props['source'] += f" Recorded GPX: {leg['gpx'].rsplit('/', 1)[-1]}"
