@@ -1,4 +1,4 @@
-import { render } from '@testing-library/svelte';
+import { render, screen } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The same maplibre-gl mock as LocatorMap.test.ts, cut down: this test asks only
@@ -76,15 +76,17 @@ beforeEach(() => {
 });
 
 describe('MapView controls', () => {
-  it('offers the locate button on the web', () => {
+  it("has one locate button, the app's own, on the web", () => {
     render(MapView, { entries: [] });
-    expect(controls).toEqual(['attribution', 'navigation', 'geolocate']);
+    expect(controls).toEqual(['attribution', 'navigation']);
+    expect(screen.getByRole('button', { name: 'Show where I am' })).toBeTruthy();
   });
 
-  it('has no locate button in the app: it would run the GPS with no route page open', () => {
+  it('has the same locate button in the app, which runs the GPS only once tapped', () => {
     flag.native = true;
     render(MapView, { entries: [] });
     expect(controls).toEqual(['attribution', 'navigation']);
+    expect(screen.getByRole('button', { name: 'Show where I am' })).toBeTruthy();
   });
 });
 

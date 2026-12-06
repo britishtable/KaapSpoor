@@ -7,7 +7,6 @@
     setWorkerUrl,
     Map as MapLibreMap,
     Popup,
-    GeolocateControl,
     NavigationControl,
     AttributionControl,
     type GeoJSONSource
@@ -28,7 +27,10 @@
   import { selection, setHovered, setSelected, clearSelection } from '$lib/map/selection';
   import { doneRouteIds } from '$lib/journal/store';
   import { currentRegion, type Region } from '$lib/map/region';
-  import { NATIVE } from '$lib/native/flag';
+  import { regionContaining } from '$lib/map/region';
+  import { POSITION_SOURCE, POSITION_LAYERS, positionFeatures } from '$lib/map/position-layer';
+  import { livePosition, startLive, stopLive } from '$lib/position/live';
+  import LocateButton from './LocateButton.svelte';
   import type { RouteIndexEntry } from '$lib/data/types';
 
   let {
@@ -98,13 +100,10 @@
 
     map.addControl(new AttributionControl({ compact: true }));
     map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
-    // Not in the app: it would run the GPS with no route page open.
-    if (!NATIVE) {
-      map.addControl(
-        new GeolocateControl({ trackUserLocation: true, showUserLocation: true }),
-        'top-right'
-      );
-    }
+    // No GeolocateControl: LocateButton below is the one locate button, on the
+    // web and in the app, and it runs the GPS only once the hiker taps it.
+    // Dragging the map hands the camera back to the hiker.
+    map.on('dragstart', () => (following = false));
 
     // boundsOf frames the shipped region's own bbox, so framing the current
     // region directly is the same camera for Cape Town and right for the rest.
@@ -189,6 +188,10 @@
         filter: ['!', ['has', 'point_count']],
         paint: pinsPaint()
       });
+
+      // The hiker's dot, last so it sits above every pin.
+      map.addSource(POSITION_SOURCE, { type: 'geojson', data: positionFeatures($livePosition.fix) });
+      for (const layer of POSITION_LAYERS) map.addLayer(layer);
 
       loaded = true;
       dataVersion = ++dataVersionCounter;
@@ -323,6 +326,51 @@
       /* map never finished initializing; nothing to remove */
     }
     removeProtocol('pmtiles');
+    if (liveToken) stopLive(liveToken);
+  });
+
+  // Where am I. The watch runs only between the hiker's taps; the camera follows
+  // the dot until the hiker drags the map, and a tap then brings it back.
+  let liveToken: symbol | null = null;
+  let following = $state(false);
+  let centred = false;
+
+  function toggleLocate(): void {
+    if ($livePosition.on && following) {
+      stopLive(liveToken ?? undefined);
+      liveToken = null;
+      following = false;
+      return;
+    }
+    if (!$livePosition.on) {
+      liveToken = startLive();
+      centred = false;
+    }
+    following = true;
+    const fix = $livePosition.fix;
+    if (fix && map) map.easeTo({ center: [fix.lon, fix.lat], zoom: Math.max(map.getZoom(), 14) });
+  }
+
+  // The region the fix is in, when it is not the one on screen: the camera is
+  // clamped to the shown region, so following would only pan into the mask.
+  let elsewhere = $derived.by(() => {
+    const fix = $livePosition.fix;
+    if (!fix) return null;
+    const r = regionContaining(fix.lon, fix.lat);
+    return r && r.id !== $currentRegion.id ? r : null;
+  });
+
+  $effect(() => {
+    const fix = $livePosition.fix;
+    if (!map || !loaded) return;
+    (map.getSource(POSITION_SOURCE) as GeoJSONSource | undefined)?.setData(positionFeatures(fix));
+    if (!fix || !following || elsewhere) return;
+    if (!centred) {
+      centred = true;
+      map.easeTo({ center: [fix.lon, fix.lat], zoom: Math.max(map.getZoom(), 14) });
+    } else {
+      map.easeTo({ center: [fix.lon, fix.lat] });
+    }
   });
 
   // Bumped every time the pin source's data is replaced, so the feature-state
@@ -514,10 +562,24 @@
 <!-- data-map-ready flips only after the style loaded AND the pins layer was added,
      which is the one honest signal an outside test can assert on: WebGL pixels
      are not queryable from Playwright. -->
-<div class="map" bind:this={container} data-testid="map" data-map-ready={loaded}></div>
+<div class="wrap">
+  <div class="map" bind:this={container} data-testid="map" data-map-ready={loaded}></div>
+  <div class="locate-slot">
+    <LocateButton
+      on={$livePosition.on}
+      {following}
+      problem={$livePosition.problem}
+      {elsewhere}
+      ontoggle={toggleLocate}
+      onswitch={(r) => { centred = false; following = true; currentRegion.set(r); }} />
+  </div>
+</div>
 
 <style>
+  .wrap { position: relative; width: 100%; height: 100%; }
   .map { width: 100%; height: 100%; min-height: 20rem; }
+  /* Above the compact attribution, where a thumb reaches on a phone. */
+  .locate-slot { position: absolute; right: 10px; bottom: 36px; z-index: 2; }
 
   /* The pin popup.
    *

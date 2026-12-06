@@ -94,3 +94,8 @@ export function entriesInRegion(
   );
   return entries.filter((e) => covered.has(areaKey(e)));
 }
+
+/** The region a coordinate falls in, or null outside every region. */
+export function regionContaining(lon: number, lat: number): Region | null {
+  return REGIONS.find((r) => isInRegion({ lon, lat }, r)) ?? null;
+}
