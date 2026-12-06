@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { acceptFix, trackDistanceM, trackSummary, toGpx, type TrackPoint } from './track';
+
+const p = (lon: number, lat: number, at: number, accuracy = 5): TrackPoint => ({ lon, lat, at, accuracy });
+// 0.00018 deg of latitude is ~20 m.
+const A = p(19.32, -33.48, 0);
+
+describe('acceptFix', () => {
+  it('keeps the first good fix', () => {
+    expect(acceptFix([], A)).toBe(true);
+  });
+  it('drops a fix worse than 30 m', () => {
+    expect(acceptFix([], p(19.32, -33.48, 0, 45))).toBe(false);
+  });
+  it('drops a fix less than 15 m from the last point', () => {
+    expect(acceptFix([A], p(19.32, -33.48009, 1000))).toBe(false);
+  });
+  it('keeps a fix 15 m or more on', () => {
+    expect(acceptFix([A], p(19.32, -33.48018, 1000))).toBe(true);
+  });
+  it('drops a fix older than the last point (a late batch delivered twice)', () => {
+    expect(acceptFix([p(19.32, -33.48, 5000)], p(19.32, -33.4802, 4000))).toBe(false);
+  });
+});
+
+describe('trackDistanceM and trackSummary', () => {
+  const t = [A, p(19.32, -33.48018, 60_000), p(19.32, -33.48036, 11_400_000)];
+  it('measures the walked line', () => {
+    expect(trackDistanceM(t)).toBeGreaterThan(38);
+    expect(trackDistanceM(t)).toBeLessThan(42);
+  });
+  it('says distance and time recorded', () => {
+    expect(trackSummary(t)).toBe('40 m · 3 h 10');
+    expect(trackSummary([])).toBe('0 m · 0 min');
+    expect(trackSummary([A, p(19.32, -33.48018, 25 * 60_000)])).toBe('20 m · 25 min');
+  });
+});
+
+describe('toGpx', () => {
+  it('writes a GPX 1.1 track with times', () => {
+    const gpx = toGpx([p(19.32, -33.48, Date.UTC(2026, 11, 9, 6, 0))], 'Hex <trip>');
+    expect(gpx).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>/);
+    expect(gpx).toContain('<gpx version="1.1" creator="KaapSpoor"');
+    expect(gpx).toContain('<name>Hex &lt;trip&gt;</name>');
+    expect(gpx).toContain('<trkpt lat="-33.48" lon="19.32"><time>2026-12-09T06:00:00.000Z</time></trkpt>');
+  });
+});

@@ -31,6 +31,11 @@
   import { POSITION_SOURCE, POSITION_LAYERS, positionFeatures } from '$lib/map/position-layer';
   import { livePosition, startLive, stopLive } from '$lib/position/live';
   import LocateButton from './LocateButton.svelte';
+  import TrackButton from './TrackButton.svelte';
+  import { trackState, initTrack, startTrack, stopTrack, clearTrack } from '$lib/track/recorder';
+  import { webTrackSource } from '$lib/track/web-source';
+  import { toGpx } from '$lib/track/track';
+  import { NATIVE } from '$lib/native/flag';
   import { layerVisibility, applyVisibility } from '$lib/map/layer-groups';
   import { terrain3d, TERRAIN_EXAGGERATION, TERRAIN_PITCH } from '$lib/map/terrain';
   import {
@@ -194,6 +199,19 @@
         source: 'routes',
         filter: ['!', ['has', 'point_count']],
         paint: pinsPaint()
+      });
+
+      // The breadcrumb track, under the hiker's dot: a white casing so it reads over any line.
+      map.addSource('track', { type: 'geojson', data: trackLine($trackState.points) });
+      map.addLayer({
+        id: 'track-casing', type: 'line', source: 'track',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#ffffff', 'line-width': 6, 'line-opacity': 0.9 }
+      });
+      map.addLayer({
+        id: 'track-line', type: 'line', source: 'track',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#1b2a4a', 'line-width': 3 }
       });
 
       // The hiker's dot, last so it sits above every pin.
@@ -458,6 +476,41 @@
     if (liveToken) stopLive(liveToken);
   });
 
+  // The breadcrumb track. The Android app resumes it at start-up (native/start.ts); the web
+  // starts its recorder here, foreground only.
+  if (!NATIVE) void initTrack(webTrackSource).catch(() => {});
+
+  function trackLine(points: { lon: number; lat: number }[]) {
+    return {
+      type: 'Feature' as const,
+      properties: {},
+      geometry: { type: 'LineString' as const, coordinates: points.map((p) => [p.lon, p.lat]) }
+    };
+  }
+
+  $effect(() => {
+    const pts = $trackState.points;
+    if (!map || !loaded) return;
+    (map.getSource('track') as GeoJSONSource | undefined)?.setData(trackLine(pts));
+  });
+
+  async function exportTrack(): Promise<void> {
+    const pts = $trackState.points;
+    const day = new Date(pts[0]?.at ?? Date.now()).toISOString().slice(0, 10);
+    const name = `kaapspoor-track-${day}.gpx`;
+    const gpx = toGpx(pts, `KaapSpoor track ${day}`);
+    if (NATIVE) {
+      const { shareFile } = await import('$lib/native/export');
+      await shareFile(name, gpx, 'KaapSpoor track');
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([gpx], { type: 'application/gpx+xml' }));
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+  }
+
   // Where am I. The watch runs only between the hiker's taps; the camera follows
   // the dot until the hiker drags the map, and a tap then brings it back.
   let liveToken: symbol | null = null;
@@ -695,6 +748,14 @@
 <div class="wrap">
   <div class="map" bind:this={container} data-testid="map" data-map-ready={loaded}></div>
   <div class="locate-slot">
+    <TrackButton
+      recording={$trackState.recording}
+      points={$trackState.points}
+      problem={$trackState.problem}
+      onstart={() => void startTrack()}
+      onstop={() => void stopTrack()}
+      onexport={() => void exportTrack().catch((e) => console.warn('track export failed', e))}
+      onclear={() => void clearTrack()} />
     <LocateButton
       on={$livePosition.on}
       {following}
@@ -714,7 +775,10 @@
   .map :global(.net-popup .np-note) { font-size: 0.8rem; margin-top: 0.35rem; }
   .map { width: 100%; height: 100%; min-height: 20rem; }
   /* Above the compact attribution, where a thumb reaches on a phone. */
-  .locate-slot { position: absolute; right: 10px; bottom: 36px; z-index: 2; }
+  .locate-slot {
+    position: absolute; right: 10px; bottom: 36px; z-index: 2;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  }
 
   /* The pin popup.
    *

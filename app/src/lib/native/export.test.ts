@@ -9,7 +9,7 @@ vi.mock('@capacitor/filesystem', () => ({
 }));
 vi.mock('@capacitor/share', () => ({ Share: { share: share.share } }));
 
-import { shareExport } from './export';
+import { shareExport, shareFile } from './export';
 
 beforeEach(() => {
 	fs.writeFile.mockReset().mockResolvedValue({ uri: 'file:///cache/kaapspoor-data.json' });
@@ -43,4 +43,11 @@ it('a write failure rejects and shares nothing', async () => {
 	fs.writeFile.mockRejectedValue(new Error('disk full'));
 	await expect(shareExport('{}')).rejects.toThrow('disk full');
 	expect(share.share).not.toHaveBeenCalled();
+});
+
+it('shares any named file, such as a GPX track', async () => {
+	fs.writeFile.mockResolvedValue({ uri: 'file:///cache/track.gpx' });
+	await shareFile('track.gpx', '<gpx/>', 'KaapSpoor track');
+	expect(fs.writeFile).toHaveBeenCalledWith(expect.objectContaining({ path: 'track.gpx', data: '<gpx/>' }));
+	expect(share.share).toHaveBeenCalledWith({ title: 'KaapSpoor track', files: ['file:///cache/track.gpx'] });
 });

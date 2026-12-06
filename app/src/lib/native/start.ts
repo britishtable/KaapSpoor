@@ -1,6 +1,8 @@
 import { App } from '@capacitor/app';
 import { setSource } from '../position/live';
 import { nativeSource } from './position';
+import { nativeTrackSource } from './track-source';
+import { initTrack } from '../track/recorder';
 
 let backListener: { remove: () => Promise<void> } | null = null;
 
@@ -17,6 +19,9 @@ function coverTheScreen(): void {
 export async function startNative(): Promise<void> {
 	setSource(nativeSource);
 	coverTheScreen();
+	// Before anything else can fail: a track that was recording when Android killed the app
+	// carries on from here.
+	void initTrack(nativeTrackSource).catch((e) => console.warn('track: could not resume', e));
 	await backListener?.remove();
 	const firstPage = location.pathname;
 	backListener = await App.addListener('backButton', ({ canGoBack }) => {
