@@ -4,6 +4,8 @@
    * header on the map, so the map keeps the screen.
    */
   import { base } from '$app/paths';
+  import { untrack } from 'svelte';
+  import { get } from 'svelte/store';
   import { REGIONS, currentRegion } from '$lib/map/region';
   import TerrainToggle from './TerrainToggle.svelte';
   import LayersSheet from './LayersSheet.svelte';
@@ -12,6 +14,26 @@
   import { sunset, hhmm } from '$lib/map/sun';
   import { livePosition } from '$lib/position/live';
   import { trackState } from '$lib/track/recorder';
+  import { forecast, loadSavedForecast, updateForecast, shouldAutoRefresh, connectionType, ageText } from '$lib/map/forecast';
+
+  // The saved forecast for the region on screen; refreshed by itself only on Wi-Fi when stale.
+  let updating = $state(false);
+  // Runs on a region change only: it must not read the forecast it writes, or a saved forecast
+  // (a new object on every load) would reload forever.
+  $effect(() => {
+    const r = $currentRegion;
+    untrack(() => {
+      loadSavedForecast(r.id);
+      const f = get(forecast);
+      if (shouldAutoRefresh(f?.regionId === r.id ? f.fetchedAt : null, Date.now(), connectionType())) void refresh();
+    });
+  });
+  async function refresh() {
+    updating = true;
+    await updateForecast($currentRegion);
+    updating = false;
+  }
+  const dayName = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' });
 
   // Today's sunset where the hiker is, or at the region's centre.
   let sunsetText = $derived.by(() => {
@@ -61,6 +83,18 @@
             <p class="info">Battery {Math.round(battery.level * 100)}%{battery.perHour != null ? ` · about ${battery.perHour}%/h recording` : ''}</p>
           {/if}
           {#if sunsetText}<p class="info">{sunsetText}</p>{/if}
+          <section class="fc" aria-label="Forecast">
+            <p class="fch">Forecast at about 1,700 m</p>
+            {#if $forecast && $forecast.regionId === $currentRegion.id && $forecast.days.length}
+              {#each $forecast.days as d (d.date)}
+                <p class="fcd"><span class="dn">{dayName(d.date)}</span> {d.tmin}–{d.tmax}° · {d.rainMm} mm{d.rainPct != null ? ` (${d.rainPct}%)` : ''} · wind {d.windKmh}, gusts {d.gustKmh} km/h</p>
+              {/each}
+              <p class="info">Updated {ageText($forecast.fetchedAt, Date.now())}</p>
+            {:else}
+              <p class="info">No forecast saved yet.</p>
+            {/if}
+            <button type="button" class="upd" onclick={() => void refresh()} disabled={updating}>{updating ? 'Updating…' : 'Update forecast'}</button>
+          </section>
           <a role="menuitem" href="{base}/settings">Settings</a>
           <a role="menuitem" href="{base}/account">Account</a>
         </div>
@@ -106,7 +140,8 @@
     border-radius: 999px; font-size: 0.88rem; font-weight: 600;
   }
   .pop {
-    position: absolute; top: 48px; left: 0; min-width: 11rem; padding: 0.35rem;
+    position: absolute; top: 48px; left: 0; min-width: 11rem; max-width: calc(100vw - 16px); width: max-content; padding: 0.35rem;
+    max-height: 75vh; overflow-y: auto;
     display: flex; flex-direction: column; background: var(--ks-surface, #fffdf9);
     border-radius: 14px; box-shadow: 0 8px 28px rgb(20 16 8 / 0.24);
   }
@@ -115,6 +150,11 @@
     background: none; color: var(--ks-ink, #22201c); font: inherit; font-size: 0.92rem; text-align: left; text-decoration: none;
   }
   .pop .sos { color: #b3261e; font-weight: 700; }
+  .fc { border-top: 1px solid #eee6da; border-bottom: 1px solid #eee6da; margin: 0.3rem 0; padding: 0.3rem 0; }
+  .fch { margin: 0.2rem 0.8rem 0.1rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ks-muted, #6b655c); }
+  .fcd { margin: 0; padding: 0.2rem 0.8rem; font-size: 0.8rem; line-height: 1.35; }
+  .dn { font-weight: 650; display: inline-block; min-width: 3.6rem; }
+  .pop .upd { min-height: 36px; margin: 0.2rem 0.5rem 0.3rem; justify-content: center; background: var(--ks-chip, #f1ece3); font-size: 0.82rem; }
   .info { margin: 0; padding: 0.35rem 0.8rem; font-size: 0.8rem; color: var(--ks-muted, #6b655c); }
   .tog { width: 30px; height: 18px; border-radius: 999px; background: #d8d1c5; position: relative; margin-right: 0.6rem; flex: none; }
   .tog::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left 150ms; }
