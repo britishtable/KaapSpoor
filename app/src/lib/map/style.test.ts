@@ -383,7 +383,7 @@ describe('zoom scoping', () => {
     // The archive is built z9-13. Declaring the range lets MapLibre overzoom
     // rather than request tiles that do not exist.
     expect(src.minzoom).toBe(9);
-    expect(src.maxzoom).toBe(12);
+    expect(src.maxzoom).toBe(13);
     expect(src.attribution).toContain('Copernicus');
   });
 
