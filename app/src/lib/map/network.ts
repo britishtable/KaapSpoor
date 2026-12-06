@@ -107,12 +107,24 @@ export function tripLabelPoints<T extends Collection>(fc: T): Collection {
 
 /** What a tapped day of the trip says about itself. */
 export function tripSummary(f: { properties: Record<string, unknown> | null }): {
-  title: string; stats: string; note: string | null;
+  title: string; stats: string; note: string | null; water: string | null; streams: string | null; source: string | null;
 } {
-  const p = (f.properties ?? {}) as DayProps;
+  const p = (f.properties ?? {}) as DayProps & Record<string, unknown>;
+  let streams: string | null = null;
+  if (typeof p.streamsCrossed === 'number') {
+    const n = p.streamsCrossed;
+    const seasonal = Number(p.streamsSeasonal ?? 0);
+    const names = Array.isArray(p.streamNames) && p.streamNames.length ? `: ${p.streamNames.join(', ')}` : '';
+    streams = n === 0
+      ? 'Crosses no streams mapped in OpenStreetMap; small ones often are not.'
+      : `Crosses ${n} mapped stream${n === 1 ? '' : 's'}${seasonal ? ` (${seasonal} seasonal)` : ''}${names}`;
+  }
   return {
     title: String(p.label ?? 'Day'),
     stats: `${km(p.distanceM)} · ↑${p.ascentM} m ↓${p.descentM} m`,
-    note: p.note ? String(p.note) : null
+    note: p.note ? String(p.note) : null,
+    water: p.water ? String(p.water) : null,
+    streams,
+    source: p.source ? String(p.source) : null
   };
 }

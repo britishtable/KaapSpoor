@@ -108,7 +108,22 @@ describe('trip', () => {
     expect(pt.properties).toMatchObject({ label: 'Day A · 8.4 km · +213 m' });
   });
   it('summarises a day for its popup', () => {
-    expect(tripSummary(day)).toEqual({ title: 'Day A', stats: '8.4 km · ↑213 m ↓387 m', note: 'Sleep at Perry.' });
+    expect(tripSummary(day)).toEqual({
+      title: 'Day A', stats: '8.4 km · ↑213 m ↓387 m', note: 'Sleep at Perry.', water: null, streams: null, source: null
+    });
+  });
+  it('says where to find water, which mapped streams the day crosses, and where the line came from', () => {
+    const d = { properties: { ...day.properties, water: 'Fill up at Perry Refuge.', streamsCrossed: 2, streamsSeasonal: 1,
+      streamNames: ['Valsrivier'], source: "Route drawn by the group's planner (M2M.gpx)." } };
+    expect(tripSummary(d)).toMatchObject({
+      water: 'Fill up at Perry Refuge.',
+      streams: 'Crosses 2 mapped streams (1 seasonal): Valsrivier',
+      source: "Route drawn by the group's planner (M2M.gpx)."
+    });
+  });
+  it('does not call no mapped streams no water', () => {
+    const d = { properties: { ...day.properties, streamsCrossed: 0, streamsSeasonal: 0, streamNames: [] } };
+    expect(tripSummary(d).streams).toBe('Crosses no streams mapped in OpenStreetMap; small ones often are not.');
   });
 });
 

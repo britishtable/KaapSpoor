@@ -259,18 +259,65 @@ def slice_route(feats, route, a, b):
     return line[ia:ib + 1] if ia <= ib else line[ib:ia + 1][::-1]
 
 
-def build_trip(trip_path, feats, d, out):
+def gpx_track(path, name):
+    """One named <trk> from a GPX file, as [lon, lat] points."""
+    import re
+    text = open(path, encoding='utf-8').read()
+    for trk in re.findall(r'<trk>(.*?)</trk>', text, re.S):
+        m = re.search(r'<name>(.*?)</name>', trk)
+        if m and m.group(1).strip() == name:
+            return [[float(lo), float(la)] for la, lo in re.findall(r'<trkpt lat="([-\d.]+)" lon="([-\d.]+)"', trk)]
+    raise SystemExit(f'trip: no track "{name}" in {path}')
+
+
+def segments_cross(p1, p2, q1, q2):
+    def orient(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    d1, d2 = orient(q1, q2, p1), orient(q1, q2, p2)
+    d3, d4 = orient(p1, p2, q1), orient(p1, p2, q2)
+    return d1 * d2 < 0 and d3 * d4 < 0
+
+
+def streams_crossed(line, waterways):
+    """Mapped rivers and streams a day's line crosses: (count, seasonal count, names)."""
+    lo = [min(c[0] for c in line), min(c[1] for c in line), max(c[0] for c in line), max(c[1] for c in line)]
+    hits = {}
+    for w in waterways:
+        c = w['geometry']['coordinates']
+        if max(x for x, _ in c) < lo[0] or min(x for x, _ in c) > lo[2] or max(y for _, y in c) < lo[1] or min(y for _, y in c) > lo[3]:
+            continue
+        for a, b in zip(line, line[1:]):
+            if any(segments_cross(a, b, q1, q2) for q1, q2 in zip(c, c[1:])):
+                hits[w['id']] = w['properties']
+                break
+    names = sorted({p['name'] for p in hits.values() if p.get('name')})
+    seasonal = sum(1 for p in hits.values() if p.get('intermittent') == 'yes')
+    return len(hits), seasonal, names
+
+
+def build_trip(trip_path, feats, d, out, osm_path=None):
     trip = json.load(open(trip_path, encoding='utf-8'))
+    base = trip_path.rsplit('/', 1)[0] if '/' in trip_path else '.'
+    waterways = []
+    if osm_path:
+        waterways = [f for f in json.load(open(osm_path, encoding='utf-8'))['features']
+                     if f['geometry']['type'] == 'LineString' and f['properties'].get('waterway') in ('river', 'stream')]
     days = []
     for n, day in enumerate(trip['days']):
         line = []
         for part in day['parts']:
-            seg = slice_route(feats, part['route'], part['from'], part['to'])
+            if 'gpx' in part:
+                seg = gpx_track(part['gpx'], part['track'])
+            else:
+                seg = slice_route(feats, part['route'], part['from'], part['to'])
             line += seg if not line else seg[1:]
         dist, up, down = profile(d, line)
-        props = {k: day[k] for k in ('id', 'label', 'date', 'note') if k in day}
+        props = {k: day[k] for k in ('id', 'label', 'date', 'note', 'water', 'source') if k in day}
         props.update(order=n, distanceM=dist, ascentM=up, descentM=down,
-                     routes=[p['route'] for p in day['parts']])
+                     routes=[p.get('route') or p.get('track') for p in day['parts']])
+        if waterways:
+            count, seasonal, names = streams_crossed(line, waterways)
+            props.update(streamsCrossed=count, streamsSeasonal=seasonal, streamNames=names)
         days.append({'type': 'Feature', 'properties': props,
                      'geometry': {'type': 'LineString', 'coordinates': [[round(x, 6), round(y, 6)] for x, y in line]}})
         print(f"trip {day['id']}: {dist / 1000:.1f} km, +{up} -{down} m")
@@ -335,7 +382,7 @@ def main():
               indent=1, ensure_ascii=False)
     print(f'{len(feats)} features -> {out}')
     if trip_spec:
-        build_trip(trip_spec, feats, d, trip_out)
+        build_trip(trip_spec, feats, d, trip_out, osm)
 
 
 if __name__ == '__main__':

@@ -564,7 +564,10 @@
         const t = tripSummary(f as never);
         const box = document.createElement('div');
         box.className = 'np';
-        for (const [cls, text] of [['np-title', t.title], ['np-dist', t.stats], ['np-note', t.note]] as const) {
+        for (const [cls, text] of [
+          ['np-title', t.title], ['np-dist', t.stats], ['np-note', t.note],
+          ['np-water', t.water ? `Water: ${t.water}` : null], ['np-water', t.streams], ['lm-src', t.source]
+        ] as const) {
           if (!text) continue;
           const line = document.createElement('div');
           line.className = cls;
@@ -1240,6 +1243,7 @@
   .map :global(.net-popup .np-dist) { font-size: 0.85rem; margin-top: 0.1rem; }
   .map :global(.net-popup .np-basis) { font-size: 0.8rem; margin-top: 0.35rem; color: #6a4c93; }
   .map :global(.net-popup .np-note) { font-size: 0.8rem; margin-top: 0.35rem; }
+  .map :global(.net-popup .np-water) { font-size: 0.8rem; margin-top: 0.35rem; color: #1f5f8b; }
   .map :global(.net-popup .lm-text) { font-size: 0.85rem; line-height: 1.4; margin-top: 0.4rem; }
   .map :global(.net-popup .lm-src) { font-size: 0.72rem; margin-top: 0.45rem; color: #666; }
   .map :global(.net-popup .lm-src a) { color: #2f6f9f; }

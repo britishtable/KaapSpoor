@@ -8,7 +8,7 @@
    "kind": "hut",
    "lon": 19.40529,
    "lat": -33.54942,
-   "text": "A one-room hut at about 1,395 m on the north-eastern flanks of Brandwacht Peak, north of Worcester. It was built in 1930 by founding members of the Ski Club of South Africa and the MCSA Worcester Section, and is named after McL Thomas, who loaned the building funds. MCSA members book through the Hut Convenor at least four working days ahead; outside fires are not allowed.",
+   "text": "A one-room hut at about 1,395 m on the north-eastern flanks of Brandwacht Peak, north of Worcester. It was built in 1930 by founding members of the Ski Club of South Africa and the MCSA Worcester Section, and is named after McL Thomas, who loaned the building funds. MCSA members book through the Hut Convenor at least four working days ahead; outside fires are not allowed. Its kitchen has running water except during droughts.",
    "sources": [
     {
      "title": "Thomas Hut - MCSA Worcester",
@@ -21,7 +21,7 @@
    "kind": "hut",
    "lon": 19.38486,
    "lat": -33.49599,
-   "text": "A small emergency shelter in one of the most remote reaches of the Hex River Mountains, with perennial water and a small dipping pool. The MCSA Cape Town Section put up the steel A-frame in December 1957 after a 1956 storm; it burned down in 2006 and was rebuilt in 2009.",
+   "text": "A small steel A-frame emergency shelter in one of the most remote reaches of the Hex River Mountains, with perennial water and a small dipping pool. It stands on the old Sentinel Camp, where a storm flattened an MCSA party's camp in September 1956; the Cape Town Section built the refuge in December 1957. It burned down in 2006 and was rebuilt in 2009.",
    "sources": [
     {
      "title": "Perry Refuge - MCSA Cape Town",
@@ -34,8 +34,12 @@
    "kind": "hut",
    "lon": 19.31964,
    "lat": -33.48831,
-   "text": "A small hut on Zuurberg sleeping 6 to 8, at about 1,680 m, about 1 km from Hoare Hut in a parallel valley. SummitPost pages disagree on whether it is left unlocked or needs a permit.",
+   "text": "The smaller, older UCT Mountain and Ski Club hut on Zuurberg, built by students before the Second World War. It sleeps 6 to 8, at about 1,680 m, about 1 km from Hoare Hut in a parallel valley. SummitPost pages disagree on whether it is left unlocked or needs a permit.",
    "sources": [
+    {
+     "title": "Waaihoek - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Waaihoek"
+    },
     {
      "title": "Waaihoek - SummitPost",
      "url": "https://www.summitpost.org/waaihoek/150667"
@@ -51,8 +55,12 @@
    "kind": "hut",
    "lon": 19.32052,
    "lat": -33.48213,
-   "text": "The UCT Mountain and Ski Club's main hut on Zuurberg, at about 1,760 m, sleeping 20 or more and known for its 'loo with a view'. It is locked; the key comes with a permit from the Zuurberg convenor.",
+   "text": "The UCT Mountain and Ski Club's main hut on Zuurberg, built in 1971, at about 1,760 m. It sleeps 20 or more and is known for its 'loo with a view'. It is locked; the key comes with a permit from the Zuurberg convenor.",
    "sources": [
+    {
+     "title": "Waaihoek - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Waaihoek"
+    },
     {
      "title": "Waaihoek - SummitPost",
      "url": "https://www.summitpost.org/waaihoek/150667"
@@ -162,7 +170,7 @@
    "kind": "peak",
    "lon": 19.47333,
    "lat": -33.46167,
-   "text": "About 1,995 m, with two summits: Milner Peak proper and the marginally lower Milner's Needle. SummitPost calls it an easy mountain to reach in a single weekend. Parking on the Ceres-valley farm and hiking on the land need a UCT Mountain and Ski Club permit.",
+   "text": "About 1,995 m, with two summits: Milner Peak proper and the marginally lower Milner's Needle. SummitPost calls it an easy mountain to reach in a single weekend. Parking on the Ceres-valley farm and hiking on the land need a UCT Mountain and Ski Club permit. There is no water on the peak except in winter, as snow or ice.",
    "sources": [
     {
      "title": "Milner Peak - SummitPost",
@@ -226,8 +234,12 @@
    "kind": "peak",
    "lon": 19.31511,
    "lat": -33.47197,
-   "text": "About 1,948 m: an accessible, popular peak on the UCT Mountain and Ski Club's Zuurberg property, reached by a steep 3-to-5-hour non-technical hike gaining about 1,300 m from the trailhead. Non-members need a permit and pay a small daily fee.",
+   "text": "About 1,948 m, at one corner of Zuurberg, the 8,000 ha property owned by the University of Cape Town on the edge of the Hex River Mountains. The UCT Mountain and Ski Club calls it home and has built ski tows there. A steep 3-to-5-hour non-technical hike gains about 1,300 m from the trailhead; non-members need a permit and pay a small daily fee. From November to April, water must be carried from the bottom.",
    "sources": [
+    {
+     "title": "Waaihoek - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Waaihoek"
+    },
     {
      "title": "Waaihoek - SummitPost",
      "url": "https://www.summitpost.org/waaihoek/150667"
@@ -384,7 +396,7 @@
    "kind": "place",
    "lon": 19.4287,
    "lat": -33.4588,
-   "text": "An extensive, north-facing vlakte on the Ceres side of the range at about 1,400 m, with perennial water and pools. It is reached off-trail; weather can be extreme, so full winter kit is advised. (Its position on this map is placed from the terrain, not from a survey.)",
+   "text": "An extensive, north-facing vlakte on the Ceres side of the range at about 1,400 m, with perennial water and pools, though SummitPost says water on the vlaktes may be hard to find mid-summer. It is reached off-trail; weather can be extreme, so full winter kit is advised. (Its position on this map is placed from the terrain, not from a survey.)",
    "sources": [
     {
      "title": "Buffels Dome - MCSA Cape Town (2018)",
@@ -393,6 +405,10 @@
     {
      "title": "Milner Vlakte (3/4 B) - MCSA Paarl/Wellington",
      "url": "https://www.mcsapw.co.za/event/hex-river-milner-vlakte-3-4-b/"
+    },
+    {
+     "title": "Milner Peak - SummitPost",
+     "url": "https://www.summitpost.org/milner-peak/151995"
     }
    ]
   },
@@ -479,6 +495,40 @@
     {
      "title": "Zuurberg (University of Cape Town) - MCSA Cape Town",
      "url": "https://www.mcsacapetown.co.za/zuurberg/"
+    }
+   ]
+  },
+  {
+   "name": "Mount Superior",
+   "kind": "peak",
+   "lon": 19.34463,
+   "lat": -33.51644,
+   "text": "A 1,908 m peak in the southern Hex River Mountains, one of the summits of the MCSA Cape Town Section's 1,608 ha Waaihoeksberg property, with Boesmansberg and the Camel.",
+   "sources": [
+    {
+     "title": "Waaihoeksberg - MCSA Cape Town",
+     "url": "https://www.mcsacapetown.co.za/waaihoeksberg/"
+    },
+    {
+     "title": "Mount Superior - peakery",
+     "url": "https://peakery.com/mount-superior/"
+    }
+   ]
+  },
+  {
+   "name": "Arangieskop hut",
+   "kind": "hut",
+   "lon": 19.87721,
+   "lat": -33.71761,
+   "text": "The overnight hut of the two-day Arangieskop Hiking Trail in the Langeberg behind Robertson (not the Hex), built into the rock face about 200 m below the summit. It has firewood, water, a hot-water donkey and a fireplace. Booking is essential.",
+   "sources": [
+    {
+     "title": "Arangieskop Hiking Trail - SA-Venues",
+     "url": "https://sa-venues.com/things-to-do/westerncape/arangieskop-hiking-trail"
+    },
+    {
+     "title": "Arangieskop Weekend Trail 2017 - MCSA South Cape",
+     "url": "https://southcape.mcsa.org.za/2017/10/26/arangieskop-weekend-trail-25-to-27-august-2017/"
     }
    ]
   }

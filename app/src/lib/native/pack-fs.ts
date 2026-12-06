@@ -18,6 +18,14 @@ export const nativePackFs: PackFs = {
 	},
 	async download(url, path, onProgress) {
 		const tmp = `${path}.part`;
+		// The Android downloader opens a plain FileOutputStream and ignores `recursive`, so a
+		// missing folder fails the download at once ("Download failed" before any progress).
+		const dir = path.split('/').slice(0, -1).join('/');
+		if (dir) {
+			await Filesystem.mkdir({ path: dir, directory: Directory.Data, recursive: true }).catch(() => {
+				/* already there */
+			});
+		}
 		const listener = await Filesystem.addListener('progress', (p) => {
 			if (p.url === url && p.contentLength > 0) onProgress(p.bytes / p.contentLength);
 		});
