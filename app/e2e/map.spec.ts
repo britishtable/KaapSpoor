@@ -90,9 +90,30 @@ test.describe('map', () => {
     await expect(page.locator('.maplibregl-ctrl-attrib')).toContainText('OpenStreetMap');
   });
 
-  test('offers a geolocate control', async ({ page }) => {
+  test('offers one locate button', async ({ page }) => {
     await page.goto('');
-    await expect(page.locator('.maplibregl-ctrl-geolocate')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Show where I am' })).toBeVisible();
+    await expect(page.locator('.maplibregl-ctrl-geolocate')).toHaveCount(0);
+  });
+
+  test('switches to the Hex River map, with its own tiles and its huts', async ({ page }) => {
+    await page.goto('');
+    const ready = page.locator('[data-testid="map"][data-map-ready="true"]');
+    await expect(ready).toBeAttached({ timeout: 15_000 });
+    await page.getByRole('button', { name: 'Hex River' }).click();
+    await expect(ready).toBeAttached({ timeout: 15_000 });
+    const state = await page.getByTestId('map').evaluate((el) => {
+      const map = (el as HTMLElement & { __maplibreMap: import('maplibre-gl').Map }).__maplibreMap;
+      const src = map.getStyle().sources.trails as { url: string };
+      const c = map.getCenter();
+      return { url: src.url, lon: c.lng, lat: c.lat, pins: !!map.getLayer('pins') };
+    });
+    expect(state.url).toMatch(/trails-hex-river\.pmtiles$/);
+    expect(state.lon).toBeGreaterThan(19.25);
+    expect(state.lon).toBeLessThan(20.05);
+    expect(state.lat).toBeGreaterThan(-33.7);
+    expect(state.lat).toBeLessThan(-33.1);
+    expect(state.pins).toBe(true);
   });
 
   test('hovering a panel row highlights it, proving the map/panel sync', async ({ page }) => {

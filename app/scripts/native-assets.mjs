@@ -9,7 +9,14 @@ import { join } from 'node:path';
 const tiles = [
   ['trails-cape-town.pmtiles', 4041842],
   ['contours-cape-town.pmtiles', 780113],
-  ['hillshade-cape-town.pmtiles', 1468006]
+  ['hillshade-cape-town.pmtiles', 1468006],
+  // Built locally by tools/tiles for the app only; floors are about half the
+  // first build's sizes, enough to catch an absent or truncated file.
+  ['terrain-cape-town.pmtiles', 1000000],
+  ['trails-hex-river.pmtiles', 2000000],
+  ['contours-hex-river.pmtiles', 5000000],
+  ['hillshade-hex-river.pmtiles', 5000000],
+  ['terrain-hex-river.pmtiles', 10000000]
 ];
 const MIN_FONT_GLYPHS = 100;
 
