@@ -32,6 +32,7 @@
   import { livePosition, startLive, stopLive } from '$lib/position/live';
   import LocateButton from './LocateButton.svelte';
   import { layerVisibility, applyVisibility } from '$lib/map/layer-groups';
+  import { terrain3d, TERRAIN_EXAGGERATION, TERRAIN_PITCH } from '$lib/map/terrain';
   import type { RouteIndexEntry } from '$lib/data/types';
 
   let {
@@ -89,7 +90,8 @@
       container,
       style: buildStyle(basemap, base, shownRegion),
       attributionControl: false, // added explicitly below so it is never dropped
-      maxBounds: regionMaxBounds(shownRegion)
+      maxBounds: regionMaxBounds(shownRegion),
+      maxPitch: 75
     });
 
     // Test-only hook: WebGL pixels are not queryable from Playwright, and
@@ -100,7 +102,8 @@
     (container as HTMLDivElement & { __maplibreMap?: MapLibreMap }).__maplibreMap = map;
 
     map.addControl(new AttributionControl({ compact: true }));
-    map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+    // The compass shows once the map can tilt and turn (3D), and resets north.
+    map.addControl(new NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
     // No GeolocateControl: LocateButton below is the one locate button, on the
     // web and in the app, and it runs the GPS only once the hiker taps it.
     // Dragging the map hands the camera back to the hiker.
@@ -194,8 +197,9 @@
       map.addSource(POSITION_SOURCE, { type: 'geojson', data: positionFeatures($livePosition.fix) });
       for (const layer of POSITION_LAYERS) map.addLayer(layer);
 
-      // A new style starts with every layer visible: the toggles go on again.
+      // A new style starts with every layer visible and no terrain: both go on again.
       applyVisibility(map, $layerVisibility);
+      if ($terrain3d) map.setTerrain({ source: 'terrain', exaggeration: TERRAIN_EXAGGERATION });
 
       loaded = true;
       dataVersion = ++dataVersionCounter;
@@ -204,6 +208,24 @@
   $effect(() => {
     const vis = $layerVisibility;
     if (map && loaded) applyVisibility(map, vis);
+  });
+
+  // 3D: the terrain under the map and the camera tilted to see it; flat again off.
+  // Acts on a change only: a style load re-attaches terrain in addRuntimeLayers
+  // and must not also move the camera. Plain, not $state, for the same reason
+  // as shownRegion.
+  let terrainShown = false;
+  $effect(() => {
+    const on = $terrain3d;
+    if (!map || !loaded || on === terrainShown) return;
+    terrainShown = on;
+    if (on) {
+      map.setTerrain({ source: 'terrain', exaggeration: TERRAIN_EXAGGERATION });
+      map.easeTo({ pitch: TERRAIN_PITCH, duration: 600 });
+    } else {
+      map.setTerrain(null);
+      map.easeTo({ pitch: 0, bearing: 0, duration: 600 });
+    }
   });
 
   // Layer-scoped handlers belong to the map, not the style, so they survive a

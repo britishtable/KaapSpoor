@@ -13,7 +13,7 @@ export type Basemap = 'opentopo' | 'selfhosted';
 export const SHIPPED_BASEMAP: Basemap = 'selfhosted';
 
 /** The bundled PMTiles archives the self-hosted style reads, by name. */
-export const TILE_ARCHIVES = ['trails', 'contours', 'hillshade'] as const;
+export const TILE_ARCHIVES = ['trails', 'contours', 'hillshade', 'terrain'] as const;
 
 /** Where an archive lives. The style's pmtiles:// URLs and the app's in-memory sources both derive from this. */
 export const tileArchiveUrl = (
@@ -156,6 +156,17 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         tileSize: 256,
         // Built z9-13 by tools/tiles/build-hillshade.sh. Declaring the range
         // makes MapLibre overzoom past 13 instead of requesting absent tiles.
+        minzoom: 9,
+        maxzoom: 13,
+        attribution: ATTRIBUTION_SELF
+      },
+      // Heights for the 3D view, Mapbox Terrain-RGB from tools/tiles/build-terrain.sh
+      // (z9-13). Declared always; MapView attaches it as terrain only when 3D is on.
+      terrain: {
+        type: 'raster-dem',
+        url: `pmtiles://${tileArchiveUrl('terrain', base, region)}`,
+        encoding: 'mapbox',
+        tileSize: 256,
         minzoom: 9,
         maxzoom: 13,
         attribution: ATTRIBUTION_SELF

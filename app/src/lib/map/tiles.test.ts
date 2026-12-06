@@ -16,7 +16,7 @@ describe('createTileProtocol (native)', () => {
     const urls = Object.values(style.sources)
       .map((s) => ('url' in s ? s.url : undefined))
       .filter((u): u is string => !!u && u.startsWith('pmtiles://'));
-    expect(urls).toHaveLength(3);
+    expect(urls).toHaveLength(4);
     for (const u of urls) {
       const key = u.substring('pmtiles://'.length);
       expect(protocol.get(key), key).toBeDefined();

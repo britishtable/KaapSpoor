@@ -642,3 +642,15 @@ describe('landmarks', () => {
     expect(layers.some((l) => l.id === `pois-${kind}`)).toBe(true);
   });
 });
+
+describe('terrain', () => {
+  it.each(['cape-town', 'hex-river'])('declares a raster-dem source for %s from its own archive', (id) => {
+    const src = buildStyle('selfhosted', '', regionById(id)).sources.terrain as {
+      type: string; url: string; encoding: string; tileSize: number; maxzoom: number;
+    };
+    expect(src.type).toBe('raster-dem');
+    expect(src.url).toBe(`pmtiles:///tiles/terrain-${id}.pmtiles`);
+    expect(src.encoding).toBe('mapbox');
+    expect(src.maxzoom).toBe(13);
+  });
+});
