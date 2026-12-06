@@ -19,9 +19,14 @@
 | Fairy Glen to Thomas Hut | osm (`foot=permit`) | Leo Rust 2008 |
 | Waaihoek Peak to Mostertshoek Twins | approximate | SummitPost "Mostertshoek Twins" |
 | Matroosberg from the Ski Hut | osm (private reserve tracks) | sa-venues; dangerousroads |
+| Eselfontein to Milner Vlakte | osm, then approximate | MCSA Cape Town "Buffels Dome" 2018; MCSA PW event; UCT MSC Journal 1998 |
+| Milner Vlakte to Milner Peak (via the Needle) | approximate | MCSA Cape Town 2018; SummitPost "Milner Peak" |
+| Milner Vlakte to Buffelshoekpiek via Milner Ridge Peak and the Shale Peaks | approximate | Ghaznavid trip report (order of summits only) |
 | Matroosberg south route | osm (`sac_scale=mountain_hiking`) | mountain-forecast climbing notes (Tweespruit farm) |
 
-Left out on purpose, because no source places them: Milner Peak (only a climbing itinerary), Brandwacht /
+Milner Vlakte itself is placed at the largest flat ground at about 1350 m below the Shale Peaks (DEM), not from a survey.
+
+Left out on purpose, because no source places them: "Adderley Street" (a named entry to the upper Witels over Kweperfontein farm; start unknown), Brandwacht /
 Brandwagpiek, Ben Thomas ("no hiking trails"), Keeromsberg, the Shale Peaks and Milner Ridge.
 
 URLs: https://www.summitpost.org/waaihoek/150667, https://www.summitpost.org/standard-route-from-hoare-hut/155920,
@@ -32,3 +37,6 @@ https://leorust.com/2008/12/28/hex-traverse-13-dec-08/,
 https://www.mountain-forecast.com/peaks/Matroosberg/climbing-notes,
 https://www.sa-venues.com/things-to-do/westerncape/matroosberg-hiking-trail/,
 https://www.dangerousroads.org/africa/south-africa/3973-matroosberg-peak.html
+https://www.mcsacapetown.co.za/2018/04/buffels-dome/, https://www.mcsapw.co.za/event/hex-river-milner-vlakte-3-4-b/,
+https://www.summitpost.org/milner-peak/151995, http://www.darklife.co.za/Caves/Western_Cape/Zuurberg/Milner_Vlakte_1_Cave/index.html,
+https://archive.org/stream/UCTMountainAndSkiClubJournal1998/UCT%20Mountain%20and%20Ski%20Club%20Journal%201998_djvu.txt

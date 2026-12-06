@@ -7,92 +7,376 @@
       "source": "SummitPost Waaihoek; Buffelshoek Peak (stage 1).",
       "note": "UCT Mountain and Ski Club permit for Zuurberg; Hoare Hut locked (key from the club), Pells Hut open.",
       "legs": [
-        { "from": "Zuurberg track", "to": "Pells Hut", "osm": [[19.28228, -33.50147], [19.29749, -33.49591], [19.31968, -33.48835]] }
+        {
+          "from": "Zuurberg track",
+          "to": "Pells Hut",
+          "osm": [
+            [
+              19.28228,
+              -33.50147
+            ],
+            [
+              19.29749,
+              -33.49591
+            ],
+            [
+              19.31968,
+              -33.48835
+            ]
+          ]
+        }
       ]
     },
     {
       "id": "waaihoek-peak",
       "name": "Pells Hut to Waaihoek Peak",
-      "from": "Pells Hut", "to": "Waaihoek Peak",
+      "from": "Pells Hut",
+      "to": "Waaihoek Peak",
       "source": "SummitPost Waaihoek: Pells, Hoare and Mamacos huts below the summit.",
       "legs": [
-        { "osm": [[19.31968, -33.48835], [19.32052, -33.48213], [19.31793, -33.478], [19.3158, -33.4715]] }
+        {
+          "osm": [
+            [
+              19.31968,
+              -33.48835
+            ],
+            [
+              19.32052,
+              -33.48213
+            ],
+            [
+              19.31793,
+              -33.478
+            ],
+            [
+              19.3158,
+              -33.4715
+            ]
+          ]
+        }
       ]
     },
     {
       "id": "pells-perry",
       "name": "Pells Hut to Perry Refuge",
-      "from": "Pells Hut", "to": "Perry Refuge",
+      "from": "Pells Hut",
+      "to": "Perry Refuge",
       "source": "SummitPost 'Standard route from Hoare Hut': east over the Pells river to Croquet Green, faint path round a deep valley, two steep gullies, a neck, then cairns over three hills to Perry.",
       "note": "No water in summer between Hoare Hut and Perry. Path faint; stay on it through the gullies.",
       "legs": [
-        { "to": "end of mapped path", "osm": [[19.31968, -33.48835], [19.34473, -33.48393]] },
-        { "from": "end of mapped path", "note": "Cairns over three hills; no mapped path. Line placed from the description and terrain.", "approx": [[19.34473, -33.48393], [19.38486, -33.49599]] }
+        {
+          "to": "end of mapped path",
+          "osm": [
+            [
+              19.31968,
+              -33.48835
+            ],
+            [
+              19.34473,
+              -33.48393
+            ]
+          ]
+        },
+        {
+          "from": "end of mapped path",
+          "note": "Cairns over three hills; no mapped path. Line placed from the description and terrain.",
+          "approx": [
+            [
+              19.34473,
+              -33.48393
+            ],
+            [
+              19.38486,
+              -33.49599
+            ]
+          ]
+        }
       ]
     },
     {
       "id": "perry-sentinel",
       "name": "Perry Refuge to Sentinel Peak",
-      "from": "Perry Refuge", "to": "Sentinel Peak",
+      "from": "Perry Refuge",
+      "to": "Sentinel Peak",
       "source": "SummitPost 'Standard route from Hoare Hut': walk just right of the big scree, traverse left at its top, scramble to the summit.",
       "note": "Scramble. No path.",
-      "legs": [{ "approx": [[19.38486, -33.49599], [19.39428, -33.494]] }]
+      "legs": [
+        {
+          "approx": [
+            [
+              19.38486,
+              -33.49599
+            ],
+            [
+              19.39428,
+              -33.494
+            ]
+          ]
+        }
+      ]
     },
     {
       "id": "sentinel-buffelshoek",
       "name": "Sentinel Peak to Buffelshoekpiek",
-      "from": "Sentinel Peak", "to": "Buffelshoekpiek",
+      "from": "Sentinel Peak",
+      "to": "Buffelshoekpiek",
       "source": "SummitPost Buffelshoek Peak, stages 3-4: down to the Sentinel-Buffelshoek saddle, a little left, then a small gully up through the rock bands.",
       "note": "Scramble through rock bands. Harder with snow.",
-      "legs": [{ "approx": [[19.39428, -33.494], [19.40538, -33.48058]] }]
+      "legs": [
+        {
+          "approx": [
+            [
+              19.39428,
+              -33.494
+            ],
+            [
+              19.40538,
+              -33.48058
+            ]
+          ]
+        }
+      ]
     },
     {
       "id": "perry-pulpit",
       "name": "Perry Refuge to Pulpit Nek",
-      "from": "Perry Refuge", "to": "Pulpit Nek",
+      "from": "Perry Refuge",
+      "to": "Pulpit Nek",
       "source": "Hex traverse trip reports (Ghaznavid 2021, Leo Rust 2008); SummitPost Buffelshoek (southern alternative): up a steep grassy slope to Mount Brodie, down the Brodie Gully to the Brodie-Horseshoe saddle, long side-slope round Horseshoe Peak to Pulpit Nek.",
       "note": "Brodie Gully crux is a proper scramble on an exposed ledge. Intricate route finding; cairns in places.",
-      "legs": [{ "approx": [[19.38486, -33.49599], [19.3842, -33.50327], [19.3904, -33.51526]] }]
+      "legs": [
+        {
+          "approx": [
+            [
+              19.38486,
+              -33.49599
+            ],
+            [
+              19.3842,
+              -33.50327
+            ],
+            [
+              19.3904,
+              -33.51526
+            ]
+          ]
+        }
+      ]
     },
     {
       "id": "pulpit-thomas",
       "name": "Pulpit Nek to Thomas Hut",
-      "from": "Pulpit Nek", "to": "Thomas Hut",
+      "from": "Pulpit Nek",
+      "to": "Thomas Hut",
       "source": "Hex traverse trip reports: steep cairned ground between cliff bands up from Pulpit Nek to Fonteintjiesberg, then a gradual ridge down to Thomas Hut.",
       "note": "The Fonteintjiesberg-Pulpit Nek section is the hardest ground of the traverse. No water between Thomas Hut and Perry.",
-      "legs": [{ "approx": [[19.3904, -33.51526], [19.3988, -33.52374], [19.40529, -33.54942]] }]
+      "legs": [
+        {
+          "approx": [
+            [
+              19.3904,
+              -33.51526
+            ],
+            [
+              19.3988,
+              -33.52374
+            ],
+            [
+              19.40529,
+              -33.54942
+            ]
+          ]
+        }
+      ]
     },
     {
       "id": "fairy-glen-thomas",
       "name": "Fairy Glen to Thomas Hut",
-      "from": "Fairy Glen", "to": "Thomas Hut",
+      "from": "Fairy Glen",
+      "to": "Thomas Hut",
       "source": "Leo Rust 2008 (95 min up); OSM path tagged foot=permit.",
       "note": "MCSA (Worcester section) permission for Thomas Hut and the Fairy Glen approach.",
-      "legs": [{ "osm": [[19.43132, -33.57369], [19.42966, -33.5677], [19.40529, -33.54942]] }]
+      "legs": [
+        {
+          "osm": [
+            [
+              19.43132,
+              -33.57369
+            ],
+            [
+              19.42966,
+              -33.5677
+            ],
+            [
+              19.40529,
+              -33.54942
+            ]
+          ]
+        }
+      ]
     },
     {
       "id": "waaihoek-mostertshoek",
       "name": "Waaihoek Peak to Mostertshoek Twins",
-      "from": "Waaihoek Peak", "to": "Mostertshoek Twins (south)",
+      "from": "Waaihoek Peak",
+      "to": "Mostertshoek Twins (south)",
       "source": "SummitPost Mostertshoek Twins: gully off Waaihoek, knife-edge ridge, cairned gullies past the pinnacle to the summit pyramid.",
       "note": "Old SA grade B scrambling, exposed. Cairned. Not on Zuurberg land.",
-      "legs": [{ "approx": [[19.3158, -33.4715], [19.2787, -33.46532]] }]
+      "legs": [
+        {
+          "approx": [
+            [
+              19.3158,
+              -33.4715
+            ],
+            [
+              19.2787,
+              -33.46532
+            ]
+          ]
+        }
+      ]
     },
     {
       "id": "matroosberg-track",
       "name": "Matroosberg from the Ski Hut",
-      "from": "Ski Hut", "to": "Matroosberg",
+      "from": "Ski Hut",
+      "to": "Matroosberg",
       "source": "Matroosberg Private Nature Reserve 4x4/hiking route (sa-venues, dangerousroads); OSM tracks and path.",
       "note": "Private reserve: book and pay entry (Erfdeel farm). Snow in winter.",
-      "legs": [{ "osm": [[19.62217, -33.34646], [19.66868, -33.38185]] }]
+      "legs": [
+        {
+          "osm": [
+            [
+              19.62217,
+              -33.34646
+            ],
+            [
+              19.66868,
+              -33.38185
+            ]
+          ]
+        }
+      ]
     },
     {
       "id": "matroosberg-south",
       "name": "Matroosberg south route",
-      "from": "Matroosberg", "to": "Hex River valley (Tweespruit)",
+      "from": "Matroosberg",
+      "to": "Hex River valley (Tweespruit)",
       "source": "mountain-forecast climbing notes: route from the farm Tweespruit, ~1750 m of climb; OSM path sac_scale=mountain_hiking.",
       "note": "Farm access: ask the farmer at Tweespruit.",
-      "legs": [{ "osm": [[19.66868, -33.38185], [19.66567, -33.4399]] }]
+      "legs": [
+        {
+          "osm": [
+            [
+              19.66868,
+              -33.38185
+            ],
+            [
+              19.66567,
+              -33.4399
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eselfontein-milner-vlakte",
+      "name": "Eselfontein to Milner Vlakte",
+      "from": "Eselfontein farm",
+      "to": "Milner Vlakte",
+      "source": "MCSA Cape Town 'Buffels Dome' (2018): 'set off from Eselfontein farm for the 800m climb to Milner's meadow'; MCSA PW: off-trail from the north. Vlakte placed at the largest flat ground at ~1350 m below the Shale Peaks (DEM), matching 'north facing, perennial water' and the Milner Vlakte cave page.",
+      "note": "UCT MSC permit for parking and access on the Ceres side. Vlakte position is inferred from the terrain, not surveyed. Perennial water and pools on the vlakte.",
+      "legs": [
+        {
+          "to": "end of mapped path",
+          "osm": [
+            [
+              19.45001,
+              -33.41716
+            ],
+            [
+              19.4624,
+              -33.4361
+            ]
+          ]
+        },
+        {
+          "from": "end of mapped path",
+          "note": "Off-trail ('bundu bash'); the 1998 UCT journal finds 'a little gully that breaks through the rock band onto Milner Vlakte'.",
+          "approx": [
+            [
+              19.4624,
+              -33.4361
+            ],
+            [
+              19.4287,
+              -33.4588
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "milner-vlakte-milner-peak",
+      "name": "Milner Vlakte to Milner Peak",
+      "from": "Milner Vlakte",
+      "to": "Milner Peak",
+      "source": "MCSA Cape Town 2018: up Milner 'hugging the rim' of the amphitheatre with 'a detour to take in the Milner's Needle'; SummitPost Milner Peak (33.46148S 19.47477E).",
+      "note": "Little water on the summit outside winter. The amphitheatre rim is a big drop: stay back from the edge in mist.",
+      "legs": [
+        {
+          "approx": [
+            [
+              19.4287,
+              -33.4588
+            ],
+            [
+              19.4697,
+              -33.4652
+            ],
+            [
+              19.47333,
+              -33.46167
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "milner-vlakte-buffelshoek",
+      "name": "Milner Vlakte to Buffelshoekpiek via the Shale Peaks",
+      "from": "Milner Vlakte",
+      "to": "Buffelshoekpiek",
+      "source": "Ghaznavid trip report (via search): from Milner Vlakte 'first summiting Milner Ridge Peak then the Shale Peaks and soon after Buffelshoekpiek'.",
+      "note": "No path; scrambling. Only the order of summits is described; the line between them is placed from the terrain.",
+      "legs": [
+        {
+          "approx": [
+            [
+              19.4287,
+              -33.4588
+            ],
+            [
+              19.44346,
+              -33.47176
+            ],
+            [
+              19.41408,
+              -33.47384
+            ],
+            [
+              19.40896,
+              -33.47459
+            ],
+            [
+              19.40538,
+              -33.48058
+            ]
+          ]
+        }
+      ]
     }
   ]
 }
