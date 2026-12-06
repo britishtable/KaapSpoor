@@ -12,7 +12,6 @@
 |---|---|---|
 | Waaihoek path, Pells Hut to Waaihoek Peak | osm | SummitPost "Waaihoek"; "Buffelshoek Peak" |
 | Pells Hut to Perry Refuge | osm to Croquet Green (1.1 km), then approximate, held above 1450 m | SummitPost "Standard route from Hoare Hut" |
-| Pells Hut down the Witels to Adderley Street | osm to the Witels, then approximate along the mapped river (kloof) | OSM; UCT MSC Journal 1998 |
 | Perry Refuge to Sentinel Peak | approximate | SummitPost "Standard route from Hoare Hut" |
 | Sentinel Peak to Buffelshoekpiek | approximate | SummitPost "Buffelshoek Peak" |
 | Perry Refuge to Pulpit Nek (via Mount Brodie) | approximate | Ghaznavid 2021 and 2020 trip reports; Leo Rust 2008; SummitPost "Buffelshoek Peak" |
@@ -46,3 +45,7 @@ https://archive.org/stream/UCTMountainAndSkiClubJournal1998/UCT%20Mountain%20and
 
 Correction 2026-12-06: the first Pells-Perry line followed the mapped path down into the Witels (to 888 m). The described
 route stays high and warns against that path, so the line now leaves it at Croquet Green and is held above 1450 m.
+
+Removed 2026-12-06: "Pells Hut down the Witels to Adderley Street". Entering the Witels needs a UCT MSC Witels permit
+(experienced leader, club member in the party), and the servitude excludes the Witels River and its campsites in the
+summer kloofing season (MCSA Cape Town, Zuurberg page: https://www.mcsacapetown.co.za/zuurberg/).

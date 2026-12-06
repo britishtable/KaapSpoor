@@ -385,7 +385,7 @@
       "from": "farm road (Kweperfontein)",
       "to": "Witels (The Alder Ring)",
       "source": "UCT MSC Journal 1998: 'Adderley Street' route of entry to the upper Witels, access over Kweperfontein farm; the user's account of a jeep track from Kweperfontein to a signed dam, then a path to the Witels; OSM track and path.",
-      "note": "UCT MSC Witels/Zuurberg permit. The path leaves the jeep track at the small dam.",
+      "note": "UCT MSC permit. The path ends at The Alder Ring, a Witels campsite: the Witels River and its campsites need a separate Witels permit and are closed under the servitude in the summer kloofing season. The path leaves the jeep track at the small dam.",
       "legs": [
         {
           "to": "dam",
@@ -432,45 +432,6 @@
             [
               19.4287,
               -33.4588
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "pells-witels-adderley",
-      "name": "Pells Hut down the Witels to Adderley Street",
-      "from": "Pells Hut",
-      "to": "The Alder Ring (Adderley Street)",
-      "source": "OSM path from Croquet Green down to the Witels near Disa camp; OSM river Witels; UCT MSC Journal 1998 (Adderley Street is the route in and out of the upper Witels).",
-      "note": "Kloof travel in the river between the two mapped paths: boulders and pools, possibly swims. Check with the club before doing it.",
-      "legs": [
-        {
-          "to": "Witels (Disa camp)",
-          "osm": [
-            [
-              19.31968,
-              -33.48835
-            ],
-            [
-              19.3447,
-              -33.4839
-            ]
-          ]
-        },
-        {
-          "from": "Witels (Disa camp)",
-          "to": "The Alder Ring",
-          "note": "In the Witels kloof; no path. Follows the mapped river, then cuts to The Alder Ring.",
-          "river": "w260887463",
-          "between": [
-            [
-              19.3447,
-              -33.4839
-            ],
-            [
-              19.37124,
-              -33.45558
             ]
           ]
         }
