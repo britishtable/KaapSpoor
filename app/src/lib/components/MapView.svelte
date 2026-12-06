@@ -6,7 +6,6 @@
     removeProtocol,
     setWorkerUrl,
     Map as MapLibreMap,
-    Popup,
     NavigationControl,
     AttributionControl,
     type GeoJSONSource
@@ -43,13 +42,15 @@
   import { NATIVE } from '$lib/native/flag';
   import { landmarkFor, landmarkPopup, type Landmark } from '$lib/map/landmarks';
   import { featureInfo } from '$lib/map/feature-info';
+  import InfoCard from './InfoCard.svelte';
+  import { showCard, closeCard, infoCard, type Card } from '$lib/map/info-card';
   import { imagery, imagerySource, imageryLayer, HIDDEN_UNDER_IMAGERY } from '$lib/map/imagery';
   import { packs } from '$lib/map/packs';
   import { POI_KINDS } from '$lib/map/style';
   import { layerVisibility, applyVisibility } from '$lib/map/layer-groups';
   import { terrain3d, TERRAIN_EXAGGERATION, TERRAIN_PITCH } from '$lib/map/terrain';
   import {
-    NETWORK_LAYERS, networkSummary, fullFeature, withLabelPoints, tripLabelPoints, tripSummary
+    NETWORK_LAYERS, networkSummary, fullFeature, withLabelPoints, tripLabelPoints, tripSummary, networkEmphasis
   } from '$lib/map/network';
   import type { RouteIndexEntry } from '$lib/data/types';
 
@@ -190,7 +191,9 @@
       container.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')
     );
     // The compass shows once the map can tilt and turn (3D), and resets north.
-    map.addControl(new NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
+    // No +/- on a touch screen (pinch does it), and the compass out of the toolbar's way.
+    const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+    map.addControl(new NavigationControl({ showZoom: !touch, showCompass: true, visualizePitch: true }), 'bottom-left');
     // No GeolocateControl: LocateButton below is the one locate button, on the
     // web and in the app, and it runs the GPS only once the hiker taps it.
     // Dragging the map hands the camera back to the hiker.
@@ -385,6 +388,18 @@
     if (map && loaded) showImagery();
   });
 
+  // With the trip on, the network steps back: thinner and fainter, so the trip reads first.
+  $effect(() => {
+    const tripOn = $layerVisibility.trip;
+    if (!map || !loaded) return;
+    const paint = networkEmphasis(tripOn);
+    for (const id of ['network-line', 'network-approx']) {
+      if (!map.getLayer(id)) continue;
+      map.setPaintProperty(id, 'line-opacity', paint['line-opacity']);
+      map.setPaintProperty(id, 'line-width', paint['line-width'] as never);
+    }
+  });
+
   // 3D: the terrain under the map and the camera tilted to see it; flat again off.
   // Acts on a change only: a style load re-attaches terrain in addRuntimeLayers
   // and must not also move the camera. Plain, not $state, for the same reason
@@ -479,63 +494,27 @@
     const kind = props.kind ?? (f.layer.id.startsWith('peaks') ? 'peak' : null);
     const entry = landmarks.id === shownRegion.id ? landmarkFor(landmarks.list, { name: props.name, lon, lat }) : null;
     const pop = landmarkPopup(entry, { name: props.name, ele: props.ele, kind });
-    const box = document.createElement('div');
-    box.className = 'np lm';
-    const line = (cls: string, text: string) => {
-      const el = document.createElement('div');
-      el.className = cls;
-      el.textContent = text;
-      box.appendChild(el);
-      return el;
-    };
-    line('np-title', pop.title);
-    line('np-dist', pop.sub);
-    if (pop.text) line('lm-text', pop.text);
-    else line('np-note', 'Nothing published about this place was found when the map was made.');
-    if (pop.sources.length) {
-      const src = line('lm-src', 'From: ');
-      pop.sources.forEach((s, i) => {
-        const a = document.createElement('a');
-        a.href = s.url;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.title = s.title;
-        a.textContent = s.host;
-        src.appendChild(a);
-        if (i < pop.sources.length - 1) src.appendChild(document.createTextNode(', '));
-      });
-    }
-    track(new Popup({ closeButton: true, className: 'net-popup', maxWidth: '20rem' }))
-      .setLngLat([lon, lat])
-      .setDOMContent(box)
-      .addTo(map!);
+    open({
+      title: pop.title, sub: pop.sub, text: pop.text,
+      lines: pop.text ? [] : [{ text: 'Nothing published about this place was found when the map was made.', tone: 'muted' }],
+      sources: pop.sources, at: [lon, lat]
+    });
   }
 
   function showInfo(info: { title: string; lines: string[] }, at: { lng: number; lat: number }): void {
-    const box = document.createElement('div');
-    box.className = 'np';
-    const t = document.createElement('div');
-    t.className = 'np-title';
-    t.textContent = info.title;
-    box.appendChild(t);
-    for (const l of info.lines) {
-      const el = document.createElement('div');
-      el.className = 'np-dist';
-      el.textContent = l;
-      box.appendChild(el);
-    }
-    track(new Popup({ closeButton: true, className: 'net-popup', maxWidth: '18rem' }))
-      .setLngLat(at)
-      .setDOMContent(box)
-      .addTo(map!);
+    open({ title: info.title, lines: info.lines.map((text) => ({ text })), at: [at.lng, at.lat] });
   }
 
-  // Popups are DOM, not style: a region switch closes them by hand.
-  const openPopups = new Set<Popup>();
-  function track(p: Popup): Popup {
-    openPopups.add(p);
-    p.on('close', () => openPopups.delete(p));
-    return p;
+  /**
+   * Opens the card, and moves the map only if the tapped spot would sit under it: the
+   * card covers up to 45% of the map from the bottom.
+   */
+  function open(card: Card): void {
+    showCard(card);
+    if (!map || !card.at) return;
+    const p = map.project(card.at);
+    const h = container.clientHeight;
+    if (p.y > h * 0.5) map.easeTo({ center: map.unproject([p.x, p.y + h * 0.25]) as never, duration: 300 });
   }
 
   // Layer-scoped handlers belong to the map, not the style, so they survive a
@@ -546,6 +525,8 @@
       map.on('click', (e) => {
         const lm = landmarkAt(e.point);
         if (lm) return showLandmark(lm);
+        // A tap on nothing in particular puts the card away; the handlers below reopen it.
+        closeCard();
         // Route and trip lines answer for themselves (their own handlers); anything else
         // drawn from the map data says what it is.
         const box = [[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]] as [[number, number], [number, number]];
@@ -562,22 +543,12 @@
         // A network line on top of the trip answers the tap instead.
         if (!f || map!.queryRenderedFeatures(e.point, { layers: [...NETWORK_LAYERS] }).length) return;
         const t = tripSummary(f as never);
-        const box = document.createElement('div');
-        box.className = 'np';
-        for (const [cls, text] of [
-          ['np-title', t.title], ['np-dist', t.stats], ['np-note', t.note],
-          ['np-water', t.water ? `Water: ${t.water}` : null], ['np-water', t.streams], ['lm-src', t.source]
-        ] as const) {
-          if (!text) continue;
-          const line = document.createElement('div');
-          line.className = cls;
-          line.textContent = text;
-          box.appendChild(line);
-        }
-        track(new Popup({ closeButton: true, className: 'net-popup', maxWidth: '18rem' }))
-          .setLngLat(e.lngLat)
-          .setDOMContent(box)
-          .addTo(map!);
+        const lines: NonNullable<Card['lines']> = [];
+        if (t.note) lines.push({ text: t.note });
+        if (t.water) lines.push({ text: `Water: ${t.water}`, tone: 'water' });
+        if (t.streams) lines.push({ text: t.streams, tone: 'water' });
+        if (t.source) lines.push({ text: t.source, tone: 'muted' });
+        open({ title: t.title, sub: t.stats, lines, at: [e.lngLat.lng, e.lngLat.lat] });
       });
       // A network line says what it is, how long, how it was placed, and what to know.
       for (const layer of NETWORK_LAYERS) {
@@ -586,19 +557,9 @@
           if (!f || landmarkAt(e.point)) return;
           const whole = network?.id === shownRegion.id ? network.data : null;
           const s = networkSummary(fullFeature(whole, f as never) as never);
-          const box = document.createElement('div');
-          box.className = 'np';
-          for (const [cls, text] of [['np-title', s.title], ['np-dist', s.distance], ['np-basis', s.basis], ['np-note', s.note]] as const) {
-            if (!text) continue;
-            const line = document.createElement('div');
-            line.className = cls;
-            line.textContent = text;
-            box.appendChild(line);
-          }
-          track(new Popup({ closeButton: true, className: 'net-popup', maxWidth: '18rem' }))
-            .setLngLat(e.lngLat)
-            .setDOMContent(box)
-            .addTo(map!);
+          const lines: NonNullable<Card['lines']> = [{ text: s.basis, tone: 'muted' }];
+          if (s.note) lines.push({ text: s.note });
+          open({ title: s.title, sub: s.distance, lines, at: [e.lngLat.lng, e.lngLat.lat] });
         });
         map.on('mouseenter', layer, () => (map!.getCanvas().style.cursor = 'pointer'));
         map.on('mouseleave', layer, () => (map!.getCanvas().style.cursor = ''));
@@ -623,74 +584,18 @@
         const id = String(f.properties?.id);
         setSelected(id);
 
-        // title/grade come from the Mountain Meanders crawl and are untrusted
-        // text (titles already contain raw "&"; nothing currently has "<", but
-        // that is a fact about today's data, not a guarantee for the next
-        // re-crawl). Build the popup from DOM nodes instead of interpolating
-        // into setHTML's innerHTML sink, so a future "<" cannot inject markup.
-        const el = (tag: string, className?: string, text?: string) => {
-          const node = document.createElement(tag);
-          if (className) node.className = className;
-          if (text !== undefined) node.textContent = text;
-          return node;
-        };
-
-        const content = el('div', 'rp');
-
-        // The head is set like a printed guide's route list: the grade in its
-        // own column, then the name. The grade field trails long prose on most
-        // routes (up to 145 characters), so only the level and stars come here.
-        const head = el('div', 'rp-head');
+        // title/grade come from the Mountain Meanders crawl and are untrusted text; the card
+        // renders them as text, never as markup. Only the grade's level and stars show here:
+        // the field trails long prose on most routes.
         const { level, stars } = summariseGrade(f.properties?.grade ?? null);
-        if (level) {
-          const gradeCol = el('div', 'rp-grade');
-          gradeCol.appendChild(el('span', 'rp-level', level));
-          if (stars) {
-            // The guide writes quality as asterisks. Set at the size this column
-            // needs them, asterisks render as a row of faint dots -- they sit at
-            // cap height and carry almost no ink. Drawn as the mark they mean
-            // instead, which is legible at 10px and unmistakable.
-            gradeCol.appendChild(el('span', 'rp-stars', '★'.repeat(stars.length)));
-          }
-          // Announced as one fact, or a screen reader reads "black star" per
-          // glyph. role=img makes the label replace the contents entirely.
-          gradeCol.setAttribute('role', 'img');
-          gradeCol.setAttribute(
-            'aria-label',
-            stars
-              ? `Grade ${level}, ${stars.length} ${stars.length === 1 ? 'star' : 'stars'}`
-              : `Grade ${level}`
-          );
-          head.appendChild(gradeCol);
-        }
-        // Not a heading element: the popup is a transient annotation on the map,
-        // not a section of the document, and an h3 here both pollutes the page
-        // outline and collides with the preview panel's own heading for the
-        // same route.
-        head.appendChild(el('div', 'rp-title', f.properties?.title ?? ''));
-        content.appendChild(head);
-
-        // A plain anchor, not a JS-driven navigation: SvelteKit's client router
-        // intercepts clicks on internal <a> hrefs anywhere in the document, so
-        // this still navigates client-side rather than doing a full page load.
-        const link = el('a', 'rp-open') as HTMLAnchorElement;
-        link.href = `${base}/route/${id}`;
-        link.appendChild(el('span', undefined, 'Open route'));
-        // Decorative: the label already says what happens, so the arrow must not
-        // be announced a second time.
-        const arrow = el('span', 'rp-arrow', '→');
-        arrow.setAttribute('aria-hidden', 'true');
-        link.appendChild(arrow);
-        content.appendChild(link);
-
-        // A done route's pin is green; the popup follows it rather than
-        // contradicting the thing the user just clicked.
-        if (map!.getFeatureState({ source: 'routes', id })?.done) content.classList.add('is-done');
-
-        track(new Popup({ closeButton: true, className: 'route-popup', maxWidth: '17rem' }))
-          .setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number])
-          .setDOMContent(content)
-          .addTo(map!);
+        const done = !!map!.getFeatureState({ source: 'routes', id })?.done;
+        open({
+          title: f.properties?.title ?? '',
+          sub: done ? 'Done' : undefined,
+          grade: level ? { level, stars: stars ? stars.length : 0 } : undefined,
+          link: { href: `${base}/route/${id}`, label: 'Open route' },
+          at: (f.geometry as GeoJSON.Point).coordinates as [number, number]
+        });
       });
 
       map.on('mouseenter', 'pins', (e) => {
@@ -716,7 +621,7 @@
     const left = shownRegion;
     shownRegion = region;
     clearSelection();
-    for (const p of [...openPopups]) p.remove();
+    closeCard();
     loaded = false;
     map.setMaxBounds(null);
     map.setStyle(buildStyle(basemap, base, region), { diff: false });
@@ -1213,7 +1118,8 @@
      are not queryable from Playwright. -->
 <div class="wrap">
   <div class="map" bind:this={container} data-testid="map" data-map-ready={loaded}></div>
-  <div class="locate-slot">
+  <InfoCard />
+  <div class="locate-slot" class:under-card={!!$infoCard}>
     <TrackButton
       recording={$trackState.recording}
       points={$trackState.points}
@@ -1234,145 +1140,12 @@
 
 <style>
   .wrap { position: relative; width: 100%; height: 100%; }
-  .map :global(.net-popup .maplibregl-popup-content) { padding: 0.6rem 2.6rem 0.6rem 0.8rem; color: #241f1a; }
-  /* A thumb-sized close target: MapLibre's default x is about 15 px. */
-  .map :global(.maplibregl-popup-close-button) {
-    width: 40px; height: 40px; font-size: 1.5rem; line-height: 1; color: #555;
-  }
-  .map :global(.net-popup .np-title) { font-weight: 600; font-size: 0.95rem; }
-  .map :global(.net-popup .np-dist) { font-size: 0.85rem; margin-top: 0.1rem; }
-  .map :global(.net-popup .np-basis) { font-size: 0.8rem; margin-top: 0.35rem; color: #6a4c93; }
-  .map :global(.net-popup .np-note) { font-size: 0.8rem; margin-top: 0.35rem; }
-  .map :global(.net-popup .np-water) { font-size: 0.8rem; margin-top: 0.35rem; color: #1f5f8b; }
-  .map :global(.net-popup .lm-text) { font-size: 0.85rem; line-height: 1.4; margin-top: 0.4rem; }
-  .map :global(.net-popup .lm-src) { font-size: 0.72rem; margin-top: 0.45rem; color: #666; }
-  .map :global(.net-popup .lm-src a) { color: #2f6f9f; }
   .map { width: 100%; height: 100%; min-height: 20rem; }
   /* Above the compact attribution, where a thumb reaches on a phone. */
+  .locate-slot.under-card { visibility: hidden; }
   .locate-slot {
     position: absolute; right: 10px; bottom: 36px; z-index: 2;
     display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
   }
 
-  /* The pin popup.
-   *
-   * :global because MapLibre builds this DOM itself, outside the component's
-   * markup, so Svelte's scoping never reaches it. Everything is under
-   * .route-popup (the className passed to the Popup constructor) so none of it
-   * escapes onto MapLibre's other UI.
-   *
-   * Deliberately light in both themes. The popup is an annotation ON the map,
-   * and buildStyle's cartography is pale whatever the chrome is doing; a dark
-   * card here would sit heavier than the pins it describes. Its colours are the
-   * pins' own — terracotta for to-do, moss for done — so nothing new is
-   * introduced to the map's vocabulary.
-   */
-  .map :global(.route-popup) {
-    --rp-paper: #f7f3ec;
-    --rp-ink: #241f1a;
-    --rp-accent: #c1663f;
-    --rp-rule: rgb(36 31 26 / 0.16);
-  }
-  .map :global(.route-popup .rp.is-done) { --rp-accent: #4a6741; }
-
-  .map :global(.route-popup .maplibregl-popup-content) {
-    background: var(--rp-paper);
-    color: var(--rp-ink);
-    border-radius: 3px;
-    padding: 0;
-    overflow: hidden;
-    box-shadow: 0 2px 10px rgb(36 31 26 / 0.18);
-  }
-  /* One border side per anchor carries the tip's colour; the rest are already
-     transparent. Recolour all of them and only the visible one changes. */
-  .map :global(.route-popup .maplibregl-popup-tip) {
-    border-top-color: var(--rp-paper);
-    border-bottom-color: var(--rp-paper);
-    border-left-color: var(--rp-paper);
-    border-right-color: var(--rp-paper);
-  }
-  .map :global(.route-popup .maplibregl-popup-close-button) {
-    color: var(--rp-ink);
-    opacity: 0.45;
-    font-size: 1.1rem;
-    line-height: 1;
-    padding: 0.3rem 0.45rem;
-  }
-  .map :global(.route-popup .maplibregl-popup-close-button:hover) {
-    background: transparent;
-    opacity: 1;
-  }
-
-  /* The signature: a grade column ruled off from the name, as a printed
-     climbing guide sets its route list. */
-  .map :global(.route-popup .rp-head) {
-    display: flex;
-    align-items: stretch;
-    gap: 0.7rem;
-    padding: 0.7rem 1.6rem 0.7rem 0.85rem;
-  }
-  .map :global(.route-popup .rp-grade) {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding-right: 0.7rem;
-    border-right: 1px solid var(--rp-rule);
-    min-width: 2.1rem;
-  }
-  .map :global(.route-popup .rp-level) {
-    font-size: 1.45rem;
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-  }
-  .map :global(.route-popup .rp-stars) {
-    color: var(--rp-accent);
-    font-size: 0.5rem;
-    line-height: 1;
-    letter-spacing: 0.06em;
-    /* Centred as a block: the tracking would otherwise push the run right of
-       the numeral by its own trailing space. */
-    margin: 0.25rem 0 0 0.06em;
-  }
-  .map :global(.route-popup .rp-title) {
-    margin: 0;
-    align-self: center;
-    font-size: 0.9rem;
-    font-weight: 600;
-    line-height: 1.3;
-  }
-
-  .map :global(.route-popup .rp-open) {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.55rem 0.85rem;
-    border-top: 1px solid var(--rp-rule);
-    color: var(--rp-accent);
-    text-decoration: none;
-    font-size: 0.68rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-  }
-  .map :global(.route-popup .rp-open:hover) {
-    background: color-mix(in srgb, var(--rp-accent) 9%, transparent);
-  }
-  .map :global(.route-popup .rp-open:focus-visible) {
-    outline: 2px solid var(--rp-accent);
-    outline-offset: -2px;
-  }
-  .map :global(.route-popup .rp-arrow) {
-    transition: transform 120ms ease-out;
-  }
-  .map :global(.route-popup .rp-open:hover .rp-arrow) {
-    transform: translateX(2px);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .map :global(.route-popup .rp-arrow) { transition: none; }
-    .map :global(.route-popup .rp-open:hover .rp-arrow) { transform: none; }
-  }
 </style>

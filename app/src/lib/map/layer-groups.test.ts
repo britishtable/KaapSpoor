@@ -17,7 +17,7 @@ describe('LAYER_GROUPS', () => {
   });
 
   it('has a toggle for my trip', () => {
-    expect(LAYER_GROUPS.trip).toEqual(['trip-line', 'trip-label']);
+    expect(LAYER_GROUPS.trip).toEqual(['trip-line', 'trip-badge', 'trip-label']);
   });
 
   it('has a toggle for named places', () => {

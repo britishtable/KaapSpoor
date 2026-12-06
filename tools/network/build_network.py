@@ -259,13 +259,13 @@ def slice_route(feats, route, a, b):
     return line[ia:ib + 1] if ia <= ib else line[ib:ia + 1][::-1]
 
 
-def gpx_track(path, name):
-    """One named <trk> from a GPX file, as [lon, lat] points."""
+def gpx_track(path, name=None):
+    """One <trk> from a GPX file (by name, or the first), as [lon, lat] points."""
     import re
     text = open(path, encoding='utf-8').read()
     for trk in re.findall(r'<trk>(.*?)</trk>', text, re.S):
         m = re.search(r'<name>(.*?)</name>', trk)
-        if m and m.group(1).strip() == name:
+        if name is None or (m and m.group(1).strip() == name):
             return [[float(lo), float(la)] for la, lo in re.findall(r'<trkpt lat="([-\d.]+)" lon="([-\d.]+)"', trk)]
     raise SystemExit(f'trip: no track "{name}" in {path}')
 
@@ -343,7 +343,15 @@ def main():
             props = {k: v for k, v in props.items() if v is not None}
             if 'note' in leg or 'note' in r:
                 props['note'] = leg.get('note', r.get('note'))
-            if 'river' in leg:
+            if 'gpx' in leg:
+                pts = gpx_track(leg['gpx'], leg.get('track'))
+                if 'until' in leg:  # an out-and-back track, kept to its turning point
+                    pts = pts[:min(range(len(pts)), key=lambda i: metres(pts[i], leg['until'])) + 1]
+                line = simplify(pts, 4)
+                props['basis'] = 'track'
+                props['source'] += f" Recorded GPX: {leg['gpx'].rsplit('/', 1)[-1]}"
+                print(f"{props['id']}: track, {len(pts)} points -> {len(line)}")
+            elif 'river' in leg:
                 line = river_leg(osm, leg['river'], leg['between'])
                 props['basis'] = 'approximate'
             elif 'osm' in leg:

@@ -65,7 +65,7 @@ export const POI_KINDS: [string, string, number][] = [
   ['pass', '#7a5a42', 11],
   ['viewpoint', '#2a7f62', 12],
   ['cave', '#444444', 12],
-  ['camp', '#8a6d00', 12],
+  ['camp', '#8a6d00', 14],
   ['waterfall', '#1f78b4', 12],
   ['gate', '#6d6d6d', 14]
 ];
@@ -257,7 +257,7 @@ function selfHosted(base: string, region: Region): StyleSpecification {
           // dark mass, and holding 0.3 above z13 smeared the close-in view.
           'raster-opacity': [
             'interpolate', ['linear'], ['zoom'],
-            9, 0.08, 11, 0.15, 13, 0.3, 14, 0.12, 15, 0.03
+            9, 0.06, 11, 0.11, 13, 0.22, 14, 0.09, 15, 0.02
           ]
         }
       },
@@ -356,7 +356,7 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         minzoom: 10,
         filter: ['==', ['%', ['get', 'ele'], 100], 0],
         paint: {
-          'line-color': '#b08968',
+          'line-color': '#c4a487',
           'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.8, 13, 1.1, 16, 1.8],
           'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.45, 13, 0.7]
         }
@@ -371,7 +371,7 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         minzoom: 13,
         filter: ['!=', ['%', ['get', 'ele'], 100], 0],
         paint: {
-          'line-color': '#b08968',
+          'line-color': '#c4a487',
           'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.8, 16, 0.8],
           'line-opacity': 0.55
         }
@@ -696,13 +696,13 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         id: 'network-label',
         type: 'symbol',
         source: 'network',
-        minzoom: 11,
+        minzoom: 15,
         filter: ['==', ['geometry-type'], 'Point'],
         layout: {
           'text-field': ['get', 'label'],
           'text-font': ['Open Sans Regular'],
           'text-size': 11,
-          'text-max-width': 9,
+          'text-max-width': 40,
           'text-padding': 4
         },
         paint: {
@@ -728,21 +728,34 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         paint: { 'text-color': '#5a5040', 'text-halo-color': '#fff', 'text-halo-width': 1.6 }
       },
       {
+        // A day's badge: a disc in the trip colour, its letter or number on it. The stats
+        // are in the card a tap opens, so the map carries one short mark per day.
+        id: 'trip-badge',
+        type: 'circle',
+        source: 'trip',
+        minzoom: 10,
+        filter: ['==', ['geometry-type'], 'Point'],
+        paint: {
+          'circle-radius': ['case', ['>', ['length', ['get', 'badge']], 2], 15, 11],
+          'circle-color': TRIP_COLOUR,
+          'circle-stroke-color': '#fff',
+          'circle-stroke-width': 2
+        }
+      },
+      {
         id: 'trip-label',
         type: 'symbol',
         source: 'trip',
         minzoom: 10,
         filter: ['==', ['geometry-type'], 'Point'],
         layout: {
-          'text-field': ['get', 'label'],
+          'text-field': ['get', 'badge'],
           'text-font': ['Open Sans Regular'],
-          'text-size': 13,
-          'text-max-width': 12,
-          'text-padding': 6,
-          // Days win collisions over route names: they are what this trip is about.
+          'text-size': ['case', ['>', ['length', ['get', 'badge']], 2], 9, 13],
+          'text-allow-overlap': true,
           'symbol-sort-key': -1
         },
-        paint: { 'text-color': '#8a3d00', 'text-halo-color': '#fff', 'text-halo-width': 2 }
+        paint: { 'text-color': '#fff' }
       },
       ...POI_KINDS.flatMap(([kind, colour, minzoom]) => poiLayers(kind, colour, minzoom)),
       {

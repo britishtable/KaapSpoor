@@ -40,7 +40,11 @@
 </script>
 
 <div class="layers">
-  <button type="button" class="open" aria-expanded={open} onclick={() => (open = !open)}>Layers</button>
+  <button type="button" class="open" aria-label="Layers" title="Layers and map style" aria-expanded={open} onclick={() => (open = !open)}>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M12 4 3 9l9 5 9-5z M3 14l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+    </svg>
+  </button>
   {#if open}
     <div class="sheet">
       <section>
@@ -111,18 +115,19 @@
 </div>
 
 <style>
-  .layers { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .layers { position: relative; }
   .open {
-    font: inherit; font-size: 0.85rem; padding: 0.55rem 0.8rem; min-height: 44px;
-    border: 0; border-radius: 6px; background: #fff; color: #333;
-    box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+    width: 40px; height: 40px; border: 0; border-radius: 50%; display: grid; place-items: center;
+    background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c);
+    box-shadow: 0 2px 10px rgb(20 16 8 / 0.16);
   }
-  .open[aria-expanded='true'] { background: #2f3b45; color: #fff; }
+  .open[aria-expanded='true'] { background: var(--ks-ink, #22201c); color: #fff; }
   .sheet {
+    position: absolute; right: 0; top: 48px;
     width: min(22rem, calc(100vw - 20px));
     max-height: min(65vh, 34rem); overflow-y: auto; overscroll-behavior: contain;
-    background: #fff; color: #222; border-radius: 8px; padding: 0.3rem 0.7rem 0.6rem;
-    box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+    background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c); border-radius: 16px;
+    padding: 0.3rem 0.9rem 0.7rem; box-shadow: 0 8px 28px rgb(20 16 8 / 0.24);
   }
   h2 {
     margin: 0.7rem 0 0.2rem; font-size: 0.72rem; font-weight: 600;

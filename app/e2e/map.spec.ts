@@ -127,7 +127,8 @@ test.describe('map', () => {
     await expect(ready).toBeAttached({ timeout: 15_000 });
     await page.getByRole('button', { name: 'Layers' }).click();
     await page.getByRole('checkbox', { name: 'Peaks' }).uncheck();
-    await page.getByRole('button', { name: 'Hex River' }).click();
+    await page.getByRole('button', { name: /Region: / }).click();
+    await page.getByRole('menuitemradio', { name: 'Hex River' }).click();
     await expect(ready).toBeAttached({ timeout: 15_000 });
     const vis = await page.getByTestId('map').evaluate((el) => {
       const map = (el as HTMLElement & { __maplibreMap: import('maplibre-gl').Map }).__maplibreMap;
@@ -140,7 +141,8 @@ test.describe('map', () => {
     await page.goto('');
     const ready = page.locator('[data-testid="map"][data-map-ready="true"]');
     await expect(ready).toBeAttached({ timeout: 15_000 });
-    await page.getByRole('button', { name: 'Hex River' }).click();
+    await page.getByRole('button', { name: /Region: / }).click();
+    await page.getByRole('menuitemradio', { name: 'Hex River' }).click();
     await expect(ready).toBeAttached({ timeout: 15_000 });
     const state = await page.getByTestId('map').evaluate((el) => {
       const map = (el as HTMLElement & { __maplibreMap: import('maplibre-gl').Map }).__maplibreMap;
@@ -288,7 +290,10 @@ test.describe('map', () => {
     const viewport = page.viewportSize();
     if (!viewport) throw new Error('no viewport size');
 
-    const headerHeight = await page.locator('header').evaluate((el) => el.getBoundingClientRect().height);
+    // The map page has no header bar (MapToolbar floats over the map), so it counts as 0.
+    const headerHeight = (await page.locator('header').count())
+      ? await page.locator('header').evaluate((el) => el.getBoundingClientRect().height)
+      : 0;
     const expectedMapHeight = viewport.height - headerHeight;
 
     const mapHeight = await page
@@ -807,7 +812,8 @@ test.describe('pin popup', () => {
     const box = (await page.locator('[data-testid="map"]').boundingBox())!;
     await page.mouse.click(box.x + point.x, box.y + point.y);
 
-    const popup = page.locator('.route-popup');
+    // The docked card that replaced the map popup: on screen whatever was tapped.
+    const popup = page.getByRole('dialog');
     await expect(popup).toBeVisible();
     await expect(popup.locator('.rp-level')).toHaveText('5');
     await expect(popup).not.toContainText('bundu-bashing');

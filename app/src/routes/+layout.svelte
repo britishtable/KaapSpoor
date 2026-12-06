@@ -2,6 +2,7 @@
   import '../app.css';
   import { onMount } from 'svelte';
   import { base } from '$app/paths';
+  import { page } from '$app/state';
   import { hydrate } from '$lib/journal/store';
   import { restoreSession } from '$lib/account/session';
   import { startSync } from '$lib/sync/sync';
@@ -22,7 +23,10 @@
   });
 </script>
 
-<header><a href="{base}/">KaapSpoor</a> · <a href="{base}/settings">Settings</a> · <a href="{base}/account">Account</a></header>
+<!-- The map page has its own bar (MapToolbar), so it keeps the whole screen. -->
+{#if page.route.id !== '/'}
+  <header><a href="{base}/">KaapSpoor</a> · <a href="{base}/settings">Settings</a> · <a href="{base}/account">Account</a></header>
+{/if}
 <UpgradeBanner />
 <ActiveHikeBanner />
 <main>{@render children()}</main>

@@ -219,28 +219,6 @@
       ]
     },
     {
-      "id": "waaihoek-mostertshoek",
-      "name": "Waaihoek Peak – Mostertshoek Twins",
-      "from": "Waaihoek Peak",
-      "to": "Mostertshoek Twins",
-      "source": "SummitPost Mostertshoek Twins: gully off Waaihoek, knife-edge ridge, cairned gullies past the pinnacle to the summit pyramid.",
-      "note": "Old SA grade B scrambling, exposed. Cairned. Not on Zuurberg land.",
-      "legs": [
-        {
-          "approx": [
-            [
-              19.3158,
-              -33.4715
-            ],
-            [
-              19.2787,
-              -33.46532
-            ]
-          ]
-        }
-      ]
-    },
-    {
       "id": "matroosberg-track",
       "name": "Ski Hut – Matroosberg",
       "from": "Ski Hut",
@@ -474,6 +452,23 @@
               19.3863,
               -33.45327
             ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hoare-mostertshoek",
+      "name": "Hoare Hut – Mostertshoek Twins",
+      "from": "Hoare Hut",
+      "to": "Mostertshoek Twins",
+      "source": "GPS track recorded on 28 February 2026 (Peakery export), out and back from Hoare Hut: 13.1 km in about 11 hours. SummitPost 'Mostertshoek Twins' describes the ridge.",
+      "note": "Via the Foucheshoek saddle and along the ridge; old SA grade B scrambling, exposed in places (SummitPost). Carry the day's water from Hoare Hut.",
+      "legs": [
+        {
+          "gpx": "data/trips/mostertshoek.gpx",
+          "until": [
+            19.278815,
+            -33.465206
           ]
         }
       ]

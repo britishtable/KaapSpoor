@@ -98,7 +98,11 @@ export function tripLabelPoints<T extends Collection>(fc: T): Collection {
       const p = (f.properties ?? {}) as DayProps & Record<string, unknown>;
       return {
         type: 'Feature' as const,
-        properties: { labelOf: p.id, label: `${p.label} · ${km(p.distanceM)} · +${p.ascentM} m` },
+        properties: {
+          labelOf: p.id,
+          label: `${p.label} · ${km(p.distanceM)} · +${p.ascentM} m`,
+          badge: tripBadge(String(p.label ?? ''))
+        },
         geometry: { type: 'Point', coordinates: midpoint(f.geometry.coordinates as number[][]) }
       };
     });
@@ -127,4 +131,21 @@ export function tripSummary(f: { properties: Record<string, unknown> | null }): 
     streams,
     source: p.source ? String(p.source) : null
   };
+}
+
+/** A day's short badge for the map: "Day A" is A, "Day 1 (alt: path)" is "1 alt", "Day 1 (optional)" is "1+". */
+export function tripBadge(label: string): string {
+  const m = label.match(/^Day\s+(\S+)(.*)$/i);
+  if (!m) return label;
+  const rest = m[2].toLowerCase();
+  if (rest.includes('alt')) return `${m[1]} alt`;
+  if (rest.includes('optional')) return `${m[1]}+`;
+  return m[1];
+}
+
+/** The network's paint while the trip shows (faint and thin) and while it doesn't. */
+export function networkEmphasis(tripOn: boolean): { 'line-opacity': number; 'line-width': unknown } {
+  return tripOn
+    ? { 'line-opacity': 0.45, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1, 14, 2] }
+    : { 'line-opacity': 0.9, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.5, 14, 3.5] };
 }

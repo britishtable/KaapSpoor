@@ -1,0 +1,80 @@
+<script lang="ts">
+  /** The card a tap on the map opens, docked at the bottom of the map. */
+  import { infoCard, closeCard } from '$lib/map/info-card';
+</script>
+
+{#if $infoCard}
+  {@const c = $infoCard}
+  <div class="card" role="dialog" aria-label={c.title}>
+    <div class="head">
+      {#if c.grade}
+        <div class="rp-grade" role="img"
+          aria-label={c.grade.stars ? `Grade ${c.grade.level}, ${c.grade.stars} ${c.grade.stars === 1 ? 'star' : 'stars'}` : `Grade ${c.grade.level}`}>
+          <span class="rp-level">{c.grade.level}</span>
+          {#if c.grade.stars}<span class="rp-stars">{'★'.repeat(c.grade.stars)}</span>{/if}
+        </div>
+      {/if}
+      <div class="titles">
+        <h2>{c.title}</h2>
+        {#if c.sub}<p class="sub">{c.sub}</p>{/if}
+      </div>
+      <button type="button" class="close" aria-label="Close" onclick={closeCard}>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+      </button>
+    </div>
+    <div class="body">
+      {#if c.text}<p class="text">{c.text}</p>{/if}
+      {#each c.lines ?? [] as l, i (i)}
+        <p class="line {l.tone ?? ''}">{l.text}</p>
+      {/each}
+      {#if c.sources?.length}
+        <p class="src">From
+          {#each c.sources as s, i (s.url)}
+            <a href={s.url} target="_blank" rel="noopener" title={s.title}>{s.host}</a>{i < c.sources.length - 1 ? ', ' : ''}
+          {/each}
+        </p>
+      {/if}
+      {#if c.link}<a class="go" href={c.link.href}>{c.link.label} <span aria-hidden="true">→</span></a>{/if}
+    </div>
+  </div>
+{/if}
+
+<style>
+  .card {
+    position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 4;
+    max-width: 30rem; margin: 0 auto; max-height: 45%;
+    display: flex; flex-direction: column;
+    background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c);
+    border-radius: 16px; box-shadow: 0 6px 24px rgb(20 16 8 / 0.22);
+    animation: rise 160ms ease-out;
+  }
+  @keyframes rise { from { transform: translateY(12px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+  .head { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.85rem 0.6rem 0.2rem 1rem; }
+  .titles { flex: 1; min-width: 0; }
+  .rp-grade {
+    flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 2.4rem; padding-right: 0.7rem; margin-right: 0.1rem; border-right: 1px solid rgb(36 31 26 / 0.16);
+  }
+  .rp-level { font-size: 1.45rem; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+  .rp-stars { color: var(--ks-accent, #c1663f); font-size: 0.55rem; letter-spacing: 0.06em; margin-top: 0.25rem; }
+  h2 { margin: 0; font-size: 1.05rem; font-weight: 650; line-height: 1.25; }
+  .sub { margin: 0.1rem 0 0; font-size: 0.8rem; color: var(--ks-muted, #6b655c); }
+  .close {
+    flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%;
+    background: var(--ks-chip, #f1ece3); color: #4a453d; display: grid; place-items: center;
+  }
+  .body { overflow-y: auto; overscroll-behavior: contain; padding: 0.2rem 1rem 0.9rem; }
+  .text { margin: 0.35rem 0 0; font-size: 0.9rem; line-height: 1.45; }
+  .line { margin: 0.4rem 0 0; font-size: 0.84rem; line-height: 1.4; }
+  .line.water { color: #1f5f8b; }
+  .line.muted { color: var(--ks-muted, #6b655c); }
+  .line.warn { color: #9a3412; }
+  .src { margin: 0.55rem 0 0; font-size: 0.74rem; color: var(--ks-muted, #6b655c); }
+  .src a { color: #2f6f9f; }
+  .go {
+    display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.7rem; min-height: 40px;
+    padding: 0 0.9rem; border-radius: 999px; background: var(--ks-accent, #c1663f); color: #fff;
+    text-decoration: none; font-size: 0.85rem; font-weight: 600;
+  }
+</style>

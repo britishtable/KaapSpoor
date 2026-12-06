@@ -680,14 +680,21 @@ describe('my trip', () => {
     expect(ids.indexOf('trip-line')).toBeLessThan(ids.indexOf('network-line'));
     expect(ids.indexOf('trip-line')).toBeLessThan(ids.indexOf('network-approx'));
   });
-  it('labels days from their label points', () => {
+  it('marks days with a small badge on a disc, not a long label', () => {
     const l = style.layers.find((x) => x.id === 'trip-label') as { filter: unknown; layout: Record<string, unknown> };
     expect(l.filter).toEqual(['==', ['geometry-type'], 'Point']);
-    expect(l.layout['text-field']).toEqual(['get', 'label']);
+    expect(l.layout['text-field']).toEqual(['get', 'badge']);
+    expect(ids.indexOf('trip-badge')).toBeLessThan(ids.indexOf('trip-label'));
   });
-  it('names network routes from their label points', () => {
-    const l = style.layers.find((x) => x.id === 'network-label') as { layout: Record<string, unknown> };
+  it('names network routes on one line, only once zoomed right in', () => {
+    const l = style.layers.find((x) => x.id === 'network-label') as { minzoom: number; layout: Record<string, unknown> };
     expect(l.layout['text-field']).toEqual(['get', 'label']);
+    expect(l.minzoom).toBeGreaterThanOrEqual(15);
+    expect(l.layout['text-max-width']).toBeGreaterThanOrEqual(30);
+  });
+  it('draws campsites only close in', () => {
+    const l = style.layers.find((x) => x.id === 'pois-camp-dot') as { minzoom: number };
+    expect(l.minzoom).toBeGreaterThanOrEqual(14);
   });
 });
 

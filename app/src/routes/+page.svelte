@@ -25,9 +25,7 @@
   import { areaFitMaxZoom, washMaxZoom } from '$lib/map/area-style';
   import { entriesInRegion, currentRegion } from '$lib/map/region';
   import { cardPlacement } from '$lib/map/card-placement';
-  import RegionSwitch from '$lib/components/RegionSwitch.svelte';
-  import LayersSheet from '$lib/components/LayersSheet.svelte';
-  import TerrainToggle from '$lib/components/TerrainToggle.svelte';
+  import MapToolbar from '$lib/components/MapToolbar.svelte';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
@@ -235,11 +233,7 @@
       liftedId={$selection.hoveredId}
       dotColor={insideArea?.color ?? null}
     />
-    <div class="map-tools">
-      <RegionSwitch />
-      <TerrainToggle />
-      <LayersSheet />
-    </div>
+    <MapToolbar />
     {#if floatingCard}
       <!-- Beside the area, never over it (see cardPlacement). pointer-events:
            none as well, so even where it must overlap a neighbour it never takes
@@ -311,18 +305,6 @@
      cannot shrink below — so a short landscape screen overflows the split
      and the page starts scrolling. */
   .map-pane { min-width: 0; min-height: 0; position: relative; }
-  /* Map controls of the app's own, over the map's top-left corner: MapLibre's
-     own controls hold the right side. */
-  .map-tools {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 2;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    max-width: calc(100% - 70px);
-  }
 
   @media (max-width: 48rem) {
     .split { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }

@@ -5,6 +5,13 @@
   --ks-accent-text: #c2410c;
   /* The hiker's own position, on the profile and the live control. */
   --ks-here: #1d4ed8;
+  /* Map chrome: the bar, card and sheets float over a light map in either scheme, so they
+     stay light, warm and quiet: one surface, one ink, one accent. */
+  --ks-surface: #fffdf9;
+  --ks-ink: #22201c;
+  --ks-muted: #6b655c;
+  --ks-chip: #f1ece3;
+  --ks-accent: #c1663f;
 }
 @media (prefers-color-scheme: dark) {
   :root {

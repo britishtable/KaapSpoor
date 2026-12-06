@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import network from '../../../../data/network-hex-river.geojson?raw';
 import { regionById } from './region';
-import { networkSummary, fullFeature, withLabelPoints, tripLabelPoints, tripSummary } from './network';
+import { networkSummary, fullFeature, withLabelPoints, tripLabelPoints, tripSummary, tripBadge, networkEmphasis } from './network';
 import tripRaw from '../../../../data/trip-hex-river.geojson?raw';
 
 const fc = JSON.parse(network) as {
@@ -133,5 +133,26 @@ describe('data/trip-hex-river.geojson', () => {
     expect(f.geometry.type).toBe('LineString');
     expect(f.properties.label).toBeTruthy();
     for (const k of ['distanceM', 'ascentM', 'descentM']) expect(typeof (f.properties as Record<string, unknown>)[k]).toBe('number');
+  });
+});
+
+describe('trip badges', () => {
+  it.each([
+    ['Day A', 'A'], ['Day B', 'B'], ['Day 1', '1'], ['Day 1 (alt: path)', '1 alt'], ['Day 1 (optional)', '1+'], ['Day 4', '4']
+  ])('%s is badged %s', (label, badge) => {
+    expect(tripBadge(label)).toBe(badge);
+  });
+  it('puts the badge on the label point', () => {
+    const fc = { type: 'FeatureCollection' as const, features: [{ type: 'Feature' as const,
+      properties: { id: 'day-a', label: 'Day A', distanceM: 1000, ascentM: 10, descentM: 0 },
+      geometry: { type: 'LineString' as const, coordinates: [[19.3, -33.5], [19.31, -33.5]] } }] };
+    expect(tripLabelPoints(fc).features[1].properties).toMatchObject({ badge: 'A' });
+  });
+});
+
+describe('networkEmphasis', () => {
+  it('draws the network faint and thin while the trip shows, so the trip stands out', () => {
+    expect(networkEmphasis(true)['line-opacity']).toBeLessThan(0.6);
+    expect(networkEmphasis(false)['line-opacity']).toBeGreaterThan(0.8);
   });
 });

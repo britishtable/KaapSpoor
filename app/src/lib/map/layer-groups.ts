@@ -18,7 +18,7 @@ export const LAYER_GROUPS: Record<GroupId, string[]> = {
   camps: poi('camp'),
   gates: poi('gate'),
   places: ['landmark-places'],
-  trip: ['trip-line', 'trip-label'],
+  trip: ['trip-line', 'trip-badge', 'trip-label'],
   network: ['network-line', 'network-approx', 'network-label'],
   rivers: ['waterways', 'waterways-label'],
   cliffs: ['cliffs', 'cliffs-teeth'],
