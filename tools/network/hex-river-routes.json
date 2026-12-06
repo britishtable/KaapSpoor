@@ -377,6 +377,64 @@
           ]
         }
       ]
+    },
+    {
+      "id": "adderley-street",
+      "name": "Adderley Street",
+      "from": "farm road (Kweperfontein)",
+      "to": "Witels (The Alder Ring)",
+      "source": "UCT MSC Journal 1998: 'Adderley Street' route of entry to the upper Witels, access over Kweperfontein farm; the user's account of a jeep track from Kweperfontein to a signed dam, then a path to the Witels; OSM track and path.",
+      "note": "UCT MSC Witels/Zuurberg permit. The path leaves the jeep track at the small dam.",
+      "legs": [
+        {
+          "to": "dam",
+          "osm": [
+            [
+              19.41607,
+              -33.41333
+            ],
+            [
+              19.40463,
+              -33.4346
+            ]
+          ]
+        },
+        {
+          "from": "dam",
+          "osm": [
+            [
+              19.40463,
+              -33.4346
+            ],
+            [
+              19.37124,
+              -33.45558
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "adderley-milner-vlakte",
+      "name": "Adderley Street dam to Milner Vlakte",
+      "from": "dam on Adderley Street",
+      "to": "Milner Vlakte",
+      "source": "The user's itinerary (Adderley Street to Milner Vlakte); UCT MSC Journal 1998: 'the non-existent path going off towards Milner Vlakte' and a gully through the rock band onto the vlakte.",
+      "note": "Off-trail. Line placed from the terrain only.",
+      "legs": [
+        {
+          "approx": [
+            [
+              19.40463,
+              -33.4346
+            ],
+            [
+              19.4287,
+              -33.4588
+            ]
+          ]
+        }
+      ]
     }
   ]
 }

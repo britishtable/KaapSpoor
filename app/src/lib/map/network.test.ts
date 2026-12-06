@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import network from '../../../../data/network-hex-river.geojson?raw';
 import { regionById } from './region';
-import { networkSummary, fullFeature } from './network';
+import { networkSummary, fullFeature, withLabelPoints } from './network';
 
 const fc = JSON.parse(network) as {
   features: { properties: Record<string, string>; geometry: { type: string; coordinates: number[][] } }[];
@@ -60,5 +60,24 @@ describe('fullFeature', () => {
     const piece = { properties: { id: 'zz' }, geometry: { type: 'LineString', coordinates: [[19.3, -33.5], [19.301, -33.5]] } };
     expect(fullFeature(whole, piece)).toBe(piece);
     expect(fullFeature(null, piece)).toBe(piece);
+  });
+});
+
+describe('withLabelPoints', () => {
+  const fc = {
+    type: 'FeatureCollection' as const,
+    features: [{ type: 'Feature' as const, properties: { id: 'a', name: 'A', basis: 'approximate' },
+      geometry: { type: 'LineString' as const, coordinates: [[19.3, -33.5], [19.32, -33.5]] } }]
+  };
+  it('adds one label point halfway along each line, carrying its name and basis', () => {
+    const out = withLabelPoints(fc);
+    expect(out.features).toHaveLength(2);
+    const pt = out.features[1];
+    expect(pt.geometry.type).toBe('Point');
+    expect((pt.geometry.coordinates as number[])[0]).toBeCloseTo(19.31, 4);
+    expect(pt.properties).toEqual({ labelOf: 'a', name: 'A', basis: 'approximate' });
+  });
+  it('leaves the lines as they were', () => {
+    expect(withLabelPoints(fc).features[0]).toBe(fc.features[0]);
   });
 });

@@ -151,3 +151,15 @@ layers:
           - key: kind
             value: camp
           - key: name
+  # Rivers and streams by name: landmarks and water in the kloofs (Witels, Valsrivier).
+  - id: waterways
+    features:
+      - source: osm
+        geometry: line
+        min_zoom: 10
+        include_when:
+          waterway: [river, stream]
+        attributes:
+          - key: waterway
+          - key: name
+          - key: intermittent

@@ -16,6 +16,10 @@ describe('LAYER_GROUPS', () => {
     expect(LAYER_GROUPS.network).toEqual(['network-line', 'network-approx', 'network-label']);
   });
 
+  it('has a rivers toggle', () => {
+    expect(LAYER_GROUPS.rivers).toEqual(['waterways', 'waterways-label']);
+  });
+
   it('labels every group', () => {
     for (const g of Object.keys(LAYER_GROUPS)) expect(GROUP_LABELS[g as GroupId]).toBeTruthy();
   });

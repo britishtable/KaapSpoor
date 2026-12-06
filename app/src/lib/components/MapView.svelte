@@ -33,7 +33,7 @@
   import LocateButton from './LocateButton.svelte';
   import { layerVisibility, applyVisibility } from '$lib/map/layer-groups';
   import { terrain3d, TERRAIN_EXAGGERATION, TERRAIN_PITCH } from '$lib/map/terrain';
-  import { NETWORK_LAYERS, networkSummary, fullFeature } from '$lib/map/network';
+  import { NETWORK_LAYERS, networkSummary, fullFeature, withLabelPoints } from '$lib/map/network';
   import type { RouteIndexEntry } from '$lib/data/types';
 
   let {
@@ -241,12 +241,18 @@
   // The current region's whole network, so a tapped line is measured end to end.
   let network: { id: string; data: { features: never[] } } | null = null;
   async function loadNetwork(id: string): Promise<void> {
-    if (network?.id === id) return;
     try {
-      const res = await fetch(`${base}/data/network-${id}.geojson`);
-      if (res.ok) network = { id, data: await res.json() };
+      if (network?.id !== id) {
+        const res = await fetch(`${base}/data/network-${id}.geojson`);
+        if (!res.ok) return;
+        network = { id, data: await res.json() };
+      }
+      // The lines plus a name point for each; a new style starts from the bare file.
+      if (network && map && shownRegion.id === id) {
+        (map.getSource('network') as GeoJSONSource | undefined)?.setData(withLabelPoints(network.data as never) as never);
+      }
     } catch {
-      /* the popup falls back to the tapped piece */
+      /* lines still draw from the style's own URL; only the names are missing */
     }
   }
 

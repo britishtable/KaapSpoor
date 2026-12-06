@@ -289,6 +289,25 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         paint: { 'fill-color': '#a8c8e0' }
       },
       {
+        // Rivers and streams: in kloofs they are both landmarks and water. A
+        // seasonal one (intermittent=yes) is dashed, so dry is not a surprise.
+        id: 'waterways',
+        type: 'line',
+        source: 'trails',
+        'source-layer': 'waterways',
+        minzoom: 10,
+        layout: { 'line-cap': 'round' },
+        paint: {
+          'line-color': '#4a90c8',
+          'line-width': [
+            'interpolate', ['linear'], ['zoom'],
+            10, ['match', ['get', 'waterway'], 'river', 1.2, 0.5],
+            15, ['match', ['get', 'waterway'], 'river', 3, 1.4]
+          ],
+          'line-dasharray': ['case', ['==', ['get', 'intermittent'], 'yes'], ['literal', [3, 2]], ['literal', [1, 0]]]
+        }
+      },
+      {
         // The 100 m index lines carry the mid zooms on their own. The archive
         // starts at z10, so that is the floor — below it there is nothing to draw.
         id: 'contours-index',
@@ -443,6 +462,23 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         paint: routeArrowPaint()
       },
       {
+        id: 'waterways-label',
+        type: 'symbol',
+        source: 'trails',
+        'source-layer': 'waterways',
+        minzoom: 12,
+        filter: ['has', 'name'],
+        layout: {
+          'text-field': ['get', 'name'],
+          'text-font': ['Open Sans Regular'],
+          'symbol-placement': 'line',
+          'text-size': ['interpolate', ['linear'], ['zoom'], 12, 10, 16, 12],
+          'symbol-spacing': 400,
+          'text-max-angle': 40
+        },
+        paint: { 'text-color': '#2f6f9f', 'text-halo-color': '#fff', 'text-halo-width': 1.3 }
+      },
+      {
         // The quiet tier: every path the guides name somewhere, labelled once
         // you are close enough to follow one. Held to z13 — a zoom later than
         // the paths themselves — because a label needs more room than a line.
@@ -551,10 +587,13 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         paint: { 'text-color': '#5b4636', 'text-halo-color': '#fff', 'text-halo-width': 1.2 }
       },
       {
+        // Names sit on points halfway along each line (MapView adds them with
+        // withLabelPoints): labels placed along these winding lines rarely fit.
         id: 'network-label',
         type: 'symbol',
         source: 'network',
         minzoom: 11,
+        filter: ['==', ['geometry-type'], 'Point'],
         layout: {
           'text-field': [
             'case', ['==', ['get', 'basis'], 'approximate'],
@@ -562,15 +601,14 @@ function selfHosted(base: string, region: Region): StyleSpecification {
             ['get', 'name']
           ],
           'text-font': ['Open Sans Regular'],
-          'symbol-placement': 'line',
           'text-size': 11,
-          'symbol-spacing': 350,
-          'text-max-angle': 45
+          'text-max-width': 9,
+          'text-padding': 4
         },
         paint: {
           'text-color': ['case', ['==', ['get', 'basis'], 'approximate'], APPROX_COLOUR, NETWORK_COLOUR],
           'text-halo-color': '#fff',
-          'text-halo-width': 1.4
+          'text-halo-width': 1.6
         }
       },
       ...POI_KINDS.flatMap(([kind, colour, minzoom]) => poiLayers(kind, colour, minzoom)),

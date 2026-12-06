@@ -2,7 +2,7 @@ import { writable } from 'svelte/store';
 
 export type GroupId =
   | 'peaks' | 'huts' | 'passes' | 'viewpoints' | 'water' | 'caves' | 'camps'
-  | 'network' | 'contours' | 'hillshade';
+  | 'network' | 'rivers' | 'contours' | 'hillshade';
 
 const poi = (kind: string) => [`pois-${kind}-dot`, `pois-${kind}`];
 
@@ -16,6 +16,7 @@ export const LAYER_GROUPS: Record<GroupId, string[]> = {
   caves: poi('cave'),
   camps: poi('camp'),
   network: ['network-line', 'network-approx', 'network-label'],
+  rivers: ['waterways', 'waterways-label'],
   contours: ['contours-index', 'contours-intermediate'],
   hillshade: ['hillshade']
 };
@@ -29,6 +30,7 @@ export const GROUP_LABELS: Record<GroupId, string> = {
   caves: 'Caves',
   camps: 'Campsites',
   network: 'Route network',
+  rivers: 'Rivers and streams',
   contours: 'Contours',
   hillshade: 'Shading'
 };

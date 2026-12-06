@@ -655,3 +655,16 @@ describe('terrain', () => {
     expect(src.maxzoom).toBe(12);
   });
 });
+
+describe('rivers and streams', () => {
+  const layers = buildStyle('selfhosted', '', regionById('hex-river')).layers;
+  const layer = (id: string) => layers.find((l) => l.id === id) as Record<string, unknown> | undefined;
+  it('draws OSM waterways from their own source-layer', () => {
+    expect(layer('waterways')?.['source-layer']).toBe('waterways');
+    expect(layer('waterways')?.type).toBe('line');
+  });
+  it('names rivers along the line', () => {
+    expect(layer('waterways-label')?.['source-layer']).toBe('waterways');
+    expect((layer('waterways-label')?.layout as Record<string, unknown>)['symbol-placement']).toBe('line');
+  });
+});

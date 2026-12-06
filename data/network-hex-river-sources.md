@@ -19,6 +19,8 @@
 | Fairy Glen to Thomas Hut | osm (`foot=permit`) | Leo Rust 2008 |
 | Waaihoek Peak to Mostertshoek Twins | approximate | SummitPost "Mostertshoek Twins" |
 | Matroosberg from the Ski Hut | osm (private reserve tracks) | sa-venues; dangerousroads |
+| Adderley Street (farm road → jeep track → dam → Witels at The Alder Ring) | osm | UCT MSC Journal 1998; the user's account of the jeep track, signed dam and path |
+| Adderley Street dam to Milner Vlakte | approximate | the user's itinerary; UCT MSC Journal 1998 |
 | Eselfontein to Milner Vlakte | osm, then approximate | MCSA Cape Town "Buffels Dome" 2018; MCSA PW event; UCT MSC Journal 1998 |
 | Milner Vlakte to Milner Peak (via the Needle) | approximate | MCSA Cape Town 2018; SummitPost "Milner Peak" |
 | Milner Vlakte to Buffelshoekpiek via Milner Ridge Peak and the Shale Peaks | approximate | Ghaznavid trip report (order of summits only) |
@@ -26,7 +28,7 @@
 
 Milner Vlakte itself is placed at the largest flat ground at about 1350 m below the Shale Peaks (DEM), not from a survey.
 
-Left out on purpose, because no source places them: "Adderley Street" (a named entry to the upper Witels over Kweperfontein farm; start unknown), Brandwacht /
+Left out on purpose, because no source places them:  Brandwacht /
 Brandwagpiek, Ben Thomas ("no hiking trails"), Keeromsberg, the Shale Peaks and Milner Ridge.
 
 URLs: https://www.summitpost.org/waaihoek/150667, https://www.summitpost.org/standard-route-from-hoare-hut/155920,

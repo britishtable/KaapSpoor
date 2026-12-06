@@ -1,5 +1,5 @@
 import type { LineString } from 'geojson';
-import { formatDistance, isPoint3, totalDistanceM } from './profile';
+import { formatDistance, isPoint3, pointAtDistance, totalDistanceM } from './profile';
 
 export const NETWORK_LAYERS = ['network-line', 'network-approx'] as const;
 
@@ -43,4 +43,25 @@ export function fullFeature<T extends Line>(
 ): T | Line {
   const id = tapped.properties?.id;
   return collection?.features.find((f) => f.properties?.id === id) ?? tapped;
+}
+
+type Collection = { type: 'FeatureCollection'; features: { type: 'Feature'; properties: Record<string, unknown> | null; geometry: { type: string; coordinates: unknown } }[] };
+
+/**
+ * The network plus one point halfway along each line, for its name. Labels placed
+ * along the lines themselves almost never fit on these winding, tile-clipped paths.
+ */
+export function withLabelPoints<T extends Collection>(fc: T): Collection {
+  const points = fc.features
+    .filter((f) => f.geometry.type === 'LineString')
+    .map((f) => {
+      const coords = (f.geometry.coordinates as number[][]).filter(isPoint3);
+      const p = f.properties ?? {};
+      return {
+        type: 'Feature' as const,
+        properties: { labelOf: p.id, name: p.name, basis: p.basis },
+        geometry: { type: 'Point', coordinates: pointAtDistance(coords, totalDistanceM(coords) / 2) }
+      };
+    });
+  return { type: 'FeatureCollection', features: [...fc.features, ...points] };
 }
