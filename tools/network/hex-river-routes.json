@@ -436,6 +436,60 @@
           ]
         }
       ]
+    },
+    {
+      "id": "perry-adderley",
+      "name": "Perry Refuge to Adderley Street (high route)",
+      "from": "Perry Refuge",
+      "to": "Adderley Street dam",
+      "source": "Placed by Claude from the terrain to link Hoare Hut and Adderley Street without entering the Witels: held above ~1150 m and at least 400 m from the Witels and its campsites (closed in the summer kloofing season). No published route; the 1998 UCT journal mentions 'the eastern tributary, traversing Groenwater kloof' north of Perry.",
+      "note": "No path and no published description: a terrain line only. Check it with your trip leaders before relying on it. Joins the Adderley Street path at its high point, 1.5 km above The Alder Ring.",
+      "legs": [
+        {
+          "to": "Adderley Street high point",
+          "min_ele": 1150,
+          "approx": [
+            [
+              19.38486,
+              -33.49599
+            ],
+            [
+              19.39278,
+              -33.48911
+            ],
+            [
+              19.39264,
+              -33.48056
+            ],
+            [
+              19.39205,
+              -33.471
+            ],
+            [
+              19.39309,
+              -33.46037
+            ],
+            [
+              19.3863,
+              -33.45327
+            ]
+          ]
+        },
+        {
+          "from": "Adderley Street high point",
+          "to": "dam",
+          "osm": [
+            [
+              19.3863,
+              -33.45327
+            ],
+            [
+              19.40463,
+              -33.4346
+            ]
+          ]
+        }
+      ]
     }
   ]
 }

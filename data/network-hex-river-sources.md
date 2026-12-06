@@ -12,6 +12,7 @@
 |---|---|---|
 | Waaihoek path, Pells Hut to Waaihoek Peak | osm | SummitPost "Waaihoek"; "Buffelshoek Peak" |
 | Pells Hut to Perry Refuge | osm to Croquet Green (1.1 km), then approximate, held above 1450 m | SummitPost "Standard route from Hoare Hut" |
+| Perry Refuge to Adderley Street (high route) | approximate (no published route), then osm along Adderley Street | Claude's terrain line: held above ~1150 m, 400 m clear of the Witels and its campsites |
 | Perry Refuge to Sentinel Peak | approximate | SummitPost "Standard route from Hoare Hut" |
 | Sentinel Peak to Buffelshoekpiek | approximate | SummitPost "Buffelshoek Peak" |
 | Perry Refuge to Pulpit Nek (via Mount Brodie) | approximate | Ghaznavid 2021 and 2020 trip reports; Leo Rust 2008; SummitPost "Buffelshoek Peak" |
