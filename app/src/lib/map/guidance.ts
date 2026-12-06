@@ -1,0 +1,36 @@
+import { writable } from 'svelte/store';
+import { formatDistance } from './profile';
+import { haversineM } from './snap';
+
+/**
+ * What the hiker is being guided to: a single point (Navigate here), or a trip day they are
+ * following (Follow this day). One at a time: choosing one replaces the other.
+ */
+export type Guidance =
+  | { kind: 'point'; name: string; lon: number; lat: number }
+  | { kind: 'day'; id: string; label: string };
+
+export const guidance = writable<Guidance | null>(null);
+
+type LL = { lon: number; lat: number };
+
+/** Initial great-circle bearing from a to b, degrees clockwise from true north, 0-360. */
+export function bearingDeg(a: LL, b: LL): number {
+  const r = Math.PI / 180;
+  const y = Math.sin((b.lon - a.lon) * r) * Math.cos(b.lat * r);
+  const x = Math.cos(a.lat * r) * Math.sin(b.lat * r) - Math.sin(a.lat * r) * Math.cos(b.lat * r) * Math.cos((b.lon - a.lon) * r);
+  return ((Math.atan2(y, x) / r) + 360) % 360;
+}
+
+const POINTS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+
+export function compassPoint(deg: number): string {
+  return POINTS[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16];
+}
+
+/** Distance and bearing from the fix to a point, as the strip shows them. */
+export function pointReadout(from: LL, to: LL): { distance: string; bearing: string; deg: number; metres: number } {
+  const metres = haversineM([from.lon, from.lat], [to.lon, to.lat]);
+  const deg = bearingDeg(from, to);
+  return { distance: formatDistance(metres), bearing: `${Math.round(deg)}° ${compassPoint(deg)}`, deg, metres };
+}

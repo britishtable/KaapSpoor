@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/svelte';
 import { get } from 'svelte/store';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import InfoCard from './InfoCard.svelte';
 import { infoCard, showCard, closeCard } from '$lib/map/info-card';
 
@@ -33,5 +33,13 @@ describe('InfoCard', () => {
     showCard({ title: 'X' });
     await fireEvent.click(await screen.findByRole('button', { name: 'Close' }));
     expect(get(infoCard)).toBeNull();
+  });
+
+  it('offers its actions as buttons', async () => {
+    const run = vi.fn();
+    render(InfoCard);
+    showCard({ title: 'Perry Refuge', actions: [{ label: 'Navigate here', run }] });
+    await fireEvent.click(await screen.findByRole('button', { name: 'Navigate here' }));
+    expect(run).toHaveBeenCalled();
   });
 });

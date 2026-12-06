@@ -34,7 +34,14 @@
           {/each}
         </p>
       {/if}
-      {#if c.link}<a class="go" href={c.link.href}>{c.link.label} <span aria-hidden="true">→</span></a>{/if}
+      {#if c.link || c.actions?.length}
+        <div class="acts">
+          {#if c.link}<a class="go" href={c.link.href}>{c.link.label} <span aria-hidden="true">→</span></a>{/if}
+          {#each c.actions ?? [] as a (a.label)}
+            <button type="button" class="act {a.tone ?? ''}" onclick={a.run}>{a.label}</button>
+          {/each}
+        </div>
+      {/if}
     </div>
   </div>
 {/if}
@@ -72,8 +79,15 @@
   .line.warn { color: #9a3412; }
   .src { margin: 0.55rem 0 0; font-size: 0.74rem; color: var(--ks-muted, #6b655c); }
   .src a { color: #2f6f9f; }
+  .acts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+  .act {
+    min-height: 40px; padding: 0 0.95rem; border: 0; border-radius: 999px; font: inherit; font-size: 0.85rem;
+    font-weight: 600; background: var(--ks-chip, #f1ece3); color: var(--ks-ink, #22201c);
+  }
+  .act.primary { background: var(--ks-ink, #22201c); color: #fff; }
+  .act.danger { color: #9a3412; }
   .go {
-    display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.7rem; min-height: 40px;
+    display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px;
     padding: 0 0.9rem; border-radius: 999px; background: var(--ks-accent, #c1663f); color: #fff;
     text-decoration: none; font-size: 0.85rem; font-weight: 600;
   }

@@ -43,6 +43,8 @@
   import { landmarkFor, landmarkPopup, type Landmark } from '$lib/map/landmarks';
   import { featureInfo } from '$lib/map/feature-info';
   import InfoCard from './InfoCard.svelte';
+  import GuideStrip from './GuideStrip.svelte';
+  import { guidance } from '$lib/map/guidance';
   import { showCard, closeCard, infoCard, type Card } from '$lib/map/info-card';
   import { imagery, imagerySource, imageryLayer, HIDDEN_UNDER_IMAGERY } from '$lib/map/imagery';
   import { packs } from '$lib/map/packs';
@@ -198,6 +200,7 @@
     // web and in the app, and it runs the GPS only once the hiker taps it.
     // Dragging the map hands the camera back to the hiker.
     map.on('dragstart', () => (following = false));
+    map.on('rotate', () => (mapBearing = map!.getBearing()));
 
     // A region with a walking-area focus (Hex River) opens on it; Cape Town opens as the
     // area map frames it.
@@ -331,6 +334,14 @@
         paint: { 'line-color': '#1b2a4a', 'line-width': 3 }
       });
 
+      // The straight line from the dot to what the hiker is being guided to.
+      map.addSource('guide', { type: 'geojson', data: guideLine() });
+      map.addLayer({
+        id: 'guide-line', type: 'line', source: 'guide',
+        layout: { 'line-cap': 'round' },
+        paint: { 'line-color': '#22201c', 'line-width': 2, 'line-dasharray': [1, 2], 'line-opacity': 0.75 }
+      });
+
       // The hiker's dot, last so it sits above every pin.
       map.addSource(POSITION_SOURCE, { type: 'geojson', data: positionFeatures($livePosition.fix) });
       for (const layer of POSITION_LAYERS) map.addLayer(layer);
@@ -449,7 +460,8 @@
     try {
       const res = await fetch(`${base}/data/trip-${id}.geojson`);
       if (!res.ok || !map || shownRegion.id !== id) return;
-      (map.getSource('trip') as GeoJSONSource | undefined)?.setData(tripLabelPoints(await res.json()) as never);
+      tripData = await res.json();
+      (map.getSource('trip') as GeoJSONSource | undefined)?.setData(tripLabelPoints(tripData as never) as never);
     } catch {
       /* the day lines still draw from the style's own URL; only their labels are missing */
     }
@@ -497,12 +509,27 @@
     open({
       title: pop.title, sub: pop.sub, text: pop.text,
       lines: pop.text ? [] : [{ text: 'Nothing published about this place was found when the map was made.', tone: 'muted' }],
-      sources: pop.sources, at: [lon, lat]
+      sources: pop.sources, at: [lon, lat],
+      actions: [{ label: 'Navigate here', tone: 'primary', run: () => navigateTo(pop.title, lon, lat) }]
     });
   }
 
   function showInfo(info: { title: string; lines: string[] }, at: { lng: number; lat: number }): void {
     open({ title: info.title, lines: info.lines.map((text) => ({ text })), at: [at.lng, at.lat] });
+  }
+
+  // The trip as loaded, so a tapped day's whole line (not its tile piece) gives its end.
+  let tripData: { features: { properties: Record<string, unknown>; geometry: { coordinates: number[][] } }[] } | null = null;
+  function tripDayEnd(id: string): number[] | null {
+    const f = tripData?.features.find((x) => x.properties?.id === id && x.geometry.coordinates.length > 1);
+    return f ? f.geometry.coordinates[f.geometry.coordinates.length - 1] : null;
+  }
+
+  /** Guides to a point: the strip, a line from the dot, and live position on if it was off. */
+  function navigateTo(name: string, lon: number, lat: number): void {
+    guidance.set({ kind: 'point', name, lon, lat });
+    closeCard();
+    if (!$livePosition.on) liveToken = startLive();
   }
 
   /**
@@ -548,7 +575,12 @@
         if (t.water) lines.push({ text: `Water: ${t.water}`, tone: 'water' });
         if (t.streams) lines.push({ text: t.streams, tone: 'water' });
         if (t.source) lines.push({ text: t.source, tone: 'muted' });
-        open({ title: t.title, sub: t.stats, lines, at: [e.lngLat.lng, e.lngLat.lat] });
+        const dc = (f.geometry as GeoJSON.LineString).coordinates;
+        const end = tripDayEnd(String(f.properties?.id)) ?? dc[dc.length - 1];
+        open({
+          title: t.title, sub: t.stats, lines, at: [e.lngLat.lng, e.lngLat.lat],
+          actions: [{ label: 'Navigate to the end', tone: 'primary', run: () => navigateTo(`End of ${t.title}`, end[0], end[1]) }]
+        });
       });
       // A network line says what it is, how long, how it was placed, and what to know.
       for (const layer of NETWORK_LAYERS) {
@@ -559,7 +591,16 @@
           const s = networkSummary(fullFeature(whole, f as never) as never);
           const lines: NonNullable<Card['lines']> = [{ text: s.basis, tone: 'muted' }];
           if (s.note) lines.push({ text: s.note });
-          open({ title: s.title, sub: s.distance, lines, at: [e.lngLat.lng, e.lngLat.lat] });
+          const g = (fullFeature(whole, f as never) as { geometry: { coordinates: number[][] } }).geometry.coordinates;
+          const [a, b] = [g[0], g[g.length - 1]];
+          const props = (f.properties ?? {}) as Record<string, string>;
+          open({
+            title: s.title, sub: s.distance, lines, at: [e.lngLat.lng, e.lngLat.lat],
+            actions: [
+              { label: `To ${props.to ?? 'the end'}`, tone: 'primary', run: () => navigateTo(props.to ?? s.title, b[0], b[1]) },
+              { label: `To ${props.from ?? 'the start'}`, run: () => navigateTo(props.from ?? s.title, a[0], a[1]) }
+            ]
+          });
         });
         map.on('mouseenter', layer, () => (map!.getCanvas().style.cursor = 'pointer'));
         map.on('mouseleave', layer, () => (map!.getCanvas().style.cursor = ''));
@@ -678,6 +719,26 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
   }
+
+  // The guide target, for the line: a point, or the end of the day being followed.
+  let guideTarget = $derived.by(() => {
+    const g = $guidance;
+    if (g?.kind === 'point') return [g.lon, g.lat];
+    if (g?.kind === 'day') return tripDayEnd(g.id);
+    return null;
+  });
+  function guideLine() {
+    const fix = $livePosition.fix;
+    const coords = fix && guideTarget ? [[fix.lon, fix.lat], guideTarget] : [];
+    return { type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: coords } };
+  }
+  $effect(() => {
+    void $livePosition.fix;
+    void guideTarget;
+    if (!map || !loaded) return;
+    (map.getSource('guide') as GeoJSONSource | undefined)?.setData(guideLine() as never);
+  });
+  let mapBearing = $state(0);
 
   // Where am I. The watch runs only between the hiker's taps; the camera follows
   // the dot until the hiker drags the map, and a tap then brings it back.
@@ -1118,6 +1179,7 @@
      are not queryable from Playwright. -->
 <div class="wrap">
   <div class="map" bind:this={container} data-testid="map" data-map-ready={loaded}></div>
+  <GuideStrip fix={$livePosition.fix} {mapBearing} />
   <InfoCard />
   <div class="locate-slot" class:under-card={!!$infoCard}>
     <TrackButton

@@ -1,0 +1,58 @@
+<script lang="ts">
+  /** Where the hiker is being guided: distance, bearing and an arrow that turns with the map. */
+  import { guidance, pointReadout } from '$lib/map/guidance';
+  import type { Fix } from '$lib/position/source';
+
+  let { fix, mapBearing = 0, day = null }: {
+    fix: Fix | null;
+    mapBearing?: number;
+    /** Following a trip day: the lines the progress maths produced, and where its end is. */
+    day?: { headline: string; detail: string; end: { lon: number; lat: number } } | null;
+  } = $props();
+
+  let target = $derived(
+    $guidance?.kind === 'point' ? { name: $guidance.name, lon: $guidance.lon, lat: $guidance.lat }
+    : $guidance?.kind === 'day' && day ? { name: $guidance.label, ...day.end } : null
+  );
+  let read = $derived(fix && target ? pointReadout(fix, target) : null);
+</script>
+
+{#if $guidance}
+  <div class="strip" role="status">
+    <div class="arrow" data-testid="guide-arrow" style="transform: rotate({(read?.deg ?? 0) - mapBearing}deg)" class:idle={!read}>
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2 19 21l-7-4-7 4z" fill="currentColor" /></svg>
+    </div>
+    <div class="txt">
+      <div class="name">{$guidance.kind === 'day' ? $guidance.label : $guidance.name}</div>
+      {#if !fix}
+        <div class="sub">Waiting for your position…</div>
+      {:else if $guidance.kind === 'day' && day}
+        <div class="big">{day.headline}</div>
+        <div class="sub">{day.detail}</div>
+      {:else if read}
+        <div class="big">{read.distance} <span class="brg">{read.bearing}</span></div>
+      {/if}
+    </div>
+    <button type="button" class="x" aria-label="Stop guiding" onclick={() => guidance.set(null)}>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+    </button>
+  </div>
+{/if}
+
+<style>
+  .strip {
+    position: absolute; top: calc(56px + env(safe-area-inset-top, 0px)); left: 8px; right: 8px; z-index: 3;
+    max-width: 30rem; margin: 0 auto; display: flex; align-items: center; gap: 0.7rem;
+    padding: 0.55rem 0.5rem 0.55rem 0.8rem; border-radius: 16px;
+    background: var(--ks-ink, #22201c); color: #fff; box-shadow: 0 6px 20px rgb(20 16 8 / 0.28);
+  }
+  .arrow { flex: none; width: 34px; height: 34px; display: grid; place-items: center; color: #ffb37a; transition: transform 300ms ease; }
+  .arrow.idle { opacity: 0.35; }
+  @media (prefers-reduced-motion: reduce) { .arrow { transition: none; } }
+  .txt { flex: 1; min-width: 0; }
+  .name { font-size: 0.75rem; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .big { font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .brg { font-size: 0.85rem; font-weight: 500; opacity: 0.8; margin-left: 0.3rem; }
+  .sub { font-size: 0.78rem; opacity: 0.85; }
+  .x { flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.12); color: #fff; display: grid; place-items: center; }
+</style>
