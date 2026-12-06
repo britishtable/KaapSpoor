@@ -36,6 +36,8 @@
   import { webTrackSource } from '$lib/track/web-source';
   import { toGpx } from '$lib/track/track';
   import { NATIVE } from '$lib/native/flag';
+  import { landmarkFor, landmarkPopup, type Landmark } from '$lib/map/landmarks';
+  import { POI_KINDS } from '$lib/map/style';
   import { layerVisibility, applyVisibility } from '$lib/map/layer-groups';
   import { terrain3d, TERRAIN_EXAGGERATION, TERRAIN_PITCH } from '$lib/map/terrain';
   import {
@@ -223,6 +225,7 @@
       if ($terrain3d) showTerrain();
       void loadNetwork(shownRegion.id);
       void loadTrip(shownRegion.id);
+      void loadLandmarks(shownRegion.id);
 
       loaded = true;
       dataVersion = ++dataVersionCounter;
@@ -288,6 +291,77 @@
     }
   }
 
+  // What each landmark is, from landmarks-<region>.json (sourced text, loaded once per region).
+  let landmarks: { id: string; list: Landmark[] } = { id: '', list: [] };
+  async function loadLandmarks(id: string): Promise<void> {
+    try {
+      if (landmarks.id !== id) {
+        const res = await fetch(`${base}/data/landmarks-${id}.json`);
+        landmarks = { id, list: res.ok ? (await res.json()).landmarks : [] };
+      }
+      if (!map || shownRegion.id !== id) return;
+      (map.getSource('landmarks') as GeoJSONSource | undefined)?.setData({
+        type: 'FeatureCollection',
+        features: landmarks.list.map((l) => ({
+          type: 'Feature', properties: { name: l.name, kind: l.kind },
+          geometry: { type: 'Point', coordinates: [l.lon, l.lat] }
+        }))
+      });
+    } catch {
+      landmarks = { id, list: [] };
+    }
+  }
+
+  const LANDMARK_LAYERS = [
+    'peaks-headline', 'peaks-major', 'peaks-minor', 'landmark-places',
+    ...POI_KINDS.flatMap(([k]) => [`pois-${k}`, `pois-${k}-dot`])
+  ];
+
+  /** The landmark under a tap, if any: a 10 px box, because labels and dots are small targets. */
+  function landmarkAt(p: { x: number; y: number }) {
+    if (!map) return null;
+    const layers = LANDMARK_LAYERS.filter((id) => map!.getLayer(id));
+    return map.queryRenderedFeatures([[p.x - 10, p.y - 10], [p.x + 10, p.y + 10]], { layers })[0] ?? null;
+  }
+
+  function showLandmark(f: NonNullable<ReturnType<typeof landmarkAt>>): void {
+    const [lon, lat] = (f.geometry as GeoJSON.Point).coordinates;
+    const props = f.properties ?? {};
+    const kind = props.kind ?? (f.layer.id.startsWith('peaks') ? 'peak' : null);
+    const entry = landmarks.id === shownRegion.id ? landmarkFor(landmarks.list, { name: props.name, lon, lat }) : null;
+    const pop = landmarkPopup(entry, { name: props.name, ele: props.ele, kind });
+    const box = document.createElement('div');
+    box.className = 'np lm';
+    const line = (cls: string, text: string) => {
+      const el = document.createElement('div');
+      el.className = cls;
+      el.textContent = text;
+      box.appendChild(el);
+      return el;
+    };
+    line('np-title', pop.title);
+    line('np-dist', pop.sub);
+    if (pop.text) line('lm-text', pop.text);
+    else line('np-note', 'Nothing published about this place was found when the map was made.');
+    if (pop.sources.length) {
+      const src = line('lm-src', 'From: ');
+      pop.sources.forEach((s, i) => {
+        const a = document.createElement('a');
+        a.href = s.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.title = s.title;
+        a.textContent = s.host;
+        src.appendChild(a);
+        if (i < pop.sources.length - 1) src.appendChild(document.createTextNode(', '));
+      });
+    }
+    track(new Popup({ closeButton: true, className: 'net-popup', maxWidth: '20rem' }))
+      .setLngLat([lon, lat])
+      .setDOMContent(box)
+      .addTo(map!);
+  }
+
   // Popups are DOM, not style: a region switch closes them by hand.
   const openPopups = new Set<Popup>();
   function track(p: Popup): Popup {
@@ -300,8 +374,14 @@
   // style swap and are registered once.
   function registerHandlers(): void {
       if (!map) return;
+      // A landmark answers a tap before any line under it.
+      map.on('click', (e) => {
+        const lm = landmarkAt(e.point);
+        if (lm) showLandmark(lm);
+      });
       // A day of the trip says its distance, climb and what to know.
       map.on('click', 'trip-line', (e) => {
+        if (landmarkAt(e.point)) return;
         const f = e.features?.[0];
         // A network line on top of the trip answers the tap instead.
         if (!f || map!.queryRenderedFeatures(e.point, { layers: [...NETWORK_LAYERS] }).length) return;
@@ -324,7 +404,7 @@
       for (const layer of NETWORK_LAYERS) {
         map.on('click', layer, (e) => {
           const f = e.features?.[0];
-          if (!f) return;
+          if (!f || landmarkAt(e.point)) return;
           const whole = network?.id === shownRegion.id ? network.data : null;
           const s = networkSummary(fullFeature(whole, f as never) as never);
           const box = document.createElement('div');
@@ -773,6 +853,9 @@
   .map :global(.net-popup .np-dist) { font-size: 0.85rem; margin-top: 0.1rem; }
   .map :global(.net-popup .np-basis) { font-size: 0.8rem; margin-top: 0.35rem; color: #6a4c93; }
   .map :global(.net-popup .np-note) { font-size: 0.8rem; margin-top: 0.35rem; }
+  .map :global(.net-popup .lm-text) { font-size: 0.85rem; line-height: 1.4; margin-top: 0.4rem; }
+  .map :global(.net-popup .lm-src) { font-size: 0.72rem; margin-top: 0.45rem; color: #666; }
+  .map :global(.net-popup .lm-src a) { color: #2f6f9f; }
   .map { width: 100%; height: 100%; min-height: 20rem; }
   /* Above the compact attribution, where a thumb reaches on a phone. */
   .locate-slot {

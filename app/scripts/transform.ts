@@ -223,6 +223,12 @@ export function readRegionData(
     : { type: 'FeatureCollection', features: [] };
 }
 
+/** A region's landmark descriptions from data/, or none. */
+export function readLandmarks(dataDir: string, regionId: string): { landmarks: unknown[] } {
+  const path = resolve(dataDir, `landmarks-${regionId}.json`);
+  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : { landmarks: [] };
+}
+
 async function main() {
   const here = dirname(fileURLToPath(import.meta.url));
   const raw = JSON.parse(readFileSync(resolve(here, '../../data/routes.json'), 'utf-8')) as RawDataset;
@@ -256,6 +262,7 @@ async function main() {
   const regionsPath = resolve(here, '../../tools/tiles/regions.json');
   const regionIds = (JSON.parse(readFileSync(regionsPath, 'utf-8')).regions as { id: string }[]).map((r) => r.id);
   for (const id of regionIds) {
+    await writeFile(resolve(out, `landmarks-${id}.json`), JSON.stringify(readLandmarks(resolve(here, '../../data'), id)));
     for (const kind of ['network', 'trip'] as const) {
       await writeFile(resolve(out, `${kind}-${id}.geojson`), JSON.stringify(readRegionData(resolve(here, '../../data'), kind, id)));
     }

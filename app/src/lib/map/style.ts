@@ -165,6 +165,12 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         type: 'geojson',
         data: `${base}/data/network-${region.id}.geojson`
       },
+      // Described landmarks as points, filled by MapView from landmarks-<region>.json. Only
+      // places with no map point of their own (Milner Vlakte) are drawn from it.
+      landmarks: {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] }
+      },
       // The user's own trip, day by day, from static/data/trip-<region>.geojson.
       trip: {
         type: 'geojson',
@@ -626,6 +632,22 @@ function selfHosted(base: string, region: Region): StyleSpecification {
           'text-halo-color': '#fff',
           'text-halo-width': 1.6
         }
+      },
+      {
+        id: 'landmark-places',
+        type: 'symbol',
+        source: 'landmarks',
+        minzoom: 11,
+        filter: ['==', ['get', 'kind'], 'place'],
+        layout: {
+          'text-field': ['get', 'name'],
+          'text-font': ['Open Sans Regular'],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 11, 11, 15, 14],
+          'text-letter-spacing': 0.08,
+          'text-transform': 'uppercase',
+          'text-max-width': 8
+        },
+        paint: { 'text-color': '#5a5040', 'text-halo-color': '#fff', 'text-halo-width': 1.6 }
       },
       {
         id: 'trip-label',

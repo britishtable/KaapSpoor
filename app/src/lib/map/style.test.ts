@@ -690,3 +690,12 @@ describe('my trip', () => {
     expect(l.layout['text-field']).toEqual(['get', 'label']);
   });
 });
+
+describe('landmark places', () => {
+  const style = buildStyle('selfhosted', '', regionById('hex-river'));
+  it('labels described places that have no map point of their own, such as Milner Vlakte', () => {
+    const l = style.layers.find((x) => x.id === 'landmark-places') as { source: string; filter: unknown };
+    expect(l.source).toBe('landmarks');
+    expect(l.filter).toEqual(['==', ['get', 'kind'], 'place']);
+  });
+});

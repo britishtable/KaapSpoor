@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { transform, statValue, readNetwork, readRegionData, type RawDataset, type RouteLines } from './transform';
+import { transform, statValue, readNetwork, readRegionData, readLandmarks, type RawDataset, type RouteLines } from './transform';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -482,5 +482,14 @@ describe('readRegionData', () => {
     writeFileSync(join(dir, 'trip-hex-river.geojson'), '{"type":"FeatureCollection","features":[{"x":1}]}');
     expect(readRegionData(dir, 'trip', 'hex-river').features).toHaveLength(1);
     expect(readRegionData(dir, 'trip', 'cape-town')).toEqual({ type: 'FeatureCollection', features: [] });
+  });
+});
+
+describe('readLandmarks', () => {
+  it("reads a region's landmarks, empty when it has none", () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ks-lm-'));
+    writeFileSync(join(dir, 'landmarks-hex-river.json'), '{"landmarks":[{"name":"A"}]}');
+    expect(readLandmarks(dir, 'hex-river').landmarks).toHaveLength(1);
+    expect(readLandmarks(dir, 'cape-town')).toEqual({ landmarks: [] });
   });
 });

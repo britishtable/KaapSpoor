@@ -20,6 +20,10 @@ describe('LAYER_GROUPS', () => {
     expect(LAYER_GROUPS.trip).toEqual(['trip-line', 'trip-label']);
   });
 
+  it('has a toggle for named places', () => {
+    expect(LAYER_GROUPS.places).toEqual(['landmark-places']);
+  });
+
   it('has a rivers toggle', () => {
     expect(LAYER_GROUPS.rivers).toEqual(['waterways', 'waterways-label']);
   });
