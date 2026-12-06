@@ -33,6 +33,7 @@
   import LocateButton from './LocateButton.svelte';
   import { layerVisibility, applyVisibility } from '$lib/map/layer-groups';
   import { terrain3d, TERRAIN_EXAGGERATION, TERRAIN_PITCH } from '$lib/map/terrain';
+  import { NETWORK_LAYERS, networkSummary } from '$lib/map/network';
   import type { RouteIndexEntry } from '$lib/data/types';
 
   let {
@@ -232,6 +233,29 @@
   // style swap and are registered once.
   function registerHandlers(): void {
       if (!map) return;
+      // A network line says what it is, how long, how it was placed, and what to know.
+      for (const layer of NETWORK_LAYERS) {
+        map.on('click', layer, (e) => {
+          const f = e.features?.[0];
+          if (!f) return;
+          const s = networkSummary(f as never);
+          const box = document.createElement('div');
+          box.className = 'np';
+          for (const [cls, text] of [['np-title', s.title], ['np-dist', s.distance], ['np-basis', s.basis], ['np-note', s.note]] as const) {
+            if (!text) continue;
+            const line = document.createElement('div');
+            line.className = cls;
+            line.textContent = text;
+            box.appendChild(line);
+          }
+          new Popup({ closeButton: true, className: 'net-popup', maxWidth: '18rem' })
+            .setLngLat(e.lngLat)
+            .setDOMContent(box)
+            .addTo(map!);
+        });
+        map.on('mouseenter', layer, () => (map!.getCanvas().style.cursor = 'pointer'));
+        map.on('mouseleave', layer, () => (map!.getCanvas().style.cursor = ''));
+      }
       map.on('click', 'pins-cluster', (e) => {
         // Use e.features rather than re-querying: a layer-scoped handler already
         // carries the hit features, and indexing a possibly-empty query result
@@ -608,6 +632,11 @@
 
 <style>
   .wrap { position: relative; width: 100%; height: 100%; }
+  .map :global(.net-popup .maplibregl-popup-content) { padding: 0.6rem 1.8rem 0.6rem 0.8rem; color: #241f1a; }
+  .map :global(.net-popup .np-title) { font-weight: 600; font-size: 0.95rem; }
+  .map :global(.net-popup .np-dist) { font-size: 0.85rem; margin-top: 0.1rem; }
+  .map :global(.net-popup .np-basis) { font-size: 0.8rem; margin-top: 0.35rem; color: #6a4c93; }
+  .map :global(.net-popup .np-note) { font-size: 0.8rem; margin-top: 0.35rem; }
   .map { width: 100%; height: 100%; min-height: 20rem; }
   /* Above the compact attribution, where a thumb reaches on a phone. */
   .locate-slot { position: absolute; right: 10px; bottom: 36px; z-index: 2; }
