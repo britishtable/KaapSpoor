@@ -55,7 +55,7 @@
   import { setTrackStep } from '$lib/track/recorder';
   import { sunset, hhmm } from '$lib/map/sun';
   import type { RouteStatus } from '$lib/position/route-status';
-  import type { Point3 } from '$lib/map/profile';
+  import { profilePoints, type Point3 } from '$lib/map/profile';
   import { showCard, closeCard, infoCard, type Card } from '$lib/map/info-card';
   import { imagery, imagerySource, imageryLayer, HIDDEN_UNDER_IMAGERY } from '$lib/map/imagery';
   import { packs } from '$lib/map/packs';
@@ -643,7 +643,9 @@
     dayStatus = p.status;
     const end = coords[coords.length - 1];
     const sun = sunset(new Date(now), fix.lat, fix.lon);
-    const detail = sun && p.detail ? `${p.detail} · sunset ${hhmm(sun)}` : p.detail;
+    const late = sun && p.etaS > 0 && now + p.etaS * 1000 > sun.getTime();
+    const detail = !sun || !p.detail ? p.detail
+      : late ? `${p.detail} · after sunset (${hhmm(sun)})` : `${p.detail} · sunset ${hhmm(sun)}`;
     return { headline: p.headline, detail, end: { lon: end[0], lat: end[1] } };
   });
 
@@ -705,9 +707,13 @@
         if (t.streams) lines.push({ text: t.streams, tone: 'water' });
         if (t.source) lines.push({ text: t.source, tone: 'muted' });
         const dc = (f.geometry as GeoJSON.LineString).coordinates;
-        const end = tripDayEnd(String(f.properties?.id)) ?? dc[dc.length - 1];
+        const dayId = String(f.properties?.id);
+        const end = tripDayEnd(dayId) ?? dc[dc.length - 1];
+        const whole = tripData?.features.find((x) => x.properties?.id === dayId && x.geometry.coordinates.length > 1);
+        const along = $guidance?.kind === 'day' && $guidance.id === dayId && dayStatus && 'alongM' in dayStatus ? dayStatus.alongM : null;
         open({
           title: t.title, sub: t.stats, lines, at: [e.lngLat.lng, e.lngLat.lat],
+          profile: whole ? { points: profilePoints(whole.geometry.coordinates as Point3[]), markerM: along } : undefined,
           actions: [
             { label: 'Follow this day', tone: 'primary', run: () => followDay(String(f.properties?.id), t.title) },
             { label: 'Navigate to the end', run: () => navigateTo(`End of ${t.title}`, end[0], end[1]) }

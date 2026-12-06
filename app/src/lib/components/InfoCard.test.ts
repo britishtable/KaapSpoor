@@ -52,4 +52,11 @@ describe('InfoCard', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
     expect(save).toHaveBeenCalledWith('cairns start');
   });
+
+  it('draws a height profile when it has one', async () => {
+    render(InfoCard);
+    showCard({ title: 'Day 2', profile: { points: [{ distanceM: 0, elevationM: 1300 }, { distanceM: 6000, elevationM: 1600 }] } });
+    const fig = await screen.findByRole('img', { name: /Height profile: 1,300 to 1,600 m/ });
+    expect(fig.querySelector('path')).toBeTruthy();
+  });
 });

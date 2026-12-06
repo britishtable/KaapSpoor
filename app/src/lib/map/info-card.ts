@@ -14,6 +14,8 @@ export interface Card {
   link?: { href: string; label: string };
   /** A guide route's grade, set as a printed guide sets it: the level, then its stars. */
   grade?: { level: string; stars: number };
+  /** A height profile (a trip day's), with where the hiker is along it when following. */
+  profile?: { points: { distanceM: number; elevationM: number }[]; markerM?: number | null };
   /** A note to edit in place (a marked spot's). */
   edit?: { value: string; placeholder: string; save: (v: string) => void };
   /** Buttons under the text: Navigate here, Follow this day, Delete. */

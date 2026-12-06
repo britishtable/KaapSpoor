@@ -1,6 +1,7 @@
 <script lang="ts">
   /** The card a tap on the map opens, docked at the bottom of the map. */
   import { infoCard, closeCard } from '$lib/map/info-card';
+  import { miniProfile } from '$lib/map/mini-profile';
 
   // The note being typed, until saved; a new card starts from its own value.
   let draft = $state<string | null>(null);
@@ -30,6 +31,16 @@
       </button>
     </div>
     <div class="body">
+      {#if c.profile && c.profile.points.length > 1}
+        {@const mp = miniProfile(c.profile.points, 300, 56, c.profile.markerM)}
+        <svg class="prof" viewBox="0 0 300 56" preserveAspectRatio="none" role="img"
+          aria-label="Height profile: {mp.bottom.toLocaleString('en-US')} to {mp.top.toLocaleString('en-US')} m">
+          <path d={mp.area} fill="#f28c28" opacity="0.22" />
+          <path d={mp.line} fill="none" stroke="#c2410c" stroke-width="1.6" vector-effect="non-scaling-stroke" />
+          {#if mp.marker}<circle cx={mp.marker.x} cy={mp.marker.y} r="4" fill="#1d4ed8" stroke="#fff" stroke-width="1.5" />{/if}
+        </svg>
+        <p class="range">{mp.bottom.toLocaleString('en-US')}–{mp.top.toLocaleString('en-US')} m</p>
+      {/if}
       {#if c.text}<p class="text">{c.text}</p>{/if}
       {#if c.edit}
         {@const ed = c.edit}
@@ -87,6 +98,8 @@
     background: var(--ks-chip, #f1ece3); color: #4a453d; display: grid; place-items: center;
   }
   .body { overflow-y: auto; overscroll-behavior: contain; padding: 0.2rem 1rem 0.9rem; }
+  .prof { display: block; width: 100%; height: 56px; margin-top: 0.4rem; }
+  .range { margin: 0.1rem 0 0; font-size: 0.72rem; color: var(--ks-muted, #6b655c); text-align: right; }
   .text { margin: 0.35rem 0 0; font-size: 0.9rem; line-height: 1.45; }
   .line { margin: 0.4rem 0 0; font-size: 0.84rem; line-height: 1.4; }
   .line.water { color: #1f5f8b; }
