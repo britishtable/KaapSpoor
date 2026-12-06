@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { LAYER_GROUPS, GROUP_LABELS, applyVisibility, readStoredVisibility, ALL_ON, type GroupId } from './layer-groups';
+import { LAYER_GROUPS, GROUP_LABELS, GROUP_INFO, applyVisibility, readStoredVisibility, ALL_ON, type GroupId } from './layer-groups';
 import { buildStyle } from './style';
 import { REGIONS } from './region';
 
@@ -22,6 +22,19 @@ describe('LAYER_GROUPS', () => {
 
   it('has a toggle for named places', () => {
     expect(LAYER_GROUPS.places).toEqual(['landmark-places']);
+  });
+
+  it('has toggles for cliffs and for kloof and ridge names', () => {
+    expect(LAYER_GROUPS.cliffs).toEqual(['cliffs', 'cliffs-teeth']);
+    expect(LAYER_GROUPS.terrainNames).toEqual(['terrain-names', 'terrain-names-point']);
+    expect(LAYER_GROUPS.peaks).toContain('peaks-dot');
+  });
+
+  it('explains every group and sorts it into a section', () => {
+    for (const g of Object.keys(LAYER_GROUPS) as GroupId[]) {
+      expect(GROUP_INFO[g].help.length, g).toBeGreaterThan(10);
+      expect(['Landmarks', 'Lines', 'Ground'], g).toContain(GROUP_INFO[g].section);
+    }
   });
 
   it('has a rivers toggle', () => {

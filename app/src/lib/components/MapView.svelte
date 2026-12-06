@@ -37,6 +37,7 @@
   import { toGpx } from '$lib/track/track';
   import { NATIVE } from '$lib/native/flag';
   import { landmarkFor, landmarkPopup, type Landmark } from '$lib/map/landmarks';
+  import { featureInfo } from '$lib/map/feature-info';
   import { POI_KINDS } from '$lib/map/style';
   import { layerVisibility, applyVisibility } from '$lib/map/layer-groups';
   import { terrain3d, TERRAIN_EXAGGERATION, TERRAIN_PITCH } from '$lib/map/terrain';
@@ -318,7 +319,7 @@
   }
 
   const LANDMARK_LAYERS = [
-    'peaks-headline', 'peaks-major', 'peaks-minor', 'landmark-places',
+    'peaks-dot', 'peaks-headline', 'peaks-major', 'peaks-minor', 'landmark-places',
     ...POI_KINDS.flatMap(([k]) => [`pois-${k}`, `pois-${k}-dot`])
   ];
 
@@ -367,6 +368,25 @@
       .addTo(map!);
   }
 
+  function showInfo(info: { title: string; lines: string[] }, at: { lng: number; lat: number }): void {
+    const box = document.createElement('div');
+    box.className = 'np';
+    const t = document.createElement('div');
+    t.className = 'np-title';
+    t.textContent = info.title;
+    box.appendChild(t);
+    for (const l of info.lines) {
+      const el = document.createElement('div');
+      el.className = 'np-dist';
+      el.textContent = l;
+      box.appendChild(el);
+    }
+    track(new Popup({ closeButton: true, className: 'net-popup', maxWidth: '18rem' }))
+      .setLngLat(at)
+      .setDOMContent(box)
+      .addTo(map!);
+  }
+
   // Popups are DOM, not style: a region switch closes them by hand.
   const openPopups = new Set<Popup>();
   function track(p: Popup): Popup {
@@ -382,7 +402,15 @@
       // A landmark answers a tap before any line under it.
       map.on('click', (e) => {
         const lm = landmarkAt(e.point);
-        if (lm) showLandmark(lm);
+        if (lm) return showLandmark(lm);
+        // Route and trip lines answer for themselves (their own handlers); anything else
+        // drawn from the map data says what it is.
+        const box = [[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]] as [[number, number], [number, number]];
+        const owned = ['trip-line', ...NETWORK_LAYERS].filter((id) => map!.getLayer(id));
+        if (map!.queryRenderedFeatures(box, { layers: owned }).length) return;
+        const plain = ['paths', 'waterways', 'cliffs', 'cliffs-teeth'].filter((id) => map!.getLayer(id));
+        const f = map!.queryRenderedFeatures(box, { layers: plain })[0];
+        if (f) showInfo(featureInfo(f.sourceLayer ?? '', f.properties ?? {}), e.lngLat);
       });
       // A day of the trip says its distance, climb and what to know.
       map.on('click', 'trip-line', (e) => {

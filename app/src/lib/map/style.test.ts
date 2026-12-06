@@ -699,3 +699,23 @@ describe('landmark places', () => {
     expect(l.filter).toEqual(['==', ['get', 'kind'], 'place']);
   });
 });
+
+describe('ground detail', () => {
+  const layers = buildStyle('selfhosted', '', regionById('hex-river')).layers;
+  const L = (id: string) => layers.find((l) => l.id === id) as Record<string, any> | undefined;
+  it('draws cliffs with teeth on their downhill (right-hand, in OSM) side', () => {
+    expect(L('cliffs')?.['source-layer']).toBe('cliffs');
+    expect(L('cliffs-teeth')?.paint['line-offset']).toBeGreaterThan(0);
+    expect(L('cliffs-teeth')?.paint['line-dasharray']).toBeDefined();
+  });
+  it('names kloofs, gorges, valleys and ridges', () => {
+    expect(L('terrain-names')?.['source-layer']).toBe('terrain_names');
+  });
+  it('marks every peak with a dot, so a peak whose label lost a collision can still be tapped', () => {
+    expect(L('peaks-dot')?.type).toBe('circle');
+    expect(L('peaks-dot')?.['source-layer']).toBe('peaks');
+  });
+  it.each(['gate', 'waterfall'])('draws %s points from the pois layer', (kind) => {
+    expect(L(`pois-${kind}-dot`)?.filter).toEqual(['==', ['get', 'kind'], kind]);
+  });
+});

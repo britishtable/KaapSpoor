@@ -65,7 +65,9 @@ export const POI_KINDS: [string, string, number][] = [
   ['pass', '#7a5a42', 11],
   ['viewpoint', '#2a7f62', 12],
   ['cave', '#444444', 12],
-  ['camp', '#8a6d00', 12]
+  ['camp', '#8a6d00', 12],
+  ['waterfall', '#1f78b4', 12],
+  ['gate', '#6d6d6d', 14]
 ];
 
 function poiLayers(kind: string, colour: string, minzoom: number): LayerSpecification[] {
@@ -285,6 +287,8 @@ function selfHosted(base: string, region: Region): StyleSpecification {
             // Neutral and desaturated, so rock reads as rock beside the ochre
             // at a similar lightness.
             ['bare_rock'], '#d8d2ca',
+            // Scree: a cooler grey than bare rock, so a loose slope reads apart from a slab.
+            ['scree'], '#cfccc6',
             ['grassland'], '#dbe3bc',
             ['beach', 'sand'], '#efe4c6',
             '#ece7db'
@@ -317,6 +321,29 @@ function selfHosted(base: string, region: Region): StyleSpecification {
             15, ['match', ['get', 'waterway'], 'river', 3, 1.4]
           ],
           'line-dasharray': ['case', ['==', ['get', 'intermittent'], 'yes'], ['literal', [3, 2]], ['literal', [1, 0]]]
+        }
+      },
+      {
+        // Cliffs: the line itself, then teeth on its right-hand side, which in OSM is the
+        // downhill side, so the teeth point down the face.
+        id: 'cliffs',
+        type: 'line',
+        source: 'trails',
+        'source-layer': 'cliffs',
+        minzoom: 12,
+        paint: { 'line-color': '#5c4f42', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1, 16, 2] }
+      },
+      {
+        id: 'cliffs-teeth',
+        type: 'line',
+        source: 'trails',
+        'source-layer': 'cliffs',
+        minzoom: 13,
+        paint: {
+          'line-color': '#5c4f42',
+          'line-width': ['interpolate', ['linear'], ['zoom'], 13, 3, 16, 5],
+          'line-offset': 2,
+          'line-dasharray': [0.25, 1.5]
         }
       },
       {
@@ -488,6 +515,42 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         paint: routeArrowPaint()
       },
       {
+        // Kloof, gorge, valley and ridge names: the ground's own names, in a quiet italic-ish
+        // spaced brown so they never read as a path or a place.
+        id: 'terrain-names',
+        type: 'symbol',
+        source: 'trails',
+        'source-layer': 'terrain_names',
+        minzoom: 12,
+        filter: ['all', ['has', 'name'], ['==', ['geometry-type'], 'LineString']],
+        layout: {
+          'text-field': ['get', 'name'],
+          'text-font': ['Open Sans Regular'],
+          'symbol-placement': 'line',
+          'text-size': 11,
+          'text-letter-spacing': 0.1,
+          'text-max-angle': 50,
+          'symbol-spacing': 500
+        },
+        paint: { 'text-color': '#8a6a4a', 'text-halo-color': '#f4f1ea', 'text-halo-width': 1.4 }
+      },
+      {
+        // The same names mapped as points rather than along the kloof.
+        id: 'terrain-names-point',
+        type: 'symbol',
+        source: 'trails',
+        'source-layer': 'terrain_names',
+        minzoom: 12,
+        filter: ['all', ['has', 'name'], ['==', ['geometry-type'], 'Point']],
+        layout: {
+          'text-field': ['get', 'name'],
+          'text-font': ['Open Sans Regular'],
+          'text-size': 11,
+          'text-letter-spacing': 0.1
+        },
+        paint: { 'text-color': '#8a6a4a', 'text-halo-color': '#f4f1ea', 'text-halo-width': 1.4 }
+      },
+      {
         id: 'waterways-label',
         type: 'symbol',
         source: 'trails',
@@ -532,6 +595,21 @@ function selfHosted(base: string, region: Region): StyleSpecification {
           'text-color': '#7a5a42',
           'text-halo-color': '#f4f1ea',
           'text-halo-width': 1.4
+        }
+      },
+      {
+        // Every peak as a small dot, under its label: a peak whose label lost a collision
+        // still shows where it is and can be tapped.
+        id: 'peaks-dot',
+        type: 'circle',
+        source: 'trails',
+        'source-layer': 'peaks',
+        minzoom: 11,
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2, 15, 3.5],
+          'circle-color': '#5b4636',
+          'circle-stroke-color': '#fff',
+          'circle-stroke-width': 1
         }
       },
       {

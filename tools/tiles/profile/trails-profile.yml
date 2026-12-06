@@ -20,6 +20,9 @@ layers:
           - key: highway
           - key: name
           - key: sac_scale
+          - key: trail_visibility
+          - key: access
+          - key: foot
   - id: roads
     features:
       - source: osm
@@ -51,7 +54,7 @@ layers:
         geometry: polygon
         min_zoom: 8
         include_when:
-          natural: [wood, scrub, heath, grassland, bare_rock, sand, beach]
+          natural: [wood, scrub, heath, grassland, bare_rock, scree, sand, beach]
           landuse: [forest, vineyard, orchard]
         attributes:
           - key: natural
@@ -163,3 +166,52 @@ layers:
           - key: waterway
           - key: name
           - key: intermittent
+      - source: osm
+        geometry: point
+        min_zoom: 12
+        include_when:
+          barrier: [gate, stile, kissing_gate]
+        attributes:
+          - key: kind
+            value: gate
+          - key: name
+          - key: access
+      - source: osm
+        geometry: point
+        min_zoom: 11
+        include_when:
+          waterway: [waterfall]
+          natural: [waterfall]
+        attributes:
+          - key: kind
+            value: waterfall
+          - key: name
+  # Cliffs as drawn lines: in OSM the downhill side is on the right of the way's direction.
+  - id: cliffs
+    features:
+      - source: osm
+        geometry: line
+        min_zoom: 11
+        include_when:
+          natural: [cliff]
+        attributes:
+          - key: name
+  # Names of the ground itself: kloofs, gorges, valleys and ridges.
+  - id: terrain_names
+    features:
+      - source: osm
+        geometry: line
+        min_zoom: 11
+        include_when:
+          natural: [valley, gorge, ridge, arete]
+        attributes:
+          - key: natural
+          - key: name
+      - source: osm
+        geometry: point
+        min_zoom: 11
+        include_when:
+          natural: [valley, gorge, ridge, arete]
+        attributes:
+          - key: natural
+          - key: name
