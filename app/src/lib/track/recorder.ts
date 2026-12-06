@@ -1,4 +1,4 @@
-import { writable, type Readable } from 'svelte/store';
+import { get, writable, type Readable } from 'svelte/store';
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { acceptFix, MIN_STEP_M, type TrackPoint } from './track';
 
@@ -124,11 +124,17 @@ function beginWatch(): Promise<void> {
 export async function setTrackStep(m: number): Promise<void> {
   if (m === stepM) return;
   stepM = m;
+  // A watch still starting was asked for the old step: wait for it, then restart it.
+  if (starting) await starting.catch(() => {});
   if (!stop) return;
   const s = stop;
   stop = null;
-  await s();
-  await beginWatch();
+  try {
+    await s();
+  } catch {
+    // The old watch may linger; the step filter on each fix still applies the new step.
+  }
+  if (get(state).recording) await beginWatch();
 }
 
 /** Loads the saved track and, if it was recording when the app last ran, resumes it. */

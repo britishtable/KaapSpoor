@@ -15,4 +15,8 @@ describe('sunset', () => {
   it('formats as a clock time', () => {
     expect(hhmm(new Date(2026, 11, 10, 7, 5))).toBe('07:05');
   });
+  it("gives tonight's sunset just after midnight, not last night's", () => {
+    const t = sunset(new Date(2026, 11, 8, 0, 30), -33.47, 19.4)!;
+    expect(t.getDate()).toBe(8);
+  });
 });

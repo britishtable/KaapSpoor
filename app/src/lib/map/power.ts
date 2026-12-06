@@ -36,3 +36,15 @@ export function drainPerHour(a: { level: number; at: number }, b: { level: numbe
   if (hours < 0.5 || b.level > a.level) return null;
   return Math.round(((a.level - b.level) * 100) / hours);
 }
+
+type Reading = { level: number; at: number };
+
+/**
+ * Where battery use is measured from: the reading when recording began, kept while it records,
+ * dropped when it stops, and begun again after a charge from a power bank.
+ */
+export function batteryBaseline(prev: Reading | null, recording: boolean, now: Reading): Reading | null {
+  if (!recording) return null;
+  if (!prev || now.level > prev.level) return now;
+  return prev;
+}

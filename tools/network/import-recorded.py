@@ -11,14 +11,16 @@ nearest the leg's ends, and the GPX is copied into data/trips/. Then rebuild wit
 """
 import json
 import math
+import pathlib
 import re
 import shutil
 import sys
-from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from build_network import gpx_points, local_day  # noqa: E402
 
 NEAR_M = 60
 COVER = 0.70
-SAST = timezone(timedelta(hours=2))
 MX = 111320 * math.cos(math.radians(33.45))
 MY = 110540
 
@@ -28,21 +30,32 @@ def metres(a, b):
 
 
 def read_gpx(path):
-    text = open(path, encoding='utf-8').read()
-    pts = []
-    for m in re.finditer(r'<trkpt lat="([-\d.]+)" lon="([-\d.]+)">(.*?)</trkpt>', text, re.S):
-        t = re.search(r'<time>([^<]+)</time>', m.group(3))
-        when = datetime.fromisoformat(t.group(1).replace('Z', '+00:00')) if t else None
-        pts.append((float(m.group(2)), float(m.group(1)), when))
-    return pts
+    return gpx_points(open(path, encoding='utf-8').read())
 
 
 def split_days(pts):
     days = {}
     for lon, lat, when in pts:
-        key = when.astimezone(SAST).date().isoformat() if when else 'undated'
+        key = local_day(when) if when else 'undated'
         days.setdefault(key, []).append([lon, lat])
     return days
+
+
+def leg_index(leg_id, route_id, n_legs):
+    """Which of a route's legs a network feature is: '<route>-<n>' is leg n, a bare route id leg 1."""
+    if leg_id == route_id or n_legs == 1:
+        return 0
+    tail = leg_id[len(route_id) + 1:] if leg_id.startswith(route_id + '-') else ''
+    return int(tail) - 1 if tail.isdigit() else 0
+
+
+def best_matches(matches):
+    """One match per leg: when two days cover the same leg, the day that covers more of it."""
+    best = {}
+    for m in matches:
+        if m[0] not in best or m[3] > best[m[0]][3]:
+            best[m[0]] = m
+    return list(best.values())
 
 
 def near_track(p, track, step=5):
@@ -89,11 +102,12 @@ def main():
                 ib, _ = near_track(coords[-1], track)
                 fid = f['properties']['id']
                 route = f['properties'].get('route') or re.sub(r'-\d+$', '', fid)
-                matches.append((fid, route, track[ia], track[ib]))
+                matches.append((fid, route, day, c, track[ia], track[ib]))
                 print(f'    covers {f["properties"]["id"]} ({c:.0%})')
         best = sorted(scored, reverse=True)[:3]
         if best and best[0][0] < COVER:
             print('    nothing covered; closest: ' + ', '.join(f'{i} ({c:.0%})' for c, i in best if c > 0))
+    matches = best_matches(matches)
     if not apply or not matches:
         print('report only' if not apply else 'nothing to apply')
         return
@@ -101,11 +115,13 @@ def main():
     if dest != gpx.replace(chr(92), '/'):
         shutil.copyfile(gpx, dest)
     spec = json.load(open(spec_path, encoding='utf-8'))
-    for leg_id, route_id, a, b in matches:
+    for leg_id, route_id, day, _, a, b in matches:
         r = next(r for r in spec['routes'] if r['id'] == route_id)
-        idx = int(leg_id.rsplit('-', 1)[1]) - 1 if leg_id != route_id else 0
+        idx = leg_index(leg_id, route_id, len(r['legs']))
         r['legs'][idx] = {k: v for k, v in r['legs'][idx].items() if k in ('from', 'to')}
         r['legs'][idx].update(gpx=dest, between=[a, b])
+        if day != 'undated':
+            r['legs'][idx]['day'] = day
         r['source'] = r.get('source', '') + f' Recorded track {dest.rsplit("/", 1)[-1]} replaces the approximate line.'
         print(f'  {leg_id}: now follows {dest}')
     json.dump(spec, open(spec_path, 'w', encoding='utf-8'), indent=2, ensure_ascii=False)

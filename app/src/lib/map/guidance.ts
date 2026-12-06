@@ -10,7 +10,53 @@ export type Guidance =
   | { kind: 'point'; name: string; lon: number; lat: number }
   | { kind: 'day'; id: string; label: string };
 
-export const guidance = writable<Guidance | null>(null);
+const KEY = 'kaapspoor.guidance';
+
+/** Guidance saved on the phone, so following a day survives the app being closed. */
+export function readStoredGuidance(raw: string | null): Guidance | null {
+  try {
+    const g = raw ? JSON.parse(raw) : null;
+    if (g?.kind === 'day' && typeof g.id === 'string' && typeof g.label === 'string') return { kind: 'day', id: g.id, label: g.label };
+    if (g?.kind === 'point' && typeof g.name === 'string' && Number.isFinite(g.lon) && Number.isFinite(g.lat)) {
+      return { kind: 'point', name: g.name, lon: g.lon, lat: g.lat };
+    }
+  } catch {
+    /* not JSON */
+  }
+  return null;
+}
+
+function stored(): Guidance | null {
+  try {
+    return readStoredGuidance(globalThis.localStorage?.getItem(KEY) ?? null);
+  } catch {
+    return null;
+  }
+}
+
+export const guidance = writable<Guidance | null>(stored());
+guidance.subscribe((g) => {
+  try {
+    if (g) globalThis.localStorage?.setItem(KEY, JSON.stringify(g));
+    else globalThis.localStorage?.removeItem(KEY);
+  } catch {
+    /* not remembered */
+  }
+});
+
+/** The first point of a line as drawn, of either kind. */
+export function lineStart(g: { type: string; coordinates: unknown }): number[] | null {
+  if (g.type === 'LineString') return (g.coordinates as number[][])[0] ?? null;
+  if (g.type === 'MultiLineString') return (g.coordinates as number[][][])[0]?.[0] ?? null;
+  return null;
+}
+
+/** The far end of a line as drawn: of a LineString, or of the last part of a MultiLineString. */
+export function lineEnd(g: { type: string; coordinates: unknown }): number[] | null {
+  if (g.type === 'LineString') return (g.coordinates as number[][]).at(-1) ?? null;
+  if (g.type === 'MultiLineString') return (g.coordinates as number[][][]).at(-1)?.at(-1) ?? null;
+  return null;
+}
 
 type LL = { lon: number; lat: number };
 

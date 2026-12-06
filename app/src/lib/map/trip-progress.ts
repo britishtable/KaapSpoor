@@ -1,4 +1,4 @@
-import { formatDistance, profilePoints, type Point3 } from './profile';
+import { elevationAt, formatDistance, profilePoints, totalAscentM, type Point3 } from './profile';
 import { routeStatus, type RouteStatus } from '$lib/position/route-status';
 import type { Fix } from '$lib/position/source';
 import type { TrackPoint } from '$lib/track/track';
@@ -18,6 +18,8 @@ export function formatDuration(s: number): string {
 }
 
 const MIN_SAMPLE_MS = 30 * 60_000;
+/** Faster than this between two points is a vehicle, not walking: left out of the pace. */
+const MAX_WALK_MS = 8000 / 3600;
 
 /**
  * How the hiker is going against Naismith today: the time taken over today's breadcrumb,
@@ -28,18 +30,24 @@ export function paceFactor(track: TrackPoint[], now: number): number {
   const startOfDay = new Date(now);
   startOfDay.setHours(0, 0, 0, 0);
   const today = track.filter((p) => p.at >= startOfDay.getTime() && p.at <= now);
-  if (today.length < 2 || today[today.length - 1].at - today[0].at < MIN_SAMPLE_MS) return 1;
   let dist = 0;
-  let up = 0;
+  let takenMs = 0;
+  const heights: Point3[] = [];
   for (let i = 1; i < today.length; i++) {
-    dist += haversineM([today[i - 1].lon, today[i - 1].lat], [today[i].lon, today[i].lat]);
-    const a = today[i - 1].alt;
+    const d = haversineM([today[i - 1].lon, today[i - 1].lat], [today[i].lon, today[i].lat]);
+    const dt = today[i].at - today[i - 1].at;
+    if (dt <= 0 || d / (dt / 1000) > MAX_WALK_MS) continue; // a drive to the trailhead
+    dist += d;
+    takenMs += dt;
     const b = today[i].alt;
-    if (a != null && b != null && b > a) up += b - a;
+    if (b != null) heights.push([0, 0, b]);
   }
+  if (takenMs < MIN_SAMPLE_MS) return 1;
+  // GPS heights wander by metres from fix to fix: the same 10 m hysteresis as the cards' climb.
+  const up = totalAscentM(heights) ?? 0;
   const expected = naismithS(dist, up);
   if (expected <= 0) return 2.5;
-  const taken = (today[today.length - 1].at - today[0].at) / 1000;
+  const taken = takenMs / 1000;
   return Math.min(2.5, Math.max(0.6, taken / expected));
 }
 
@@ -66,14 +74,15 @@ export function dayProgress(input: {
   if (!measured || (measured.kind !== 'on' && measured.kind !== 'off')) {
     return { status, headline: 'Waiting for a better GPS fix', detail: '', remainingM: 0, climbLeftM: 0, etaS: 0 };
   }
+  // From where the hiker is (part way along a segment) to the end, counted the way the card's
+  // climb is counted, so the two agree at the start of the day.
   const prof = profilePoints(coords);
-  let climbLeftM = 0;
-  for (let i = 1; i < prof.length; i++) {
-    if (prof[i].distanceM <= measured.alongM) continue;
-    const rise = prof[i].elevationM - prof[i - 1].elevationM;
-    if (rise > 0) climbLeftM += rise;
-  }
-  climbLeftM = Math.round(climbLeftM / 10) * 10;
+  const here = elevationAt(prof, measured.alongM);
+  const ahead: Point3[] = [
+    ...(here != null ? [[0, 0, here] as Point3] : []),
+    ...prof.filter((p) => p.distanceM > measured.alongM).map((p) => [0, 0, p.elevationM] as Point3)
+  ];
+  const climbLeftM = Math.round((totalAscentM(ahead) ?? 0) / 10) * 10;
   const remainingM = measured.remainingM;
   const etaS = naismithS(remainingM, climbLeftM) * pace;
   const arrive = new Date(now + etaS * 1000);

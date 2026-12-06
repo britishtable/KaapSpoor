@@ -52,3 +52,28 @@ describe('dayProgress', () => {
     expect(p.headline).toMatch(/^Off the day's line by 1\d\d m$/);
   });
 });
+
+describe('low-risk review fixes', () => {
+  it('counts climb left from where the hiker is, the way the card counts it', () => {
+    // 0 m to 1000 m: one 100 m rise per 100 m segment, then flat. A hiker halfway along the first
+    // segment has 50 m of that rise left, not 100.
+    const coords = Array.from({ length: 11 }, (_, i) => [19.4, -33.5 + i * 0.0009, 1000 + i * 100] as [number, number, number]);
+    const fix = { lon: 19.4, lat: -33.5 + 0.00045, accuracy: 5, at: 0 };
+    const p = dayProgress({ coords, fix, prev: null, now: 0, pace: 1 })!;
+    expect(p.climbLeftM).toBe(950);
+  });
+  it('leaves driving out of the pace', () => {
+    const t0 = new Date(2026, 11, 10, 6).getTime();
+    // 20 km in 20 min by car, then 2 km walked in 30 min on the flat.
+    const drive = [0, 1].map((i) => ({ lon: 19.0 + i * 0.215, lat: -33.5, at: t0 + i * 20 * 60_000, accuracy: 5 }));
+    const walk = Array.from({ length: 31 }, (_, i) => ({ lon: 19.215 + i * 0.000715, lat: -33.5, at: t0 + 20 * 60_000 + i * 60_000, accuracy: 5 }));
+    const f = paceFactor([...drive, ...walk], t0 + 50 * 60_000);
+    expect(f).toBeCloseTo(1.25, 1); // 30 min for 2 km against Naismith's 24
+  });
+  it('does not count GPS height jitter as climb', () => {
+    const t0 = new Date(2026, 11, 10, 6).getTime();
+    const jitter = Array.from({ length: 61 }, (_, i) => ({ lon: 19.2 + i * 0.000536, lat: -33.5, at: t0 + i * 60_000, accuracy: 5, alt: 1500 + (i % 2) * 6 }));
+    // 3 km in 60 min, flat: Naismith 36 min.
+    expect(paceFactor(jitter, t0 + 60 * 60_000)).toBeCloseTo(1.67, 1);
+  });
+});

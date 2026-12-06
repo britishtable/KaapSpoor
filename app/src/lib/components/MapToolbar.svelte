@@ -10,7 +10,7 @@
   import TerrainToggle from './TerrainToggle.svelte';
   import LayersSheet from './LayersSheet.svelte';
   import { emergencyOpen } from '$lib/map/emergency';
-  import { batterySaver, drainPerHour } from '$lib/map/power';
+  import { batterySaver, batteryBaseline, drainPerHour } from '$lib/map/power';
   import { sunset, hhmm } from '$lib/map/sun';
   import { livePosition } from '$lib/position/live';
   import { trackState } from '$lib/track/recorder';
@@ -44,22 +44,41 @@
     return t ? `Sunset ${hhmm(t)}` : null;
   });
 
-  // Battery, where the WebView offers it: the level now, and the drain since recording began.
+  // Battery, where the WebView offers it: the level now, and the use per hour since recording
+  // began. The starting reading is taken when recording starts and kept on the phone, so it
+  // survives the app being closed; a power-bank charge starts it again.
+  const BASE_KEY = 'kaapspoor.batteryBaseline';
   let battery = $state<{ level: number; perHour: number | null } | null>(null);
-  let since: { level: number; at: number } | null = null;
+  function savedBase(): { level: number; at: number } | null {
+    try {
+      return JSON.parse(localStorage.getItem(BASE_KEY) ?? 'null');
+    } catch {
+      return null;
+    }
+  }
   async function readBattery() {
     const nav = navigator as Navigator & { getBattery?: () => Promise<{ level: number }> };
     if (!nav.getBattery) return;
     try {
       const b = await nav.getBattery();
       const now = { level: b.level, at: Date.now() };
-      if ($trackState.recording && !since) since = now;
-      if (!$trackState.recording) since = null;
-      battery = { level: b.level, perHour: since ? drainPerHour(since, now) : null };
+      const base = batteryBaseline(savedBase(), $trackState.recording, now);
+      try {
+        if (base) localStorage.setItem(BASE_KEY, JSON.stringify(base));
+        else localStorage.removeItem(BASE_KEY);
+      } catch {
+        /* measured from now on */
+      }
+      battery = { level: b.level, perHour: base ? drainPerHour(base, now) : null };
     } catch {
       battery = null;
     }
   }
+  // A reading the moment recording starts or stops, not only when the menu opens.
+  $effect(() => {
+    void $trackState.recording;
+    untrack(() => void readBattery());
+  });
   $effect(() => {
     if (menu) void readBattery();
   });

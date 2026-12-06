@@ -134,4 +134,50 @@ describe('battery saver while recording', () => {
     await mod.flushTrack();
     expect(get(mod.trackState).points).toHaveLength(1);
   });
+  it('keeps the step it was given while the GPS was still starting', async () => {
+    let release: (() => void) | null = null;
+    const steps: number[] = [];
+    const src = {
+      async start(_f: unknown, _e: unknown, step: number) {
+        steps.push(step);
+        if (steps.length === 1) await new Promise<void>((r) => (release = r));
+        return async () => {};
+      }
+    };
+    await mod.initTrack(src as never);
+    const started = mod.startTrack();
+    await new Promise((r) => setTimeout(r, 0));
+    const changed = mod.setTrackStep(40);
+    release!();
+    await started;
+    await changed;
+    expect(steps).toEqual([15, 40]);
+  });
+
+  it('does not restart the GPS when recording stopped during a step change', async () => {
+    const src = fakeSource();
+    await mod.initTrack(src);
+    await mod.startTrack();
+    const changed = mod.setTrackStep(40);
+    await mod.stopTrack();
+    await changed;
+    expect(src.emit).toBeNull();
+    expect(get(mod.trackState).recording).toBe(false);
+  });
+
+  it('keeps recording when stopping the old watch fails', async () => {
+    const src = fakeSource();
+    let first = true;
+    const start = src.start.bind(src);
+    src.start = async (f: Emit) => {
+      const stop = await start(f);
+      if (first) { first = false; return async () => { throw new Error('plugin'); }; }
+      return stop;
+    };
+    await mod.initTrack(src);
+    await mod.startTrack();
+    await mod.setTrackStep(40);
+    expect(src.starts).toBe(2);
+    expect(get(mod.trackState).recording).toBe(true);
+  });
 });

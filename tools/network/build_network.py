@@ -272,14 +272,38 @@ def slice_route(feats, route, a, b):
     return line[ia:ib + 1] if ia <= ib else line[ib:ia + 1][::-1]
 
 
-def gpx_track(path, name=None):
-    """One <trk> from a GPX file (by name, or the first), as [lon, lat] points."""
+def gpx_points(text):
+    """Every <trkpt> in some GPX text as (lon, lat, time or None), attributes in either order."""
+    import re
+    from datetime import datetime
+    out = []
+    for m in re.finditer(r'<trkpt\b([^>]*?)(/>|>(.*?)</trkpt>)', text, re.S):
+        attrs = dict(re.findall(r'(lat|lon)\s*=\s*"([^"]+)"', m.group(1)))
+        t = re.search(r'<time>([^<]+)</time>', m.group(3) or '')
+        when = datetime.fromisoformat(t.group(1).strip().replace('Z', '+00:00')) if t else None
+        out.append((float(attrs['lon']), float(attrs['lat']), when))
+    return out
+
+
+
+def local_day(when):
+    """The South African calendar day of a fix time."""
+    from datetime import timedelta, timezone
+    return when.astimezone(timezone(timedelta(hours=2))).date().isoformat()
+
+
+def gpx_track(path, name=None, day=None):
+    """One <trk> from a GPX file (by name, or the first), as [lon, lat] points; with `day`,
+    only that local day's points."""
     import re
     text = open(path, encoding='utf-8').read()
     for trk in re.findall(r'<trk>(.*?)</trk>', text, re.S):
         m = re.search(r'<name>(.*?)</name>', trk)
         if name is None or (m and m.group(1).strip() == name):
-            return [[float(lo), float(la)] for la, lo in re.findall(r'<trkpt lat="([-\d.]+)" lon="([-\d.]+)"', trk)]
+            pts = gpx_points(trk)
+            if day is not None:
+                pts = [p for p in pts if p[2] is not None and local_day(p[2]) == day]
+            return [[lo, la] for lo, la, _ in pts]
     raise SystemExit(f'trip: no track "{name}" in {path}')
 
 
@@ -357,7 +381,7 @@ def main():
             if 'note' in leg or 'note' in r:
                 props['note'] = leg.get('note', r.get('note'))
             if 'gpx' in leg:
-                pts = gpx_track(leg['gpx'], leg.get('track'))
+                pts = gpx_track(leg['gpx'], leg.get('track'), leg.get('day'))
                 if 'until' in leg:  # an out-and-back track, kept to its turning point
                     pts = pts[:min(range(len(pts)), key=lambda i: metres(pts[i], leg['until'])) + 1]
                 if 'between' in leg:  # the stretch of a recorded day between two points

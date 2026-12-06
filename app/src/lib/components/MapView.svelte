@@ -49,7 +49,7 @@
   import GuideStrip from './GuideStrip.svelte';
   import EmergencySheet from './EmergencySheet.svelte';
   import { ageOf, bestSheetFix, emergencyOpen } from '$lib/map/emergency';
-  import { guidance } from '$lib/map/guidance';
+  import { guidance, lineEnd, lineStart } from '$lib/map/guidance';
   import { dayProgress, paceFactor } from '$lib/map/trip-progress';
   import { batterySaver, trackStepM } from '$lib/map/power';
   import { setTrackStep } from '$lib/track/recorder';
@@ -186,6 +186,7 @@
       container,
       style: buildStyle(basemap, base, shownRegion),
       attributionControl: false, // added explicitly below so it is never dropped
+      pixelRatio: $batterySaver ? 1 : (globalThis.devicePixelRatio || 1),
       maxBounds: regionMaxBounds(shownRegion),
       maxPitch: 75
     });
@@ -550,7 +551,9 @@
   }
 
   // The trip as loaded, so a tapped day's whole line (not its tile piece) gives its end.
-  let tripData: { features: { properties: Record<string, unknown>; geometry: { coordinates: number[][] } }[] } | null = null;
+  // State, so a day being followed picks its line up again once the trip loads after a
+  // region switch or a restart.
+  let tripData = $state.raw<{ features: { properties: Record<string, unknown>; geometry: { coordinates: number[][] } }[] } | null>(null);
   function tripDayEnd(id: string): number[] | null {
     const f = tripData?.features.find((x) => x.properties?.id === id && x.geometry.coordinates.length > 1);
     return f ? f.geometry.coordinates[f.geometry.coordinates.length - 1] : null;
@@ -601,6 +604,19 @@
   $effect(() => {
     void setTrackStep(trackStepM($batterySaver));
   });
+  // The saver also reaches a live watch already running (its interval is set at start), and
+  // draws the map at one pixel per CSS pixel: a third to a ninth of the GPU work on a phone.
+  let saverSeen: boolean | null = null;
+  $effect(() => {
+    const on = $batterySaver;
+    if (map && loaded) map.setPixelRatio(on ? 1 : (globalThis.devicePixelRatio || 1));
+    const changed = saverSeen !== null && saverSeen !== on;
+    saverSeen = on;
+    if (changed && untrack(() => $livePosition.on)) {
+      stopLive(liveToken ?? undefined);
+      liveToken = startLive();
+    }
+  });
 
   function waypointFeatures(list: Waypoint[]) {
     return {
@@ -650,12 +666,18 @@
   /** Follows a trip day: on or off its line, distance, climb and time left. */
   function followDay(id: string, label: string): void {
     dayStatus = null;
+    dayPrev = null;
+    dayStatusFix = null;
     guidance.set({ kind: 'day', id, label });
     closeCard();
   }
 
   // The last progress status, so off-route hysteresis and direction carry from fix to fix.
+  // Advanced once per fix: other things re-running the progress maths (the pace, as the track
+  // grows) must not feed a fix's status back in as its own previous one.
   let dayStatus: RouteStatus | null = null;
+  let dayStatusFix: object | null = null;
+  let dayPrev: RouteStatus | null = null;
   let dayInfo = $derived.by(() => {
     const g = $guidance;
     const fix = $livePosition.fix;
@@ -664,7 +686,11 @@
     if (!f) return null;
     const coords = f.geometry.coordinates as Point3[];
     const now = Date.now();
-    const p = dayProgress({ coords, fix, prev: dayStatus, now, pace: paceFactor($trackState.points, now) });
+    if (fix !== dayStatusFix) {
+      dayPrev = dayStatus;
+      dayStatusFix = fix;
+    }
+    const p = dayProgress({ coords, fix, prev: dayPrev, now, pace: paceFactor($trackState.points, now) });
     if (!p) return null;
     dayStatus = p.status;
     const end = coords[coords.length - 1];
@@ -726,9 +752,8 @@
         if (t.water) lines.push({ text: `Water: ${t.water}`, tone: 'water' });
         if (t.streams) lines.push({ text: t.streams, tone: 'water' });
         if (t.source) lines.push({ text: t.source, tone: 'muted' });
-        const dc = (f.geometry as GeoJSON.LineString).coordinates;
         const dayId = String(f.properties?.id);
-        const end = tripDayEnd(dayId) ?? dc[dc.length - 1];
+        const end = tripDayEnd(dayId) ?? lineEnd(f.geometry as never);
         const whole = tripData?.features.find((x) => x.properties?.id === dayId && x.geometry.coordinates.length > 1);
         const along = $guidance?.kind === 'day' && $guidance.id === dayId && dayStatus && 'alongM' in dayStatus ? dayStatus.alongM : null;
         open({
@@ -736,7 +761,7 @@
           profile: whole ? { points: profilePoints(whole.geometry.coordinates as Point3[]), markerM: along } : undefined,
           actions: [
             { label: 'Follow this day', tone: 'primary', run: () => followDay(String(f.properties?.id), t.title) },
-            { label: 'Navigate to the end', run: () => navigateTo(`End of ${t.title}`, end[0], end[1]) }
+            ...(end ? [{ label: 'Navigate to the end', run: () => navigateTo(`End of ${t.title}`, end[0], end[1]) }] : [])
           ]
         });
       });
@@ -749,14 +774,14 @@
           const s = networkSummary(fullFeature(whole, f as never) as never);
           const lines: NonNullable<Card['lines']> = [{ text: s.basis, tone: 'muted' }];
           if (s.note) lines.push({ text: s.note });
-          const g = (fullFeature(whole, f as never) as { geometry: { coordinates: number[][] } }).geometry.coordinates;
-          const [a, b] = [g[0], g[g.length - 1]];
+          const geom = (fullFeature(whole, f as never) as { geometry: { type: string; coordinates: unknown } }).geometry;
+          const [a, b] = [lineStart(geom), lineEnd(geom)];
           const props = (f.properties ?? {}) as Record<string, string>;
           open({
             title: s.title, sub: s.distance, lines, at: [e.lngLat.lng, e.lngLat.lat],
             actions: [
-              { label: `To ${props.to ?? 'the end'}`, tone: 'primary', run: () => navigateTo(props.to ?? s.title, b[0], b[1]) },
-              { label: `To ${props.from ?? 'the start'}`, run: () => navigateTo(props.from ?? s.title, a[0], a[1]) }
+              ...(b ? [{ label: `To ${props.to ?? 'the end'}`, tone: 'primary' as const, run: () => navigateTo(props.to ?? s.title, b[0], b[1]) }] : []),
+              ...(a ? [{ label: `To ${props.from ?? 'the start'}`, run: () => navigateTo(props.from ?? s.title, a[0], a[1]) }] : [])
             ]
           });
         });

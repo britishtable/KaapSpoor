@@ -4,8 +4,11 @@
  */
 export function sunset(date: Date, lat: number, lon: number): Date | null {
   const rad = Math.PI / 180;
-  const start = Date.UTC(date.getUTCFullYear(), 0, 1);
-  const dayOfYear = Math.floor((Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) - start) / 86_400_000) + 1;
+  // The phone's own calendar day: between midnight and 02:00 SAST the UTC date is still
+  // yesterday's, and that would give last night's sunset.
+  const y = date.getFullYear(), mo = date.getMonth(), d = date.getDate();
+  const start = Date.UTC(y, 0, 1);
+  const dayOfYear = Math.floor((Date.UTC(y, mo, d) - start) / 86_400_000) + 1;
   const g = ((2 * Math.PI) / 365) * (dayOfYear - 1);
   const eqTime = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
   const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g)
@@ -14,7 +17,7 @@ export function sunset(date: Date, lat: number, lon: number): Date | null {
   if (cosH < -1 || cosH > 1) return null; // polar day or night
   const ha = Math.acos(cosH) / rad;
   const minutesUtc = 720 - 4 * (lon - ha) - eqTime;
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) + minutesUtc * 60_000);
+  return new Date(Date.UTC(y, mo, d) + minutesUtc * 60_000);
 }
 
 export function hhmm(d: Date): string {
