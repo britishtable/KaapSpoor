@@ -54,4 +54,9 @@ describe('toGpx', () => {
     expect(gpx).toContain('<wpt lat="-33.49" lon="19.38"><time>2026-12-09T00:00:00.000Z</time><name>water &amp; pools</name></wpt>');
     expect(gpx.indexOf('<wpt')).toBeLessThan(gpx.indexOf('<trk>'));
   });
+
+  it('writes heights when the GPS gave them', () => {
+    const gpx = toGpx([{ lon: 19.32, lat: -33.48, at: Date.UTC(2026, 11, 9), accuracy: 5, alt: 1760.4 }], 'T');
+    expect(gpx).toContain('<trkpt lat="-33.48" lon="19.32"><ele>1760</ele><time>');
+  });
 });

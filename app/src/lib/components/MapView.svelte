@@ -48,7 +48,7 @@
   import InfoCard from './InfoCard.svelte';
   import GuideStrip from './GuideStrip.svelte';
   import EmergencySheet from './EmergencySheet.svelte';
-  import { emergencyOpen } from '$lib/map/emergency';
+  import { ageOf, bestSheetFix, emergencyOpen } from '$lib/map/emergency';
   import { guidance } from '$lib/map/guidance';
   import { dayProgress, paceFactor } from '$lib/map/trip-progress';
   import { batterySaver, trackStepM } from '$lib/map/power';
@@ -518,6 +518,13 @@
   ];
 
   /** The landmark under a tap, if any: a 10 px box, because labels and dots are small targets. */
+  /** A marked spot under a tap: it answers before any line it sits on. */
+  function waypointAt(p: { x: number; y: number }) {
+    if (!map?.getLayer('waypoints-dot')) return null;
+    const f = map.queryRenderedFeatures([[p.x - 12, p.y - 12], [p.x + 12, p.y + 12]], { layers: ['waypoints-dot'] })[0];
+    return f ? ($waypoints.find((x) => x.id === Number(f.properties?.id)) ?? null) : null;
+  }
+
   function landmarkAt(p: { x: number; y: number }) {
     if (!map) return null;
     const layers = LANDMARK_LAYERS.filter((id) => map!.getLayer(id));
@@ -567,14 +574,28 @@
   function landmarksForSheet() {
     return landmarks.list.filter((l) => l.kind === 'hut').map((l) => ({ name: l.name, lon: l.lon, lat: l.lat }));
   }
-  // The best position there is: the live fix, else the last breadcrumb point.
-  let sheetFix = $derived($livePosition.fix ?? lastTrackFix());
+  // The best position there is: the live fix, else a breadcrumb point under two hours old,
+  // labelled as such. An older point is never offered as where the hiker is.
+  let sheet = $derived(bestSheetFix($livePosition.fix, lastTrackFix(), Date.now()));
   function lastTrackFix() {
     const p = $trackState.points.at(-1);
     return p ? { lon: p.lon, lat: p.lat, accuracy: p.accuracy, at: p.at } : null;
   }
+  // GPS that guidance or the emergency sheet switched on is theirs: it stays on while one of
+  // them needs it (also after coming back from Settings, which unmounts the map) and goes off
+  // after, unless the hiker has since tapped Locate and made it theirs.
+  let autoLive = false;
   $effect(() => {
-    if ($emergencyOpen && !$livePosition.on) liveToken = startLive();
+    const needed = !!$guidance || $emergencyOpen;
+    const on = $livePosition.on;
+    if (needed && !on) {
+      liveToken = startLive();
+      autoLive = true;
+    } else if (!needed && on && autoLive) {
+      stopLive(liveToken ?? undefined);
+      liveToken = null;
+      autoLive = false;
+    }
   });
   // The battery saver's step for the breadcrumb; a running recording restarts with it.
   $effect(() => {
@@ -596,11 +617,12 @@
     (map.getSource('waypoints') as GeoJSONSource | undefined)?.setData(waypointFeatures(list) as never);
   });
 
-  function showWaypoint(w: Waypoint): void {
+  function showWaypoint(w: Waypoint, where: string | null = null): void {
     const t = new Date(w.at);
     const when = `${t.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
     open({
       title: w.note || 'Marked spot', sub: `Marked ${when}`, at: [w.lon, w.lat],
+      lines: where ? [{ text: `Marked ${where}.`, tone: 'muted' }] : undefined,
       edit: { value: w.note, placeholder: 'Add a note: water, cairns, a good bivvy…', save: (v) => { void noteWaypoint(w.id, v.trim()); closeCard(); } },
       actions: [
         { label: 'Navigate here', tone: 'primary', run: () => navigateTo(w.note || 'Marked spot', w.lon, w.lat) },
@@ -609,15 +631,20 @@
     });
   }
 
-  /** Marks the hiker's spot, or the map's centre with no fix, and opens it for a note. */
+  /**
+   * Marks the hiker's spot (a live fix, or a breadcrumb point under two hours old), or the
+   * map's centre with neither, and says which, then opens it for a note.
+   */
   async function markSpot(): Promise<void> {
-    const fix = $livePosition.fix ?? lastTrackFix();
+    const best = bestSheetFix($livePosition.fix, lastTrackFix(), Date.now());
     const c = map?.getCenter();
-    const at = fix ? { lon: fix.lon, lat: fix.lat } : c ? { lon: c.lng, lat: c.lat } : null;
+    const at = best ? { lon: best.fix.lon, lat: best.fix.lat } : c ? { lon: c.lng, lat: c.lat } : null;
     if (!at) return;
     const id = await addWaypoint({ ...at, at: Date.now() });
     const w = $waypoints.find((x) => x.id === id);
-    if (w) showWaypoint(w);
+    const where = !best ? 'at the map centre: there was no position yet'
+      : best.recorded ? `at your last recorded position, ${ageOf(Date.now() - best.fix.at)}` : null;
+    if (w) showWaypoint(w, where);
   }
 
   /** Follows a trip day: on or off its line, distance, climb and time left. */
@@ -625,7 +652,6 @@
     dayStatus = null;
     guidance.set({ kind: 'day', id, label });
     closeCard();
-    if (!$livePosition.on) liveToken = startLive();
   }
 
   // The last progress status, so off-route hysteresis and direction carry from fix to fix.
@@ -653,7 +679,6 @@
   function navigateTo(name: string, lon: number, lat: number): void {
     guidance.set({ kind: 'point', name, lon, lat });
     closeCard();
-    if (!$livePosition.on) liveToken = startLive();
   }
 
   /**
@@ -674,13 +699,8 @@
       if (!map) return;
       // A landmark answers a tap before any line under it.
       map.on('click', (e) => {
-        const wp = map!.getLayer('waypoints-dot')
-          ? map!.queryRenderedFeatures([[e.point.x - 12, e.point.y - 12], [e.point.x + 12, e.point.y + 12]], { layers: ['waypoints-dot'] })[0]
-          : null;
-        if (wp) {
-          const w = $waypoints.find((x) => x.id === Number(wp.properties?.id));
-          if (w) return showWaypoint(w);
-        }
+        const w = waypointAt(e.point);
+        if (w) return showWaypoint(w);
         const lm = landmarkAt(e.point);
         if (lm) return showLandmark(lm);
         // A tap on nothing in particular puts the card away; the handlers below reopen it.
@@ -696,7 +716,7 @@
       });
       // A day of the trip says its distance, climb and what to know.
       map.on('click', 'trip-line', (e) => {
-        if (landmarkAt(e.point)) return;
+        if (waypointAt(e.point) || landmarkAt(e.point)) return;
         const f = e.features?.[0];
         // A network line on top of the trip answers the tap instead.
         if (!f || map!.queryRenderedFeatures(e.point, { layers: [...NETWORK_LAYERS] }).length) return;
@@ -724,7 +744,7 @@
       for (const layer of NETWORK_LAYERS) {
         map.on('click', layer, (e) => {
           const f = e.features?.[0];
-          if (!f || landmarkAt(e.point)) return;
+          if (!f || waypointAt(e.point) || landmarkAt(e.point)) return;
           const whole = network?.id === shownRegion.id ? network.data : null;
           const s = networkSummary(fullFeature(whole, f as never) as never);
           const lines: NonNullable<Card['lines']> = [{ text: s.basis, tone: 'muted' }];
@@ -885,6 +905,8 @@
   let centred = false;
 
   function toggleLocate(): void {
+    // Tapping Locate makes the GPS the hiker's: guidance ending no longer switches it off.
+    autoLive = false;
     if ($livePosition.on && following) {
       stopLive(liveToken ?? undefined);
       liveToken = null;
@@ -1319,7 +1341,7 @@
   <div class="map" bind:this={container} data-testid="map" data-map-ready={loaded}></div>
   <GuideStrip fix={$livePosition.fix} {mapBearing} day={dayInfo} />
   <InfoCard />
-  <EmergencySheet fix={sheetFix} shelters={shelterList} exits={exits.exits} />
+  <EmergencySheet fix={sheet?.fix ?? null} recorded={sheet?.recorded ?? false} shelters={shelterList} exits={exits.exits} />
   <div class="locate-slot" class:under-card={!!$infoCard}>
     <button type="button" class="mark" aria-label="Mark this spot" title="Mark this spot" onclick={() => void markSpot()}>
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 21V4h10l-2 4 2 4H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>

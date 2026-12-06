@@ -45,4 +45,14 @@ describe('EmergencySheet', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(get(emergencyOpen)).toBe(false);
   });
+
+  it('says when the position is a last recorded one, not live', () => {
+    render(EmergencySheet, { fix, recorded: true, shelters, exits });
+    expect(screen.getByRole('dialog').textContent).toContain('Last recorded position');
+  });
+
+  it('gives bearings as true bearings', () => {
+    render(EmergencySheet, { fix, shelters, exits });
+    expect(screen.getByRole('dialog').textContent).toMatch(/\d+° true/);
+  });
 });

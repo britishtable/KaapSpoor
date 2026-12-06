@@ -66,8 +66,11 @@ export function loadSavedForecast(regionId: string): void {
 
 /** Fetches and saves; resolves false (keeping the saved one) when there is no signal. */
 export async function updateForecast(region: Region): Promise<boolean> {
+  // One bar of signal can hang a request for minutes: give up after 15 s.
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 15_000);
   try {
-    const res = await fetch(forecastUrl(region));
+    const res = await fetch(forecastUrl(region), { signal: ctl.signal });
     if (!res.ok) return false;
     const f: Forecast = { regionId: region.id, fetchedAt: Date.now(), heightM: HEIGHT_M, days: parseForecast(await res.json()) };
     forecast.set(f);
@@ -79,7 +82,15 @@ export async function updateForecast(region: Region): Promise<boolean> {
     return true;
   } catch {
     return false;
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+/** Today and later: a forecast saved days ago starts with days already gone. */
+export function upcoming(days: ForecastDay[], now = new Date()): ForecastDay[] {
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  return days.filter((d) => d.date >= today);
 }
 
 /** The connection type where the WebView says (Android: 'wifi', 'cellular'), else undefined. */

@@ -69,4 +69,22 @@ describe('MapToolbar', () => {
     expect(fetchMock).toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
+
+  it('says when an update fails, and keeps the saved forecast', async () => {
+    currentRegion.set(regionById('hex-river'));
+    const today = new Date();
+    const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    localStorage.setItem('kaapspoor.forecast.hex-river', JSON.stringify({ regionId: 'hex-river', fetchedAt: Date.now() - 3600_000, heightM: 1700,
+      days: [{ date: '2020-01-01', tmin: 1, tmax: 2, rainMm: 0, rainPct: 0, windKmh: 1, gustKmh: 1 },
+        { date: iso, tmin: 7, tmax: 19, rainMm: 0, rainPct: 0, windKmh: 10, gustKmh: 20 }] }));
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('offline'); }));
+    render(MapToolbar);
+    await fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    const f = screen.getByRole('region', { name: 'Forecast' });
+    expect(f.textContent).not.toContain('1–2°');
+    await fireEvent.click(screen.getByRole('button', { name: 'Update forecast' }));
+    expect(await screen.findByText(/No signal: showing the saved one/)).toBeTruthy();
+    expect(f.textContent).toContain('7–19°');
+    vi.unstubAllGlobals();
+  });
 });

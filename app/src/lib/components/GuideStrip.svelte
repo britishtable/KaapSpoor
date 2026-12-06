@@ -1,5 +1,6 @@
 <script lang="ts">
   /** Where the hiker is being guided: distance, bearing and an arrow that turns with the map. */
+  import { onDestroy } from 'svelte';
   import { guidance, pointReadout } from '$lib/map/guidance';
   import type { Fix } from '$lib/position/source';
 
@@ -15,6 +16,12 @@
     : $guidance?.kind === 'day' && day ? { name: $guidance.label, ...day.end } : null
   );
   let read = $derived(fix && target ? pointReadout(fix, target) : null);
+
+  // A fix can go quiet in a kloof: say how old the position behind these numbers is.
+  let now = $state(Date.now());
+  const tick = setInterval(() => (now = Date.now()), 15_000);
+  onDestroy(() => clearInterval(tick));
+  let staleMin = $derived(fix ? Math.floor((now - fix.at) / 60_000) : 0);
 </script>
 
 {#if $guidance}
@@ -32,6 +39,7 @@
       {:else if read}
         <div class="big">{read.distance} <span class="brg">{read.bearing}</span></div>
       {/if}
+      {#if fix && staleMin >= 2}<div class="stale">position {staleMin} min old</div>{/if}
     </div>
     <button type="button" class="x" aria-label="Stop guiding" onclick={() => guidance.set(null)}>
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
@@ -54,5 +62,6 @@
   .big { font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; }
   .brg { font-size: 0.85rem; font-weight: 500; opacity: 0.8; margin-left: 0.3rem; }
   .sub { font-size: 0.78rem; opacity: 0.85; }
+  .stale { font-size: 0.75rem; color: #ffcf8a; }
   .x { flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.12); color: #fff; display: grid; place-items: center; }
 </style>

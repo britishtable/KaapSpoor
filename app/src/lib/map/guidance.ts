@@ -32,5 +32,7 @@ export function compassPoint(deg: number): string {
 export function pointReadout(from: LL, to: LL): { distance: string; bearing: string; deg: number; metres: number } {
   const metres = haversineM([from.lon, from.lat], [to.lon, to.lat]);
   const deg = bearingDeg(from, to);
-  return { distance: formatDistance(metres), bearing: `${Math.round(deg)}° ${compassPoint(deg)}`, deg, metres };
+  // True bearing (from true north). A baseplate compass needs the local declination applied:
+  // about 25° west in the Hex, so a compass reads roughly 25° more.
+  return { distance: formatDistance(metres), bearing: `${Math.round(deg)}° true ${compassPoint(deg)}`, deg, metres };
 }

@@ -18,7 +18,7 @@ describe('GuideStrip', () => {
     const s = screen.getByRole('status');
     expect(s.textContent).toContain('Buffelshoekpiek');
     expect(s.textContent).toContain('2.6 km');
-    expect(s.textContent).toMatch(/4\d° NE/);
+    expect(s.textContent).toMatch(/4\d° true NE/);
   });
 
   it('turns its arrow with the map', () => {
@@ -38,5 +38,11 @@ describe('GuideStrip', () => {
     render(GuideStrip, { fix: null, mapBearing: 0 });
     await fireEvent.click(screen.getByRole('button', { name: 'Stop guiding' }));
     expect(get(guidance)).toBeNull();
+  });
+
+  it('says when the position it is working from is old', () => {
+    guidance.set({ kind: 'point', name: 'X', lon: 19.4, lat: -33.4 });
+    render(GuideStrip, { fix: { lon: 19.4, lat: -33.5, accuracy: 8, at: Date.now() - 6 * 60_000 }, mapBearing: 0 });
+    expect(screen.getByRole('status').textContent).toContain('position 6 min old');
   });
 });

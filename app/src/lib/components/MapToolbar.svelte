@@ -14,10 +14,11 @@
   import { sunset, hhmm } from '$lib/map/sun';
   import { livePosition } from '$lib/position/live';
   import { trackState } from '$lib/track/recorder';
-  import { forecast, loadSavedForecast, updateForecast, shouldAutoRefresh, connectionType, ageText } from '$lib/map/forecast';
+  import { forecast, loadSavedForecast, updateForecast, shouldAutoRefresh, connectionType, ageText, upcoming } from '$lib/map/forecast';
 
   // The saved forecast for the region on screen; refreshed by itself only on Wi-Fi when stale.
   let updating = $state(false);
+  let failed = $state(false);
   // Runs on a region change only: it must not read the forecast it writes, or a saved forecast
   // (a new object on every load) would reload forever.
   $effect(() => {
@@ -30,7 +31,7 @@
   });
   async function refresh() {
     updating = true;
-    await updateForecast($currentRegion);
+    failed = !(await updateForecast($currentRegion));
     updating = false;
   }
   const dayName = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' });
@@ -86,12 +87,13 @@
           <section class="fc" aria-label="Forecast">
             <p class="fch">Forecast at about 1,700 m</p>
             {#if $forecast && $forecast.regionId === $currentRegion.id && $forecast.days.length}
-              {#each $forecast.days as d (d.date)}
+              {#each upcoming($forecast.days) as d (d.date)}
                 <p class="fcd"><span class="dn">{dayName(d.date)}</span> {d.tmin}–{d.tmax}° · {d.rainMm} mm{d.rainPct != null ? ` (${d.rainPct}%)` : ''} · wind {d.windKmh}, gusts {d.gustKmh} km/h</p>
               {/each}
               <p class="info">Updated {ageText($forecast.fetchedAt, Date.now())}</p>
+              {#if failed}<p class="info">No signal: showing the saved one.</p>{/if}
             {:else}
-              <p class="info">No forecast saved yet.</p>
+              <p class="info">{failed ? 'No signal: no forecast saved yet.' : 'No forecast saved yet.'}</p>
             {/if}
             <button type="button" class="upd" onclick={() => void refresh()} disabled={updating}>{updating ? 'Updating…' : 'Update forecast'}</button>
           </section>

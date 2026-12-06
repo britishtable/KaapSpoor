@@ -1,18 +1,26 @@
 <script lang="ts">
   /** What to say and who to call: where you are, the nearest shelter and way out, rescue. */
-  import { emergencyOpen, nearest, RESCUE, smsHref, toDMS } from '$lib/map/emergency';
+  import { onDestroy } from 'svelte';
+  import { ageOf, emergencyOpen, nearest, RESCUE, smsHref, toDMS } from '$lib/map/emergency';
   import type { Fix } from '$lib/position/source';
 
   type Place = { name: string; lon: number; lat: number; note?: string };
-  let { fix, shelters, exits }: { fix: Fix | null; shelters: Place[]; exits: Place[] } = $props();
+  let { fix, recorded = false, shelters, exits }: {
+    fix: Fix | null;
+    /** The position is the last breadcrumb point, not a live fix. */
+    recorded?: boolean;
+    shelters: Place[];
+    exits: Place[];
+  } = $props();
+
+  // A clock, so an open sheet's "2 min ago" keeps counting while no new fix arrives.
+  let now = $state(Date.now());
+  const tick = setInterval(() => (now = Date.now()), 30_000);
+  onDestroy(() => clearInterval(tick));
 
   let shelter = $derived(fix ? nearest(shelters, fix) : null);
   let exit = $derived(fix ? nearest(exits, fix) : null);
-  let age = $derived.by(() => {
-    if (!fix) return '';
-    const min = Math.round((Date.now() - fix.at) / 60_000);
-    return min < 1 ? 'just now' : `${min} min ago`;
-  });
+  let age = $derived(fix ? ageOf(now - fix.at) : '');
 </script>
 
 {#if $emergencyOpen}
@@ -26,12 +34,13 @@
       </div>
 
       <section>
-        <h3>Where you are</h3>
+        <h3>{recorded ? 'Last recorded position' : 'Where you are'}</h3>
         {#if fix}
           <p class="big">{fix.lat.toFixed(5)}, {fix.lon.toFixed(5)}</p>
           <p class="mono">{toDMS(fix.lat, fix.lon)}</p>
           <p class="muted">±{Math.round(fix.accuracy)} m · {age}</p>
-          <a class="sms" href={smsHref(fix, shelter ? shelter.name : null)}>Send my location by SMS</a>
+          {#if recorded}<p class="muted small">Not a live fix: the GPS has not found you yet. Your last breadcrumb point, {age}.</p>{/if}
+          <a class="sms" href={smsHref(fix, shelter ? shelter.name : null, now)}>Send my location by SMS</a>
           <p class="muted small">Works with one bar of signal and no data.</p>
         {:else}
           <p class="muted">Finding your position… Stay where you can see the sky.</p>
@@ -52,6 +61,7 @@
         <section>
           <h3>Nearest, as the crow flies</h3>
           {#if shelter}<p><strong>{shelter.name}</strong> · {shelter.distance} {shelter.bearing}</p>{/if}
+          {#if shelter || exit}<p class="muted small">Bearings are true. On a compass, add about 25° (declination here is about 25° west).</p>{/if}
           {#if exit}<p><strong>{exit.name}</strong> · {exit.distance} {exit.bearing}{#if exit.note}<br /><span class="muted small">{exit.note}</span>{/if}</p>{/if}
         </section>
       {/if}

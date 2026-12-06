@@ -20,7 +20,7 @@ describe('pointReadout', () => {
   it('says how far and which way, from the fix to the target', () => {
     const r = pointReadout({ lon: 19.3849, lat: -33.496 }, { lon: 19.4054, lat: -33.4806 });
     expect(r.distance).toBe('2.6 km');
-    expect(r.bearing).toMatch(/^4\d° NE$/);
+    expect(r.bearing).toMatch(/^4\d° true NE$/);
     expect(r.deg).toBeGreaterThan(40);
   });
 });

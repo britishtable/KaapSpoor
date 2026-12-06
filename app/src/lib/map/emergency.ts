@@ -12,11 +12,11 @@ export const RESCUE = [
 ];
 
 function dms(v: number, pos: string, neg: string): string {
-  const a = Math.abs(v);
-  const d = Math.floor(a);
-  const mFloat = (a - d) * 60;
-  const m = Math.floor(mFloat);
-  const s = (mFloat - m) * 60;
+  // Rounded to tenths of a second first, so 59.96" carries into the minute instead of printing 60.0".
+  const tenths = Math.round(Math.abs(v) * 36000);
+  const d = Math.floor(tenths / 36000);
+  const m = Math.floor((tenths % 36000) / 600);
+  const s = (tenths % 600) / 10;
   return `${d}°${String(m).padStart(2, '0')}'${s.toFixed(1).padStart(4, '0')}"${v < 0 ? neg : pos}`;
 }
 
@@ -38,9 +38,11 @@ export function nearest<T extends Place>(places: T[], from: { lon: number; lat: 
 }
 
 /** An sms: link with the position, so it can go out with one bar of signal and no data. */
-export function smsHref(fix: Fix, near: string | null): string {
+export function smsHref(fix: Fix, near: string | null, now = Date.now()): string {
   const t = new Date(fix.at);
-  const hhmm = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+  const sameDay = t.toDateString() === new Date(now).toDateString();
+  const hhmm = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}` +
+    (sameDay ? '' : ` on ${t.getDate()} ${t.toLocaleDateString('en-GB', { month: 'short' })}`);
   const lat = fix.lat.toFixed(5);
   const lon = fix.lon.toFixed(5);
   const body = [
@@ -54,3 +56,23 @@ export function smsHref(fix: Fix, near: string | null): string {
 
 /** Whether the emergency sheet is up: the menu opens it, the sheet closes it. */
 export const emergencyOpen = writable(false);
+
+/** How old a position is, in words. */
+export function ageOf(ms: number): string {
+  if (ms < 60_000) return 'just now';
+  const min = Math.round(ms / 60_000);
+  if (min < 60) return `${min} min ago`;
+  const h = Math.round(min / 60);
+  if (h < 36) return `${h} h ago`;
+  return `${Math.round(h / 24)} days ago`;
+}
+
+/** A recorded point older than this is not offered as where the hiker is. */
+export const RECORDED_MAX_MS = 2 * 3600_000;
+
+/** The position the sheet may show: the live fix, else a recorded point under two hours old. */
+export function bestSheetFix(live: Fix | null, recorded: Fix | null, now: number): { fix: Fix; recorded: boolean } | null {
+  if (live) return { fix: live, recorded: false };
+  if (recorded && now - recorded.at <= RECORDED_MAX_MS) return { fix: recorded, recorded: true };
+  return null;
+}

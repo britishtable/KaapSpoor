@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseForecast, forecastUrl, shouldAutoRefresh, ageText } from './forecast';
+import { parseForecast, forecastUrl, shouldAutoRefresh, ageText, upcoming } from './forecast';
 import { regionById } from './region';
 
 const sample = {
@@ -34,5 +34,10 @@ describe('forecast', () => {
     expect(ageText(0, 50 * 60_000)).toBe('50 min ago');
     expect(ageText(0, 5 * 3600_000)).toBe('5 h ago');
     expect(ageText(0, 50 * 3600_000)).toBe('2 days ago');
+  });
+
+  it('shows only today and later from a saved forecast', () => {
+    const days = parseForecast(sample);
+    expect(upcoming(days, new Date(2026, 11, 10, 8)).map((d) => d.date)).toEqual(['2026-12-10']);
   });
 });

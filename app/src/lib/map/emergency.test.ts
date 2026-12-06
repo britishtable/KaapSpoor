@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toDMS, nearest, smsHref, RESCUE } from './emergency';
+import { toDMS, nearest, smsHref, RESCUE, ageOf, bestSheetFix } from './emergency';
 
 describe('toDMS', () => {
   it('writes a position as degrees, minutes and seconds with hemispheres', () => {
@@ -16,7 +16,7 @@ describe('nearest', () => {
     const n = nearest(places, { lon: 19.39, lat: -33.49 })!;
     expect(n.name).toBe('Perry Refuge');
     expect(n.distance).toMatch(/^8[12]\d m$/);
-    expect(n.bearing).toMatch(/° S/);
+    expect(n.bearing).toMatch(/° true S/);
   });
   it('is null with nothing to choose from', () => {
     expect(nearest([], { lon: 0, lat: 0 })).toBeNull();
@@ -38,5 +38,30 @@ describe('smsHref', () => {
 describe('RESCUE', () => {
   it('lists the Western Cape wilderness rescue line and 112', () => {
     expect(RESCUE.map((r) => r.number)).toEqual(['021 937 0300', '112']);
+  });
+});
+
+describe('review fixes', () => {
+  it('never prints 60 seconds', () => {
+    expect(toDMS(-33.4999999, 19.38486)).toBe(`33°30'00.0"S 19°23'05.5"E`);
+  });
+  it('puts the date in the SMS when the fix is not from today', () => {
+    const fix = { lon: 19.38486, lat: -33.49599, accuracy: 8, at: new Date(2026, 11, 9, 18, 5).getTime() };
+    const body = decodeURIComponent(smsHref(fix, null, new Date(2026, 11, 10, 7, 0).getTime()).slice('sms:?body='.length));
+    expect(body).toContain('at 18:05 on 9 Dec');
+  });
+  it('gives an age in minutes, hours or days', () => {
+    expect(ageOf(40_000)).toBe('just now');
+    expect(ageOf(5 * 60_000)).toBe('5 min ago');
+    expect(ageOf(3 * 3600_000)).toBe('3 h ago');
+    expect(ageOf(50 * 3600_000)).toBe('2 days ago');
+  });
+  it('uses the live fix, else a recorded point under two hours old, labelled as such, else nothing', () => {
+    const now = 10 * 3600_000;
+    const live = { lon: 1, lat: 2, accuracy: 5, at: now - 1000 };
+    const rec = (ageMs: number) => ({ lon: 3, lat: 4, accuracy: 9, at: now - ageMs });
+    expect(bestSheetFix(live, rec(60_000), now)).toEqual({ fix: live, recorded: false });
+    expect(bestSheetFix(null, rec(3600_000), now)).toEqual({ fix: rec(3600_000), recorded: true });
+    expect(bestSheetFix(null, rec(3 * 3600_000), now)).toBeNull();
   });
 });
