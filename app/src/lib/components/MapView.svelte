@@ -45,6 +45,9 @@
   import InfoCard from './InfoCard.svelte';
   import GuideStrip from './GuideStrip.svelte';
   import { guidance } from '$lib/map/guidance';
+  import { dayProgress, paceFactor } from '$lib/map/trip-progress';
+  import type { RouteStatus } from '$lib/position/route-status';
+  import type { Point3 } from '$lib/map/profile';
   import { showCard, closeCard, infoCard, type Card } from '$lib/map/info-card';
   import { imagery, imagerySource, imageryLayer, HIDDEN_UNDER_IMAGERY } from '$lib/map/imagery';
   import { packs } from '$lib/map/packs';
@@ -525,6 +528,31 @@
     return f ? f.geometry.coordinates[f.geometry.coordinates.length - 1] : null;
   }
 
+  /** Follows a trip day: on or off its line, distance, climb and time left. */
+  function followDay(id: string, label: string): void {
+    dayStatus = null;
+    guidance.set({ kind: 'day', id, label });
+    closeCard();
+    if (!$livePosition.on) liveToken = startLive();
+  }
+
+  // The last progress status, so off-route hysteresis and direction carry from fix to fix.
+  let dayStatus: RouteStatus | null = null;
+  let dayInfo = $derived.by(() => {
+    const g = $guidance;
+    const fix = $livePosition.fix;
+    if (g?.kind !== 'day' || !fix || !tripData) return null;
+    const f = tripData.features.find((x) => x.properties?.id === g.id && x.geometry.coordinates.length > 1);
+    if (!f) return null;
+    const coords = f.geometry.coordinates as Point3[];
+    const now = Date.now();
+    const p = dayProgress({ coords, fix, prev: dayStatus, now, pace: paceFactor($trackState.points, now) });
+    if (!p) return null;
+    dayStatus = p.status;
+    const end = coords[coords.length - 1];
+    return { headline: p.headline, detail: p.detail, end: { lon: end[0], lat: end[1] } };
+  });
+
   /** Guides to a point: the strip, a line from the dot, and live position on if it was off. */
   function navigateTo(name: string, lon: number, lat: number): void {
     guidance.set({ kind: 'point', name, lon, lat });
@@ -579,7 +607,10 @@
         const end = tripDayEnd(String(f.properties?.id)) ?? dc[dc.length - 1];
         open({
           title: t.title, sub: t.stats, lines, at: [e.lngLat.lng, e.lngLat.lat],
-          actions: [{ label: 'Navigate to the end', tone: 'primary', run: () => navigateTo(`End of ${t.title}`, end[0], end[1]) }]
+          actions: [
+            { label: 'Follow this day', tone: 'primary', run: () => followDay(String(f.properties?.id), t.title) },
+            { label: 'Navigate to the end', run: () => navigateTo(`End of ${t.title}`, end[0], end[1]) }
+          ]
         });
       });
       // A network line says what it is, how long, how it was placed, and what to know.
@@ -1179,7 +1210,7 @@
      are not queryable from Playwright. -->
 <div class="wrap">
   <div class="map" bind:this={container} data-testid="map" data-map-ready={loaded}></div>
-  <GuideStrip fix={$livePosition.fix} {mapBearing} />
+  <GuideStrip fix={$livePosition.fix} {mapBearing} day={dayInfo} />
   <InfoCard />
   <div class="locate-slot" class:under-card={!!$infoCard}>
     <TrackButton

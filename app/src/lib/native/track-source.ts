@@ -35,7 +35,8 @@ export const nativeTrackSource: TrackSource = {
 						lon: location.longitude,
 						lat: location.latitude,
 						at: location.time ?? Date.now(),
-						accuracy: location.accuracy
+						accuracy: location.accuracy,
+						alt: location.altitude ?? undefined
 					});
 				}
 			}

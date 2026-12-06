@@ -228,6 +228,19 @@ def approx_line(d, leg):
     return line
 
 
+def densify_3d(d, line, step=30):
+    """The line every ~step m, each point with a smoothed DEM height as its third value: what the
+    app's trip progress reads climb-left from, consistent with profile()'s ascent."""
+    pts = [line[0]]
+    for a, b in zip(line, line[1:]):
+        n = max(1, int(metres(a, b) // step))
+        pts += [[a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n] for k in range(1, n + 1)]
+    e = np.array([d.a[d.rc(*p)] for p in pts], float)
+    if len(e) >= 5:
+        e = np.convolve(np.pad(e, 2, mode='edge'), np.ones(5) / 5, mode='valid')
+    return [[round(p[0], 6), round(p[1], 6), round(float(z), 1)] for p, z in zip(pts, e)]
+
+
 def profile(d, line, step=30):
     """Distance, ascent and descent along a line from the DEM, sampled every `step` m and smoothed."""
     pts = [line[0]]
@@ -319,7 +332,7 @@ def build_trip(trip_path, feats, d, out, osm_path=None):
             count, seasonal, names = streams_crossed(line, waterways)
             props.update(streamsCrossed=count, streamsSeasonal=seasonal, streamNames=names)
         days.append({'type': 'Feature', 'properties': props,
-                     'geometry': {'type': 'LineString', 'coordinates': [[round(x, 6), round(y, 6)] for x, y in line]}})
+                     'geometry': {'type': 'LineString', 'coordinates': densify_3d(d, [p[:2] for p in line])}})
         print(f"trip {day['id']}: {dist / 1000:.1f} km, +{up} -{down} m")
     json.dump({'type': 'FeatureCollection', 'name': trip.get('name'), 'features': days},
               open(out, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)

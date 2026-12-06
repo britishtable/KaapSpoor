@@ -8,7 +8,7 @@ export const webTrackSource: TrackSource = {
       return async () => {};
     }
     const id = navigator.geolocation.watchPosition(
-      (p) => onFix({ lon: p.coords.longitude, lat: p.coords.latitude, at: p.timestamp, accuracy: p.coords.accuracy }),
+      (p) => onFix({ lon: p.coords.longitude, lat: p.coords.latitude, at: p.timestamp, accuracy: p.coords.accuracy, alt: p.coords.altitude ?? undefined }),
       (e) => onError(e.code === 1 ? 'Location is off for this site.' : "Couldn't get a fix just now."),
       { enableHighAccuracy: true, maximumAge: 5000 }
     );

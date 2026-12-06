@@ -6,6 +6,8 @@ export interface TrackPoint {
   lat: number;
   at: number;
   accuracy: number;
+  /** Height in metres, when the GPS gave one. */
+  alt?: number;
 }
 
 export const MIN_STEP_M = 15;
