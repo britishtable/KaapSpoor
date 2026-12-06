@@ -66,3 +66,66 @@ layers:
           - key: place
           - key: name
           - key: population
+  # Landmarks for navigating between places: one layer, `kind` says which.
+  - id: pois
+    features:
+      - source: osm
+        geometry: point
+        min_zoom: 10
+        include_when:
+          tourism: [alpine_hut, wilderness_hut]
+          amenity: [shelter]
+        attributes:
+          - key: kind
+            value: hut
+          - key: name
+          - key: ele
+      - source: osm
+        geometry: point
+        min_zoom: 10
+        include_when:
+          mountain_pass: ['yes']
+          natural: [saddle]
+        attributes:
+          - key: kind
+            value: pass
+          - key: name
+          - key: ele
+      - source: osm
+        geometry: point
+        min_zoom: 10
+        include_when:
+          tourism: [viewpoint]
+        attributes:
+          - key: kind
+            value: viewpoint
+          - key: name
+      - source: osm
+        geometry: point
+        min_zoom: 10
+        include_when:
+          natural: [spring]
+          amenity: [drinking_water]
+          man_made: [water_tap]
+        attributes:
+          - key: kind
+            value: water
+          - key: name
+      - source: osm
+        geometry: point
+        min_zoom: 10
+        include_when:
+          natural: [cave_entrance]
+        attributes:
+          - key: kind
+            value: cave
+          - key: name
+      - source: osm
+        geometry: point
+        min_zoom: 10
+        include_when:
+          tourism: [camp_site]
+        attributes:
+          - key: kind
+            value: camp
+          - key: name

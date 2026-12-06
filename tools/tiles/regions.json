@@ -4,8 +4,27 @@
     {
       "id": "cape-town",
       "label": "Cape Town",
-      "bbox": { "west": 18.27, "south": -34.33, "east": 18.51, "north": -33.89 },
-      "areas": ["Table-Mountain", "peninsula"]
+      "bbox": {
+        "west": 18.27,
+        "south": -34.33,
+        "east": 18.51,
+        "north": -33.89
+      },
+      "areas": [
+        "Table-Mountain",
+        "peninsula"
+      ]
+    },
+    {
+      "id": "hex-river",
+      "label": "Hex River",
+      "bbox": {
+        "west": 19.25,
+        "south": -33.7,
+        "east": 20.05,
+        "north": -33.1
+      },
+      "areas": []
     }
   ]
 }
