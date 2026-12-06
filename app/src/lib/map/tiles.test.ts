@@ -109,4 +109,16 @@ describe('createTileProtocol (native)', () => {
     await jsonRequest(createTileProtocol());
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  it('serves a downloaded pack under its key from its file URL, on maps already open', async () => {
+    const fetchMock = vi.fn(async () => new Response(archive(), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.resetModules();
+    const { createTileProtocol, registerArchive } = await import('./tiles');
+    const protocol = createTileProtocol();
+    registerArchive('/packs/satellite-hex-river.pmtiles', 'https://localhost/_capacitor_file_/data/sat.pmtiles');
+    expect(protocol.get('/packs/satellite-hex-river.pmtiles')).toBeDefined();
+    await protocol.tilev4({ url: 'pmtiles:///packs/satellite-hex-river.pmtiles', type: 'json' } as never, new AbortController() as never);
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe('https://localhost/_capacitor_file_/data/sat.pmtiles');
+  });
 });

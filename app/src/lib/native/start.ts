@@ -3,6 +3,9 @@ import { setSource } from '../position/live';
 import { nativeSource } from './position';
 import { nativeTrackSource } from './track-source';
 import { initTrack } from '../track/recorder';
+import { configurePacks, checkPack } from '../map/packs';
+import { PACKS } from '../map/imagery';
+import { nativePackFs } from './pack-fs';
 
 let backListener: { remove: () => Promise<void> } | null = null;
 
@@ -22,6 +25,9 @@ export async function startNative(): Promise<void> {
 	// Before anything else can fail: a track that was recording when Android killed the app
 	// carries on from here.
 	void initTrack(nativeTrackSource).catch((e) => console.warn('track: could not resume', e));
+	// Downloaded satellite packs are found and served; nothing is ever downloaded here.
+	configurePacks(nativePackFs);
+	for (const id of Object.keys(PACKS)) void checkPack(id).catch(() => {});
 	await backListener?.remove();
 	const firstPage = location.pathname;
 	backListener = await App.addListener('backButton', ({ canGoBack }) => {

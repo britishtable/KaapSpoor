@@ -15,7 +15,11 @@ import type { RangeResponse, Source } from 'pmtiles';
 export class WholeFileSource implements Source {
   private loading: Promise<ArrayBuffer> | undefined;
 
-  constructor(private readonly url: string) {}
+  /** `key` is what the style's pmtiles:// URL names; `url`, where the bytes are (default: the key). */
+  constructor(
+    private readonly url: string,
+    private readonly key: string = url
+  ) {}
 
   /** Drops the loaded archive; the next read loads it again. */
   evict(): void {
@@ -23,7 +27,7 @@ export class WholeFileSource implements Source {
   }
 
   getKey(): string {
-    return this.url;
+    return this.key;
   }
 
   private load(): Promise<ArrayBuffer> {

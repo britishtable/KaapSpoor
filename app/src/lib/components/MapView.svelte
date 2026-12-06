@@ -38,6 +38,8 @@
   import { NATIVE } from '$lib/native/flag';
   import { landmarkFor, landmarkPopup, type Landmark } from '$lib/map/landmarks';
   import { featureInfo } from '$lib/map/feature-info';
+  import { imagery, imagerySource, imageryLayer, HIDDEN_UNDER_IMAGERY } from '$lib/map/imagery';
+  import { packs } from '$lib/map/packs';
   import { POI_KINDS } from '$lib/map/style';
   import { layerVisibility, applyVisibility } from '$lib/map/layer-groups';
   import { terrain3d, TERRAIN_EXAGGERATION, TERRAIN_PITCH } from '$lib/map/terrain';
@@ -228,6 +230,8 @@
 
       // A new style starts with every layer visible and no terrain: both go on again.
       applyVisibility(map, $layerVisibility);
+      imageryShown = null;
+      showImagery();
       if ($terrain3d) showTerrain();
       void loadNetwork(shownRegion.id);
       void loadTrip(shownRegion.id);
@@ -239,7 +243,42 @@
 
   $effect(() => {
     const vis = $layerVisibility;
-    if (map && loaded) applyVisibility(map, vis);
+    if (map && loaded) {
+      applyVisibility(map, vis);
+      imageryShown = null;
+      showImagery();
+    }
+  });
+
+  // Satellite under the lines and labels, when chosen. Offline imagery only once its pack is
+  // on the phone; until then the drawn map shows.
+  let imageryShown: string | null = null;
+  function showImagery(): void {
+    if (!map) return;
+    const kind = $imagery === 'sat-offline' && $packs[shownRegion.id]?.state !== 'ready' ? 'map' : $imagery;
+    const key = `${kind}:${shownRegion.id}`;
+    if (key === imageryShown) return;
+    imageryShown = key;
+    if (map.getLayer('imagery')) map.removeLayer('imagery');
+    if (map.getSource('imagery')) map.removeSource('imagery');
+    const src = imagerySource(kind, base, shownRegion);
+    if (src) {
+      map.addSource('imagery', src);
+      // Just above the background: every drawn line and label stays on top.
+      const above = map.getStyle().layers[1]?.id;
+      map.addLayer(imageryLayer(), above);
+    }
+    for (const id of HIDDEN_UNDER_IMAGERY) {
+      if (!map.getLayer(id)) continue;
+      const hiddenByToggle = id === 'hillshade' && !$layerVisibility.hillshade;
+      map.setLayoutProperty(id, 'visibility', src || hiddenByToggle ? 'none' : 'visible');
+    }
+  }
+
+  $effect(() => {
+    void $imagery;
+    void $packs;
+    if (map && loaded) showImagery();
   });
 
   // 3D: the terrain under the map and the camera tilted to see it; flat again off.

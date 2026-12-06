@@ -4,6 +4,25 @@
    * symbol and one line on what it means. MapView applies the choice to every style it loads.
    */
   import { LAYER_GROUPS, GROUP_INFO, layerVisibility, type GroupId, type Section } from '$lib/map/layer-groups';
+  import { imagery, PACKS, type Imagery } from '$lib/map/imagery';
+  import { packs, packsAvailable, downloadPack, deletePack } from '$lib/map/packs';
+  import { currentRegion } from '$lib/map/region';
+
+  let askOnline = $state(false);
+  let pack = $derived(PACKS[$currentRegion.id]);
+  let packState = $derived($packs[$currentRegion.id]);
+  // Offline imagery exists only in the app, and only where a pack is published.
+  let offlineOffered = $derived(!!pack && packsAvailable());
+  const mb = (b: number) => `${Math.round(b / 1_000_000)} MB`;
+
+  function choose(kind: Imagery) {
+    if (kind === 'sat-online' && $imagery !== 'sat-online') {
+      askOnline = true; // never streams before the hiker confirms
+      return;
+    }
+    askOnline = false;
+    imagery.set(kind);
+  }
 
   let open = $state(false);
   const SECTIONS: Section[] = ['Landmarks', 'Lines', 'Ground'];
@@ -24,6 +43,47 @@
   <button type="button" class="open" aria-expanded={open} onclick={() => (open = !open)}>Layers</button>
   {#if open}
     <div class="sheet">
+      <section>
+        <h2>Map style</h2>
+        <label class="radio">
+          <input type="radio" name="imagery" checked={$imagery === 'map'} onchange={() => choose('map')} />
+          <span class="txt"><span class="name">Map</span><span class="help">The drawn map: paths, contours and shading.</span></span>
+        </label>
+        {#if offlineOffered}
+          <div class="radio">
+            <input
+              type="radio" name="imagery" id="img-offline"
+              checked={$imagery === 'sat-offline'}
+              disabled={packState?.state !== 'ready'}
+              onchange={() => choose('sat-offline')} />
+            <span class="txt">
+              <label class="name" for="img-offline">Satellite (offline)</label>
+              <span class="help">Sentinel-2 imagery at 10 m, stored on the phone. Clear ridges and kloofs; blurry close in.</span>
+              {#if packState?.state === 'downloading'}
+                <span class="help" role="status">Downloading… {Math.round(packState.progress * 100)}%</span>
+              {:else if packState?.state === 'ready'}
+                <button type="button" class="link" onclick={() => { if ($imagery === 'sat-offline') imagery.set('map'); void deletePack($currentRegion.id); }}>Delete pack ({mb(pack!.bytes)})</button>
+              {:else}
+                {#if packState?.state === 'error'}<span class="help err" role="status">Download failed: {packState.error}</span>{/if}
+                <button type="button" class="get" onclick={() => void downloadPack($currentRegion.id)}>
+                  {packState?.state === 'error' ? 'Try again' : 'Download'} ({mb(pack!.bytes)})
+                </button>
+              {/if}
+            </span>
+          </div>
+        {/if}
+        <label class="radio">
+          <input type="radio" name="imagery" checked={$imagery === 'sat-online'} onchange={() => choose('sat-online')} />
+          <span class="txt"><span class="name">Satellite (online)</span><span class="help">Sharp Esri imagery, streamed. Needs signal.</span></span>
+        </label>
+        {#if askOnline}
+          <div class="ask" role="alert">
+            <p>Online satellite uses mobile data for every part of the map you look at. Use it?</p>
+            <button type="button" class="get" onclick={() => { askOnline = false; imagery.set('sat-online'); }}>Use online imagery</button>
+            <button type="button" class="link" onclick={() => (askOnline = false)}>Cancel</button>
+          </div>
+        {/if}
+      </section>
       {#each SECTIONS as section (section)}
         <section>
           <h2>{section}</h2>
@@ -86,6 +146,17 @@
     background: repeating-linear-gradient(90deg, var(--b) 0 5px, transparent 5px 9px);
   }
   .sw.text { font-size: 0.72rem; font-weight: 600; color: var(--a); text-align: center; line-height: 20px; }
+  .radio { display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.35rem 0; }
+  .radio .name { font-size: 0.9rem; }
+  .get {
+    align-self: flex-start; margin-top: 0.3rem; min-height: 36px; padding: 0 0.8rem; border: 0;
+    border-radius: 6px; background: #2f3b45; color: #fff; font: inherit; font-size: 0.8rem;
+  }
+  .link { align-self: flex-start; border: 0; background: none; padding: 0.3rem 0; color: #2f6f9f; font: inherit; font-size: 0.78rem; text-decoration: underline; }
+  .err { color: #b3261e; }
+  .ask { background: #fff6e5; border-radius: 6px; padding: 0.5rem 0.6rem; margin: 0.2rem 0 0.4rem; }
+  .ask p { margin: 0 0 0.3rem; font-size: 0.8rem; }
+  .ask .link { margin-left: 0.6rem; }
   .done {
     width: 100%; margin-top: 0.6rem; min-height: 44px; border: 0; border-radius: 6px;
     background: #2f3b45; color: #fff; font: inherit; font-size: 0.9rem;
