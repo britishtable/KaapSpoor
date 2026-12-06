@@ -13,6 +13,7 @@ vi.mock('$lib/native/flag', () => ({
 const controls: string[] = [];
 const styles: { sources: Record<string, { url?: string }> }[] = [];
 const bounds: unknown[] = [];
+const fits: unknown[] = [];
 
 vi.mock('maplibre-gl', () => {
   class Map {
@@ -23,7 +24,11 @@ vi.mock('maplibre-gl', () => {
     on() {
       return this;
     }
-    fitBounds() {
+    once() {
+      return this;
+    }
+    fitBounds(b: unknown) {
+      fits.push(b);
       return this;
     }
     setStyle(style: { sources: Record<string, { url?: string }> }) {
@@ -71,6 +76,7 @@ beforeEach(() => {
   controls.length = 0;
   styles.length = 0;
   bounds.length = 0;
+  fits.length = 0;
   currentRegion.set(regionById('cape-town'));
   flag.native = false;
 });
@@ -106,5 +112,13 @@ describe('MapView region switch', () => {
     currentRegion.set(regionById('hex-river'));
     flushSync();
     expect(get(selection).selectedId).toBeNull();
+  });
+
+  it("opens a region on its walking area, not its whole tile extent", () => {
+    render(MapView, { entries: [] });
+    currentRegion.set(regionById('hex-river'));
+    flushSync();
+    const f = regionById('hex-river').focus!;
+    expect(fits.at(-1)).toEqual([[f.west, f.south], [f.east, f.north]]);
   });
 });

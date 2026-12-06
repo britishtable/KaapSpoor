@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import Page from './+page.svelte';
 import { clearSelection } from '$lib/map/selection';
+import { currentRegion, regionById } from '$lib/map/region';
 import type { RouteContent, RouteIndexEntry } from '$lib/data/types';
 
 // Real Table Mountain coordinates, not 0,0: the page only offers routes the
@@ -94,5 +95,15 @@ describe('library page selection', () => {
     await waitFor(() => expect(screen.getByTestId('route-link')).toBeTruthy());
     expect(screen.queryByLabelText('Route preview')).toBeNull();
     expect(screen.getByLabelText('Search routes')).toBeTruthy();
+  });
+
+  it('drops the route panel in a region with no guide routes, so the map has the screen', () => {
+    currentRegion.set(regionById('hex-river'));
+    try {
+      render(Page, { data: { entries } });
+      expect(screen.queryByPlaceholderText(/Search routes/)).toBeNull();
+    } finally {
+      currentRegion.set(regionById('cape-town'));
+    }
   });
 });

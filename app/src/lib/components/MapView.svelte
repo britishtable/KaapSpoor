@@ -74,10 +74,10 @@
     [r.bbox.west - 0.3, r.bbox.south - 0.3],
     [r.bbox.east + 0.3, r.bbox.north + 0.3]
   ];
-  const regionFrame = (r: Region): [[number, number], [number, number]] => [
-    [r.bbox.west, r.bbox.south],
-    [r.bbox.east, r.bbox.north]
-  ];
+  const regionFrame = (r: Region): [[number, number], [number, number]] => {
+    const b = r.focus ?? r.bbox;
+    return [[b.west, b.south], [b.east, b.north]];
+  };
 
   // The region whose style the map is showing. Plain, not $state: the effect
   // that swaps styles compares against it and must not depend on its own write.
@@ -112,6 +112,11 @@
     (container as HTMLDivElement & { __maplibreMap?: MapLibreMap }).__maplibreMap = map;
 
     map.addControl(new AttributionControl({ compact: true }));
+    // MapLibre opens a compact attribution expanded; on a phone that is a two-line bar over
+    // the map and the locate button. Folded to its (i), it opens on a tap.
+    map.once('load', () =>
+      container.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')
+    );
     // The compass shows once the map can tilt and turn (3D), and resets north.
     map.addControl(new NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
     // No GeolocateControl: LocateButton below is the one locate button, on the
@@ -848,7 +853,11 @@
 
 <style>
   .wrap { position: relative; width: 100%; height: 100%; }
-  .map :global(.net-popup .maplibregl-popup-content) { padding: 0.6rem 1.8rem 0.6rem 0.8rem; color: #241f1a; }
+  .map :global(.net-popup .maplibregl-popup-content) { padding: 0.6rem 2.6rem 0.6rem 0.8rem; color: #241f1a; }
+  /* A thumb-sized close target: MapLibre's default x is about 15 px. */
+  .map :global(.maplibregl-popup-close-button) {
+    width: 40px; height: 40px; font-size: 1.5rem; line-height: 1; color: #555;
+  }
   .map :global(.net-popup .np-title) { font-weight: 600; font-size: 0.95rem; }
   .map :global(.net-popup .np-dist) { font-size: 0.85rem; margin-top: 0.1rem; }
   .map :global(.net-popup .np-basis) { font-size: 0.8rem; margin-top: 0.35rem; color: #6a4c93; }

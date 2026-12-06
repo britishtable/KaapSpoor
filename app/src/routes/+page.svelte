@@ -41,6 +41,8 @@
       <LayersSheet />
     </div>
   </div>
+  <!-- A region with no guide routes (Hex River) gives the whole screen to the map. -->
+  {#if regional.length}
   <BottomSheet>
     <!-- Selecting a route turns the panel into that route, filters and all:
          leaving the search box up would let a filter drop the very route being
@@ -53,6 +55,7 @@
       <AreaTree nodes={tree} {doneIds} />
     {/if}
   </BottomSheet>
+  {/if}
 </div>
 
 <style>

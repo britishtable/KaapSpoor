@@ -9,6 +9,11 @@ export interface Region {
   id: string;
   label: string;
   bbox: { west: number; south: number; east: number; north: number };
+  /**
+   * Where the map opens, when that is not the whole bbox. A tile extent framed whole on a
+   * portrait phone opens zoomed out past use; this frames the area people walk in.
+   */
+  focus?: { west: number; south: number; east: number; north: number };
 }
 
 import { writable } from 'svelte/store';
@@ -22,7 +27,12 @@ export const REGIONS: Region[] = [
   // The 133 Table Mountain and peninsula routes plus a ~6 km margin.
   { id: 'cape-town', label: 'Cape Town', bbox: { west: 18.27, south: -34.33, east: 18.51, north: -33.89 } },
   // The whole Hex River range, for navigating between huts, peaks and passes.
-  { id: 'hex-river', label: 'Hex River', bbox: { west: 19.15, south: -33.75, east: 20.1, north: -33.1 } }
+  {
+    id: 'hex-river', label: 'Hex River',
+    bbox: { west: 19.15, south: -33.75, east: 20.1, north: -33.1 },
+    // Waaihoek to Milner and Thomas Hut: the huts and most of the route network.
+    focus: { west: 19.27, south: -33.56, east: 19.48, north: -33.41 }
+  }
 ];
 
 export function regionById(id: string): Region {
