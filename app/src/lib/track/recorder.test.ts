@@ -119,3 +119,19 @@ describe('waypoints', () => {
     expect(get(mod.waypoints)).toEqual([]);
   });
 });
+
+describe('battery saver while recording', () => {
+  it('restarts the GPS with the new step, and judges fixes by it', async () => {
+    const steps: number[] = [];
+    let emit: ((f: TrackPoint) => void) | null = null;
+    const src = { async start(onFix: (f: TrackPoint) => void, _e: unknown, step?: number) { steps.push(step ?? -1); emit = onFix; return async () => {}; } };
+    await mod.initTrack(src as never);
+    await mod.startTrack();
+    await mod.setTrackStep(40);
+    expect(steps).toEqual([15, 40]);
+    emit!(p(-33.48, 1));
+    emit!(p(-33.4802, 2)); // 22 m on: under the 40 m step
+    await mod.flushTrack();
+    expect(get(mod.trackState).points).toHaveLength(1);
+  });
+});

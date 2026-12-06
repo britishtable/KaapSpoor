@@ -1,6 +1,6 @@
 import { writable, type Readable } from 'svelte/store';
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import { acceptFix, type TrackPoint } from './track';
+import { acceptFix, MIN_STEP_M, type TrackPoint } from './track';
 
 /**
  * The breadcrumb track: where the hiker has walked, recorded until they stop it.
@@ -13,7 +13,7 @@ import { acceptFix, type TrackPoint } from './track';
 /** Where fixes come from: the Android background service, or the browser. */
 export interface TrackSource {
   /** Starts delivering fixes; resolves to a function that stops them. */
-  start(onFix: (f: TrackPoint) => void, onError: (message: string) => void): Promise<() => Promise<void>>;
+  start(onFix: (f: TrackPoint) => void, onError: (message: string) => void, stepM?: number): Promise<() => Promise<void>>;
 }
 
 /** A spot the hiker marked, with an optional note. */
@@ -89,8 +89,11 @@ let points: TrackPoint[] = [];
 // Writes in arrival order; flushTrack() waits for the queue.
 let writes: Promise<unknown> = Promise.resolve();
 
+// Metres between recorded points: 15, or 40 with the battery saver on.
+let stepM = MIN_STEP_M;
+
 function onFix(fix: TrackPoint): void {
-  if (!acceptFix(points, fix)) return;
+  if (!acceptFix(points, fix, stepM)) return;
   points = [...points, fix];
   state.update((s) => ({ ...s, points, problem: null }));
   writes = writes.then(async () => (await db()).add('points', fix)).catch(() => {});
@@ -107,7 +110,7 @@ let starting: Promise<void> | null = null;
 function beginWatch(): Promise<void> {
   if (!source || stop) return Promise.resolve();
   const s = source;
-  starting ??= s.start(onFix, onError).then((stopFn) => {
+  starting ??= s.start(onFix, onError, stepM).then((stopFn) => {
     stop = stopFn;
     starting = null;
   }, (e) => {
@@ -115,6 +118,17 @@ function beginWatch(): Promise<void> {
     throw e;
   });
   return starting;
+}
+
+/** Changes the recording step; a running recording restarts its GPS watch with it. */
+export async function setTrackStep(m: number): Promise<void> {
+  if (m === stepM) return;
+  stepM = m;
+  if (!stop) return;
+  const s = stop;
+  stop = null;
+  await s();
+  await beginWatch();
 }
 
 /** Loads the saved track and, if it was recording when the app last ran, resumes it. */

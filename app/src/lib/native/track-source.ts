@@ -12,14 +12,14 @@ const BackgroundGeolocation = registerPlugin<BackgroundGeolocationPlugin>('Backg
  * notification. Fixes arrive in late batches while backgrounded; their own `time` is kept.
  */
 export const nativeTrackSource: TrackSource = {
-	async start(onFix, onError) {
+	async start(onFix, onError, stepM = MIN_STEP_M) {
 		const id = await BackgroundGeolocation.addWatcher(
 			{
 				backgroundTitle: 'KaapSpoor',
 				backgroundMessage: 'Recording your track',
 				requestPermissions: true,
 				stale: false,
-				distanceFilter: MIN_STEP_M
+				distanceFilter: stepM
 			},
 			(location, error) => {
 				if (error) {

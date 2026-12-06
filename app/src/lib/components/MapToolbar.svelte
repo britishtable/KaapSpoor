@@ -8,6 +8,38 @@
   import TerrainToggle from './TerrainToggle.svelte';
   import LayersSheet from './LayersSheet.svelte';
   import { emergencyOpen } from '$lib/map/emergency';
+  import { batterySaver, drainPerHour } from '$lib/map/power';
+  import { sunset, hhmm } from '$lib/map/sun';
+  import { livePosition } from '$lib/position/live';
+  import { trackState } from '$lib/track/recorder';
+
+  // Today's sunset where the hiker is, or at the region's centre.
+  let sunsetText = $derived.by(() => {
+    const f = $livePosition.fix;
+    const b = $currentRegion.focus ?? $currentRegion.bbox;
+    const t = sunset(new Date(), f?.lat ?? (b.south + b.north) / 2, f?.lon ?? (b.west + b.east) / 2);
+    return t ? `Sunset ${hhmm(t)}` : null;
+  });
+
+  // Battery, where the WebView offers it: the level now, and the drain since recording began.
+  let battery = $state<{ level: number; perHour: number | null } | null>(null);
+  let since: { level: number; at: number } | null = null;
+  async function readBattery() {
+    const nav = navigator as Navigator & { getBattery?: () => Promise<{ level: number }> };
+    if (!nav.getBattery) return;
+    try {
+      const b = await nav.getBattery();
+      const now = { level: b.level, at: Date.now() };
+      if ($trackState.recording && !since) since = now;
+      if (!$trackState.recording) since = null;
+      battery = { level: b.level, perHour: since ? drainPerHour(since, now) : null };
+    } catch {
+      battery = null;
+    }
+  }
+  $effect(() => {
+    if (menu) void readBattery();
+  });
 
   let menu = $state(false);
   let regions = $state(false);
@@ -22,6 +54,13 @@
       {#if menu}
         <div class="pop" role="menu">
           <button type="button" role="menuitem" class="sos" onclick={() => { emergencyOpen.set(true); menu = false; }}>Emergency</button>
+          <button type="button" role="menuitemcheckbox" aria-checked={$batterySaver} onclick={() => batterySaver.update((v) => !v)}>
+            <span class="tog" class:on={$batterySaver} aria-hidden="true"></span> Battery saver
+          </button>
+          {#if battery}
+            <p class="info">Battery {Math.round(battery.level * 100)}%{battery.perHour != null ? ` · about ${battery.perHour}%/h recording` : ''}</p>
+          {/if}
+          {#if sunsetText}<p class="info">{sunsetText}</p>{/if}
           <a role="menuitem" href="{base}/settings">Settings</a>
           <a role="menuitem" href="{base}/account">Account</a>
         </div>
@@ -76,5 +115,10 @@
     background: none; color: var(--ks-ink, #22201c); font: inherit; font-size: 0.92rem; text-align: left; text-decoration: none;
   }
   .pop .sos { color: #b3261e; font-weight: 700; }
+  .info { margin: 0; padding: 0.35rem 0.8rem; font-size: 0.8rem; color: var(--ks-muted, #6b655c); }
+  .tog { width: 30px; height: 18px; border-radius: 999px; background: #d8d1c5; position: relative; margin-right: 0.6rem; flex: none; }
+  .tog::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left 150ms; }
+  .tog.on { background: #2f7d4f; }
+  .tog.on::after { left: 14px; }
   .pop [aria-checked='true'] { font-weight: 650; background: var(--ks-chip, #f1ece3); }
 </style>

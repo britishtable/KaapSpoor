@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import MapToolbar from './MapToolbar.svelte';
 import { currentRegion, regionById } from '$lib/map/region';
 import { emergencyOpen } from '$lib/map/emergency';
+import { batterySaver } from '$lib/map/power';
 
 beforeEach(() => currentRegion.set(regionById('cape-town')));
 
@@ -37,5 +38,16 @@ describe('MapToolbar', () => {
     expect(items[0].textContent).toContain('Emergency');
     await fireEvent.click(items[0]);
     expect(get(emergencyOpen)).toBe(true);
+  });
+
+  it("switches the battery saver and shows today's sunset", async () => {
+    batterySaver.set(false);
+    render(MapToolbar);
+    await fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    const sw = screen.getByRole('menuitemcheckbox', { name: /Battery saver/ });
+    expect(sw.getAttribute('aria-checked')).toBe('false');
+    await fireEvent.click(sw);
+    expect(get(batterySaver)).toBe(true);
+    expect(screen.getByText(/^Sunset \d\d:\d\d$/)).toBeTruthy();
   });
 });

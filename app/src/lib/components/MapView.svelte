@@ -51,6 +51,9 @@
   import { emergencyOpen } from '$lib/map/emergency';
   import { guidance } from '$lib/map/guidance';
   import { dayProgress, paceFactor } from '$lib/map/trip-progress';
+  import { batterySaver, trackStepM } from '$lib/map/power';
+  import { setTrackStep } from '$lib/track/recorder';
+  import { sunset, hhmm } from '$lib/map/sun';
   import type { RouteStatus } from '$lib/position/route-status';
   import type { Point3 } from '$lib/map/profile';
   import { showCard, closeCard, infoCard, type Card } from '$lib/map/info-card';
@@ -573,6 +576,10 @@
   $effect(() => {
     if ($emergencyOpen && !$livePosition.on) liveToken = startLive();
   });
+  // The battery saver's step for the breadcrumb; a running recording restarts with it.
+  $effect(() => {
+    void setTrackStep(trackStepM($batterySaver));
+  });
 
   function waypointFeatures(list: Waypoint[]) {
     return {
@@ -635,7 +642,9 @@
     if (!p) return null;
     dayStatus = p.status;
     const end = coords[coords.length - 1];
-    return { headline: p.headline, detail: p.detail, end: { lon: end[0], lat: end[1] } };
+    const sun = sunset(new Date(now), fix.lat, fix.lon);
+    const detail = sun && p.detail ? `${p.detail} · sunset ${hhmm(sun)}` : p.detail;
+    return { headline: p.headline, detail, end: { lon: end[0], lat: end[1] } };
   });
 
   /** Guides to a point: the strip, a line from the dot, and live position on if it was off. */

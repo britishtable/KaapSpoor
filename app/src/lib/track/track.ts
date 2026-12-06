@@ -26,11 +26,11 @@ function metres(a: TrackPoint, b: TrackPoint): number {
  * Whether a fix belongs on the track: good enough (within 30 m), far enough on from the last
  * point (15 m), and newer than it. Background fixes arrive in late batches, sometimes twice.
  */
-export function acceptFix(track: TrackPoint[], fix: TrackPoint): boolean {
+export function acceptFix(track: TrackPoint[], fix: TrackPoint, stepM = MIN_STEP_M): boolean {
   if (!(fix.accuracy <= MAX_ACCURACY_M)) return false;
   const last = track[track.length - 1];
   if (!last) return true;
-  return fix.at > last.at && metres(last, fix) >= MIN_STEP_M;
+  return fix.at > last.at && metres(last, fix) >= stepM;
 }
 
 export function trackDistanceM(track: TrackPoint[]): number {

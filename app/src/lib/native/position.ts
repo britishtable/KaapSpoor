@@ -1,5 +1,7 @@
 import { Geolocation, type PermissionStatus, type PositionOptions } from '@capacitor/geolocation';
 import type { PositionProblem, PositionSource } from '../position/source';
+import { get } from 'svelte/store';
+import { batterySaver, liveIntervalMs } from '../map/power';
 
 // The plugin ends a watch that has no fix by `timeout`, 10 s unless told: less than a cold GPS
 // needs in the mountains, and starting over would throw away what it had heard. `interval` is the
@@ -109,7 +111,8 @@ export const nativeSource: PositionSource = {
 			const problem = await permission(mayAsk).catch(problemOf);
 			if (stopped) return;
 			if (problem) return failed(problem);
-			const mine = Geolocation.watchPosition(OPTIONS, (p, err) => {
+			// The battery saver's interval, read when the watch starts.
+			const mine = Geolocation.watchPosition({ ...OPTIONS, interval: liveIntervalMs(get(batterySaver)) }, (p, err) => {
 				if (stopped || id !== mine) return;
 				if (err) failed(problemOf(err));
 				else if (p) {

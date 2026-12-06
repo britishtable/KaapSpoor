@@ -15,6 +15,10 @@ describe('acceptFix', () => {
   it('drops a fix less than 15 m from the last point', () => {
     expect(acceptFix([A], p(19.32, -33.48009, 1000))).toBe(false);
   });
+  it('takes a longer step when asked (battery saver)', () => {
+    expect(acceptFix([A], p(19.32, -33.48018, 1000), 40)).toBe(false);
+    expect(acceptFix([A], p(19.32, -33.48037, 1000), 40)).toBe(true);
+  });
   it('keeps a fix 15 m or more on', () => {
     expect(acceptFix([A], p(19.32, -33.48018, 1000))).toBe(true);
   });
