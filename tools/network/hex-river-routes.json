@@ -61,29 +61,30 @@
       "name": "Pells Hut to Perry Refuge",
       "from": "Pells Hut",
       "to": "Perry Refuge",
-      "source": "SummitPost 'Standard route from Hoare Hut': east over the Pells river to Croquet Green, faint path round a deep valley, two steep gullies, a neck, then cairns over three hills to Perry.",
+      "source": "SummitPost 'Standard route from Hoare Hut': east over the Pells river to Croquet Green, faint path round a deep valley, two steep gullies, a neck, then cairns over three hills to Perry. Croquet Green taken as the mapped path's high point 1.1 km east of Pells (1668 m).",
       "note": "No water in summer between Hoare Hut and Perry. Path faint; stay on it through the gullies.",
       "legs": [
         {
-          "to": "end of mapped path",
+          "to": "Croquet Green",
           "osm": [
             [
               19.31968,
               -33.48835
             ],
             [
-              19.34473,
-              -33.48393
+              19.32727,
+              -33.49524
             ]
           ]
         },
         {
-          "from": "end of mapped path",
-          "note": "Cairns over three hills; no mapped path. Line placed from the description and terrain.",
+          "from": "Croquet Green",
+          "min_ele": 1450,
+          "note": "High traverse: faint path round the head of the Witels valley, two steep gullies, a neck, then cairns over three hills. Do NOT take the mapped path down the far side of Croquet Green into the Witels. Line placed from the description and terrain, held above 1450 m.",
           "approx": [
             [
-              19.34473,
-              -33.48393
+              19.32727,
+              -33.49524
             ],
             [
               19.38486,
@@ -431,6 +432,45 @@
             [
               19.4287,
               -33.4588
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pells-witels-adderley",
+      "name": "Pells Hut down the Witels to Adderley Street",
+      "from": "Pells Hut",
+      "to": "The Alder Ring (Adderley Street)",
+      "source": "OSM path from Croquet Green down to the Witels near Disa camp; OSM river Witels; UCT MSC Journal 1998 (Adderley Street is the route in and out of the upper Witels).",
+      "note": "Kloof travel in the river between the two mapped paths: boulders and pools, possibly swims. Check with the club before doing it.",
+      "legs": [
+        {
+          "to": "Witels (Disa camp)",
+          "osm": [
+            [
+              19.31968,
+              -33.48835
+            ],
+            [
+              19.3447,
+              -33.4839
+            ]
+          ]
+        },
+        {
+          "from": "Witels (Disa camp)",
+          "to": "The Alder Ring",
+          "note": "In the Witels kloof; no path. Follows the mapped river, then cuts to The Alder Ring.",
+          "river": "w260887463",
+          "between": [
+            [
+              19.3447,
+              -33.4839
+            ],
+            [
+              19.37124,
+              -33.45558
             ]
           ]
         }

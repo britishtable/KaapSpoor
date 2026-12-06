@@ -11,7 +11,8 @@
 | Route | Basis | Sources |
 |---|---|---|
 | Waaihoek path, Pells Hut to Waaihoek Peak | osm | SummitPost "Waaihoek"; "Buffelshoek Peak" |
-| Pells Hut to Perry Refuge | osm, then approximate for the last ~4 km | SummitPost "Standard route from Hoare Hut" |
+| Pells Hut to Perry Refuge | osm to Croquet Green (1.1 km), then approximate, held above 1450 m | SummitPost "Standard route from Hoare Hut" |
+| Pells Hut down the Witels to Adderley Street | osm to the Witels, then approximate along the mapped river (kloof) | OSM; UCT MSC Journal 1998 |
 | Perry Refuge to Sentinel Peak | approximate | SummitPost "Standard route from Hoare Hut" |
 | Sentinel Peak to Buffelshoekpiek | approximate | SummitPost "Buffelshoek Peak" |
 | Perry Refuge to Pulpit Nek (via Mount Brodie) | approximate | Ghaznavid 2021 and 2020 trip reports; Leo Rust 2008; SummitPost "Buffelshoek Peak" |
@@ -42,3 +43,6 @@ https://www.dangerousroads.org/africa/south-africa/3973-matroosberg-peak.html
 https://www.mcsacapetown.co.za/2018/04/buffels-dome/, https://www.mcsapw.co.za/event/hex-river-milner-vlakte-3-4-b/,
 https://www.summitpost.org/milner-peak/151995, http://www.darklife.co.za/Caves/Western_Cape/Zuurberg/Milner_Vlakte_1_Cave/index.html,
 https://archive.org/stream/UCTMountainAndSkiClubJournal1998/UCT%20Mountain%20and%20Ski%20Club%20Journal%201998_djvu.txt
+
+Correction 2026-12-06: the first Pells-Perry line followed the mapped path down into the Witels (to 888 m). The described
+route stays high and warns against that path, so the line now leaves it at Croquet Green and is held above 1450 m.

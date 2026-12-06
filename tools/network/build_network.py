@@ -72,6 +72,17 @@ def osm_leg(g, nodes, pts):
     return [list(p) for p in line], ways, snaps
 
 
+def river_leg(osm_path, way_id, between):
+    """The mapped river between the points nearest `between`, joined to them by a straight bit."""
+    fc = json.load(open(osm_path, encoding='utf-8'))
+    c = next(f['geometry']['coordinates'] for f in fc['features'] if f['id'] == way_id)
+    a, b = between
+    ia = min(range(len(c)), key=lambda i: metres(c[i], a))
+    ib = min(range(len(c)), key=lambda i: metres(c[i], b))
+    seg = c[ia:ib + 1] if ia <= ib else c[ib:ia + 1][::-1]
+    return [list(a)] + [list(p[:2]) for p in seg] + [list(b)]
+
+
 class Dem:
     def __init__(self, path, W, S, E, N):
         self.a = np.load(path).astype(float)
@@ -86,8 +97,11 @@ class Dem:
     def xy(self, r, c):
         return [self.W + (c + 0.5) * self.dx, self.N - (r + 0.5) * self.dy]
 
-    def least_time(self, a, b, margin=0.012):
-        """Dijkstra on an 8-connected window around a and b. Tobler time, cliffs x10."""
+    def least_time(self, a, b, margin=0.012, min_ele=None):
+        """Dijkstra on an 8-connected window around a and b. Tobler time, cliffs x10.
+
+        min_ele keeps the line above a height (x50 cost below it): for a traverse the
+        description says stays high, where the cheapest line would drop into a valley."""
         r0, c0 = self.rc(min(a[0], b[0]) - margin, max(a[1], b[1]) + margin)
         r1, c1 = self.rc(max(a[0], b[0]) + margin, min(a[1], b[1]) - margin)
         r0, c0 = max(r0, 0), max(c0, 0)
@@ -119,6 +133,8 @@ class Dem:
                 cost = run / (speed * 1000 / 3600)
                 if abs(s) > 1.0:  # steeper than 45 degrees: cliff or near it
                     cost *= 10
+                if min_ele is not None and sub[nr, nc] < min_ele:
+                    cost *= 50
                 nt = t + cost
                 if nt < dist[nr, nc]:
                     dist[nr, nc] = nt
@@ -179,7 +195,12 @@ def main():
                     props[k] = leg[k]
             if 'note' in r and 'note' not in props:
                 props['note'] = r['note']
-            if 'osm' in leg:
+            if 'river' in leg:
+                line = river_leg(osm, leg['river'], leg['between'])
+                props['basis'] = 'approximate'
+                props['source'] = props.get('source', '') + f" OSM river {leg['river']}"
+                print(f"{props['id']}: approximate along river {leg['river']}, {len(line)} points")
+            elif 'osm' in leg:
                 line, ways, snaps = osm_leg(g, nodes, leg['osm'])
                 props['basis'] = 'osm'
                 props['source'] = props.get('source', '') + f" OSM ways {', '.join(ways)}"
@@ -188,7 +209,7 @@ def main():
                 pts = leg['approx']
                 line = []
                 for a, b in zip(pts, pts[1:]):
-                    seg = d.least_time(a, b)
+                    seg = d.least_time(a, b, min_ele=leg.get('min_ele'))
                     seg[0], seg[-1] = list(a), list(b)
                     line += seg if not line else seg[1:]
                 line = simplify(chaikin(simplify(line, 20)), 4)
