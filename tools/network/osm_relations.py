@@ -1,0 +1,145 @@
+"""Named OSM hiking and walking routes in a region, as network route-spec entries.
+
+Usage:
+  python3 osm_relations.py <region.opl> W S E N <out.json>
+
+<region.opl> is `osmium cat -f opl` of the region's route relations with their ways and nodes
+(build-osm-routes.sh). Each relation becomes one spec route whose legs are its member ways
+chained into lines: one leg per piece that joins end to end. Only member ways inside the
+region count, so a route that leaves the region ends at its edge. build_network.py turns the
+legs into solid `osm` features (docs/superpowers/specs/2026-12-14-osm-trails-design.md).
+"""
+import json
+import re
+import sys
+
+WALKING = {'hiking', 'foot', 'walking'}
+SAC = ['hiking', 'mountain_hiking', 'demanding_mountain_hiking', 'alpine_hiking',
+       'demanding_alpine_hiking', 'difficult_alpine_hiking']
+
+
+def _unescape(s):
+    return re.sub(r'%([0-9a-fA-F]+)%', lambda m: chr(int(m.group(1), 16)), s)
+
+
+def _tags(field):
+    out = {}
+    for kv in field.split(',') if field else []:
+        if '=' in kv:
+            k, v = kv.split('=', 1)
+            out[_unescape(k)] = _unescape(v)
+    return out
+
+
+def parse_opl(lines):
+    nodes, ways, rels = {}, {}, {}
+    for line in lines:
+        parts = line.strip().split(' ')
+        if not parts or not parts[0]:
+            continue
+        kind, oid = parts[0][0], int(parts[0][1:])
+        f = {p[0]: p[1:] for p in parts[1:] if p}
+        if kind == 'n' and f.get('x') and f.get('y'):
+            nodes[oid] = (float(f['x']), float(f['y']))
+        elif kind == 'w':
+            refs = [int(r[1:]) for r in f.get('N', '').split(',') if r]
+            ways[oid] = {'nodes': refs, 'tags': _tags(f.get('T', ''))}
+        elif kind == 'r':
+            members = []
+            for m in f.get('M', '').split(','):
+                if m:
+                    ref, _, role = m.partition('@')
+                    members.append((ref[0], int(ref[1:]), _unescape(role)))
+            rels[oid] = {'members': members, 'tags': _tags(f.get('T', ''))}
+    return nodes, ways, rels
+
+
+def chain(segments):
+    """Joins node lists end to end, reversing any as needed, in the relation's order first."""
+    left = [list(s) for s in segments if len(s) > 1]
+    pieces = []
+    while left:
+        piece, single = left.pop(0), True
+        grown = True
+        while grown:
+            grown = False
+            for i, s in enumerate(left):
+                if piece[-1] in (s[0], s[-1]):
+                    piece += (s if s[0] == piece[-1] else s[::-1])[1:]
+                elif piece[0] in (s[0], s[-1]):
+                    if single:  # the first way was given backwards: turn it, then go on
+                        piece = piece[::-1]
+                        piece += (s if s[0] == piece[-1] else s[::-1])[1:]
+                    else:
+                        piece = (s if s[-1] == piece[0] else s[::-1])[:-1] + piece
+                else:
+                    continue
+                left.pop(i)
+                single, grown = False, True
+                break
+        pieces.append(piece)
+    return pieces
+
+
+def _inside(pt, bbox):
+    W, S, E, N = bbox
+    return W <= pt[0] <= E and S <= pt[1] <= N
+
+
+def _runs_inside(refs, nodes, bbox):
+    runs, cur = [], []
+    for r in refs:
+        if r in nodes and _inside(nodes[r], bbox):
+            cur.append(r)
+        else:
+            if len(cur) > 1:
+                runs.append(cur)
+            cur = []
+    if len(cur) > 1:
+        runs.append(cur)
+    return runs
+
+
+def routes_from(nodes, ways, rels, bbox):
+    out = []
+    for rid in sorted(rels):
+        tags = rels[rid]['tags']
+        if tags.get('type') != 'route' or tags.get('route') not in WALKING or not tags.get('name'):
+            continue
+        segs, grades = [], []
+        for kind, ref, _ in rels[rid]['members']:
+            if kind != 'w' or ref not in ways:
+                continue
+            runs = _runs_inside(ways[ref]['nodes'], nodes, bbox)
+            if runs:
+                segs += runs
+                if ways[ref]['tags'].get('sac_scale') in SAC:
+                    grades.append(ways[ref]['tags']['sac_scale'])
+        if not segs:
+            continue
+        osm = {'relation': rid}
+        if tags.get('website'):
+            osm['website'] = tags['website']
+        if grades:
+            osm['sac'] = max(grades, key=SAC.index)
+        out.append({
+            'id': f'osm-{rid}', 'name': tags['name'], 'from': None, 'to': None,
+            'source': f'OpenStreetMap relation {rid}', 'osm': osm,
+            'legs': [{'line': [list(nodes[n]) for n in piece]} for piece in chain(segs)],
+        })
+    return out
+
+
+def main():
+    opl, W, S, E, N, out = sys.argv[1:7]
+    with open(opl, encoding='utf-8') as fh:
+        routes = routes_from(*parse_opl(fh), (float(W), float(S), float(E), float(N)))
+    for r in routes:
+        print(f"{r['id']} {r['name']}: {len(r['legs'])} piece(s)")
+    json.dump({'comment': 'Generated by osm_relations.py from the OSM extract; do not edit by hand.',
+               'routes': routes}, open(out, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+    print(f'{len(routes)} routes -> {out}')
+
+
+if __name__ == '__main__':
+    main()
