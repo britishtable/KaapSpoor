@@ -34,6 +34,14 @@ async function settledCount(page: Page, lon: number, lat: number, zoom: number, 
   return Math.max(n, await countAt(page, lon, lat, zoom, layers));
 }
 
+/**
+ * Whether anything of `layers` comes to be drawn at [lon, lat]. Keeps looking: symbol placement
+ * runs over several frames after the tiles load, and CI's software renderer is slow to finish it.
+ */
+async function appearsAt(page: Page, lon: number, lat: number, zoom: number, layers: string[]) {
+  await expect.poll(() => countAt(page, lon, lat, zoom, layers), { timeout: 30_000 }).toBeGreaterThan(0);
+}
+
 const open = async (page: Page, layers?: Record<string, unknown>) => {
   await page.addInitScript((stored) => {
     localStorage.setItem('kaapspoor.region', 'cape-town');
@@ -50,12 +58,12 @@ test('a bus shelter in Kenilworth is not drawn as a hut', async ({ page }) => {
 
 test('the Constantia Nek car park is a trailhead', async ({ page }) => {
   await open(page);
-  expect(await settledCount(page, 18.40532, -34.0122, 15, ['pois-trailhead-dot'])).toBeGreaterThan(0);
+  await appearsAt(page, 18.40532, -34.0122, 15, ['pois-trailhead-dot']);
 });
 
 test("history shows from the start: King's Blockhouse on Devil's Peak", async ({ page }) => {
   await open(page);
-  expect(await settledCount(page, 18.45031, -33.95059, 15, ['pois-history-dot'])).toBeGreaterThan(0);
+  await appearsAt(page, 18.45031, -33.95059, 15, ['pois-history-dot']);
 });
 
 test('history stays hidden for someone who turned it off', async ({ page }) => {
@@ -66,7 +74,7 @@ test('history stays hidden for someone who turned it off', async ({ page }) => {
 test('the ruins above Maori Bay, near the BOS 400, are on the map', async ({ page }) => {
   await open(page);
   // OSM ways 131617410 and 540012916, tagged ruins=yes: missed before history took them in.
-  expect(await settledCount(page, 18.3203, -34.0377, 15, ['pois-history-dot'])).toBeGreaterThan(0);
+  await appearsAt(page, 18.3203, -34.0377, 15, ['pois-history-dot']);
 });
 
 test('extras like picnic spots stay off until turned on', async ({ page }) => {
@@ -76,7 +84,7 @@ test('extras like picnic spots stay off until turned on', async ({ page }) => {
 
 test("tapping King's Blockhouse shows its sourced description", async ({ page }) => {
   await open(page);
-  expect(await settledCount(page, 18.45029, -33.95072, 15, ['pois-history'])).toBeGreaterThan(0);
+  await appearsAt(page, 18.45029, -33.95072, 15, ['pois-history']);
   const at = await page.evaluate(() => {
     const el = document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap?: import('maplibre-gl').Map };
     const map = el.__maplibreMap!;
@@ -108,7 +116,7 @@ test.describe('show details sooner', () => {
   test('three levels sooner shows it at zoom 10', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('kaapspoor.detail', '3'));
     await open(page);
-    expect(await settledCount(page, 18.45029, -33.95072, 10, ['pois-history-dot'])).toBeGreaterThan(0);
+    await appearsAt(page, 18.45029, -33.95072, 10, ['pois-history-dot']);
   });
 
   const pathsZoomedOut = async (page: Page, choice: string) => {
