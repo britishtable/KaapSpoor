@@ -110,7 +110,10 @@ test.describe('show details sooner', () => {
   });
 
   test('two levels sooner shows it, from tiles that carry it, at zoom 11', async ({ page }) => {
-    expect(await at11(page, '2')).toBeGreaterThan(0);
+    // Keeps looking, as "three levels sooner" does: a one-shot count lost to slow symbol placement.
+    await page.addInitScript(() => localStorage.setItem('kaapspoor.detail', '2'));
+    await open(page);
+    await appearsAt(page, 18.45029, -33.95072, 11, ['pois-history-dot']);
   });
 
   test('three levels sooner shows it at zoom 10', async ({ page }) => {

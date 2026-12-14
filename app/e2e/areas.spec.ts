@@ -252,6 +252,13 @@ test.describe('going in', () => {
     await ready(page);
     const camera = () =>
       onMap(page, (map) => ({ zoom: map.getZoom(), lng: map.getCenter().lng, lat: map.getCenter().lat }));
+    // Read without waiting for 'idle': the polls below are the wait. Under parallel load a late
+    // idle held one read past the whole poll though the camera was back in 1.1 s (measured).
+    const cameraNow = () =>
+      page.evaluate(() => {
+        const m = (document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap: MapHandle }).__maplibreMap;
+        return { zoom: m.getZoom(), lng: m.getCenter().lng, lat: m.getCenter().lat };
+      });
     const opening = await camera();
 
     await page.getByRole('button', { name: /^Table Mountain/ }).click();
@@ -270,7 +277,7 @@ test.describe('going in', () => {
     await expect(page).not.toHaveURL(/\?area=/);
     await expect(page.locator('.areas .name')).toHaveCount(5);
     // And back to the opening view.
-    await expect.poll(async () => Math.abs((await camera()).lat - opening.lat), { timeout: 15_000 }).toBeLessThan(0.002);
+    await expect.poll(async () => Math.abs((await cameraNow()).lat - opening.lat), { timeout: 15_000 }).toBeLessThan(0.002);
     const back = await camera();
     expect(back.zoom).toBeCloseTo(opening.zoom, 1);
     expect(Math.abs(back.lng - opening.lng)).toBeLessThan(0.002);
