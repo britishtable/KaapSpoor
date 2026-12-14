@@ -42,7 +42,7 @@ got in the way, and this design fixes them:
 - **A facing direction that is quietly wrong.** If the compass is missing or unreliable, the cone is
   hidden or marked uncertain rather than shown pointing confidently.
 - **Draining the battery.** The orientation sensor runs only while the app is in front. It stays off
-  when the screen is off, when the app is in the background and in battery saver.
+  when the screen is off and when the app is in the background. In battery saver it stays on (changed 2026-12-14 after the phone check: a long day is when the direction is needed) but redraws at most twice a second.
 
 ## Approaches
 
@@ -127,7 +127,7 @@ so it points the way to walk relative to the phone. With no facing direction it 
 `targetBearing − mapBearing`.
 
 **Lifecycle.** The listener runs only while the GPS is on and the page is visible (`visibilitychange`).
-Battery saver turns it off.
+Battery saver keeps it but slows redraws to twice a second.
 
 ### 3. Landmark icons
 

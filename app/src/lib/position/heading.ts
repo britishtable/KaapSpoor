@@ -22,6 +22,8 @@ export const TRAVEL_HOLD_MS = 60_000;
 export const COMPASS_WAIT_MS = 2000;
 /** The compass reports many times a second; each new facing redraws the map. */
 export const EMIT_MS = 100;
+/** In battery saver the cone stays (that is when a long day needs it) but redraws less often. */
+export const SAVER_EMIT_MS = 500;
 
 const norm = (d: number) => ((d % 360) + 360) % 360;
 
@@ -55,7 +57,8 @@ const store = writable<Facing>(null);
 export const facing: Readable<Facing> = { subscribe: store.subscribe };
 
 /** Starts watching the compass and the fixes; returns the stop. */
-export function startFacing(opts: { declination: number; fixes: Readable<Fix | null> }): () => void {
+export function startFacing(opts: { declination: number; fixes: Readable<Fix | null>; emitMs?: number }): () => void {
+  const emitMs = opts.emitMs ?? EMIT_MS;
   let smoothed: number | null = null;
   let lastCompassAt = -Infinity;
   let lastEventAt = 0;
@@ -78,7 +81,7 @@ export function startFacing(opts: { declination: number; fixes: Readable<Fix | n
     lastCompassAt = now;
     if (staleTimer) clearTimeout(staleTimer);
     staleTimer = setTimeout(dropCompass, COMPASS_WAIT_MS);
-    if (now - lastEmitAt < EMIT_MS) return;
+    if (now - lastEmitAt < emitMs) return;
     lastEmitAt = now;
     store.set({ deg: smoothed, source: 'compass' });
   };

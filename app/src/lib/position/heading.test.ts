@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { get, writable } from 'svelte/store';
 import {
-  COMPASS_WAIT_MS, TRAVEL_HOLD_MS, compassHeading, courseFromFixes, facing, smoothAngle, startFacing, toTrue
+  COMPASS_WAIT_MS, SAVER_EMIT_MS, TRAVEL_HOLD_MS, compassHeading, courseFromFixes, facing, smoothAngle, startFacing, toTrue
 } from './heading';
 import type { Fix } from './source';
 
@@ -88,6 +88,17 @@ describe('startFacing', () => {
     expect(get(facing)?.source).toBe('compass');
     vi.advanceTimersByTime(COMPASS_WAIT_MS + 10);
     expect(get(facing)).toBeNull();
+  });
+
+  it('in battery saver, passes the compass on at most twice a second', () => {
+    stop = startFacing({ declination: 0, fixes, emitMs: SAVER_EMIT_MS });
+    orient(0);
+    vi.advanceTimersByTime(300);
+    orient(90);
+    expect(get(facing)?.deg).toBe(0);
+    vi.advanceTimersByTime(250);
+    orient(90);
+    expect(get(facing)?.deg).not.toBe(0);
   });
 
   it('ignores a reading that is not absolute', () => {

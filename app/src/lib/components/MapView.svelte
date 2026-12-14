@@ -33,7 +33,7 @@
   import { currentRegion, type Region } from '$lib/map/region';
   import { regionContaining } from '$lib/map/region';
   import { CONE_IMAGE, CONE_TRAVEL_IMAGE, coneImage, POSITION_SOURCE, POSITION_LAYERS, positionFeatures } from '$lib/map/position-layer';
-  import { facing, startFacing } from '$lib/position/heading';
+  import { EMIT_MS, SAVER_EMIT_MS, facing, startFacing } from '$lib/position/heading';
   import { onMissingImage } from '$lib/map/landmark-icons';
   import { derived as derivedStore } from 'svelte/store';
   import { livePosition, startLive, stopLive } from '$lib/position/live';
@@ -995,14 +995,14 @@
   });
   let mapBearing = $state(0);
 
-  // Which way the phone faces: only while the GPS is on and battery saver off (the sensor costs
-  // power), and only while the app is in front (startFacing watches that). Derived stores, so a
-  // new fix does not restart it: the travel direction needs the fixes to carry across.
+  // Which way the phone faces: while the GPS is on and the app is in front (startFacing watches
+  // that). Battery saver keeps it, redrawn less often: a long day is when it is needed most.
+  // Derived stores, so a new fix does not restart it: the travel direction needs the fixes.
   const liveOn = derivedStore(livePosition, (p) => p.on);
   const liveFix = derivedStore(livePosition, (p) => p.fix);
   $effect(() => {
-    if (!$liveOn || $batterySaver) return;
-    return startFacing({ declination: $currentRegion.declination, fixes: liveFix });
+    if (!$liveOn) return;
+    return startFacing({ declination: $currentRegion.declination, fixes: liveFix, emitMs: $batterySaver ? SAVER_EMIT_MS : EMIT_MS });
   });
 
   // Where am I. The watch runs only between the hiker's taps; the camera follows
