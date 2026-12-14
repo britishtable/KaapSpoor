@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import network from '../../../../data/network-hex-river.geojson?raw';
 import { regionById } from './region';
 import { networkSummary, fullFeature, withLabelPoints, tripLabelPoints, tripSummary, tripBadge, networkEmphasis } from './network';
-import tripRaw from '../../../../data/trip-hex-river.geojson?raw';
 
 const fc = JSON.parse(network) as {
   features: { properties: Record<string, string>; geometry: { type: string; coordinates: number[][] } }[];
@@ -127,8 +126,11 @@ describe('trip', () => {
   });
 });
 
-describe('data/trip-hex-river.geojson', () => {
-  const trip = JSON.parse(tripRaw) as typeof fc;
+// Trip files are the hiker's own and stay out of git (.gitignore), so this checks whichever are
+// on this computer, and none in CI.
+const tripFiles = Object.entries(import.meta.glob('../../../../data/trip-*.geojson', { query: '?raw', import: 'default', eager: true }) as Record<string, string>);
+describe.skipIf(tripFiles.length === 0).each(tripFiles)('%s', (_, raw) => {
+  const trip = JSON.parse(raw) as typeof fc;
   it.each(trip.features.map((f) => [f.properties.id, f] as const))('%s is a day line with its stats', (_, f) => {
     expect(f.geometry.type).toBe('LineString');
     expect(f.properties.label).toBeTruthy();

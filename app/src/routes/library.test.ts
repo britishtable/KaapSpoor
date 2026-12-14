@@ -136,10 +136,13 @@ describe('library page selection', () => {
 
   it('drops the route panel in a region with no guide routes, so the map has the screen', () => {
     currentRegion.set(regionById('hex-river'));
+    const { unmount } = render(Page, { data: { entries, areas: [] } });
     try {
-      render(Page, { data: { entries, areas: [] } });
       expect(screen.queryByPlaceholderText(/Search routes/)).toBeNull();
     } finally {
+      // Unmounted first: switching back with the map still mounted runs a real style switch,
+      // which needs web workers jsdom does not have.
+      unmount();
       currentRegion.set(regionById('cape-town'));
     }
   });
