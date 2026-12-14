@@ -1,18 +1,20 @@
 /**
- * "Show details": Standard, or Sooner, which brings landmarks, trail lines, peaks and their
- * names in DETAIL_LEAD zoom levels earlier (a view about four times wider). The style keeps its
+ * "Show details": how many zoom levels sooner (0, Standard, up to MAX_LEAD) landmarks, trail
+ * lines, peaks and their names come in; each level is a view twice as wide. The style keeps its
  * own minzooms; this lowers them at runtime with setLayerZoomRange, from the values each style
  * load starts with, so a toggle applies at once and never compounds.
  *
- * The trails archive carries the data that early (build-pois.sh writes each landmark's
- * tippecanoe minzoom DETAIL_LEAD below its kind's; the profile keeps paths from z10), so Sooner
- * shows what is there rather than empty tiles.
+ * The trails archive carries the data that early (classify_pois.py writes each landmark's
+ * tippecanoe minzoom TILE_LEAD = MAX_LEAD below its kind's; the profile keeps paths from z9), so
+ * every step shows what is there rather than empty tiles. Past 3, a whole region's paths at once
+ * get heavy on a phone.
  */
 import { writable } from 'svelte/store';
 import { POI_KINDS } from './style';
 
-export type Detail = 'standard' | 'sooner';
-export const DETAIL_LEAD = 2;
+/** Zoom levels sooner, 0 to MAX_LEAD. */
+export type Detail = number;
+export const MAX_LEAD = 3;
 
 /** The layers Sooner moves: every landmark icon and name, the paths and their names, and peaks. */
 export const SOONER_LAYERS: string[] = [
@@ -43,7 +45,7 @@ export function minzoomsOf(map: MapLike): Record<string, number> {
 }
 
 export function applyDetail(map: MapLike, base: Record<string, number>, detail: Detail): void {
-  const lead = detail === 'sooner' ? DETAIL_LEAD : 0;
+  const lead = Math.min(MAX_LEAD, Math.max(0, Math.round(detail)));
   for (const [id, min] of Object.entries(base)) {
     const layer = map.getLayer(id);
     if (layer) map.setLayerZoomRange(id, Math.max(0, min - lead), layer.maxzoom ?? 24);
@@ -53,21 +55,27 @@ export function applyDetail(map: MapLike, base: Record<string, number>, detail: 
 const KEY = 'kaapspoor.detail';
 
 export function readStoredDetail(stored: string | null): Detail {
-  return stored === 'sooner' ? 'sooner' : 'standard';
+  // The first version stored a two-way choice; its Sooner was two levels.
+  if (stored === 'sooner') return 2;
+  const n = Number(stored);
+  return stored !== null && Number.isInteger(n) && n >= 0 ? Math.min(MAX_LEAD, n) : 0;
 }
+
+/** What a step is called in the sheet. */
+export const detailLabel = (d: Detail) => (d === 0 ? 'Standard' : d === 1 ? '1 zoom level sooner' : `${d} zoom levels sooner`);
 
 function initial(): Detail {
   try {
     return readStoredDetail(globalThis.localStorage?.getItem(KEY) ?? null);
   } catch {
-    return 'standard';
+    return 0;
   }
 }
 
 export const detail = writable<Detail>(initial());
 detail.subscribe((d) => {
   try {
-    globalThis.localStorage?.setItem(KEY, d);
+    globalThis.localStorage?.setItem(KEY, String(d));
   } catch {
     /* not remembered */
   }

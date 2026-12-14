@@ -11,19 +11,22 @@ import { currentRegion, regionById } from '$lib/map/region';
 beforeEach(() => {
   layerVisibility.set({ ...ALL_ON });
   imagery.set('map');
-  detail.set('standard');
+  detail.set(0);
   currentRegion.set(regionById('hex-river'));
 });
 
 describe('LayersSheet', () => {
-  it('offers to show details sooner, and remembers it', async () => {
+  it('lets the hiker choose how soon details show, and remembers it', async () => {
     render(LayersSheet);
     await fireEvent.click(screen.getByRole('button', { name: 'Layers' }));
-    expect(screen.getByRole('heading', { name: 'Show details' })).toBeTruthy();
-    expect((screen.getByRole('radio', { name: /Standard/ }) as HTMLInputElement).checked).toBe(true);
-    await fireEvent.click(screen.getByRole('radio', { name: /Sooner/ }));
-    expect(get(detail)).toBe('sooner');
-    expect(localStorage.getItem('kaapspoor.detail')).toBe('sooner');
+    const slider = screen.getByRole('slider', { name: 'Show details' }) as HTMLInputElement;
+    expect(slider.value).toBe('0');
+    expect(screen.getByText('Standard')).toBeTruthy();
+    await fireEvent.input(slider, { target: { value: '3' } });
+    expect(get(detail)).toBe(3);
+    expect(localStorage.getItem('kaapspoor.detail')).toBe('3');
+    expect(screen.getByText('3 zoom levels sooner')).toBeTruthy();
+    expect(slider.getAttribute('aria-valuetext')).toBe('3 zoom levels sooner');
   });
 
   it('is closed until its button is tapped', async () => {

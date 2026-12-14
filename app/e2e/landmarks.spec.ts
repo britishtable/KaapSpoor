@@ -98,16 +98,50 @@ test.describe('show details sooner', () => {
   };
 
   test("standard keeps King's Blockhouse back until zoom 13", async ({ page }) => {
-    expect(await at11(page, 'standard')).toBe(0);
+    expect(await at11(page, '0')).toBe(0);
   });
 
-  test('sooner shows it, from tiles that carry it, at zoom 11', async ({ page }) => {
-    expect(await at11(page, 'sooner')).toBeGreaterThan(0);
+  test('two levels sooner shows it, from tiles that carry it, at zoom 11', async ({ page }) => {
+    expect(await at11(page, '2')).toBeGreaterThan(0);
   });
 
-  test('sooner draws the paths at zoom 10', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('kaapspoor.detail', 'sooner'));
+  test('three levels sooner shows it at zoom 10', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('kaapspoor.detail', '3'));
     await open(page);
-    expect(await settledCount(page, 18.4093, -33.9625, 10, ['paths'])).toBeGreaterThan(0);
+    expect(await settledCount(page, 18.45029, -33.95072, 10, ['pois-history-dot'])).toBeGreaterThan(0);
+  });
+
+  const pathsZoomedOut = async (page: Page, choice: string) => {
+    await page.addInitScript((d) => localStorage.setItem('kaapspoor.detail', d), choice);
+    await open(page);
+    // Zoom out as far as the map goes. The region's bounds clamp the camera (Cape Town stops
+    // near z9.5 in this viewport), so this asks for z9 and takes what the map allows, under 10.
+    let seen = -1;
+    await expect
+      .poll(
+        async () =>
+          (seen = await page.evaluate(() => {
+            const el = document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap?: import('maplibre-gl').Map };
+            const map = el?.__maplibreMap;
+            if (!map || !map.isStyleLoaded()) return -1;
+            if (map.getZoom() >= 10) {
+              map.jumpTo({ zoom: 9 });
+              return -1;
+            }
+            if (map.isMoving() || !map.areTilesLoaded()) return -1;
+            return map.queryRenderedFeatures({ layers: ['paths'] }).length;
+          })),
+        { timeout: 30_000 }
+      )
+      .toBeGreaterThanOrEqual(0);
+    return seen;
+  };
+
+  test('three levels sooner draws the paths zoomed right out, below zoom 10', async ({ page }) => {
+    expect(await pathsZoomedOut(page, '3')).toBeGreaterThan(0);
+  });
+
+  test('standard does not draw them that far out', async ({ page }) => {
+    expect(await pathsZoomedOut(page, '0')).toBe(0);
   });
 });

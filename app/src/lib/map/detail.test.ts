@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DETAIL_LEAD, SOONER_LAYERS, applyDetail, minzoomsOf, readStoredDetail } from './detail';
+import { MAX_LEAD, SOONER_LAYERS, applyDetail, minzoomsOf, readStoredDetail } from './detail';
 import { buildStyle, POI_KINDS } from './style';
 import { REGIONS } from './region';
 
@@ -14,8 +14,8 @@ function fakeMap(layers: { id: string; minzoom?: number; maxzoom?: number }[]) {
 }
 
 describe('show details sooner', () => {
-  it('brings details in two zoom levels earlier', () => {
-    expect(DETAIL_LEAD).toBe(2);
+  it('lets the hiker bring details in up to three zoom levels earlier', () => {
+    expect(MAX_LEAD).toBe(3);
   });
 
   it('names only layers that exist in every region style, and covers landmarks, trails and peaks', () => {
@@ -36,27 +36,34 @@ describe('show details sooner', () => {
   it('lowers each layer from its own starting zoom, and puts it back', () => {
     const map = fakeMap([{ id: 'paths', minzoom: 12 }, { id: 'pois-hut-dot', minzoom: 10 }, { id: 'contours-index', minzoom: 10 }]);
     const base = minzoomsOf(map);
-    applyDetail(map, base, 'sooner');
+    applyDetail(map, base, 2);
     expect(map.byId.get('paths')!.minzoom).toBe(10);
     expect(map.byId.get('pois-hut-dot')!.minzoom).toBe(8);
     expect(map.byId.get('contours-index')!.minzoom).toBe(10);
     // Applying twice does not keep lowering: it works from the style's own values.
-    applyDetail(map, base, 'sooner');
-    expect(map.byId.get('paths')!.minzoom).toBe(10);
-    applyDetail(map, base, 'standard');
+    applyDetail(map, base, 3);
+    expect(map.byId.get('paths')!.minzoom).toBe(9);
+    applyDetail(map, base, 0);
     expect(map.byId.get('paths')!.minzoom).toBe(12);
     expect(map.byId.get('pois-hut-dot')!.minzoom).toBe(10);
   });
 
   it('keeps a layer with no minzoom, and its maxzoom, as they are', () => {
     const map = fakeMap([{ id: 'peaks-dot', maxzoom: 18 }]);
-    applyDetail(map, minzoomsOf(map), 'sooner');
+    applyDetail(map, minzoomsOf(map), 3);
     expect(map.byId.get('peaks-dot')).toEqual({ id: 'peaks-dot', maxzoom: 18 });
   });
 
   it('remembers the choice, and starts on standard', () => {
-    expect(readStoredDetail(null)).toBe('standard');
-    expect(readStoredDetail('sooner')).toBe('sooner');
-    expect(readStoredDetail('nonsense')).toBe('standard');
+    expect(readStoredDetail(null)).toBe(0);
+    expect(readStoredDetail('1')).toBe(1);
+    expect(readStoredDetail('3')).toBe(3);
+    expect(readStoredDetail('9')).toBe(3);
+    expect(readStoredDetail('nonsense')).toBe(0);
+  });
+
+  it("keeps the earlier two-way choice: 'sooner' was two levels", () => {
+    expect(readStoredDetail('sooner')).toBe(2);
+    expect(readStoredDetail('standard')).toBe(0);
   });
 });

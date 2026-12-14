@@ -35,8 +35,9 @@ FAR_FROM_TOWN_M = 1000
 HIKING_NAME = re.compile(r"trail|hik|walk|kloof|nek|gorge|peak|berg|kop|mountain|forest|reserve|access|falls|cave", re.I)
 
 # The zoom each kind first draws at (style.ts POI_KINDS uses the same values).
-# How many zoom levels before its kind's minzoom a landmark is in the tiles (see detail.ts).
-DETAIL_LEAD = 2
+# How many zoom levels before its kind's minzoom a landmark is in the tiles: the app's
+# "Show details" slider goes up to as many (MAX_LEAD in app/src/lib/map/detail.ts).
+TILE_LEAD = 3
 
 MINZOOM = {
     "hut": 10, "water": 12, "pass": 11, "viewpoint": 12, "cave": 12, "camp": 14, "waterfall": 12,
@@ -311,9 +312,8 @@ def run(features_geojson, out_geojson, report_path):
             "type": "Feature",
             "geometry": {"type": "Point", "coordinates": [lon, lat]},
             "properties": props,
-            # DETAIL_LEAD levels early: the app's "Show details: Sooner" lowers each kind's
-            # minzoom by as much (app/src/lib/map/detail.ts), and needs the data in the tiles.
-            "tippecanoe": {"minzoom": max(0, MINZOOM[kind] - DETAIL_LEAD)},
+            # TILE_LEAD levels early, for the app's "Show details" slider.
+            "tippecanoe": {"minzoom": max(0, MINZOOM[kind] - TILE_LEAD)},
             # A spring is a water source of its own: never merged into a nearby tap.
             "_own": tags.get("natural") == "spring",
         })

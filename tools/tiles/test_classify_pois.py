@@ -134,11 +134,11 @@ def test_output_properties_and_minzoom(tmp_path):
     run(*args)
     by = {f["properties"]["kind"]: f for f in kept(out)}
     assert by["beacon"]["properties"]["ele"] == "1085"
-    # In the tiles DETAIL_LEAD (2) levels before the map's own minzoom, for "Show details: Sooner".
-    assert by["beacon"]["tippecanoe"] == {"minzoom": 11}
+    # In the tiles TILE_LEAD (3) levels before the map's own minzoom, for "Show details".
+    assert by["beacon"]["tippecanoe"] == {"minzoom": 10}
     assert by["history"]["properties"]["subtype"] == "cannon"
-    assert by["history"]["tippecanoe"] == {"minzoom": 11}
-    assert by["hut"]["tippecanoe"] == {"minzoom": 8}
+    assert by["history"]["tippecanoe"] == {"minzoom": 10}
+    assert by["hut"]["tippecanoe"] == {"minzoom": 7}
     assert "subtype" not in by["hut"]["properties"]
 
 

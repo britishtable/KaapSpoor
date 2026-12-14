@@ -8,7 +8,7 @@
   import { packs, packsAvailable, downloadPack, deletePack } from '$lib/map/packs';
   import { currentRegion } from '$lib/map/region';
   import { ICON_KINDS } from '$lib/map/landmark-icons';
-  import { detail } from '$lib/map/detail';
+  import { detail, detailLabel, MAX_LEAD } from '$lib/map/detail';
 
   let askOnline = $state(false);
   let pack = $derived(PACKS[$currentRegion.id]);
@@ -91,15 +91,19 @@
         {/if}
       </section>
       <section>
-        <h2>Show details</h2>
-        <label class="radio">
-          <input type="radio" name="detail" checked={$detail === 'standard'} onchange={() => detail.set('standard')} />
-          <span class="txt"><span class="name">Standard</span><span class="help">Landmarks and paths appear as you zoom in close.</span></span>
-        </label>
-        <label class="radio">
-          <input type="radio" name="detail" checked={$detail === 'sooner'} onchange={() => detail.set('sooner')} />
-          <span class="txt"><span class="name">Sooner</span><span class="help">Landmarks, paths and their names from further out. Busier.</span></span>
-        </label>
+        <h2 id="detail-h">Show details</h2>
+        <div class="detail">
+          <input
+            type="range" min="0" max={MAX_LEAD} step="1"
+            value={$detail}
+            aria-labelledby="detail-h"
+            aria-valuetext={detailLabel($detail)}
+            oninput={(e) => detail.set(Number((e.currentTarget as HTMLInputElement).value))} />
+          <span class="txt">
+            <span class="name">{detailLabel($detail)}</span>
+            <span class="help">Slide right to see landmarks, paths and their names from further out. Busier.</span>
+          </span>
+        </div>
       </section>
       {#each SECTIONS as section (section)}
         <section>
@@ -141,6 +145,8 @@
     background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c);
     box-shadow: 0 2px 10px rgb(20 16 8 / 0.16);
   }
+  .detail { display: grid; gap: 0.3rem; padding: 0.3rem 0 0.4rem; }
+  .detail input { width: 100%; accent-color: var(--ks-ink, #22201c); }
   .open[aria-expanded='true'] { background: var(--ks-ink, #22201c); color: #fff; }
   .sheet {
     position: absolute; right: 0; top: 48px;
