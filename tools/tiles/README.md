@@ -106,6 +106,8 @@ own attribution belongs in the style's attribution string too.
 |---|---|---|---|---|---|---|
 | 2026-07-26 | (province-wide, pre-recut) | 33.7 MB | 90.9 MB | — | 124.6 MB | release asset `tiles-v1` |
 | 2026-08-02 | cape-town | 5,774,061 B (~5.5 MB) | 1,114,448 B (~1.1 MB) | 2,121,908 B (~2.0 MB) | 8.6 MB | release asset `tiles-cape-town-v1` |
+| 2026-12-14 | cape-town | 5,953,492 B (~5.7 MB) | 1,114,448 B (~1.1 MB) | 2,121,908 B (~2.0 MB) | 8.8 MB (+ terrain 0.9 MB) | release asset `tiles-cape-town-v2` |
+| 2026-12-14 | hex-river | 8,271,140 B (~7.9 MB) | 16,284,920 B (~15.5 MB) | 20,537,570 B (~19.6 MB) | 43.0 MB (+ terrain 10.1 MB) | release asset `tiles-hex-river-v2` |
 
 Rebuilding: run the build scripts for the region, then upload the new archives. From
 2026-12-14 the archives with the landmark categories are `tiles-<region>-v2`; the website
