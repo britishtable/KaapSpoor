@@ -14,6 +14,12 @@ export interface Landmark {
 
 /** Matches a tapped feature to an entry within this distance. */
 const NEAR_M = 400;
+/**
+ * A tapped feature with a name of its own takes an entry of another name only this close: the
+ * same place spelt differently (entries sit on OSM's point, within a metre), never a neighbour.
+ * The Back Table's huts are 70 to 150 m apart.
+ */
+const RENAMED_M = 50;
 
 function metres(a: { lon: number; lat: number }, b: { lon: number; lat: number }): number {
   const k = Math.PI / 180;
@@ -36,7 +42,8 @@ const sameKind = (entry: string, tapped: string) =>
 /**
  * The entry for a tapped feature: the same name within reach if there is one, else the
  * nearest entry within reach. OSM's names and the display names differ ("Waaihoekpiek" is
- * "Waaihoek Peak"), so position decides and the name only breaks ties. When the tapped
+ * "Waaihoek Peak"), so position decides and the name only breaks ties; a named feature takes an
+ * entry of another name only within RENAMED_M, so a neighbour's text never lands on it. When the tapped
  * feature's kind is known, only entries of that kind count: a toilet beside a hut is not the hut.
  */
 export function landmarkFor(
@@ -49,8 +56,10 @@ export function landmarkFor(
     .filter((x) => x.d <= NEAR_M)
     .sort((a, b) => a.d - b.d);
   if (!near.length) return null;
-  const named = f.name ? near.find((x) => norm(x.l.name) === norm(f.name!)) : undefined;
-  return (named ?? near[0]).l;
+  if (!f.name) return near[0].l;
+  const named = near.find((x) => norm(x.l.name) === norm(f.name!));
+  if (named) return named.l;
+  return near[0].d <= RENAMED_M ? near[0].l : null;
 }
 
 const KIND: Record<string, string> = {

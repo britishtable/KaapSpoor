@@ -1,0 +1,50 @@
+{
+ "region": "cape-town",
+ "checked": "2026-12-14",
+ "comment": "Each text is written only from the listed pages, read in full on the 'checked' date. A landmark with nothing published about it has no entry.",
+ "landmarks": [
+  {
+   "name": "MCSA Table Mountain Hut",
+   "kind": "hut",
+   "lon": 18.39846,
+   "lat": -33.97265,
+   "text": "A stone and corrugated-iron cottage on the Back Table at about 760 m, some 380 m east of the top of Kasteelspoort and close to the Woodhead Reservoir and the Waterworks Museum. It was built for the Resident Engineer overseeing the construction of the Woodhead and Hely-Hutchinson reservoirs. When the dams were finished in 1904 and the hut was due to be demolished, the Mountain Club leased it from the Cape Town City Council, and its members have used it ever since. It sleeps 12 in two rooms. Overnight stays are for MCSA Cape Town members, booked and paid ahead, with at most four guests a night. The walk in takes 1.5 to 2.5 hours, depending on the route.",
+   "sources": [
+    {
+     "title": "Table Mountain Hut - MCSA Cape Town",
+     "url": "https://www.mcsacapetown.co.za/access-properties/table-mountain-hut/"
+    }
+   ]
+  },
+  {
+   "name": "Overseer's Cottage",
+   "kind": "hut",
+   "lon": 18.41472,
+   "lat": -33.99135,
+   "text": "A renovated stone cottage a stone's throw from the Back Table dams, built in the 1890s to house those overseeing the construction of the nearby Woodhead Dam. SANParks runs it as an overnight stop on the Hoerikwaggo Trail, and it can also be rented on its own. It sleeps 16 between the original cottage and a newer annex. There is no electricity: it has a gas fridge and stove, gas-heated showers, paraffin lanterns and a big fireplace. You hike up, about two hours by the jeep track from Constantia Nek, and luggage can be carried up for a fee.",
+   "sources": [
+    {
+     "title": "Wake up on top of Table Mountain - Table Mountain Fund",
+     "url": "https://www.thetablemountainfund.org.za/wake-up-on-top-of-table-mountain/"
+    },
+    {
+     "title": "Overseer's Cottage - Cape Town Magazine",
+     "url": "https://capetownmagazine.com/things-to-do/sanparks/overseers-cottage/190_52_53882"
+    }
+   ]
+  },
+  {
+   "name": "Scouts hut",
+   "kind": "hut",
+   "lon": 18.39949,
+   "lat": -33.97314,
+   "text": "A historic stone hut near the dams on the Back Table, which SCOUTS South Africa keeps for Scouts. It has bunks for 18, a kitchen with running water, a large fireplace with grids for cooking, a toilet and a cold shower. Firewood or charcoal has to be carried in, because collecting wood in the national park is not allowed. It is usually fully booked at weekends and in school holidays. The walk up from Constantia Nek, Kirstenbosch, Kloof Nek or Camps Bay takes 2 to 4 hours.",
+   "sources": [
+    {
+     "title": "Scout Mountain Club Hut - SCOUTS South Africa, Western Cape",
+     "url": "https://westerncape.scouts.org.za/?p=364"
+    }
+   ]
+  }
+ ]
+}

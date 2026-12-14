@@ -1,16 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import raw from '../../../../data/landmarks-hex-river.json?raw';
+import rawCape from '../../../../data/landmarks-cape-town.json?raw';
 import { landmarkFor, landmarkPopup, type Landmark } from './landmarks';
 import { regionById } from './region';
 
 const data = JSON.parse(raw) as { landmarks: Landmark[] };
 
-describe('data/landmarks-hex-river.json', () => {
-  it.each(data.landmarks.map((l) => [l.name, l] as const))('%s has text, sources and a place in the region', (_, l) => {
+const files = [
+  ['hex-river', data],
+  ['cape-town', JSON.parse(rawCape) as { landmarks: Landmark[] }]
+] as const;
+const KINDS = ['hut', 'peak', 'pass', 'saddle', 'cave', 'river', 'place', 'cliff', 'viewpoint', 'water', 'camp', 'range', 'waterfall', 'history'];
+
+describe.each(files)('data/landmarks-%s.json', (region, file) => {
+  it.each(file.landmarks.map((l) => [l.name, l] as const))('%s has a kind the map can tap', (_, l) => {
+    expect(KINDS).toContain(l.kind);
+  });
+  it.each(file.landmarks.map((l) => [l.name, l] as const))('%s has text, sources and a place in the region', (_, l) => {
     expect(l.text.length).toBeGreaterThan(20);
     expect(l.sources.length).toBeGreaterThan(0);
     for (const s of l.sources) expect(s.url).toMatch(/^https?:\/\//);
-    const b = regionById('hex-river').bbox;
+    const b = regionById(region).bbox;
     expect(l.lon).toBeGreaterThanOrEqual(b.west);
     expect(l.lon).toBeLessThanOrEqual(b.east);
     expect(l.lat).toBeGreaterThanOrEqual(b.south);
@@ -48,6 +58,17 @@ describe('landmarkFor, by kind', () => {
   });
   it('does not give a tapped pass a nearby peak description', () => {
     expect(landmarkFor([E('Knob', 'peak', 19.33, -33.47)], { lon: 19.3301, lat: -33.4701, kind: 'pass' })).toBeNull();
+  });
+  it("never gives a named hut a neighbour's description: the Back Table huts are 70 to 150 m apart", () => {
+    const back = [E('Scouts hut', 'hut', 18.39949, -33.97314), E('MCSA Table Mountain Hut', 'hut', 18.39846, -33.97265)];
+    expect(landmarkFor(back, { name: "The People's Trail Hut", lon: 18.39976, lat: -33.97373, kind: 'hut' })).toBeNull();
+    expect(landmarkFor(back, { name: 'CPMC Hut', lon: 18.39763, lat: -33.97375, kind: 'hut' })).toBeNull();
+    expect(landmarkFor(back, { name: 'Scouts hut', lon: 18.39949, lat: -33.97314, kind: 'hut' })?.name).toBe('Scouts hut');
+  });
+  it('still matches a differently spelt name at the same spot, and an unnamed feature within reach', () => {
+    const one = [E('Thomas Hut', 'hut', 19.40529, -33.54942)];
+    expect(landmarkFor(one, { name: 'Thomas Hut - MCSA', lon: 19.40529, lat: -33.54942, kind: 'hut' })?.name).toBe('Thomas Hut');
+    expect(landmarkFor(one, { lon: 19.4062, lat: -33.5494, kind: 'hut' })?.name).toBe('Thomas Hut');
   });
   it('still matches a peak to a peak', () => {
     expect(landmarkFor(list, { name: 'Waaihoekpiek', lon: 19.3166, lat: -33.4716, kind: 'peak' })?.name).toBe('Waaihoek Peak');
