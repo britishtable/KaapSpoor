@@ -1,17 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A white-cored bull's-eye, inside the adaptive icon's 66dp safe circle. -->
+<!-- The owner's GitHub identicon (github.com/britishtable): a 5x5 grid, drawn cell for cell,
+     inside the adaptive icon's 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,54m-26,0a26,26 0,1 1,52 0a26,26 0,1 1,-52 0" />
-    <path
-        android:fillColor="@color/ic_launcher_background"
-        android:pathData="M54,54m-19,0a19,19 0,1 1,38 0a19,19 0,1 1,-38 0" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,54m-10,0a10,10 0,1 1,20 0a10,10 0,1 1,-20 0" />
+        android:fillColor="#D7906C"
+        android:pathData="M26.5,26.5h11v11h-11zM37.5,26.5h11v11h-11zM48.5,26.5h11v11h-11zM59.5,26.5h11v11h-11zM70.5,26.5h11v11h-11zM26.5,37.5h11v11h-11zM70.5,37.5h11v11h-11zM26.5,48.5h11v11h-11zM70.5,48.5h11v11h-11zM37.5,59.5h11v11h-11zM59.5,59.5h11v11h-11z" />
 </vector>
