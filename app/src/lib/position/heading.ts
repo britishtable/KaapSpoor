@@ -42,9 +42,12 @@ export function smoothAngle(prev: number | null, next: number, dtMs: number, tau
   return norm(prev + diff * k);
 }
 
-/** Degrees true from a to b, or null when they are too close to say. */
+/**
+ * Degrees true from a to b, or null when they are too close to say: closer than `minM`, or than
+ * the two fixes' own uncertainty, which a hiker standing still in a kloof wanders by.
+ */
 export function courseFromFixes(a: Fix, b: Fix, minM = TRAVEL_MIN_M): number | null {
-  if (haversineM([a.lon, a.lat], [b.lon, b.lat]) < minM) return null;
+  if (haversineM([a.lon, a.lat], [b.lon, b.lat]) < Math.max(minM, a.accuracy + b.accuracy)) return null;
   return bearingDeg(a, b);
 }
 
@@ -59,6 +62,9 @@ export function startFacing(opts: { declination: number; fixes: Readable<Fix | n
   let lastEmitAt = -Infinity;
   let anchor: Fix | null = null;
   let holdTimer: ReturnType<typeof setTimeout> | null = null;
+  // A compass that stops reporting is let go, not left showing its last angle.
+  let staleTimer: ReturnType<typeof setTimeout> | null = null;
+  const dropCompass = () => store.update((f) => (f?.source === 'compass' ? null : f));
   let listening = false;
 
   const onOrient = (e: Event) => {
@@ -70,6 +76,8 @@ export function startFacing(opts: { declination: number; fixes: Readable<Fix | n
     smoothed = smoothAngle(smoothed, deg, now - lastEventAt);
     lastEventAt = now;
     lastCompassAt = now;
+    if (staleTimer) clearTimeout(staleTimer);
+    staleTimer = setTimeout(dropCompass, COMPASS_WAIT_MS);
     if (now - lastEmitAt < EMIT_MS) return;
     lastEmitAt = now;
     store.set({ deg: smoothed, source: 'compass' });
@@ -82,7 +90,8 @@ export function startFacing(opts: { declination: number; fixes: Readable<Fix | n
       window.removeEventListener('deviceorientationabsolute', onOrient);
       smoothed = null;
       lastEmitAt = -Infinity;
-      store.update((f) => (f?.source === 'compass' ? null : f));
+      if (staleTimer) clearTimeout(staleTimer);
+      dropCompass();
     }
   };
   const onVisibility = () => listen(document.visibilityState !== 'hidden');

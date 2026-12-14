@@ -88,7 +88,8 @@ function poiLayers(kind: string, colour: string, minzoom: number): LayerSpecific
       'source-layer': 'pois',
       minzoom,
       filter,
-      layout: { 'icon-image': iconId(kind), 'icon-allow-overlap': true, 'icon-size': iconSize(minzoom) }
+      // Out of label collision, as the circles were: an icon must not knock out a peak or route name.
+      layout: { 'icon-image': iconId(kind), 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': iconSize(minzoom) }
     },
     {
       id: `pois-${kind}`,
@@ -623,7 +624,7 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         source: 'trails',
         'source-layer': 'peaks',
         minzoom: 12,
-        layout: { 'icon-image': iconId('peak'), 'icon-allow-overlap': true, 'icon-size': iconSize(12) }
+        layout: { 'icon-image': iconId('peak'), 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': iconSize(12) }
       },
       {
         // The four highest summits on the peninsula (Table Mountain 1086 m

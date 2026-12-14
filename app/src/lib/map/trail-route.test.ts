@@ -180,3 +180,43 @@ describe('pointGuide', () => {
     expect(early.detail).toBe('');
   });
 });
+
+describe('the final approach (review fixes)', () => {
+  const net = trailNet(fc([eastLine(0, 2000)], ['osm']));
+  // A cave 200 m off the line.
+  const cave = at(1000, 200);
+
+  it('standing next to an off-network landmark: straight to it, not back to the line', async () => {
+    const { pointGuide } = await import('./trail-route');
+    const r = routeToTarget(net, ll(at(1000, 190)), ll(cave));
+    expect(r).toEqual({ kind: 'straight', reason: 'near' });
+    const g = pointGuide(r, ll(at(1000, 190)), ll(cave), 1);
+    expect(g.aim).toEqual(ll(cave));
+    expect(g.headline).not.toContain('Off the line');
+  });
+
+  it('between the line and the landmark: straight to it', () => {
+    expect(routeToTarget(net, ll(at(1040, 150)), ll(cave))).toEqual({ kind: 'straight', reason: 'near' });
+  });
+
+  it('both ends meeting the line at the same point: straight to it, never an empty route', async () => {
+    const { pointGuide } = await import('./trail-route');
+    const r = routeToTarget(net, ll(at(2050, 60)), ll(at(2020, 20)));
+    expect(r).toEqual({ kind: 'straight', reason: 'near' });
+    const g = pointGuide(r, ll(at(2050, 60)), ll(at(2020, 20)), 1);
+    expect(g.aim.lon).toBeCloseTo(at(2020, 20)[0], 9);
+    expect(g.detail).toBe('Close by: straight line');
+  });
+});
+
+describe('aimPoint on a line that doubles back', () => {
+  it('aims on along the pass the hiker is on, not an earlier pass close by', async () => {
+    const { aimPoint } = await import('./trail-route');
+    // East 1000 m, a step 10 m north, then back west: the return pass runs 10 m from the first.
+    const line = [...eastLine(0, 1000), ...eastLine(0, 1000, 10).reverse()];
+    const fix = ll(at(500, 10));
+    // On the return pass, about 1510 m along.
+    const a = aimPoint(line, fix, 150, 1500);
+    expect(haversineM([a.lon, a.lat], [at(350, 10)[0], at(350, 10)[1]])).toBeLessThan(2);
+  });
+});

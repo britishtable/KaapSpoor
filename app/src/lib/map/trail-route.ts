@@ -14,7 +14,7 @@ export interface TrailNet { lines: P3[][]; bases: Basis[]; heights: Map<string, 
 export interface RoutePiece { basis: Basis; coords: P3[] }
 export type TrailRoute =
   | { kind: 'route'; pieces: RoutePiece[]; walkM: number; climbM: number; offLineM: number; rejoin: { lon: number; lat: number } | null }
-  | { kind: 'straight'; reason: 'no-path' | 'far' };
+  | { kind: 'straight'; reason: 'no-path' | 'far' | 'near' };
 
 /** Within this of a line, the hiker is on it. */
 export const ON_LINE_M = 75;
@@ -140,8 +140,12 @@ export function routeToTarget(net: TrailNet, from: LL, to: LL): TrailRoute {
   const start = snapToGraph(graph, [from.lon, from.lat], FAR_M);
   const end = start && snapToGraph(graph, [to.lon, to.lat], FAR_M);
   if (!start || !end) return { kind: 'straight', reason: 'far' };
+  // Nearer the target than any line, or both meeting the line at one point: the lines are no
+  // help for the last stretch, and sending the hiker back to one would point away from it.
+  if (haversineM([from.lon, from.lat], [to.lon, to.lat]) <= start.distanceM) return { kind: 'straight', reason: 'near' };
   const walk = routeEdges(graph, start.key, end.key);
   if (!walk) return { kind: 'straight', reason: 'no-path' };
+  if (!walk.tags.length) return { kind: 'straight', reason: 'near' };
 
   const pieces: RoutePiece[] = [];
   for (let i = 0; i < walk.tags.length; i++) {
@@ -166,17 +170,21 @@ export const AIM_AHEAD_M = 150;
 
 const flat = (coords: P3[]): Point3[] => coords.map((c) => [c[0], c[1]]);
 
-/** The point `aheadM` along the line past where the hiker is on it, clamped to its end. */
-export function aimPoint(coords: P3[], fix: LL, aheadM = AIM_AHEAD_M): LL {
+/**
+ * The point `aheadM` along the line past where the hiker is on it, clamped to its end. Where a
+ * line passes the same ground twice, `prevAlongM` (the hiker's last place on it) picks the pass.
+ */
+export function aimPoint(coords: P3[], fix: LL, aheadM = AIM_AHEAD_M, prevAlongM: number | null = null): LL {
   const line = flat(coords);
-  const here = locateOnLine(line, [fix.lon, fix.lat]);
+  const here = locateOnLine(line, [fix.lon, fix.lat], prevAlongM);
   const [lon, lat] = pointAtDistance(line, (here?.alongM ?? 0) + aheadM);
   return { lon, lat };
 }
 
 export interface PointGuide { headline: string; detail: string; aim: LL }
 
-const WHY: Record<'no-path' | 'far', string> = {
+const WHY: Record<'no-path' | 'far' | 'near', string> = {
+  near: 'Close by: straight line',
   'no-path': 'No mapped way there: straight line only',
   far: 'Too far from the mapped lines: straight line only'
 };

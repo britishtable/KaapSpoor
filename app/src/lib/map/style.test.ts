@@ -646,6 +646,8 @@ describe('landmarks', () => {
     expect(dot.type).toBe('symbol');
     expect(dot.layout['icon-image']).toBe(`lm-${kind}`);
     expect(dot.layout['icon-allow-overlap']).toBe(true);
+    // Icons stay out of label collision, as the dots were: they must not knock out peak or route names.
+    expect(dot.layout['icon-ignore-placement']).toBe(true);
     expect(dot.layout['icon-size']).toEqual(['interpolate', ['linear'], ['zoom'], dot.minzoom, 0.6, 15, 1]);
   });
 });
@@ -734,6 +736,7 @@ describe('ground detail', () => {
     expect(L('peaks-dot')?.['source-layer']).toBe('peaks');
     expect(L('peaks-dot')?.minzoom).toBe(12);
     expect(L('peaks-dot')?.layout['icon-image']).toBe('lm-peak');
+    expect(L('peaks-dot')?.layout['icon-ignore-placement']).toBe(true);
   });
   it.each(['gate', 'waterfall'])('draws %s points from the pois layer', (kind) => {
     expect(L(`pois-${kind}-dot`)?.filter).toEqual(['==', ['get', 'kind'], kind]);

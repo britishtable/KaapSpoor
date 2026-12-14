@@ -38,6 +38,12 @@ describe('heading maths', () => {
     expect(courseFromFixes(fixAt(0, 0), fixAt(10, 0))).toBeNull();
     expect(courseFromFixes(fixAt(0, 0), fixAt(20, 0))).toBeCloseTo(90, 0);
   });
+
+  it('takes no direction from fixes closer than their own uncertainty: GPS wander is not walking', () => {
+    const rough = (east: number): Fix => ({ ...fixAt(east, 0), accuracy: 25 });
+    expect(courseFromFixes(rough(0), rough(30))).toBeNull();
+    expect(courseFromFixes(rough(0), rough(60))).toBeCloseTo(90, 0);
+  });
 });
 
 describe('startFacing', () => {
@@ -74,6 +80,14 @@ describe('startFacing', () => {
     vi.advanceTimersByTime(150);
     orient(90);
     expect(get(facing)?.deg).not.toBe(0);
+  });
+
+  it('lets a compass go once it stops reporting, rather than freeze', () => {
+    stop = startFacing({ declination: 0, fixes });
+    orient(90);
+    expect(get(facing)?.source).toBe('compass');
+    vi.advanceTimersByTime(COMPASS_WAIT_MS + 10);
+    expect(get(facing)).toBeNull();
   });
 
   it('ignores a reading that is not absolute', () => {

@@ -54,7 +54,7 @@
   import { ageOf, bestSheetFix, emergencyOpen } from '$lib/map/emergency';
   import { guidance, lineEnd, lineStart } from '$lib/map/guidance';
   import { dayProgress, paceFactor } from '$lib/map/trip-progress';
-  import { aimPoint, pointGuide, routeToTarget, trailNet, type TrailNet, type TrailRoute } from '$lib/map/trail-route';
+  import { AIM_AHEAD_M, aimPoint, pointGuide, routeToTarget, trailNet, type TrailNet, type TrailRoute } from '$lib/map/trail-route';
   import { GUIDE_COLOUR } from '$lib/map/guidance';
   import { haversineM } from '$lib/map/snap';
   import { batterySaver, trackStepM } from '$lib/map/power';
@@ -737,7 +737,9 @@
     const late = sun && p.etaS > 0 && now + p.etaS * 1000 > sun.getTime();
     const detail = !sun || !p.detail ? p.detail
       : late ? `${p.detail} · after sunset (${hhmm(sun)})` : `${p.detail} · sunset ${hhmm(sun)}`;
-    return { headline: p.headline, detail, aim: aimPoint(coords, fix) };
+    const st = p.status.kind === 'rough' ? p.status.prevGood : p.status;
+    const along = st && (st.kind === 'on' || st.kind === 'off') ? st.alongM : null;
+    return { headline: p.headline, detail, aim: aimPoint(coords, fix, AIM_AHEAD_M, along) };
   });
 
   // Navigate here's route, worked out again only when the target or the network changes or
