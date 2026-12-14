@@ -27,6 +27,9 @@ vi.mock('maplibre-gl', () => {
     once() {
       return this;
     }
+    setMissingStyleImageResolver() {
+      return this;
+    }
     fitBounds(b: unknown) {
       fits.push(b);
       return this;
