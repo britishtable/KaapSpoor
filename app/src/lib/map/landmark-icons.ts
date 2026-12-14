@@ -21,7 +21,25 @@ export const ICON_KINDS: Record<string, { colour: string; path: string }> = {
   cave: { colour: '#444444', path: 'M5 18v-5a7 7 0 0 1 14 0v5h-4v-4a3 3 0 0 0-6 0v4z' },
   camp: { colour: '#8a6d00', path: 'M12 6 19 18h-5l-2-5-2 5H5z' },
   waterfall: { colour: '#1f78b4', path: 'M7 6h2v12H7zM11 6h2v12h-2zM15 6h2v12h-2z' },
-  gate: { colour: '#6d6d6d', path: 'M6 7h2v11H6zM16 7h2v11h-2zM8 9h8v2H8zM8 13h8v2H8z' }
+  gate: { colour: '#6d6d6d', path: 'M6 7h2v11H6zM16 7h2v11h-2zM8 9h8v2H8zM8 13h8v2H8z' },
+  // A "P" for the car park a trail starts from.
+  trailhead: { colour: '#3d5a80', path: 'M8.5 6h4.5a3.5 3.5 0 0 1 0 7h-2.3v5H8.5zM10.7 8v3H13a1.5 1.5 0 0 0 0-3z' },
+  // A trig beacon's survey triangle with its centre mark: an outline, so it never reads as a peak.
+  beacon: { colour: '#8d6e63', path: 'M12 5 19.5 18h-15zM12 9.2 8 16h8zM12 11.8a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z' },
+  toilets: {
+    colour: '#5c677d',
+    path: 'M8.5 5.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM15.5 5.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM7 9.5h3V18H7zM13 18l1-8.5h3l1 8.5zM11.4 6h1.2v12h-1.2z'
+  },
+  // A column: ruins, forts, cannons, memorials.
+  history: { colour: '#7b2d26', path: 'M6 6h12v2H6zM7.5 9h2v7h-2zM11 9h2v7h-2zM14.5 9h2v7h-2zM6 17h12v2H6z' },
+  picnic: { colour: '#4f772d', path: 'M5 8h14v2H5zM7 10h2l-2 8H5zM15 10h2l2 8h-2zM5.5 13h13v1.6h-13z' },
+  food: {
+    colour: '#b5651d',
+    path: 'M6 8h10v5a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4zM16 9.2h1.5a2.4 2.4 0 0 1 0 4.8H16v-1.5h1.5a.9.9 0 0 0 0-1.8H16zM5 18h12v1.4H5z'
+  },
+  // A roof on two posts: a shelter that is not a hut.
+  shelter: { colour: '#9c6644', path: 'M4.5 11 12 6l7.5 5v1.8L12 8.2l-7.5 4.6zM7 12h2v6H7zM15 12h2v6h-2z' },
+  info: { colour: '#2f6690', path: 'M10.8 10h2.4v8h-2.4zM12 5.5a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z' }
 };
 
 export function iconId(kind: string): string {

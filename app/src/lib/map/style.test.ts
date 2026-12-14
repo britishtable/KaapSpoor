@@ -635,20 +635,26 @@ describe('route network', () => {
 
 describe('landmarks', () => {
   const layers = buildStyle('selfhosted', '', regionById('hex-river')).layers;
-  it.each(['hut', 'pass', 'viewpoint', 'water', 'cave', 'camp'])('draws %s points from the pois layer', (kind) => {
+  it.each(['hut', 'pass', 'viewpoint', 'water', 'cave', 'camp', 'gate', 'waterfall', 'trailhead', 'toilets', 'beacon', 'history', 'picnic', 'food', 'info', 'shelter'])('draws %s points from the pois layer', (kind) => {
     const dot = layers.find((l) => l.id === `pois-${kind}-dot`) as { filter: unknown; 'source-layer': string };
     expect(dot['source-layer']).toBe('pois');
     expect(dot.filter).toEqual(['==', ['get', 'kind'], kind]);
     expect(layers.some((l) => l.id === `pois-${kind}`)).toBe(true);
   });
-  it.each(['hut', 'pass', 'viewpoint', 'water', 'cave', 'camp', 'gate', 'waterfall'])('draws %s points as its icon', (kind) => {
+  it.each(['hut', 'pass', 'viewpoint', 'water', 'cave', 'camp', 'gate', 'waterfall', 'trailhead', 'toilets', 'beacon', 'history', 'picnic', 'food', 'info', 'shelter'])('draws %s points as its icon', (kind) => {
     const dot = layers.find((l) => l.id === `pois-${kind}-dot`) as { type: string; minzoom: number; layout: Record<string, unknown> };
     expect(dot.type).toBe('symbol');
     expect(dot.layout['icon-image']).toBe(`lm-${kind}`);
     expect(dot.layout['icon-allow-overlap']).toBe(true);
     // Icons stay out of label collision, as the dots were: they must not knock out peak or route names.
     expect(dot.layout['icon-ignore-placement']).toBe(true);
-    expect(dot.layout['icon-size']).toEqual(['interpolate', ['linear'], ['zoom'], dot.minzoom, 0.6, 15, 1]);
+    expect(dot.layout['icon-size']).toEqual(['interpolate', ['linear'], ['zoom'], dot.minzoom, 0.6, Math.max(15, dot.minzoom + 1), 1]);
+  });
+  it.each([
+    ['trailhead', 13], ['beacon', 13], ['toilets', 14], ['history', 13],
+    ['picnic', 14], ['food', 14], ['shelter', 14], ['info', 15], ['gate', 14]
+  ])('starts %s at zoom %i, so the extras never crowd the overview', (kind, z) => {
+    expect((layers.find((l) => l.id === `pois-${kind}-dot`) as { minzoom: number }).minzoom).toBe(z);
   });
 });
 

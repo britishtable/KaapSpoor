@@ -62,7 +62,8 @@ const TRIP_COLOUR = '#f28c28';
 
 /** Landmark icons: 60% at the zoom they appear, full size (24 px) by z15. */
 function iconSize(minzoom: number): ExpressionSpecification {
-  return ['interpolate', ['linear'], ['zoom'], minzoom, 0.6, 15, 1];
+  // Full size by z15, or a zoom later for a kind that only starts there (stops must climb).
+  return ['interpolate', ['linear'], ['zoom'], minzoom, 0.6, Math.max(15, minzoom + 1), 1];
 }
 
 /** Landmarks from the trails archive's `pois` layer: kind, colour, first zoom. Huts first, so they win collisions. */
@@ -74,7 +75,16 @@ export const POI_KINDS: [string, string, number][] = [
   ['cave', '#444444', 12],
   ['camp', '#8a6d00', 14],
   ['waterfall', '#1f78b4', 12],
-  ['gate', '#6d6d6d', 14]
+  ['trailhead', '#3d5a80', 13],
+  ['beacon', '#8d6e63', 13],
+  ['toilets', '#5c677d', 14],
+  // Off by default in Layers (layer-groups.ts): the extras a hiker turns on.
+  ['gate', '#6d6d6d', 14],
+  ['history', '#7b2d26', 13],
+  ['picnic', '#4f772d', 14],
+  ['food', '#b5651d', 14],
+  ['shelter', '#9c6644', 14],
+  ['info', '#2f6690', 15]
 ];
 
 function poiLayers(kind: string, colour: string, minzoom: number): LayerSpecification[] {
