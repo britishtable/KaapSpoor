@@ -9,7 +9,10 @@ export interface Coords { lat: number; lon: number; zoom: number; }
  * to a named OSM feature inside the route's own area; `area-approx` is the
  * area's centroid and is only as good as `coordsAccuracyM` says.
  */
-export type CoordsSource = 'crawl' | 'curated' | 'osm-match' | 'area-approx';
+export type CoordsSource = 'crawl' | 'curated' | 'osm-match' | 'area-approx' | 'line';
+
+/** Where a route comes from: the Mountain Meanders guide, a named OpenStreetMap route, or a line KaapSpoor built by hand. */
+export type RouteSource = 'mountain-meanders' | 'openstreetmap' | 'kaapspoor';
 
 export interface OsmRef { type: string; id: number; name: string; }
 
@@ -72,6 +75,9 @@ export interface RouteIndexEntry {
   time: string | null;
   heightGain: string | null;
   isFullEntry: boolean;
+  source: RouteSource;
+  /** OSM's sac_scale in its own words, for a route OpenStreetMap grades. */
+  difficulty: string | null;
 }
 
 /**
@@ -113,6 +119,23 @@ export interface RouteContent extends RouteIndexEntry {
    * variant"; a reader walks a day, not a line.
    */
   lineStats: RouteLineStats | null;
+  /** What a network route adds: set on every OSM or hand-built route, and on a guide route that is also an OSM route. */
+  trail?: TrailExtra;
+}
+
+/** A network route's own facts, beyond the guide's. */
+export interface TrailExtra {
+  osmRelation: number | null;
+  difficulty: string | null;
+  /** The line's basis: 'osm' (mapped paths), 'approximate', or 'mixed'. */
+  basis: string;
+  descentM: number | null;
+  /** A hand-built route's legs, in walking order. Empty for an OSM route. */
+  legs: { from: string | null; to: string | null; note: string | null; approximate: boolean }[];
+  /** The hand-built route's own source line. */
+  sourceText: string | null;
+  notes: { text: string; sources: { title: string; url: string }[] }[];
+  links: { title: string; host: string; url: string }[];
 }
 
 /**

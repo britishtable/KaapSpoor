@@ -1,0 +1,9 @@
+{
+  "comment": "Guide routes that are the same route as a named OSM route under a different title, confirmed by the user on 2026-12-14. Exact title matches need no entry. Never fuzzy.",
+  "sameAs": {
+    "table-mountain--front-face-north--platteklip-gorge": 2934380,
+    "table-mountain--atlantic-west--kasteelspoort": 7057855,
+    "table-mountain--devils-peak--devils-peak-via-the-saddle": 6334390,
+    "peninsula--hout-bay--twelve-apostles-path": 6457140
+  }
+}

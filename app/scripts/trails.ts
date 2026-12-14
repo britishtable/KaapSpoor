@@ -1,0 +1,228 @@
+/**
+ * Network routes as ordinary route entries: every named OSM route and every
+ * hand-built route of every region joins the guide's list, so a route is one
+ * kind of thing whatever its source. A network route that is a guide route
+ * (same title, or confirmed in data/route-same-as.json) stays the guide's
+ * entry and gains the network's facts instead.
+ * See docs/superpowers/specs/2026-12-14-one-route-list-design.md.
+ */
+import type { FeatureCollection, Polygon } from 'geojson';
+import type { RouteContent, RouteIndexEntry, TrailExtra } from '../src/lib/data/types';
+import { areaIdOf } from '../src/lib/data/area-map';
+import { linksOf, sameRouteName, SAC } from '../src/lib/map/network';
+import { isPoint3, totalAscentM, totalDescentM, totalDistanceM, type Point3 } from '../src/lib/map/profile';
+import type { TrailNote } from '../src/lib/map/trail-notes';
+
+type NetFeature = {
+  properties: Record<string, unknown>;
+  geometry: { type: string; coordinates: number[][] };
+};
+export interface NetworkInput {
+  regionId: string;
+  features: NetFeature[];
+}
+export interface TrailLine {
+  type: 'Feature';
+  properties: { routeId: string };
+  geometry: { type: 'LineString'; coordinates: number[][] };
+}
+
+export interface TrailsResult {
+  entries: RouteIndexEntry[];
+  content: RouteContent[];
+  lines: TrailLine[];
+  /** Guide id → what the network adds to it. */
+  merged: Map<string, TrailExtra>;
+  /** Guide id → the OSM line's numbers, for a merged guide route that has no drawn line. */
+  mergedStats: Map<string, { distanceM: number; ascentM: number | null }>;
+  /** Per region: a network feature's `route` → the route id it opens. */
+  routeOf: Map<string, Map<string, string>>;
+}
+
+function inRing(p: number[], ring: number[][]): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+const ringArea = (ring: number[][]) =>
+  Math.abs(ring.reduce((a, [x, y], i) => {
+    const [x2, y2] = ring[(i + 1) % ring.length];
+    return a + x * y2 - x2 * y;
+  }, 0)) / 2;
+
+/** The coordinate halfway along the pieces, walked in order. */
+function midpoint(pieces: number[][][]): number[] {
+  const all = pieces.flat();
+  const total = pieces.reduce((a, p) => a + totalDistanceM(p.map((c) => [c[0], c[1]] as Point3)), 0);
+  let walked = 0;
+  for (const p of pieces) {
+    for (let i = 1; i < p.length; i++) {
+      walked += totalDistanceM([[p[i - 1][0], p[i - 1][1]], [p[i][0], p[i][1]]]);
+      if (walked >= total / 2) return p[i];
+    }
+  }
+  return all[0];
+}
+
+export function trailRoutes(args: {
+  networks: NetworkInput[];
+  shapes: FeatureCollection<Polygon, { areaId: string; parent: string | null }>;
+  guides: RouteIndexEntry[];
+  sameAs: Record<string, number>;
+  notes: Record<string, TrailNote[]>;
+}): TrailsResult {
+  const { networks, shapes, guides, sameAs, notes } = args;
+  // An area's id → the guide's own spelling of it, so a trail files exactly where its guide routes do.
+  const areaNames = new Map<string, string[]>();
+  for (const g of guides) {
+    const id = areaIdOf(g);
+    if (!areaNames.has(id)) areaNames.set(id, g.area.slice(0, 2));
+  }
+  const byRelation = new Map<number, string>();
+  for (const [gid, rel] of Object.entries(sameAs)) byRelation.set(rel, gid);
+
+  const result: TrailsResult = { entries: [], content: [], lines: [], merged: new Map(), mergedStats: new Map(), routeOf: new Map() };
+  for (const { regionId, features } of networks) {
+    const routeOf = new Map<string, string>();
+    result.routeOf.set(regionId, routeOf);
+    const groups = new Map<string, NetFeature[]>();
+    for (const f of features) {
+      const key = String(f.properties.route ?? f.properties.id);
+      groups.set(key, [...(groups.get(key) ?? []), f]);
+    }
+    for (const [key, group] of groups) {
+      const p = group[0].properties;
+      const name = String(p.name ?? key);
+      const rel = typeof p.osmRelation === 'number' ? p.osmRelation : null;
+      const pieces = group.map((f) => f.geometry.coordinates);
+      const coords3 = pieces.map((c) => c.filter(isPoint3));
+      const heights = pieces.every((c) => c.every((x) => x.length === 3));
+      const sum = (fn: (c: Point3[]) => number | null) =>
+        heights ? coords3.reduce((a, c) => a + (fn(c) ?? 0), 0) : null;
+      const note = rel == null ? null : (notes[regionId] ?? []).find((n) => n.osmRelation === rel);
+      const approxLegs = group.map((f) => f.properties.basis === 'approximate');
+      const extra: TrailExtra = {
+        osmRelation: rel,
+        difficulty: SAC[String(p.sac)] ?? null,
+        basis: String(p.routeBasis ?? p.basis ?? 'osm'),
+        descentM: sum(totalDescentM) == null ? null : Math.round(sum(totalDescentM)!),
+        legs: rel == null
+          ? group.map((f, i) => ({
+              from: (f.properties.from as string) ?? null,
+              to: (f.properties.to as string) ?? null,
+              note: (f.properties.note as string) ?? null,
+              approximate: approxLegs[i]
+            }))
+          : [],
+        sourceText: rel == null && typeof p.source === 'string' ? p.source : null,
+        notes: note ? [{ text: note.text, sources: note.sources }] : [],
+        links: linksOf(p)
+      };
+
+      // The same route in the guide: an exact title, or one the user confirmed.
+      const guideId =
+        (rel != null ? byRelation.get(rel) : undefined) ??
+        guides.find((g) => sameRouteName(g.title, name))?.id;
+      const id = guideId ?? (rel != null ? `osm-${rel}` : `${regionId}--${key}`);
+      routeOf.set(key, id);
+      const guideEntry = guideId ? guides.find((g) => g.id === guideId) : undefined;
+      if (guideEntry) {
+        result.merged.set(guideId!, extra);
+        if (!guideEntry.hasLine) {
+          for (const c of pieces) result.lines.push(lineOf(guideId!, c));
+          result.mergedStats.set(guideId!, statsOf(pieces, sum(totalAscentM)));
+        }
+        continue;
+      }
+
+      const mid = midpoint(pieces);
+      const holding = shapes.features
+        .filter((s) => inRing(mid, s.geometry.coordinates[0]))
+        .sort((a, b) => ringArea(a.geometry.coordinates[0]) - ringArea(b.geometry.coordinates[0]));
+      const areaId = holding[0]?.properties.areaId;
+      const area = (areaId && areaNames.get(areaId)) || [regionId];
+      const entry: RouteIndexEntry = {
+        id, title: name, area,
+        coords: { lat: mid[1], lon: mid[0], zoom: 14 },
+        coordsSource: 'line', coordsAccuracyM: null, coordsOsm: null,
+        mentionedPaths: [], hasLine: true,
+        grade: null, gradeSource: null, graded: false, time: null, heightGain: null, isFullEntry: false,
+        source: rel != null ? 'openstreetmap' : 'kaapspoor',
+        difficulty: extra.difficulty
+      };
+      result.entries.push(entry);
+      result.content.push({
+        ...entry, sections: {}, description: '', related: [], attachments: [], photoCount: 0,
+        sourceUrl: rel != null ? `https://www.openstreetmap.org/relation/${rel}` : '',
+        segments: [],
+        lineStats: statsOf(pieces, sum(totalAscentM)),
+        trail: extra
+      });
+      for (const c of pieces) result.lines.push(lineOf(id, c));
+    }
+  }
+  return result;
+}
+
+const lineOf = (routeId: string, coordinates: number[][]): TrailLine => ({
+  type: 'Feature', properties: { routeId }, geometry: { type: 'LineString', coordinates }
+});
+
+function statsOf(pieces: number[][][], ascent: number | null) {
+  const distance = pieces.reduce((a, c) => a + totalDistanceM(c.map((x) => [x[0], x[1]] as Point3)), 0);
+  return { distanceM: Math.round(distance), ascentM: ascent == null ? null : Math.round(ascent) };
+}
+
+type Network = { type: 'FeatureCollection'; features: NetFeature[] };
+
+/**
+ * The guide's index and content with every region's network routes joined in:
+ * new entries appended, merged guide routes given their network facts, the
+ * lines added, and each network feature told the route it opens (`routeId`).
+ */
+export function withTrails(args: {
+  guide: { index: RouteIndexEntry[]; content: RouteContent[] };
+  lines: { features: unknown[] };
+  shapes: FeatureCollection<Polygon, { areaId: string; parent: string | null }>;
+  regionIds: string[];
+  readNetwork: (regionId: string) => Network;
+  notes: Record<string, TrailNote[]>;
+  sameAs: Record<string, number>;
+}) {
+  const raw = new Map(args.regionIds.map((id) => [id, args.readNetwork(id)]));
+  const t = trailRoutes({
+    networks: [...raw].map(([regionId, fc]) => ({ regionId, features: fc.features })),
+    shapes: args.shapes, guides: args.guide.index, sameAs: args.sameAs, notes: args.notes
+  });
+  const index = args.guide.index.map((e) => {
+    const extra = t.merged.get(e.id);
+    return extra ? { ...e, difficulty: extra.difficulty, hasLine: e.hasLine || t.mergedStats.has(e.id) } : e;
+  });
+  const content = args.guide.content.map((c) => {
+    const extra = t.merged.get(c.id);
+    if (!extra) return c;
+    const stats = t.mergedStats.get(c.id);
+    return { ...c, difficulty: extra.difficulty, trail: extra, ...(stats ? { hasLine: true, lineStats: stats } : {}) };
+  });
+  const networks = new Map<string, Network>();
+  for (const [id, fc] of raw) {
+    const routeOf = t.routeOf.get(id)!;
+    networks.set(id, {
+      ...fc,
+      features: fc.features.map((f) => ({
+        ...f,
+        properties: { ...f.properties, routeId: routeOf.get(String(f.properties.route ?? f.properties.id)) }
+      }))
+    });
+  }
+  return {
+    index: [...index, ...t.entries],
+    content: [...content, ...t.content],
+    allLines: { ...args.lines, features: [...args.lines.features, ...t.lines] },
+    networks
+  };
+}

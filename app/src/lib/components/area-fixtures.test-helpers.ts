@@ -5,7 +5,7 @@ import type { RouteIndexEntry } from '../data/types';
 export function entry(id: string, area: string[], over: Partial<RouteIndexEntry> = {}): RouteIndexEntry {
   return { id, title: id, area, coords: null, coordsSource: null, coordsAccuracyM: null, coordsOsm: null,
     mentionedPaths: [], hasLine: false,
-    grade: null, gradeSource: null, graded: false, time: null, heightGain: null, isFullEntry: true, ...over };
+    grade: null, gradeSource: null, graded: false, time: null, heightGain: null, isFullEntry: true, source: 'mountain-meanders', difficulty: null, ...over };
 }
 
 export function def(id: string, short: string, parent: string | null, over: Partial<AreaDef> = {}): AreaDef {

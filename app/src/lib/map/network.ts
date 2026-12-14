@@ -23,7 +23,7 @@ export interface NetworkSummary {
 }
 
 /** OSM's SAC hiking scale, in the scale's own words (wiki.openstreetmap.org/wiki/Key:sac_scale). */
-const SAC: Record<string, string> = {
+export const SAC: Record<string, string> = {
   hiking: 'Hiking (SAC T1)',
   mountain_hiking: 'Mountain hiking (SAC T2)',
   demanding_mountain_hiking: 'Demanding mountain hiking (SAC T3)',
@@ -32,7 +32,7 @@ const SAC: Record<string, string> = {
   difficult_alpine_hiking: 'Difficult alpine hiking (SAC T6)'
 };
 
-function linksOf(p: Record<string, unknown>): NetworkSummary['links'] {
+export function linksOf(p: Record<string, unknown>): NetworkSummary['links'] {
   const out: NetworkSummary['links'] = [];
   if (typeof p.website === 'string') {
     try {

@@ -9,7 +9,7 @@ function content(id: string, title: string, over: Partial<RouteContent> = {}): R
     coords: { lat: -33.95, lon: 18.4, zoom: 14 },
     coordsSource: 'crawl', coordsAccuracyM: null, coordsOsm: null,
     grade: '3 ***', gradeSource: 'label', graded: true, time: '5 hours', heightGain: '700 m',
-    isFullEntry: true,
+    isFullEntry: true, source: 'mountain-meanders', difficulty: null,
     sections: { Overview: 'A long walk up a big hill.' },
     description: 'Overview:\nA long walk up a big hill.',
     related: [], attachments: [], photoCount: 0,

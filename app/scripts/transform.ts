@@ -17,6 +17,8 @@ import { entriesInRegion } from '../src/lib/map/region';
 import type { FeatureCollection, Polygon } from 'geojson';
 import type { Point3 } from '../src/lib/map/profile';
 import { isRole } from '../src/lib/data/segments';
+import { withTrails } from './trails';
+import type { TrailNote } from '../src/lib/map/trail-notes';
 import {
   resolvePlan, assemble, planStats, gapM, joins, JUNCTION_TOLERANCE_M, type PlanSegment
 } from '../src/lib/data/plan';
@@ -191,7 +193,9 @@ export function transform(
       graded: summariseGrade(r.grade).level !== null,
       time: statValue(r.stats, 'Time'),
       heightGain: statValue(r.stats, 'Height gain'),
-      isFullEntry: Object.keys(r.stats).length > 0 || r.grade_source === 'label'
+      isFullEntry: Object.keys(r.stats).length > 0 || r.grade_source === 'label',
+      source: 'mountain-meanders',
+      difficulty: null
     };
     index.push(entry);
     const related = (siblings.get(areaKey(r.area)) ?? [])
@@ -291,10 +295,20 @@ async function main() {
   const lines = existsSync(linesPath)
     ? (JSON.parse(readFileSync(linesPath, 'utf-8')) as RouteLines)
     : { features: [] };
-  const { index, content } = transform(raw, locations, pathNames, lines);
+  const dataDir = resolve(here, '../../data');
+  const regionIds = (JSON.parse(readFileSync(resolve(here, '../../tools/tiles/regions.json'), 'utf-8')).regions as { id: string }[]).map((r) => r.id);
+  const guide = transform(raw, locations, pathNames, lines);
   const areasFile = JSON.parse(readFileSync(resolve(here, '../../data/areas.json'), 'utf-8')) as AreasFile;
   const areaShapes = JSON.parse(readFileSync(resolve(here, '../../data/areas.geojson'), 'utf-8')) as
     FeatureCollection<Polygon, { areaId: string; parent: string | null }>;
+  // Every region's network routes join the list (scripts/trails.ts).
+  const sameAsPath = resolve(dataDir, 'route-same-as.json');
+  const { index, content, networks, allLines } = withTrails({
+    guide, lines, shapes: areaShapes, regionIds,
+    readNetwork: (id) => readNetwork(dataDir, id) as never,
+    notes: Object.fromEntries(regionIds.map((id) => [id, readTrailNotes(dataDir, id).trails as TrailNote[]])),
+    sameAs: existsSync(sameAsPath) ? JSON.parse(readFileSync(sameAsPath, 'utf-8')).sameAs : {}
+  });
   const areaProblems = validateAreas(index, areasFile, areaShapes);
   if (areaProblems.length) throw new Error(`Area data is inconsistent:\n${areaProblems.join('\n')}`);
   const out = resolve(here, '../static/data');
@@ -302,21 +316,18 @@ async function main() {
   await writeFile(resolve(out, 'routes-index.json'), JSON.stringify(index));
   // Copied rather than imported by the app: it is one static asset the map
   // fetches at runtime, and copying keeps data/ the single source of truth.
-  await writeFile(resolve(out, 'route-lines.geojson'), JSON.stringify(lines));
+  await writeFile(resolve(out, 'route-lines.geojson'), JSON.stringify(allLines));
   await writeFile(resolve(out, 'areas.json'), JSON.stringify(areasFile));
   await writeFile(resolve(out, 'areas.geojson'), JSON.stringify(areaShapes));
   for (const c of content) await writeFile(resolve(out, `routes/${c.id}.json`), JSON.stringify(c));
   // Every region gets a network file, empty or not, so the map's source never 404s.
-  const regionsPath = resolve(here, '../../tools/tiles/regions.json');
-  const regionIds = (JSON.parse(readFileSync(regionsPath, 'utf-8')).regions as { id: string }[]).map((r) => r.id);
   for (const id of regionIds) {
     await writeFile(resolve(out, `landmarks-${id}.json`), JSON.stringify(readLandmarks(resolve(here, '../../data'), id)));
     await writeFile(resolve(out, `trail-notes-${id}.json`), JSON.stringify(readTrailNotes(resolve(here, '../../data'), id)));
     const exitsPath = resolve(here, '../../data', `exits-${id}.json`);
     await writeFile(resolve(out, `exits-${id}.json`), existsSync(exitsPath) ? readFileSync(exitsPath, 'utf-8') : '{"exits":[],"shelters":[]}');
-    for (const kind of ['network', 'trip'] as const) {
-      await writeFile(resolve(out, `${kind}-${id}.geojson`), JSON.stringify(readRegionData(resolve(here, '../../data'), kind, id)));
-    }
+    await writeFile(resolve(out, `network-${id}.geojson`), JSON.stringify(networks.get(id)));
+    await writeFile(resolve(out, `trip-${id}.geojson`), JSON.stringify(readRegionData(dataDir, 'trip', id)));
   }
   const bySource = new Map<string, number>();
   for (const e of index) if (e.coordsSource) bySource.set(e.coordsSource, (bySource.get(e.coordsSource) ?? 0) + 1);

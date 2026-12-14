@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+import { trailRoutes, type NetworkInput } from './trails';
+import type { RouteIndexEntry } from '../src/lib/data/types';
+
+const square = (id: string, w: number, s: number, e: number, n: number) => ({
+  type: 'Feature' as const,
+  properties: { areaId: id, parent: null },
+  geometry: { type: 'Polygon' as const, coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] }
+});
+// A big area and a small one inside it: a midpoint inside both belongs to the small one.
+const shapes = {
+  type: 'FeatureCollection' as const,
+  features: [square('table-mountain', 18.0, -34.5, 18.5, -33.5), square('table-mountain--lions-head', 18.38, -33.95, 18.4, -33.93)]
+};
+
+const guide = (id: string, title: string, area: string[], hasLine = true): RouteIndexEntry => ({
+  id, title, area, coords: null, coordsSource: null, coordsAccuracyM: null, coordsOsm: null,
+  mentionedPaths: [], hasLine, grade: '1', gradeSource: 'label', graded: true, time: null,
+  heightGain: null, isFullEntry: true, source: 'mountain-meanders', difficulty: null
+});
+const guides = [
+  guide('table-mountain--lions-head--x', 'X', ['Table-Mountain', 'lions-head']),
+  guide('table-mountain--atlantic-west--diagonal-route', 'Diagonal Route', ['Table-Mountain', 'atlantic-west']),
+  guide('peninsula--hout-bay--twelve-apostles-path', 'Twelve Apostles Path', ['peninsula', 'hout-bay'], false),
+  guide('table-mountain--top', 'Top', ['Table-Mountain'])
+];
+
+const line = (props: Record<string, unknown>, coords: number[][]) => ({
+  type: 'Feature' as const, properties: props, geometry: { type: 'LineString' as const, coordinates: coords }
+});
+const osm = (rel: number, name: string, coords: number[][], extra: Record<string, unknown> = {}) =>
+  line({ id: `osm-${rel}`, route: `osm-${rel}`, name, osmRelation: rel, basis: 'osm', routeBasis: 'osm', ...extra }, coords);
+
+const cape: NetworkInput = {
+  regionId: 'cape-town',
+  features: [
+    // Two pieces of one relation, inside Lion's Head.
+    { ...osm(1, 'Lions Path', [[18.385, -33.94, 300], [18.386, -33.94, 350]], { sac: 'mountain_hiking' }), properties: { id: 'osm-1-1', route: 'osm-1', name: 'Lions Path', osmRelation: 1, sac: 'mountain_hiking', basis: 'osm' } },
+    { ...osm(1, 'Lions Path', [[18.39, -33.94, 350], [18.391, -33.94, 400]]), properties: { id: 'osm-1-2', route: 'osm-1', name: 'Lions Path', osmRelation: 1, sac: 'mountain_hiking', basis: 'osm' } },
+    osm(2, 'Diagonal Route', [[18.39, -33.97], [18.391, -33.971]]),
+    osm(3, 'Apostles Path', [[18.36, -34.0], [18.361, -34.01]]),
+    osm(4, 'Sea Point Promenade', [[18.6, -33.9], [18.61, -33.91]], { website: 'https://example.org/promenade' }),
+    osm(5, 'Top Walk', [[18.42, -33.96], [18.421, -33.961]])
+  ]
+};
+const hex: NetworkInput = {
+  regionId: 'hex-river',
+  features: [
+    line({ id: 'pells-perry-1', route: 'pells-perry', name: 'Pells Hut → Perry Refuge', from: 'Pells Hut', to: 'Croquet Green', source: 'SummitPost', note: 'No water.', basis: 'osm', routeBasis: 'mixed' }, [[19.6, -33.4, 1500], [19.61, -33.4, 1600]]),
+    line({ id: 'pells-perry-2', route: 'pells-perry', name: 'Pells Hut → Perry Refuge', from: 'Croquet Green', to: 'Perry Refuge', source: 'SummitPost', basis: 'approximate', routeBasis: 'mixed' }, [[19.61, -33.4, 1600], [19.62, -33.4, 1550]])
+  ]
+};
+const notes = { 'cape-town': [{ osmRelation: 1, name: 'Lions Path', text: 'A sourced note about the path.', sources: [{ title: 'A page', url: 'https://a.example/x' }] }] };
+const sameAs = { 'peninsula--hout-bay--twelve-apostles-path': 3 };
+
+const run = () => trailRoutes({ networks: [cape, hex], shapes, guides, sameAs, notes });
+const entry = (id: string) => run().entries.find((e) => e.id === id);
+
+describe('trailRoutes', () => {
+  it('makes one entry per OSM relation, however many pieces it has', () => {
+    expect(run().entries.filter((e) => e.id === 'osm-1')).toHaveLength(1);
+  });
+
+  it('sums the distance and climb of every piece', () => {
+    const c = run().content.find((x) => x.id === 'osm-1')!;
+    expect(c.lineStats!.ascentM).toBe(100);
+    expect(c.lineStats!.distanceM).toBeGreaterThan(150);
+  });
+
+  it('files a route in the smallest area holding its midpoint, in the guide area names', () => {
+    expect(entry('osm-1')!.area).toEqual(['Table-Mountain', 'lions-head']);
+    expect(entry('osm-5')!.area).toEqual(['Table-Mountain']);
+  });
+
+  it('keeps a route outside every area as a lone route of its region', () => {
+    expect(entry('osm-4')!.area).toEqual(['cape-town']);
+  });
+
+  it('labels its source and gives OSM difficulty', () => {
+    expect(entry('osm-1')).toMatchObject({ source: 'openstreetmap', difficulty: 'Mountain hiking (SAC T2)', grade: null, hasLine: true });
+    expect(entry('osm-1')!.coords).not.toBeNull();
+    expect(entry('osm-1')!.coordsSource).toBe('line');
+  });
+
+  it('merges an exact title match and a confirmed same-as into the guide route, not a new entry', () => {
+    const r = run();
+    expect(r.entries.find((e) => e.id === 'osm-2')).toBeUndefined();
+    expect(r.entries.find((e) => e.id === 'osm-3')).toBeUndefined();
+    expect(r.merged.get('table-mountain--atlantic-west--diagonal-route')!.osmRelation).toBe(2);
+    expect(r.merged.get('peninsula--hout-bay--twelve-apostles-path')!.osmRelation).toBe(3);
+  });
+
+  it('gives a merged guide route the OSM line only when it has no drawn line of its own', () => {
+    const ids = new Set(run().lines.map((l) => l.properties.routeId));
+    expect(ids.has('peninsula--hout-bay--twelve-apostles-path')).toBe(true);
+    expect(ids.has('table-mountain--atlantic-west--diagonal-route')).toBe(false);
+    expect(run().mergedStats.has('peninsula--hout-bay--twelve-apostles-path')).toBe(true);
+    expect(run().mergedStats.has('table-mountain--atlantic-west--diagonal-route')).toBe(false);
+  });
+
+  it('writes one line per piece, keyed by the route id', () => {
+    expect(run().lines.filter((l) => l.properties.routeId === 'osm-1')).toHaveLength(2);
+  });
+
+  it('attaches sourced notes by relation and the route links', () => {
+    const c = run().content.find((x) => x.id === 'osm-1')!;
+    expect(c.trail!.notes).toEqual([{ text: 'A sourced note about the path.', sources: [{ title: 'A page', url: 'https://a.example/x' }] }]);
+    expect(run().content.find((x) => x.id === 'osm-4')!.trail!.links.map((l) => l.title)).toEqual(['Route website', 'On OpenStreetMap']);
+  });
+
+  it('makes a hand-built Hex route a kaapspoor route of its region, legs and basis kept', () => {
+    const c = run().content.find((x) => x.id === 'hex-river--pells-perry')!;
+    expect(c).toMatchObject({ source: 'kaapspoor', area: ['hex-river'], title: 'Pells Hut → Perry Refuge' });
+    expect(c.trail!.basis).toBe('mixed');
+    expect(c.trail!.legs).toEqual([
+      { from: 'Pells Hut', to: 'Croquet Green', note: 'No water.', approximate: false },
+      { from: 'Croquet Green', to: 'Perry Refuge', note: null, approximate: true }
+    ]);
+    expect(c.trail!.sourceText).toBe('SummitPost');
+  });
+
+  it('maps every network feature to the route it opens', () => {
+    const m = run().routeOf;
+    expect(m.get('cape-town')!.get('osm-1')).toBe('osm-1');
+    expect(m.get('cape-town')!.get('osm-2')).toBe('table-mountain--atlantic-west--diagonal-route');
+    expect(m.get('hex-river')!.get('pells-perry')).toBe('hex-river--pells-perry');
+  });
+});

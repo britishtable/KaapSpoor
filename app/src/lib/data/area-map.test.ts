@@ -9,7 +9,7 @@ function entry(id: string, area: string[], over: Partial<RouteIndexEntry> = {}):
   return { id, title: id, area, coords: null, coordsSource: null, coordsAccuracyM: null, coordsOsm: null,
     mentionedPaths: [],
     hasLine: false,
-    grade: null, gradeSource: null, graded: false, time: null, heightGain: null, isFullEntry: true, ...over };
+    grade: null, gradeSource: null, graded: false, time: null, heightGain: null, isFullEntry: true, source: 'mountain-meanders', difficulty: null, ...over };
 }
 
 function def(id: string, parent: string | null): AreaDef {
