@@ -33,18 +33,22 @@ async function onMap<T, A>(page: Page, fn: (map: MapHandle, arg: A) => T | Promi
     async ({ src, a }) => {
       const map = (document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap: MapHandle })
         .__maplibreMap;
-      // A wait that runs long fails rather than hangs: inside expect.poll the poll then reads
-      // again, where one hung read used to hold the whole poll past its timeout though the map
-      // had settled (measured: loaded and still when the poll gave up). Alone the map settles in
-      // under a second; under parallel load it can take several, hence 10 s here and 30 s polls.
-      // A one-off read still fails rather than reading early.
+      // Settled is 'idle', or loaded and still on two looks a quarter second apart. Waiting on
+      // 'idle' alone hung reads in CI: each time, the map was found loaded and still afterwards,
+      // the event simply never came (locally it settles in about a second, 1.3 s at 6x CPU
+      // throttle). Nothing is read before the map is loaded.
       if (!map.loaded() || map.isMoving()) {
-        await new Promise<void>((resolve, reject) => {
-          const late = setTimeout(() => reject(new Error('map did not settle within 10 s')), 10_000);
-          map.once('idle', () => {
-            clearTimeout(late);
+        await new Promise<void>((resolve) => {
+          let still = 0;
+          const look = setInterval(() => {
+            still = map.loaded() && !map.isMoving() ? still + 1 : 0;
+            if (still >= 2) done();
+          }, 250);
+          const done = () => {
+            clearInterval(look);
             resolve();
-          });
+          };
+          map.once('idle', done);
         });
       }
       // eslint-disable-next-line no-new-func

@@ -112,7 +112,10 @@ test.describe('map', () => {
 
   test('shows the OpenStreetMap attribution the licence requires', async ({ page }) => {
     await page.goto('');
-    await expect(page.locator('.maplibregl-ctrl-attrib')).toContainText('OpenStreetMap');
+    // The attribution is the sources': it exists once the style has loaded, which under load can
+    // take longer than expect's default 5 s.
+    await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({ timeout: 30_000 });
+    await expect(page.locator('.maplibregl-ctrl-attrib')).toContainText('OpenStreetMap', { timeout: 15_000 });
   });
 
   test('offers one locate button', async ({ page }) => {
