@@ -8,8 +8,14 @@
       "name": "Platteklip Gorge",
       "text": "Starts a few metres to the right of the lower cableway station as you face the mountain from the car park, and is signposted the whole way. It is the most direct way to the top and has the least climbing of the routes up, though it still gains roughly 650 m. The first section is a steep, straight climb; higher up, tall cliffs close in on a boulder path. A stream often runs down the lower part in winter and dwindles in summer. Late-summer sun makes it hard going. It sees more rescues than any other route on Table Mountain, partly because so many people use it. When strong wind stops the cableway it is the usual way down, about 2 hours at a steady pace.",
       "sources": [
-        { "title": "Head for the table top via the Platteklip Gorge hiking route (South African Tourism)", "url": "https://southafrica.net/ng/en/travel/article/head-for-the-table-top-via-the-platteklip-gorge-hiking-route" },
-        { "title": "Platteklip Gorge: the most famous of them all (Hike Table Mountain)", "url": "https://hiketablemountain.co.za/?p=17302" }
+        {
+          "title": "Head for the table top via the Platteklip Gorge hiking route (South African Tourism)",
+          "url": "https://southafrica.net/ng/en/travel/article/head-for-the-table-top-via-the-platteklip-gorge-hiking-route"
+        },
+        {
+          "title": "Platteklip Gorge: the most famous of them all (Hike Table Mountain)",
+          "url": "https://hiketablemountain.co.za/?p=17302"
+        }
       ]
     },
     {
@@ -17,9 +23,18 @@
       "name": "Pipe Track",
       "text": "Starts at Kloof Nek, at the junction of Tafelberg Road and Kloof Nek Road, across from the parking area, and follows the mountain's western side above Camps Bay, below the Twelve Apostles, with barely any climbing. It is named after the water pipeline beside it, built in 1887; sections of the old pipe can still be seen. It ends at Slangolie Ravine, about an hour and a half each way, and you walk back the same way or turn round wherever you like. The ravines that branch off it, among them Kasteelspoort, Corridor Ravine and Woody Ravine, are the real ascents, and some are serious routes with loose rock and exposure: do not head up one on a whim. There are no shops, taps or toilets along the way. Dogs need a SANParks My Activity permit. Cars have been broken into at the Kloof Nek parking.",
       "sources": [
-        { "title": "Table Mountain Pipe Track (SA-Venues)", "url": "https://blog.sa-venues.com/provinces/western-cape/table-mountain-pipe-track/" },
-        { "title": "Pipe Track Hiking Trail, Cape Town: Full Guide (Secret Cape Town)", "url": "https://secretcapetown.co.za/pipe-track-hiking-trail/" },
-        { "title": "Strolling the Pipe Track (SA-Venues)", "url": "https://blog.sa-venues.com/provinces/western-cape/strolling-the-pipe-track/" }
+        {
+          "title": "Table Mountain Pipe Track (SA-Venues)",
+          "url": "https://blog.sa-venues.com/provinces/western-cape/table-mountain-pipe-track/"
+        },
+        {
+          "title": "Pipe Track Hiking Trail, Cape Town: Full Guide (Secret Cape Town)",
+          "url": "https://secretcapetown.co.za/pipe-track-hiking-trail/"
+        },
+        {
+          "title": "Strolling the Pipe Track (SA-Venues)",
+          "url": "https://blog.sa-venues.com/provinces/western-cape/strolling-the-pipe-track/"
+        }
       ]
     },
     {
@@ -27,8 +42,14 @@
       "name": "Nursery Ravine",
       "text": "A steep, strenuous climb up Table Mountain from Kirstenbosch, mostly on steps, which get very slippery after rain. Its foot is reached by the Silvertree Trail or a short cut from the top of the Protea Garden. Near the top the south face of Castle Rock stands as a sheer cliff over the gorge, and king proteas grow there. Nursery Stream is often dry in summer. The ravine is named for the forestry nursery set up at its head in 1893 and used until 1910; several of the trees raised there, among them oaks, pines and eucalyptus, still grow there, and a dry stone wall from that time can still be seen.",
       "sources": [
-        { "title": "Nursery Ravine (SANBI, Kirstenbosch)", "url": "https://www.sanbi.org/gardens/kirstenboch/safety-on-the-mountain/nursery-ravine/" },
-        { "title": "Nursery Ravine and Constantia Nek (Cape Town Magazine)", "url": "https://www.capetownmagazine.com/nursery-ravine?fullsite=0" }
+        {
+          "title": "Nursery Ravine (SANBI, Kirstenbosch)",
+          "url": "https://www.sanbi.org/gardens/kirstenboch/safety-on-the-mountain/nursery-ravine/"
+        },
+        {
+          "title": "Nursery Ravine and Constantia Nek (Cape Town Magazine)",
+          "url": "https://www.capetownmagazine.com/nursery-ravine?fullsite=0"
+        }
       ]
     },
     {
@@ -36,7 +57,66 @@
       "name": "Kasteelspoort",
       "text": "Reached from Camps Bay up a jeep track from Theresa Avenue, about 1.3 km to the start of the climb, or along the Pipe Track from Kloof Nek, about 3.5 km; a signpost marks where it leaves the Pipe Track. It is a steep, long climb, a footpath at first and rocky higher up, marked by occasional yellow footprints, but not technical. It tops out about 400 m from the Diving Board, a rock that juts over the cliff edge at the Old Cableway Station. There is nowhere to refill water and it gets very hot, so start early in summer. It is not recommended on a very windy day. There is no direct path from the top to the upper cable station.",
       "sources": [
-        { "title": "Kasteelspoort hiking trail on Table Mountain (Stingy Nomads)", "url": "https://stingynomads.com/kasteelspoort-hiking-trail/" }
+        {
+          "title": "Kasteelspoort hiking trail on Table Mountain (Stingy Nomads)",
+          "url": "https://stingynomads.com/kasteelspoort-hiking-trail/"
+        }
+      ]
+    },
+    {
+      "osmRelation": 14144595,
+      "name": "Lion's Head Summit",
+      "text": "Starts from the parking area on Signal Hill Road and spirals up round the mountain. Near the top, staples, chains and ladders help you up the rock; a sign-posted route avoids them by going a longer way over rocks, though there is still some scrambling to reach the summit, 669 m high, with views all round. The rock pillar on the summit that people photograph is on the cliff edge, and people have fallen to their deaths there. There are no water points on the trail, the weather can change quickly, and phone reception is patchy in places. There is no fee and no permit. Dogs are allowed on a lead; mountain biking is not. Dutch settlers called it Leeuwen Kop, thinking it looked like a crouching lion; the last wild lion on it was shot in 1802.",
+      "sources": [
+        {
+          "title": "All you need to know about climbing Lion's Head (Cape Town Magazine)",
+          "url": "https://www.capetownmagazine.com/lions-head-hike"
+        },
+        {
+          "title": "Lion's Head hike in Cape Town: an all-you-need-to-know guide (Museum of Wander)",
+          "url": "https://museumofwander.com/lions-head-hike-cape-town/"
+        }
+      ]
+    },
+    {
+      "osmRelation": 2934370,
+      "name": "Contour Path",
+      "text": "Runs along the mountain's eastern side from Tafelberg Road, past the cable car station, to Constantia Nek. Through Newlands Forest it is well kept, with wooden boardwalks and a raised picnic spot among the trees, opposite the path up Newlands Ravine; the trees give plenty of shade, so it can be chilly even on hot days. Elsewhere there are exposed stretches, and the gravel can be slippery. Many paths branch off it, among them Fernwood Track down to the Newlands Forest parking, which has a security guard, Skeleton Gorge down to Kirstenbosch, and the path down to Rhodes Memorial at the second turnstile. The forest is dense with paths: if you are worried about getting lost, go back the way you came.",
+      "sources": [
+        {
+          "title": "Newlands Forest Contour Path (Cape Town Magazine)",
+          "url": "https://www.capetownmagazine.com/contour-path?fullsite=0"
+        }
+      ]
+    },
+    {
+      "osmRelation": 17635456,
+      "name": "Chapman's Peak Summit",
+      "text": "Starts from the large parking area just below the ticket checkpoint on Chapman's Peak Drive, coming from Hout Bay, at a SANParks sign. Ask for a day pass at the toll booth and the hike is free. A well-kept path climbs steeply up a ravine on rock steps, then levels out near the top: turn right towards Noordhoek and go round the lower peak to the summit, 593 m, with views over Hout Bay, the Noordhoek valley and Fish Hoek. There is a short rock scramble near the top; it is easier to bear left just before the top and reach the beacon from the south-east. Most of the way is exposed, with only patches of shade, and it can be chilly in the wind. You come down the same way. There are no dustbins. The plants have been growing back since the great fire of March 2015.",
+      "sources": [
+        {
+          "title": "Chapman's Peak Hiking Trail (Chapman's Peak Drive)",
+          "url": "https://chapmanspeakdrive.co.za/blog/chapman-s-peak-hiking-trail.html"
+        },
+        {
+          "title": "A guide to hiking Chapman's Peak (Cape Town Magazine)",
+          "url": "https://www.capetownmagazine.com/chapmans-peak-hike"
+        }
+      ]
+    },
+    {
+      "osmRelation": 6334390,
+      "name": "Devil's Peak Route",
+      "text": "Starts on Tafelberg Road beyond the cableway and climbs to the saddle between Devil's Peak and Table Mountain; from there one path goes straight up to the summit, 1 001 m high. It has the best views of the routes up, over the City Bowl, Table Bay and Robben Island. The path is rough and often steep, the wind can be extreme in places, and after rain there are small waterfalls. The summit is exposed: take care there. Allow about 4 hours, including a break at the top. Paths down Second Waterfall Ravine, Dark Gorge and Els Ravine are steep and can be wet and slippery. Dogs need a SANParks My Activity permit.",
+      "sources": [
+        {
+          "title": "Hiking up Devil's Peak (Cape Town Magazine)",
+          "url": "https://www.capetownmagazine.com/devils-peak?fullsite=0"
+        },
+        {
+          "title": "Devil's Peak Hike (SA-Venues)",
+          "url": "https://www.sa-venues.com/things-to-do/westerncape/devils-peak-hike"
+        }
       ]
     }
   ]
