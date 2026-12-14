@@ -74,7 +74,7 @@ describe('RoutePreview', () => {
     (await requestFor('osm-6305522')).ok(content('osm-6305522', 'Pipe Track', {
       source: 'openstreetmap', grade: null, graded: false, time: null, heightGain: null, sections: {},
       trail: { osmRelation: 6305522, difficulty: 'Mountain hiking (SAC T2)', basis: 'osm', descentM: null, legs: [], sourceText: null,
-      notes: [{ text: 'Starts at Kloof Nek.', sources: [{ title: 'A page', url: 'https://a.example/' }] }], links: [] }
+      notes: [{ text: 'Starts at Kloof Nek.', sources: [{ title: 'A page', url: 'https://a.example/' }] }], links: [], lineFromOsm: false }
     }));
     await waitFor(() => expect(screen.getByText('Starts at Kloof Nek.')).toBeTruthy());
     expect(screen.getByText('From a named route in OpenStreetMap.')).toBeTruthy();

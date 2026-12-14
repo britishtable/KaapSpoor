@@ -6,10 +6,11 @@ import type { TrailExtra } from '../data/types';
 const osm: TrailExtra = {
   osmRelation: 6305522, difficulty: 'Mountain hiking (SAC T2)', basis: 'osm', descentM: 150, legs: [], sourceText: null,
   notes: [{ text: 'Starts at Kloof Nek.', sources: [{ title: 'Pipe Track (Secret Cape Town)', url: 'https://secretcapetown.co.za/pipe' }] }],
+  lineFromOsm: false,
   links: [{ title: 'On OpenStreetMap', host: 'OpenStreetMap', url: 'https://www.openstreetmap.org/relation/6305522' }]
 };
 const hand: TrailExtra = {
-  osmRelation: null, difficulty: null, basis: 'mixed', descentM: null, sourceText: 'SummitPost', notes: [], links: [],
+  osmRelation: null, difficulty: null, basis: 'mixed', descentM: null, sourceText: 'SummitPost', notes: [], links: [], lineFromOsm: false,
   legs: [
     { from: 'Pells Hut', to: 'Croquet Green', note: 'No water.', approximate: false },
     { from: 'Croquet Green', to: 'Perry Refuge', note: null, approximate: true }
@@ -37,6 +38,17 @@ describe('TrailFacts', () => {
     expect(screen.getByText('(approximate)')).toBeTruthy();
     expect(screen.getByText('No water.')).toBeTruthy();
     expect(screen.getByText(/SummitPost/)).toBeTruthy();
+  });
+
+  it("says when a guide route's line is OpenStreetMap's", () => {
+    render(TrailFacts, { trail: { ...osm, lineFromOsm: true }, source: 'mountain-meanders' });
+    expect(screen.getByText(/its line here is OpenStreetMap's/)).toBeTruthy();
+  });
+
+  it('separates the pages a note comes from', () => {
+    const two = { ...osm, notes: [{ text: 'T.', sources: [{ title: 'One', url: 'https://a.example/1' }, { title: 'Two', url: 'https://a.example/2' }] }] };
+    const { container } = render(TrailFacts, { trail: two, source: 'openstreetmap' });
+    expect(container.textContent).toMatch(/One, Two/);
   });
 
   it('adds only the OSM facts to a guide route', () => {

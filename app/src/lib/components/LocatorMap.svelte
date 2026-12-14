@@ -13,6 +13,7 @@
   import { createTileProtocol } from '$lib/map/tiles';
   import 'maplibre-gl/dist/maplibre-gl.css';
   import { buildStyle, SHIPPED_BASEMAP } from '$lib/map/style';
+  import { regionAt } from '$lib/map/region';
   import {
     ROUTE_LINE_SOURCE, routeLineFilter, activeSegmentFilter, lineBounds,
     ARROW_IMAGE, arrowImage
@@ -269,7 +270,8 @@
     addProtocol('pmtiles', protocol.tile);
     map = new MapLibreMap({
       container,
-      style: buildStyle(SHIPPED_BASEMAP, base),
+      // The route's own region: a Hex route on Cape Town's tiles is a blank map.
+      style: buildStyle(SHIPPED_BASEMAP, base, regionAt(coords)),
       center: [coords.lon, coords.lat],
       // Clamp to at least z13: the shared style's `paths` layer (the
       // footpath itself) has minzoom 12, and a couple of routes carry

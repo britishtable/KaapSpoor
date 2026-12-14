@@ -136,6 +136,8 @@ export interface TrailExtra {
   sourceText: string | null;
   notes: { text: string; sources: { title: string; url: string }[] }[];
   links: { title: string; host: string; url: string }[];
+  /** True on a guide route with no drawn line of its own, which shows the OSM route's line instead. */
+  lineFromOsm: boolean;
 }
 
 /**

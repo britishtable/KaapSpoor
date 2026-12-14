@@ -86,6 +86,11 @@ export function isInRegion(
   return coords.lon >= west && coords.lon <= east && coords.lat >= south && coords.lat <= north;
 }
 
+/** The region a point lies in; the shipped region when it lies in none. */
+export function regionAt(coords: { lat: number; lon: number }): Region {
+  return REGIONS.find((r) => isInRegion(coords, r)) ?? SHIPPED_REGION;
+}
+
 /**
  * The routes this build can actually show, which is the only set worth
  * offering: the camera is clamped to the region (see MapView's maxBounds) and

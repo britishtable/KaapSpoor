@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { RouteIndexEntry } from '../data/types';
-  let { route }: { route: RouteIndexEntry } = $props();
+  import type { RouteIndexEntry, TrailExtra } from '../data/types';
+  let { route }: { route: RouteIndexEntry & { trail?: TrailExtra } } = $props();
 
   // area-approx is a caveat about the position itself, not a fact about it like
   // the other four sources — it gets its own text and its own visual treatment
@@ -39,7 +39,8 @@
   // Phase 4d sentences named a tier because there were two tiers; naming a
   // single source tells the reader nothing they cannot see.
   let lineText = $derived(
-    route.hasLine
+    // Only a line someone drew from the guide: a network route's line is described by TrailFacts.
+    route.hasLine && route.source === 'mountain-meanders' && !route.trail?.lineFromOsm
       ? 'Line drawn from the Mountain Meanders description and from walking the route.'
       : null
   );

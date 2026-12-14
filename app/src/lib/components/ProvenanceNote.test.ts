@@ -10,6 +10,15 @@ const base: RouteIndexEntry = { id: 'a', title: 'Blind Gully', area: ['x'],
   grade: null, gradeSource: null, graded: false, time: null, heightGain: null, isFullEntry: true, source: 'mountain-meanders', difficulty: null };
 
 describe('ProvenanceNote', () => {
+  it('claims a drawn line only for a guide route whose line was drawn', () => {
+    render(ProvenanceNote, { route: { ...base, hasLine: true, source: 'openstreetmap' } });
+    expect(screen.queryByTestId('line-provenance')).toBeNull();
+  });
+  it("leaves a guide route's OSM line to the OSM facts", () => {
+    const trail = { osmRelation: 1, difficulty: null, basis: 'osm', descentM: null, legs: [], sourceText: null, notes: [], links: [], lineFromOsm: true };
+    render(ProvenanceNote, { route: { ...base, hasLine: true, trail } as never });
+    expect(screen.queryByTestId('line-provenance')).toBeNull();
+  });
   it("states a location taken from the route's own line", () => {
     render(ProvenanceNote, { route: { ...base, coordsSource: 'line' } });
     expect(screen.getByText("Location from the route's line.")).toBeTruthy();

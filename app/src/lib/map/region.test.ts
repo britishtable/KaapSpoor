@@ -114,3 +114,15 @@ describe('declination', () => {
     for (const r of REGIONS) expect(Number.isFinite(r.declination)).toBe(true);
   });
 });
+
+describe('regionAt', () => {
+  it('finds the region a point lies in, so a Hex route page loads the Hex map', async () => {
+    const { regionAt } = await import('./region');
+    expect(regionAt({ lat: -33.5, lon: 19.35 }).id).toBe('hex-river');
+    expect(regionAt({ lat: -33.96, lon: 18.39 }).id).toBe('cape-town');
+  });
+  it('falls back to the shipped region for a point outside every region', async () => {
+    const { regionAt, SHIPPED_REGION } = await import('./region');
+    expect(regionAt({ lat: 0, lon: 0 }).id).toBe(SHIPPED_REGION.id);
+  });
+});

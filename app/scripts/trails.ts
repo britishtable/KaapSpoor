@@ -125,7 +125,8 @@ export function trailRoutes(args: {
           : [],
         sourceText: rel == null && typeof p.source === 'string' ? p.source : null,
         notes: note ? [{ text: note.text, sources: note.sources }] : [],
-        links: linksOf(p)
+        links: linksOf(p),
+        lineFromOsm: false
       };
 
       // The same route in the guide: an exact title, or one the user confirmed.
@@ -136,7 +137,7 @@ export function trailRoutes(args: {
       routeOf.set(key, id);
       const guideEntry = guideId ? guides.find((g) => g.id === guideId) : undefined;
       if (guideEntry) {
-        result.merged.set(guideId!, extra);
+        result.merged.set(guideId!, { ...extra, lineFromOsm: !guideEntry.hasLine });
         if (!guideEntry.hasLine) {
           result.lines.push(...linesOf(guideId!, stretches));
           result.mergedStats.set(guideId!, statsOf(main, measure(totalAscentM)));

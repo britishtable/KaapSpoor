@@ -16,7 +16,9 @@
           : trail.basis === 'mixed'
             ? 'Line built by KaapSpoor: on mapped paths, approximate in places.'
             : 'Line built by KaapSpoor: approximate, placed from route descriptions and the terrain, not a mapped path.'
-        : trail.osmRelation != null
+        : trail.lineFromOsm
+          ? "Also a named route in OpenStreetMap: its line here is OpenStreetMap's."
+          : trail.osmRelation != null
           ? 'Also a named route in OpenStreetMap.'
           : null
   );
@@ -43,12 +45,12 @@
     <p class="prose">{note.text}</p>
     <p class="src">
       From
-      {#each note.sources as s, i}{#if i > 0}, {/if}<a href={s.url} target="_blank" rel="noopener">{s.title}</a>{/each}
+      {#each note.sources as s, i}{#if i > 0}{', '}{/if}<a href={s.url} target="_blank" rel="noopener">{s.title}</a>{/each}
     </p>
   {/each}
   {#if trail.links.length}
     <p class="links">
-      {#each trail.links as l, i}{#if i > 0} · {/if}<a href={l.url} target="_blank" rel="noopener">{l.title}</a>{/each}
+      {#each trail.links as l, i}{#if i > 0}{' · '}{/if}<a href={l.url} target="_blank" rel="noopener">{l.title}</a>{/each}
     </p>
   {/if}
 </div>
