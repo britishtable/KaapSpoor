@@ -28,6 +28,8 @@ NEAR_PARK_M = 200
 # A block of toilets or a car park mapped point by point shows once.
 MERGE_KINDS = {"trailhead", "toilets", "water", "gate"}
 MERGE_M = 100
+# A cluster of ruined buildings shows once; a named historic site is never merged away.
+HISTORY_MERGE_M = 75
 FAR_FROM_TOWN_M = 1000
 # A car park away from parks is a trailhead only when its name is about walking.
 HIKING_NAME = re.compile(r"trail|hik|walk|kloof|nek|gorge|peak|berg|kop|mountain|forest|reserve|access|falls|cave", re.I)
@@ -40,7 +42,13 @@ MINZOOM = {
 }
 
 HUT_SHELTERS = {"weather_shelter", "basic_hut", "rock_shelter"}
-HISTORIC = {"ruins", "fort", "cannon", "memorial", "monument", "wreck", "archaeological_site", "castle", "tomb"}
+HISTORIC = {
+    "ruins", "fort", "cannon", "memorial", "monument", "wreck", "archaeological_site", "castle", "tomb",
+    "battlefield", "yes", "heritage", "building", "manor", "house",
+}
+# History an explorer seeks out anywhere. The rest (heritage buildings, plaques, unnamed derelict
+# buildings) fills the city centre, so it goes through the town rule.
+HISTORY_ANYWHERE = {"ruins", "fort", "cannon", "wreck", "castle", "archaeological_site", "battlefield"}
 INFO = {"board", "map"}
 
 
@@ -74,6 +82,10 @@ def classify(tags):
         return ("beacon", None)
     if t("historic") in HISTORIC:
         return ("history", t("historic"))
+    if t("ruins") == "yes" or t("building") == "ruins":
+        return ("history", "ruins")
+    if t("military") == "bunker" or t("building") == "bunker":
+        return ("history", "bunker")
     if t("tourism") == "picnic_site" or t("leisure") == "firepit" or t("amenity") == "bbq":
         return ("picnic", None)
     if t("amenity") in ("cafe", "restaurant"):
@@ -156,7 +168,10 @@ def _within(index, lon, lat, metres):
 
 def _keep_by_place(kind, tags, lon, lat, town, parks):
     """The town rule: whether a town-ambiguous kind is where a walker would want it."""
-    if kind not in TOWN_RULE_KINDS or tags.get("natural") == "spring" or tags.get("highway") == "trailhead":
+    if kind == "history":
+        if tags.get("historic") in HISTORY_ANYWHERE or "bunker" in (tags.get("military"), tags.get("building")):
+            return True
+    elif kind not in TOWN_RULE_KINDS or tags.get("natural") == "spring" or tags.get("highway") == "trailhead":
         return True
     if _within(parks, lon, lat, NEAR_PARK_M):
         return True
@@ -231,7 +246,13 @@ def _merge_repeats(features):
     for i in order:
         f = features[i]
         kind = f["properties"]["kind"]
-        if kind not in MERGE_KINDS or f.pop("_own", False):
+        own = f.pop("_own", False)
+        named = "name" in f["properties"]
+        if kind == "history":
+            radius, always = HISTORY_MERGE_M, named
+        elif kind in MERGE_KINDS and not own:
+            radius, always = MERGE_M, False
+        else:
             kept.append(i)
             continue
         lon, lat = f["geometry"]["coordinates"]
@@ -241,9 +262,9 @@ def _merge_repeats(features):
             for dy in (-1, 0, 1):
                 for olon, olat in taken.get((kind, cell[1] + dx, cell[2] + dy), ()):
                     dx_m = (olon - lon) * 111320 * math.cos(math.radians(lat))
-                    if math.hypot(dx_m, (olat - lat) * 111320) <= MERGE_M:
+                    if math.hypot(dx_m, (olat - lat) * 111320) <= radius:
                         near = True
-        if near:
+        if near and not always:
             continue
         taken.setdefault(cell, []).append((lon, lat))
         kept.append(i)

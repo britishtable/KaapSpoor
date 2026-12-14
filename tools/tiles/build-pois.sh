@@ -32,6 +32,9 @@ osmium tags-filter --overwrite "$OUT/region.osm.pbf" \
   nwr/mountain_pass=yes \
   nwr/highway=trailhead \
   nwr/historic \
+  nwr/ruins=yes \
+  nwr/building=ruins,bunker \
+  nwr/military=bunker \
   nwr/leisure=firepit \
   nwr/waterway=waterfall \
   nwr/barrier=gate,stile,kissing_gate \

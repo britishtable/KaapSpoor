@@ -265,3 +265,45 @@ def test_an_l_shaped_area_gets_a_point_inside_it(tmp_path):
     (f,) = kept(out)
     lon, lat = f["geometry"]["coordinates"]
     assert TownIndex([[ring]]).contains(lon, lat)
+
+
+@pytest.mark.parametrize(
+    "tags,expected",
+    [
+        ({"ruins": "yes"}, ("history", "ruins")),
+        ({"building": "ruins"}, ("history", "ruins")),
+        ({"military": "bunker"}, ("history", "bunker")),
+        ({"building": "bunker"}, ("history", "bunker")),
+        ({"historic": "battlefield"}, ("history", "battlefield")),
+        ({"historic": "yes", "name": "Old Cableway"}, ("history", "yes")),
+        ({"historic": "heritage"}, ("history", "heritage")),
+        ({"historic": "building"}, ("history", "building")),
+        ({"historic": "manor"}, ("history", "manor")),
+        ({"historic": "house"}, ("history", "house")),
+        ({"historic": "wetland"}, None),
+        ({"military": "naval_base"}, None),
+    ],
+)
+def test_more_history_an_explorer_would_look_for(tags, expected):
+    assert classify(tags) == expected
+
+
+def test_heritage_buildings_and_plaques_need_a_park_or_distance_from_town(tmp_path):
+    feats = scene(
+        point(0.005, 0.005, historic="heritage", name="Groote Kerk"),
+        point(0.006, 0.005, historic="memorial", name="A plaque"),
+        point(0.004, 0.005, building="ruins"),
+        point(0.003, 0.003, historic="ruins", name="Old Wall"),
+        point(0.002, 0.002, historic="cannon", name="Gun"),
+        point(0.025, 0.005, historic="yes", name="Old Cableway"),
+    )
+    assert kinds(tmp_path, feats) == [("history", "Gun"), ("history", "Old Cableway"), ("history", "Old Wall")]
+
+
+def test_a_cluster_of_ruins_shows_once_but_named_sites_all_stay(tmp_path):
+    # Karbonkelberg: an observation post among unnamed ruined buildings, all within ~50 m.
+    feats = [point(0.3, 0.3, historic="yes", name="WWII Forward Observation Post")]
+    feats += [point(0.3 + i * 0.0001, 0.3002, building="ruins") for i in range(5)]
+    # Simon's Town: two named sites 20 m apart both stay.
+    feats += [point(0.5, 0.5, historic="building", name="Martello Tower"), point(0.5002, 0.5, historic="building", name="Gun magazine")]
+    assert kinds(tmp_path, feats) == [("history", "Gun magazine"), ("history", "Martello Tower"), ("history", "WWII Forward Observation Post")]

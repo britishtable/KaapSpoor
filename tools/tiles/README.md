@@ -58,6 +58,10 @@ the archive. They are sorted outside Planetiler because the rules need areas:
 - Toilets, taps, gates and trig beacons count only in or within 200 m of a land park or
   reserve, or at least 1 km from built-up land. Most of Cape Town's suburbs are not mapped
   as built-up land, so the park test does most of the work there.
+- History counts ruins (`historic=ruins`, `ruins=yes`, `building=ruins`), forts, cannons, wrecks,
+  castles, archaeological sites, battlefields and bunkers anywhere. Heritage buildings, memorials,
+  monuments, tombs and unnamed derelict buildings go through the same park or 1 km rule. Unnamed
+  history points within 75 m of another merge; named ones never do.
 - A car park is a `trailhead` by a park or reserve. Away from parks it counts only if it is
   1 km from town and its name is about walking. `highway=trailhead` and springs always count.
 
