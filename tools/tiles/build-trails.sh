@@ -53,8 +53,12 @@ java -Xmx4g -jar "$PLANETILER_JAR" \
   --osm_path="$WORK/downloads/region.osm.pbf" \
   --download=false \
   --tmpdir="$WORK/work/tmp" \
-  --output="$WORK/work/trails-$REGION.pmtiles" \
+  --output="$WORK/work/trails-planetiler-$REGION.pmtiles" \
   --force
+
+# Landmarks are sorted outside Planetiler (the town rule needs a point-in-polygon test):
+# build-pois.sh joins them in and writes trails-$REGION.pmtiles.
+"$REPO_TILES_DIR/build-pois.sh" "$REGION"
 
 cp "$WORK/work/trails-$REGION.pmtiles" "$REPO_TILES_DIR/../../app/static/tiles/trails-$REGION.pmtiles"
 echo "trails-$REGION.pmtiles built."

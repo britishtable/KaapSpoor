@@ -41,7 +41,16 @@ check() {
 }
 
 if [ "$target" = all ] || [ "$target" = trails ]; then
-  check "$TILES/trails-$REGION.pmtiles" paths roads water peaks landcover places
+  check "$TILES/trails-$REGION.pmtiles" paths roads water peaks landcover places pois waterways
+  # The landmarks are joined in by build-pois.sh: a join that lost them, or a classifier
+  # that kept nothing, would still pass the layer-name check, so look for two kinds by value.
+  for want in hut trailhead; do
+    if (set +o pipefail; tippecanoe-decode "$TILES/trails-$REGION.pmtiles" 2>/dev/null | grep -q "\"kind\": *\"$want\""); then
+      echo "pois carry kind $want."
+    else
+      echo "  MISSING: no $want in pois" >&2; fail=1
+    fi
+  done
 fi
 
 if [ "$target" = all ] || [ "$target" = contours ]; then

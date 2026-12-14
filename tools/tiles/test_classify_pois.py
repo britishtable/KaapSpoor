@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from classify_pois import TownIndex, classify, old_kind, run
+from classify_pois import TownIndex, classify, is_wild, old_kind, run
 
 
 @pytest.mark.parametrize(
@@ -110,19 +110,20 @@ def test_run_drops_town_kinds_in_town_only(tmp_path):
         point(2.1, 2.1, amenity="parking"),
     ]
     counts = run(*write(tmp_path, feats))
-    assert counts == {"water": 1, "trailhead": 1, "viewpoint": 1}
+    # The unnamed car park far from town is no trailhead either: nothing says it is for walkers.
+    assert counts == {"water": 1, "viewpoint": 1}
 
 
 def test_area_feature_uses_its_centre(tmp_path):
     ring = [[2.0, 2.0], [2.2, 2.0], [2.2, 2.2], [2.0, 2.2], [2.0, 2.0]]
-    _, out, _ = args = write(tmp_path, [poly(ring, amenity="parking", name="Kloof Corner")])
+    _, out, _ = args = write(tmp_path, [poly(ring, amenity="parking", name="Kloof Corner Hiking Trail Parking")])
     run(*args)
     (f,) = kept(out)
     assert f["geometry"]["type"] == "Point"
     lon, lat = f["geometry"]["coordinates"]
     assert lon == pytest.approx(2.1) and lat == pytest.approx(2.1)
     assert f["properties"]["kind"] == "trailhead"
-    assert f["properties"]["name"] == "Kloof Corner"
+    assert f["properties"]["name"] == "Kloof Corner Hiking Trail Parking"
 
 
 def test_output_properties_and_minzoom(tmp_path):
@@ -163,3 +164,71 @@ def test_drops_report_lists_town_drops(tmp_path):
     )
     run(*args)
     assert "n9 water -> dropped (in town) Mall fountain" in open(report, encoding="utf-8").read()
+
+
+def test_closed_way_exported_twice_is_kept_once(tmp_path):
+    ring = [[2.0, 2.0], [2.2, 2.0], [2.2, 2.2], [2.0, 2.2], [2.0, 2.0]]
+    line = {"type": "Feature", "geometry": {"type": "LineString", "coordinates": ring},
+            "properties": {"amenity": "shelter", "@type": "way", "@id": 5}}
+    area = poly(ring, amenity="shelter", **{"@type": "way", "@id": 5})
+    _, out, report = args = write(tmp_path, [line, area])
+    assert run(*args) == {"shelter": 1}
+    assert open(report, encoding="utf-8").read().splitlines() == ["w5 hut -> shelter"]
+
+
+# A park beside a town: the park is lon 0.02..0.03, the town lon 0..0.01 (about 1 km apart).
+PARK = [[0.02, 0.0], [0.03, 0.0], [0.03, 0.01], [0.02, 0.01], [0.02, 0.0]]
+TOWN = [[0.0, 0.0], [0.01, 0.0], [0.01, 0.01], [0.0, 0.01], [0.0, 0.0]]
+
+
+def scene(*points):
+    return [poly(PARK, boundary="national_park", name="Table Mountain National Park"), poly(TOWN, landuse="residential"), *points]
+
+
+def kinds(tmp_path, feats):
+    _, out, _ = args = write(tmp_path, feats)
+    run(*args)
+    return sorted((f["properties"]["kind"], f["properties"].get("name", "")) for f in kept(out))
+
+
+def test_parking_by_a_park_is_a_trailhead_even_in_town(tmp_path):
+    # 100 m west of the park edge, inside the town polygon's reach.
+    assert kinds(tmp_path, scene(point(0.0191, 0.005, amenity="parking"))) == [("trailhead", "")]
+
+
+def test_parking_far_from_town_and_parks_needs_a_hiking_name(tmp_path):
+    feats = scene(
+        point(0.1, 0.1, amenity="parking", name="Moniki Chocolatier"),
+        point(0.1, 0.11, amenity="parking"),
+        point(0.1, 0.12, amenity="parking", name="UCT Zuurberg access parking"),
+        point(0.1, 0.13, amenity="parking", name="Christie Prins Hiking Trail Parking"),
+    )
+    assert kinds(tmp_path, feats) == [("trailhead", "Christie Prins Hiking Trail Parking"), ("trailhead", "UCT Zuurberg access parking")]
+
+
+def test_a_tagged_trailhead_always_counts(tmp_path):
+    assert kinds(tmp_path, scene(point(0.005, 0.005, highway="trailhead", name="Start"))) == [("trailhead", "Start")]
+
+
+def test_town_kinds_need_a_park_or_a_kilometre_from_town(tmp_path):
+    feats = scene(
+        point(0.015, 0.005, man_made="water_tap", name="near town"),  # ~550 m from town, ~550 m from park
+        point(0.025, 0.005, man_made="water_tap", name="in park"),
+        point(0.05, 0.05, amenity="toilets", name="far"),
+        point(0.005, 0.005, man_made="survey_point", name="MORMON CHURCH"),
+        point(0.05, 0.06, man_made="survey_point", name="HELPMEKAAR"),
+    )
+    assert kinds(tmp_path, feats) == [("beacon", "HELPMEKAAR"), ("toilets", "far"), ("water", "in park")]
+
+
+def test_a_spring_counts_even_in_town(tmp_path):
+    assert kinds(tmp_path, scene(point(0.005, 0.005, natural="spring", name="Newlands Spring"))) == [("water", "Newlands Spring")]
+
+
+def test_only_land_parks_and_reserves_count():
+    assert is_wild({"boundary": "national_park"})
+    assert is_wild({"leisure": "nature_reserve"})
+    assert is_wild({"boundary": "protected_area", "protect_class": "2"})
+    assert not is_wild({"boundary": "protected_area", "name": "Table Mountain National Park Marine Protected Area"})
+    assert not is_wild({"boundary": "protected_area", "name": "Cape Floral Region Protected Areas", "protect_class": "22"})
+    assert not is_wild({"leisure": "park"})

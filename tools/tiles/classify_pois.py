@@ -5,20 +5,29 @@ Input is `osmium export` GeoJSON: the candidate points and areas, plus built-up 
 landmark with properties kind, name, ele and subtype, and a tippecanoe minzoom.
 
 A bus shelter is not a hut: shelters count as huts only when their type says so, and
-public-transport shelters are dropped. Trailheads (parking), toilets, water and gates
-also fill the suburbs, so those are kept only outside built-up land.
+public-transport shelters are dropped. Toilets, taps, gates and trig beacons also fill the
+suburbs, and Cape Town's suburbs are mostly not mapped as built-up land, so those count
+only in or near (200 m) a park or reserve, or a kilometre or more from built-up land. A car
+park is a trailhead only by a park or reserve, or far from town with a name that says so.
+Springs always count.
 
     python3 classify_pois.py <features.geojson> <out.geojson> <drops.txt>
 """
 import json
+import math
+import re
 import sys
 from collections import Counter
 
 import numpy as np
 
 # The kinds the town rule applies to.
-TOWN_RULE_KINDS = {"trailhead", "toilets", "water", "gate"}
+TOWN_RULE_KINDS = {"trailhead", "toilets", "water", "gate", "beacon"}
 TOWN_LANDUSE = {"residential", "commercial", "retail", "industrial"}
+NEAR_PARK_M = 200
+FAR_FROM_TOWN_M = 1000
+# A car park away from parks is a trailhead only when its name is about walking.
+HIKING_NAME = re.compile(r"trail|hik|walk|kloof|nek|gorge|peak|berg|kop|mountain|forest|reserve|access|falls|cave", re.I)
 
 # The zoom each kind first draws at (style.ts POI_KINDS uses the same values).
 MINZOOM = {
@@ -117,6 +126,38 @@ class TownIndex:
         return False
 
 
+def is_wild(tags):
+    """A land park or reserve: not a marine protected area, a World Heritage outline or a city park."""
+    label = (tags.get("name") or "") + (tags.get("protection_title") or "")
+    if "Marine" in label or "Floral Region" in label or tags.get("protect_class") in ("22", "97", "98", "99"):
+        return False
+    return tags.get("boundary") in ("national_park", "protected_area") or tags.get("leisure") == "nature_reserve"
+
+
+def _within(index, lon, lat, metres):
+    """Inside a polygon of the index, or within `metres` of one (sampled on three rings of 16 points)."""
+    if index.contains(lon, lat):
+        return True
+    dlat = metres / 111320
+    dlon = metres / (111320 * math.cos(math.radians(lat)))
+    return any(
+        index.contains(lon + dlon * r * math.cos(a), lat + dlat * r * math.sin(a))
+        for r in (1 / 3, 2 / 3, 1)
+        for a in (i * math.pi / 8 for i in range(16))
+    )
+
+
+def _keep_by_place(kind, tags, lon, lat, town, parks):
+    """The town rule: whether a town-ambiguous kind is where a walker would want it."""
+    if kind not in TOWN_RULE_KINDS or tags.get("natural") == "spring" or tags.get("highway") == "trailhead":
+        return True
+    if _within(parks, lon, lat, NEAR_PARK_M):
+        return True
+    if _within(town, lon, lat, FAR_FROM_TOWN_M):
+        return False
+    return kind != "trailhead" or bool(HIKING_NAME.search(tags.get("name") or ""))
+
+
 def _rings(geom):
     if geom["type"] == "Polygon":
         return [geom["coordinates"]]
@@ -148,22 +189,38 @@ def _centre(geom):
     return best[1]
 
 
+def _osm_id(tags):
+    """n123 / w45 / r6 from osmium's @type and @id, or the @id as given."""
+    if "@id" not in tags:
+        return "?"
+    t = tags.get("@type")
+    return f"{t[0]}{tags['@id']}" if t else str(tags["@id"])
+
+
 def run(features_geojson, out_geojson, report_path):
     feats = json.load(open(features_geojson, encoding="utf-8"))["features"]
     town = TownIndex(
         [p for f in feats if (f.get("properties") or {}).get("landuse") in TOWN_LANDUSE for p in _rings(f["geometry"])]
     )
-    out, counts, drops = [], Counter(), []
+    parks = TownIndex([p for f in feats if is_wild(f.get("properties") or {}) for p in _rings(f["geometry"])])
+    # osmium exports a closed way both as a line and as an area: keep the area.
+    feats.sort(key=lambda f: f["geometry"]["type"] not in ("Polygon", "MultiPolygon"))
+    out, counts, drops, seen = [], Counter(), [], set()
     for f in feats:
         tags = f.get("properties") or {}
+        oid = _osm_id(tags)
+        if oid != "?":
+            if oid in seen:
+                continue
+            seen.add(oid)
         got = classify(tags)
         lon, lat = _centre(f["geometry"])
         reason = None
-        if got and got[0] in TOWN_RULE_KINDS and town.contains(lon, lat):
+        if got and not _keep_by_place(got[0], tags, lon, lat, town, parks):
             reason, got = "dropped (in town)", None
         old = old_kind(tags)
         if old and (got is None or got[0] != old):
-            drops.append(f"{tags.get('@id', '?')} {old} -> {reason or (got[0] if got else 'dropped')} {tags.get('name', '')}".rstrip())
+            drops.append(f"{oid} {old} -> {reason or (got[0] if got else 'dropped')} {tags.get('name', '')}".rstrip())
         if not got:
             continue
         kind, subtype = got
