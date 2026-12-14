@@ -31,7 +31,7 @@ import type { RouteIndexEntry } from '$lib/data/types';
 export const REGIONS: Region[] = [
   // The 133 Table Mountain and peninsula routes plus a ~6 km margin.
   // Declination: 25.2 deg W for 2026 (WMM-2025, online-compass.com's Cape Town table).
-  { id: 'cape-town', label: 'Cape Town', bbox: { west: 18.27, south: -34.33, east: 18.51, north: -33.89 }, declination: -25 },
+  { id: 'cape-town', label: 'Cape Town', bbox: { west: 18.27, south: -34.37, east: 18.51, north: -33.89 }, declination: -25 },
   // The whole Hex River range, for navigating between huts, peaks and passes.
   {
     id: 'hex-river', label: 'Hex River',

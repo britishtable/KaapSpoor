@@ -82,8 +82,8 @@ export function pinsPaint(dotColor: string | null = null): NonNullable<CircleLay
  * centre (~34 degrees south) is ~129774.
  *
  * ASSUMPTION, and it is only safe here: cos(latitude) is treated as a constant.
- * The region spans 0.44 degrees of latitude (-33.89 to -34.33), over which
- * cos varies by 0.53% -- well under a percent, and far below what any reader
+ * The region spans 0.48 degrees of latitude (-33.89 to -34.37), over which
+ * cos varies by about 0.6% -- well under a percent, and far below what any reader
  * could perceive in a circle several kilometres across. A region spanning many
  * degrees would need latitude in the expression instead of this constant.
  */

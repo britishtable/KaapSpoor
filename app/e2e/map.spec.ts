@@ -548,11 +548,11 @@ test.describe('map', () => {
     });
 
     expect(maxBounds).not.toBeNull();
-    // SHIPPED_REGION.bbox: west 18.27, south -34.33, east 18.51, north -33.89.
+    // SHIPPED_REGION.bbox: west 18.27, south -34.37, east 18.51, north -33.89.
     // maxBounds must contain the whole region -- a tighter box would clip the
     // camera before it could ever frame the region fitBounds targets.
     expect(maxBounds!.west).toBeLessThanOrEqual(18.27);
-    expect(maxBounds!.south).toBeLessThanOrEqual(-34.33);
+    expect(maxBounds!.south).toBeLessThanOrEqual(-34.37);
     expect(maxBounds!.east).toBeGreaterThanOrEqual(18.51);
     expect(maxBounds!.north).toBeGreaterThanOrEqual(-33.89);
   });
