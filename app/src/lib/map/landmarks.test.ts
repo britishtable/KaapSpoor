@@ -68,6 +68,11 @@ describe('landmarkPopup', () => {
     expect(landmarkPopup(null, { kind: 'history', subtype: 'cannon' })).toMatchObject({ title: 'Cannon', sub: 'Cannon' });
     expect(landmarkPopup(null, { name: 'Kings Blockhouse', kind: 'history', subtype: 'ruins' })).toMatchObject({ title: 'Kings Blockhouse', sub: 'Ruin' });
     expect(landmarkPopup(null, { kind: 'history', subtype: 'something_else' }).sub).toBe('Historic site');
+    expect(landmarkPopup(null, { kind: 'history', subtype: 'bunker' }).title).toBe('Bunker');
+    expect(landmarkPopup(null, { name: 'Battle of Muizenberg', kind: 'history', subtype: 'battlefield' }).sub).toBe('Battlefield');
+    expect(landmarkPopup(null, { name: 'Old Cableway', kind: 'history', subtype: 'yes' }).sub).toBe('Historic site');
+    expect(landmarkPopup(null, { name: 'Admiralty House', kind: 'history', subtype: 'building' }).sub).toBe('Historic building');
+    expect(landmarkPopup(null, { kind: 'history', subtype: 'heritage' }).sub).toBe('Heritage site');
   });
   it('shows the description and where it comes from', () => {
     const l: Landmark = { name: 'Perry Refuge', kind: 'hut', lon: 0, lat: 0, text: 'A small emergency shelter.', sources: [{ title: 'Perry Refuge - MCSA', url: 'https://www.mcsacapetown.co.za/perry-refuge/' }] };

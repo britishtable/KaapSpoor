@@ -55,7 +55,7 @@ export const GROUP_INFO: Record<GroupId, { label: string; section: Section; help
   toilets: { label: 'Toilets', section: 'Landmarks', help: 'Public toilets outside town.', swatch: 'icon:toilets' },
   beacons: { label: 'Trig beacons', section: 'Landmarks', help: 'Survey beacons, often on summits and ridges: good to check your position by.', swatch: 'icon:beacon' },
   gates: { label: 'Gates and stiles', section: 'More landmarks', help: 'Farm gates and stiles on paths and tracks, outside town.', swatch: 'icon:gate' },
-  history: { label: 'History', section: 'More landmarks', help: 'Ruins, forts, cannons, memorials and wrecks.', swatch: 'icon:history' },
+  history: { label: 'History', section: 'Landmarks', help: 'Ruins, forts, bunkers, cannons, wrecks and old buildings worth finding.', swatch: 'icon:history' },
   picnic: { label: 'Picnic spots', section: 'More landmarks', help: 'Picnic sites, fire pits and braai places.', swatch: 'icon:picnic' },
   food: { label: 'Food and drink', section: 'More landmarks', help: 'Cafés and restaurants.', swatch: 'icon:food' },
   info: { label: 'Information boards', section: 'More landmarks', help: 'Boards and maps at trailheads and junctions.', swatch: 'icon:info' },
@@ -80,14 +80,18 @@ export const ALL_ON: Visibility = Object.fromEntries(
 ) as Visibility;
 
 /** The extras a hiker turns on: off until then. */
-const OFF_BY_DEFAULT: GroupId[] = ['history', 'picnic', 'food', 'info', 'shelters', 'gates'];
+const OFF_BY_DEFAULT: GroupId[] = ['picnic', 'food', 'info', 'shelters', 'gates'];
 
 export const DEFAULT_VISIBILITY: Visibility = Object.fromEntries(
   Object.keys(LAYER_GROUPS).map((g) => [g, !OFF_BY_DEFAULT.includes(g as GroupId)])
 ) as Visibility;
 
-/** Settings saved before version 2 had every group on, gates included: those start off once. */
-export const VISIBILITY_VERSION = 2;
+/**
+ * The settings version that last changed each group's default. A record saved before it takes the
+ * new default once: version 2 turned the extras off, version 3 turned history on.
+ */
+const DEFAULT_SINCE: Partial<Record<GroupId, number>> = { picnic: 2, food: 2, info: 2, shelters: 2, gates: 2, history: 3 };
+export const VISIBILITY_VERSION = 3;
 
 const KEY = 'kaapspoor.layers';
 
@@ -95,10 +99,10 @@ const KEY = 'kaapspoor.layers';
 export function readStoredVisibility(stored: string | null): Visibility {
   try {
     const parsed = stored ? JSON.parse(stored) : {};
-    const old = !(Number(parsed.v) >= VISIBILITY_VERSION);
+    const saved = Number(parsed.v) || 1;
     const out = { ...DEFAULT_VISIBILITY };
     for (const g of Object.keys(DEFAULT_VISIBILITY) as GroupId[]) {
-      if (old && OFF_BY_DEFAULT.includes(g)) continue;
+      if (saved < (DEFAULT_SINCE[g] ?? 0)) continue;
       if (typeof parsed[g] === 'boolean') out[g] = parsed[g];
     }
     return out;

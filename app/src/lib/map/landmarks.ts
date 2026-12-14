@@ -63,7 +63,9 @@ const KIND: Record<string, string> = {
 /** What a historic site is, from OSM's historic=* value. */
 const HISTORIC: Record<string, string> = {
   ruins: 'Ruin', fort: 'Fort', cannon: 'Cannon', memorial: 'Memorial', monument: 'Monument', wreck: 'Wreck',
-  archaeological_site: 'Archaeological site', castle: 'Castle', tomb: 'Tomb'
+  archaeological_site: 'Archaeological site', castle: 'Castle', tomb: 'Tomb', bunker: 'Bunker',
+  battlefield: 'Battlefield', heritage: 'Heritage site', building: 'Historic building', manor: 'Manor house',
+  house: 'Historic house'
 };
 
 export interface LandmarkPopup {

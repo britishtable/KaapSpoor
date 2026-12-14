@@ -158,3 +158,14 @@ This is the first item on the user's list. The ones after it are:
 - The exact osmium filter expression.
 - The grid size for the point-in-polygon index.
 - Whether `ele` is carried for beacons (useful: survey points often have it).
+
+## Addendum 2026-12-14: history is a main landmark
+
+The user, after the first build: "as an explorer, history landmarks are really cool and I think other hikers feel the same way". Push history to a main type and check for missing ones (ruins near the BOS 400).
+
+- History is on by default, listed with the main landmarks. Stored settings from before take the new default once (settings version 3).
+- History also takes in `ruins=yes`, `building=ruins`, bunkers (`military`/`building=bunker`), `historic=battlefield`, and `historic=yes|heritage|building|manor|house`. That brings in the Maori Bay ruins near the BOS 400, the Karbonkelberg WWII observation post, and the Llandudno and Signal Hill bunkers.
+- Two groups:
+  - Ruins, forts, cannons, wrecks, castles, archaeological sites, battlefields and bunkers count anywhere.
+  - Heritage buildings, memorials, monuments, tombs and unnamed derelict buildings go through the park/1 km rule, so the city centre's heritage houses and plaques stay off the hiking map.
+- Unnamed history points within 75 m of another merge, so a cluster of ruined buildings shows once. Named sites never merge.

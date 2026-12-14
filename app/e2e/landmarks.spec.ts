@@ -53,13 +53,23 @@ test('the Constantia Nek car park is a trailhead', async ({ page }) => {
   expect(await settledCount(page, 18.40532, -34.0122, 15, ['pois-trailhead-dot'])).toBeGreaterThan(0);
 });
 
-test('history stays off until it is turned on', async ({ page }) => {
+test("history shows from the start: King's Blockhouse on Devil's Peak", async ({ page }) => {
   await open(page);
-  // King's Blockhouse, a ruin on Devil's Peak's lower slopes.
+  expect(await settledCount(page, 18.45031, -33.95059, 15, ['pois-history-dot'])).toBeGreaterThan(0);
+});
+
+test('history stays hidden for someone who turned it off', async ({ page }) => {
+  await open(page, { v: 3, history: false });
   expect(await settledCount(page, 18.45031, -33.95059, 15, ['pois-history-dot'])).toBe(0);
 });
 
-test('history shows once it is turned on', async ({ page }) => {
-  await open(page, { v: 2, history: true });
-  expect(await settledCount(page, 18.45031, -33.95059, 15, ['pois-history-dot'])).toBeGreaterThan(0);
+test('the ruins above Maori Bay, near the BOS 400, are on the map', async ({ page }) => {
+  await open(page);
+  // OSM ways 131617410 and 540012916, tagged ruins=yes: missed before history took them in.
+  expect(await settledCount(page, 18.3203, -34.0377, 15, ['pois-history-dot'])).toBeGreaterThan(0);
+});
+
+test('extras like picnic spots stay off until turned on', async ({ page }) => {
+  await open(page);
+  expect(await settledCount(page, 18.4278, -33.9258, 13, ['pois-picnic-dot', 'pois-food-dot'])).toBe(0);
 });

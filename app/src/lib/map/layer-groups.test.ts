@@ -56,8 +56,8 @@ describe('LAYER_GROUPS', () => {
   });
 
   it('puts the extras that start off under More landmarks, and the essentials under Landmarks', () => {
-    for (const g of ['history', 'picnic', 'food', 'info', 'shelters', 'gates'] as GroupId[]) expect(GROUP_INFO[g].section, g).toBe('More landmarks');
-    for (const g of ['huts', 'water', 'trailheads', 'toilets', 'beacons', 'peaks'] as GroupId[]) expect(GROUP_INFO[g].section, g).toBe('Landmarks');
+    for (const g of ['picnic', 'food', 'info', 'shelters', 'gates'] as GroupId[]) expect(GROUP_INFO[g].section, g).toBe('More landmarks');
+    for (const g of ['huts', 'water', 'trailheads', 'toilets', 'beacons', 'peaks', 'history'] as GroupId[]) expect(GROUP_INFO[g].section, g).toBe('Landmarks');
   });
 
   it('has a rivers toggle', () => {
@@ -87,7 +87,7 @@ describe('applyVisibility', () => {
 
 describe('readStoredVisibility', () => {
   it('starts with the essentials on and the extras off', () => {
-    const off = ['history', 'picnic', 'food', 'info', 'shelters', 'gates'];
+    const off = ['picnic', 'food', 'info', 'shelters', 'gates'];
     for (const [g, on] of Object.entries(DEFAULT_VISIBILITY)) expect(on, g).toBe(!off.includes(g));
     expect(readStoredVisibility(null)).toEqual(DEFAULT_VISIBILITY);
   });
@@ -97,9 +97,19 @@ describe('readStoredVisibility', () => {
   it('turns the extras off once for settings saved before they started off, keeping every other choice', () => {
     const got = readStoredVisibility('{"gates":true,"huts":false,"contours":false}');
     expect(got.gates).toBe(false);
-    expect(got.history).toBe(false);
+    expect(got.picnic).toBe(false);
+    expect(got.history).toBe(true);
     expect(got.huts).toBe(false);
     expect(got.contours).toBe(false);
+  });
+  it('turns history on once for settings saved while it started off, keeping every other choice', () => {
+    const got = readStoredVisibility('{"v":2,"history":false,"gates":true,"huts":false}');
+    expect(got.history).toBe(true);
+    expect(got.gates).toBe(true);
+    expect(got.huts).toBe(false);
+  });
+  it('keeps history off for someone who turned it off after that', () => {
+    expect(readStoredVisibility(`{"v":${VISIBILITY_VERSION},"history":false}`).history).toBe(false);
   });
   it('keeps the extras a user turned on after that', () => {
     expect(readStoredVisibility(`{"v":${VISIBILITY_VERSION},"gates":true,"history":true}`)).toMatchObject({ gates: true, history: true });

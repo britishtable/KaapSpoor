@@ -78,9 +78,9 @@ export const POI_KINDS: [string, string, number][] = [
   ['trailhead', '#3d5a80', 13],
   ['beacon', '#8d6e63', 13],
   ['toilets', '#5c677d', 14],
+  ['history', '#7b2d26', 13],
   // Off by default in Layers (layer-groups.ts): the extras a hiker turns on.
   ['gate', '#6d6d6d', 14],
-  ['history', '#7b2d26', 13],
   ['picnic', '#4f772d', 14],
   ['food', '#b5651d', 14],
   ['shelter', '#9c6644', 14],

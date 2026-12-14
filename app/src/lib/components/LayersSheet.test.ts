@@ -48,15 +48,23 @@ describe('LayersSheet', () => {
     void container;
   });
 
-  it('lists History under More landmarks, off until turned on', async () => {
+  it('lists Picnic spots under More landmarks, off until turned on', async () => {
     layerVisibility.set(readStoredVisibility(null));
     render(LayersSheet);
     await fireEvent.click(screen.getByRole('button', { name: 'Layers' }));
     const more = screen.getByRole('heading', { name: 'More landmarks' }).closest('section')!;
-    const history = within(more).getByRole('checkbox', { name: 'History' }) as HTMLInputElement;
-    expect(history.checked).toBe(false);
-    await fireEvent.click(history);
-    expect(get(layerVisibility).history).toBe(true);
+    const picnic = within(more).getByRole('checkbox', { name: 'Picnic spots' }) as HTMLInputElement;
+    expect(picnic.checked).toBe(false);
+    await fireEvent.click(picnic);
+    expect(get(layerVisibility).picnic).toBe(true);
+  });
+
+  it('lists History with the main landmarks, on from the start', async () => {
+    layerVisibility.set(readStoredVisibility(null));
+    render(LayersSheet);
+    await fireEvent.click(screen.getByRole('button', { name: 'Layers' }));
+    const main = screen.getByRole('heading', { name: 'Landmarks' }).closest('section')!;
+    expect((within(main).getByRole('checkbox', { name: 'History' }) as HTMLInputElement).checked).toBe(true);
   });
 
   it('closes with Done', async () => {
