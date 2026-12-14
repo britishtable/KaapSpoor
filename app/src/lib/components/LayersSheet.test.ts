@@ -1,9 +1,9 @@
-import { render, screen, fireEvent } from '@testing-library/svelte';
+import { render, screen, fireEvent, within } from '@testing-library/svelte';
 import { get } from 'svelte/store';
 import { beforeEach, describe, expect, it } from 'vitest';
 import LayersSheet from './LayersSheet.svelte';
 import { ICON_KINDS } from '$lib/map/landmark-icons';
-import { layerVisibility, ALL_ON } from '$lib/map/layer-groups';
+import { layerVisibility, ALL_ON, readStoredVisibility } from '$lib/map/layer-groups';
 import { imagery } from '$lib/map/imagery';
 import { currentRegion, regionById } from '$lib/map/region';
 
@@ -24,7 +24,7 @@ describe('LayersSheet', () => {
   it('turns a group off', async () => {
     render(LayersSheet);
     await fireEvent.click(screen.getByRole('button', { name: 'Layers' }));
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Huts and shelters' }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Huts' }));
     expect(get(layerVisibility).huts).toBe(false);
     expect(get(layerVisibility).peaks).toBe(true);
   });
@@ -32,7 +32,7 @@ describe('LayersSheet', () => {
   it('explains what each layer shows, in sections', async () => {
     render(LayersSheet);
     await fireEvent.click(screen.getByRole('button', { name: 'Layers' }));
-    for (const h of ['Landmarks', 'Lines', 'Ground']) expect(screen.getByRole('heading', { name: h })).toBeTruthy();
+    for (const h of ['Landmarks', 'More landmarks', 'Lines', 'Ground']) expect(screen.getByRole('heading', { name: h })).toBeTruthy();
     expect(screen.getByText(/Dashed purple: approximate/)).toBeTruthy();
     expect(screen.getByText(/teeth point downhill/)).toBeTruthy();
   });
@@ -40,12 +40,23 @@ describe('LayersSheet', () => {
   it("shows a landmark kind by the icon it has on the map", async () => {
     const { container } = render(LayersSheet);
     await fireEvent.click(screen.getByRole('button', { name: 'Layers' }));
-    const label = screen.getByRole('checkbox', { name: 'Huts and shelters' }).closest('label')!;
+    const label = screen.getByRole('checkbox', { name: 'Huts' }).closest('label')!;
     const svg = label.querySelector('svg.sw');
     expect(svg).toBeTruthy();
     expect(svg!.querySelector('circle')!.getAttribute('fill')).toBe('#b5442c');
     expect(svg!.querySelector('path')!.getAttribute('d')).toBe(ICON_KINDS.hut.path);
     void container;
+  });
+
+  it('lists History under More landmarks, off until turned on', async () => {
+    layerVisibility.set(readStoredVisibility(null));
+    render(LayersSheet);
+    await fireEvent.click(screen.getByRole('button', { name: 'Layers' }));
+    const more = screen.getByRole('heading', { name: 'More landmarks' }).closest('section')!;
+    const history = within(more).getByRole('checkbox', { name: 'History' }) as HTMLInputElement;
+    expect(history.checked).toBe(false);
+    await fireEvent.click(history);
+    expect(get(layerVisibility).history).toBe(true);
   });
 
   it('closes with Done', async () => {

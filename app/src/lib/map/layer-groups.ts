@@ -2,6 +2,7 @@ import { writable } from 'svelte/store';
 
 export type GroupId =
   | 'peaks' | 'huts' | 'passes' | 'viewpoints' | 'water' | 'waterfalls' | 'caves' | 'camps' | 'gates'
+  | 'trailheads' | 'toilets' | 'beacons' | 'history' | 'picnic' | 'food' | 'info' | 'shelters'
   | 'places' | 'trip' | 'network' | 'rivers' | 'cliffs' | 'terrainNames' | 'contours' | 'hillshade';
 
 const poi = (kind: string) => [`pois-${kind}-dot`, `pois-${kind}`];
@@ -17,6 +18,14 @@ export const LAYER_GROUPS: Record<GroupId, string[]> = {
   caves: poi('cave'),
   camps: poi('camp'),
   gates: poi('gate'),
+  trailheads: poi('trailhead'),
+  toilets: poi('toilets'),
+  beacons: poi('beacon'),
+  history: poi('history'),
+  picnic: poi('picnic'),
+  food: poi('food'),
+  info: poi('info'),
+  shelters: poi('shelter'),
   places: ['landmark-places'],
   trip: ['trip-line', 'trip-badge', 'trip-label'],
   network: ['network-line', 'network-approx', 'network-label'],
@@ -27,7 +36,7 @@ export const LAYER_GROUPS: Record<GroupId, string[]> = {
   hillshade: ['hillshade']
 };
 
-export type Section = 'Landmarks' | 'Lines' | 'Ground';
+export type Section = 'Landmarks' | 'More landmarks' | 'Lines' | 'Ground';
 
 /**
  * The Layers sheet's legend: a label, a section, one line on what it shows, and the symbol's
@@ -35,14 +44,22 @@ export type Section = 'Landmarks' | 'Lines' | 'Ground';
  */
 export const GROUP_INFO: Record<GroupId, { label: string; section: Section; help: string; swatch: string }> = {
   peaks: { label: 'Peaks', section: 'Landmarks', help: 'Summits with their names and heights. Tap one to read about it.', swatch: 'icon:peak' },
-  huts: { label: 'Huts and shelters', section: 'Landmarks', help: 'Mountain huts, refuges and shelters. Many are locked or need a permit.', swatch: 'icon:hut' },
+  huts: { label: 'Huts', section: 'Landmarks', help: 'Mountain huts, refuges and weather shelters. Many are locked or need a permit.', swatch: 'icon:hut' },
   passes: { label: 'Passes and saddles', section: 'Landmarks', help: 'Neks, saddles and road passes.', swatch: 'icon:pass' },
   viewpoints: { label: 'Viewpoints', section: 'Landmarks', help: 'Marked viewpoints and falls lookouts.', swatch: 'icon:viewpoint' },
   water: { label: 'Water', section: 'Landmarks', help: 'Springs, taps and drinking water mapped in OpenStreetMap.', swatch: 'icon:water' },
   waterfalls: { label: 'Waterfalls', section: 'Landmarks', help: 'Waterfalls mapped in OpenStreetMap.', swatch: 'icon:waterfall' },
   caves: { label: 'Caves', section: 'Landmarks', help: 'Cave entrances and overhangs.', swatch: 'icon:cave' },
   camps: { label: 'Campsites', section: 'Landmarks', help: 'Campsites, including kloof campsites that may be closed in season.', swatch: 'icon:camp' },
-  gates: { label: 'Gates and stiles', section: 'Landmarks', help: 'Farm gates and stiles on paths and tracks.', swatch: 'icon:gate' },
+  trailheads: { label: 'Trailheads', section: 'Landmarks', help: 'Parking and trail starts outside town.', swatch: 'icon:trailhead' },
+  toilets: { label: 'Toilets', section: 'Landmarks', help: 'Public toilets outside town.', swatch: 'icon:toilets' },
+  beacons: { label: 'Trig beacons', section: 'Landmarks', help: 'Survey beacons, often on summits and ridges: good to check your position by.', swatch: 'icon:beacon' },
+  gates: { label: 'Gates and stiles', section: 'More landmarks', help: 'Farm gates and stiles on paths and tracks, outside town.', swatch: 'icon:gate' },
+  history: { label: 'History', section: 'More landmarks', help: 'Ruins, forts, cannons, memorials and wrecks.', swatch: 'icon:history' },
+  picnic: { label: 'Picnic spots', section: 'More landmarks', help: 'Picnic sites, fire pits and braai places.', swatch: 'icon:picnic' },
+  food: { label: 'Food and drink', section: 'More landmarks', help: 'Cafés and restaurants.', swatch: 'icon:food' },
+  info: { label: 'Information boards', section: 'More landmarks', help: 'Boards and maps at trailheads and junctions.', swatch: 'icon:info' },
+  shelters: { label: 'Other shelters', section: 'More landmarks', help: 'Picnic shelters, gazebos and shelters of unknown kind; not huts.', swatch: 'icon:shelter' },
   places: { label: 'Named places', section: 'Landmarks', help: 'Described places with no map point of their own, such as Milner Vlakte.', swatch: 'text:#5a5040' },
   trip: { label: 'My trip', section: 'Lines', help: 'Your planned days, with distance and climb. Tap a day for its notes.', swatch: 'band:#f28c28' },
   network: { label: 'Route network', section: 'Lines', help: 'Solid: follows mapped paths. Dashed purple: approximate, placed from route descriptions and the terrain.', swatch: 'lines:#b3261e:#6a4c93' },
@@ -62,17 +79,31 @@ export const ALL_ON: Visibility = Object.fromEntries(
   Object.keys(LAYER_GROUPS).map((g) => [g, true])
 ) as Visibility;
 
+/** The extras a hiker turns on: off until then. */
+const OFF_BY_DEFAULT: GroupId[] = ['history', 'picnic', 'food', 'info', 'shelters', 'gates'];
+
+export const DEFAULT_VISIBILITY: Visibility = Object.fromEntries(
+  Object.keys(LAYER_GROUPS).map((g) => [g, !OFF_BY_DEFAULT.includes(g as GroupId)])
+) as Visibility;
+
+/** Settings saved before version 2 had every group on, gates included: those start off once. */
+export const VISIBILITY_VERSION = 2;
+
 const KEY = 'kaapspoor.layers';
 
-/** The stored choice over everything-on, so a group added later starts on. */
+/** The stored choice over the defaults, so a group added later starts at its default. */
 export function readStoredVisibility(stored: string | null): Visibility {
   try {
     const parsed = stored ? JSON.parse(stored) : {};
-    const out = { ...ALL_ON };
-    for (const g of Object.keys(ALL_ON) as GroupId[]) if (typeof parsed[g] === 'boolean') out[g] = parsed[g];
+    const old = !(Number(parsed.v) >= VISIBILITY_VERSION);
+    const out = { ...DEFAULT_VISIBILITY };
+    for (const g of Object.keys(DEFAULT_VISIBILITY) as GroupId[]) {
+      if (old && OFF_BY_DEFAULT.includes(g)) continue;
+      if (typeof parsed[g] === 'boolean') out[g] = parsed[g];
+    }
     return out;
   } catch {
-    return { ...ALL_ON };
+    return { ...DEFAULT_VISIBILITY };
   }
 }
 
@@ -80,14 +111,14 @@ function initial(): Visibility {
   try {
     return readStoredVisibility(globalThis.localStorage?.getItem(KEY) ?? null);
   } catch {
-    return { ...ALL_ON };
+    return { ...DEFAULT_VISIBILITY };
   }
 }
 
 export const layerVisibility = writable<Visibility>(initial());
 layerVisibility.subscribe((v) => {
   try {
-    globalThis.localStorage?.setItem(KEY, JSON.stringify(v));
+    globalThis.localStorage?.setItem(KEY, JSON.stringify({ v: VISIBILITY_VERSION, ...v }));
   } catch {
     /* not remembered */
   }

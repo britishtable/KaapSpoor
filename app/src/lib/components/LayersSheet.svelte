@@ -26,7 +26,7 @@
   }
 
   let open = $state(false);
-  const SECTIONS: Section[] = ['Landmarks', 'Lines', 'Ground'];
+  const SECTIONS: Section[] = ['Landmarks', 'More landmarks', 'Lines', 'Ground'];
   const groups = Object.keys(LAYER_GROUPS) as GroupId[];
 
   function toggle(g: GroupId) {

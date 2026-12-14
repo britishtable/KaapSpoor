@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { LAYER_GROUPS, GROUP_LABELS, GROUP_INFO, applyVisibility, readStoredVisibility, ALL_ON, type GroupId } from './layer-groups';
+import { LAYER_GROUPS, GROUP_LABELS, GROUP_INFO, applyVisibility, readStoredVisibility, ALL_ON, DEFAULT_VISIBILITY, VISIBILITY_VERSION, type GroupId } from './layer-groups';
 import { buildStyle } from './style';
 import { REGIONS } from './region';
 
@@ -34,7 +34,9 @@ describe('LAYER_GROUPS', () => {
   it('shows each landmark kind in the legend by its icon', () => {
     const icons: Partial<Record<GroupId, string>> = {
       peaks: 'icon:peak', huts: 'icon:hut', passes: 'icon:pass', viewpoints: 'icon:viewpoint', water: 'icon:water',
-      waterfalls: 'icon:waterfall', caves: 'icon:cave', camps: 'icon:camp', gates: 'icon:gate'
+      waterfalls: 'icon:waterfall', caves: 'icon:cave', camps: 'icon:camp', gates: 'icon:gate',
+      trailheads: 'icon:trailhead', toilets: 'icon:toilets', beacons: 'icon:beacon', history: 'icon:history',
+      picnic: 'icon:picnic', food: 'icon:food', info: 'icon:info', shelters: 'icon:shelter'
     };
     for (const [g, sw] of Object.entries(icons)) expect(GROUP_INFO[g as GroupId].swatch).toBe(sw);
   });
@@ -42,8 +44,20 @@ describe('LAYER_GROUPS', () => {
   it('explains every group and sorts it into a section', () => {
     for (const g of Object.keys(LAYER_GROUPS) as GroupId[]) {
       expect(GROUP_INFO[g].help.length, g).toBeGreaterThan(10);
-      expect(['Landmarks', 'Lines', 'Ground'], g).toContain(GROUP_INFO[g].section);
+      expect(['Landmarks', 'More landmarks', 'Lines', 'Ground'], g).toContain(GROUP_INFO[g].section);
     }
+  });
+
+  it.each([
+    ['trailheads', 'trailhead'], ['toilets', 'toilets'], ['beacons', 'beacon'], ['history', 'history'],
+    ['picnic', 'picnic'], ['food', 'food'], ['info', 'info'], ['shelters', 'shelter']
+  ])('gives %s its own toggle over the %s layers', (g, kind) => {
+    expect(LAYER_GROUPS[g as GroupId]).toEqual([`pois-${kind}-dot`, `pois-${kind}`]);
+  });
+
+  it('puts the extras that start off under More landmarks, and the essentials under Landmarks', () => {
+    for (const g of ['history', 'picnic', 'food', 'info', 'shelters', 'gates'] as GroupId[]) expect(GROUP_INFO[g].section, g).toBe('More landmarks');
+    for (const g of ['huts', 'water', 'trailheads', 'toilets', 'beacons', 'peaks'] as GroupId[]) expect(GROUP_INFO[g].section, g).toBe('Landmarks');
   });
 
   it('has a rivers toggle', () => {
@@ -72,13 +86,25 @@ describe('applyVisibility', () => {
 });
 
 describe('readStoredVisibility', () => {
-  it('starts with everything on', () => {
-    expect(readStoredVisibility(null)).toEqual(ALL_ON);
+  it('starts with the essentials on and the extras off', () => {
+    const off = ['history', 'picnic', 'food', 'info', 'shelters', 'gates'];
+    for (const [g, on] of Object.entries(DEFAULT_VISIBILITY)) expect(on, g).toBe(!off.includes(g));
+    expect(readStoredVisibility(null)).toEqual(DEFAULT_VISIBILITY);
   });
   it('keeps what was stored and fills in groups added since', () => {
-    expect(readStoredVisibility('{"peaks":false}')).toEqual({ ...ALL_ON, peaks: false });
+    expect(readStoredVisibility(`{"v":${VISIBILITY_VERSION},"peaks":false}`)).toEqual({ ...DEFAULT_VISIBILITY, peaks: false });
+  });
+  it('turns the extras off once for settings saved before they started off, keeping every other choice', () => {
+    const got = readStoredVisibility('{"gates":true,"huts":false,"contours":false}');
+    expect(got.gates).toBe(false);
+    expect(got.history).toBe(false);
+    expect(got.huts).toBe(false);
+    expect(got.contours).toBe(false);
+  });
+  it('keeps the extras a user turned on after that', () => {
+    expect(readStoredVisibility(`{"v":${VISIBILITY_VERSION},"gates":true,"history":true}`)).toMatchObject({ gates: true, history: true });
   });
   it('survives garbage', () => {
-    expect(readStoredVisibility('{nope')).toEqual(ALL_ON);
+    expect(readStoredVisibility('{nope')).toEqual(DEFAULT_VISIBILITY);
   });
 });
