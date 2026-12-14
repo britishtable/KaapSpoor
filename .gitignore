@@ -28,3 +28,8 @@ server/target/
 keystore.properties
 # Brainstorm mockups
 .superpowers/
+
+# The user's own hikes: kept on this computer, never published (docs/superpowers/specs/2026-12-14-hex-on-the-website-design.md)
+data/trip-*.geojson
+data/trips/
+tools/network/*-trip.json
