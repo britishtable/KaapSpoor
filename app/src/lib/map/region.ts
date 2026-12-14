@@ -14,6 +14,11 @@ export interface Region {
    * portrait phone opens zoomed out past use; this frames the area people walk in.
    */
   focus?: { west: number; south: number; east: number; north: number };
+  /**
+   * Magnetic declination in degrees, east positive: true = magnetic + declination. The phone's
+   * compass reads magnetic north; the map, and every bearing the app gives, is true.
+   */
+  declination: number;
 }
 
 import { writable } from 'svelte/store';
@@ -25,13 +30,16 @@ import type { RouteIndexEntry } from '$lib/data/types';
  */
 export const REGIONS: Region[] = [
   // The 133 Table Mountain and peninsula routes plus a ~6 km margin.
-  { id: 'cape-town', label: 'Cape Town', bbox: { west: 18.27, south: -34.33, east: 18.51, north: -33.89 } },
+  // Declination: 25.2 deg W for 2026 (WMM-2025, online-compass.com's Cape Town table).
+  { id: 'cape-town', label: 'Cape Town', bbox: { west: 18.27, south: -34.33, east: 18.51, north: -33.89 }, declination: -25 },
   // The whole Hex River range, for navigating between huts, peaks and passes.
   {
     id: 'hex-river', label: 'Hex River',
     bbox: { west: 19.15, south: -33.75, east: 20.1, north: -33.1 },
     // Waaihoek to Milner and Thomas Hut: the huts and most of the route network.
-    focus: { west: 19.27, south: -33.56, east: 19.48, north: -33.41 }
+    focus: { west: 19.27, south: -33.56, east: 19.48, north: -33.41 },
+    // About 25 deg W, as the emergency sheet tells hikers with a baseplate compass.
+    declination: -25
   }
 ];
 

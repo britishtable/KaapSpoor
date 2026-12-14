@@ -107,3 +107,10 @@ describe('REGIONS', () => {
     expect(readStoredRegion('hex-river').id).toBe('hex-river');
   });
 });
+
+describe('declination', () => {
+  it('every region carries one, so the facing cone points to true north', async () => {
+    const { REGIONS } = await import('./region');
+    for (const r of REGIONS) expect(Number.isFinite(r.declination)).toBe(true);
+  });
+});
