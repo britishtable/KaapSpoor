@@ -1,0 +1,60 @@
+"""OSM-route legs in the network build: python -m pytest tools/network/test_network_lines.py"""
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import build_network as bn  # noqa: E402
+
+M_LAT = 1 / 110_900
+
+HAND = {'id': 'hand', 'name': 'Hand built', 'from': 'A', 'to': 'B', 'source': 'A guide.',
+        'legs': [{'line': [[19.0, -33.0], [19.0, -33.0 + 1000 * M_LAT]]}]}
+
+
+def osm_route(rid, coords, **osm):
+    return {'id': f'osm-{rid}', 'name': f'Route {rid}', 'from': None, 'to': None,
+            'source': f'OpenStreetMap relation {rid}', 'osm': {'relation': rid, **osm},
+            'legs': [{'line': coords}]}
+
+
+def props(feats):
+    return {f['properties']['id']: f['properties'] for f in feats}
+
+
+def test_a_line_leg_is_solid_and_keeps_its_coordinates():
+    feats = bn.build_features([osm_route(7, [[19.1, -33.0], [19.1, -33.01]])], None, None, None, None)
+    assert feats[0]['properties']['basis'] == 'osm'
+    assert feats[0]['geometry']['coordinates'] == [[19.1, -33.0], [19.1, -33.01]]
+
+
+def test_osm_details_are_carried_onto_the_feature():
+    p = props(bn.build_features([osm_route(7, [[19.1, -33.0], [19.1, -33.01]], website='https://x.org', sac='hiking')],
+                                None, None, None, None))['osm-7']
+    assert (p['osmRelation'], p['website'], p['sac']) == (7, 'https://x.org', 'hiking')
+    assert 'from' not in p and 'to' not in p
+
+
+def test_overlap_is_the_share_of_a_line_near_others():
+    a = [[19.0, -33.0], [19.0, -33.0 + 1000 * M_LAT]]
+    assert bn.overlaps_existing(a, [a]) > 0.99
+    assert bn.overlaps_existing(a, [[[19.05, -33.0], [19.05, -32.99]]]) == 0
+    half = [[19.0, -33.0], [19.0, -33.0 + 2000 * M_LAT]]
+    assert 0.4 < bn.overlaps_existing(half, [a]) < 0.6
+
+
+def test_a_hand_built_line_wins_over_an_osm_route_that_repeats_it():
+    same = osm_route(8, [[19.0, -33.0], [19.0, -33.0 + 1000 * M_LAT]])
+    other = osm_route(9, [[19.2, -33.0], [19.2, -33.01]])
+    ids = set(props(bn.build_features([HAND, same, other], None, None, None, None)))
+    assert ids == {'hand', 'osm-9'}
+
+
+def test_a_hand_built_line_from_a_recorded_track_also_wins(tmp_path):
+    gpx = tmp_path / 't.gpx'
+    pts = ''.join(f'<trkpt lat="{-33.0 + i * 100 * M_LAT}" lon="19.0"></trkpt>' for i in range(11))
+    gpx.write_text(f'<gpx><trk><name>t</name><trkseg>{pts}</trkseg></trk></gpx>')
+    hand = {'id': 'hand', 'name': 'Hand built', 'from': 'A', 'to': 'B', 'source': 'A track.',
+            'legs': [{'gpx': str(gpx)}]}
+    same = osm_route(8, [[19.0, -33.0], [19.0, -33.0 + 1000 * M_LAT]])
+    ids = set(props(bn.build_features([same, hand], None, None, None, None)))
+    assert ids == {'hand'}

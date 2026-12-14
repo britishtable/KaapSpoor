@@ -405,13 +405,50 @@ def main():
         return
     spec, osm, dem, W, S, E, N, out = sys.argv[1:9]
     trip_spec, trip_out = (sys.argv[9], sys.argv[10]) if len(sys.argv) > 10 else (None, None)
-    routes = json.load(open(spec, encoding='utf-8'))['routes']
+    # Several specs may be given, comma-separated: the hand-written one, then osm_relations.py's.
+    routes = [r for path in spec.split(',') for r in json.load(open(path, encoding='utf-8'))['routes']]
     g = load_graph(osm)
     nodes = np.array(list(g.nodes))
     d = Dem(dem, float(W), float(S), float(E), float(N))
+    feats = build_features(routes, g, nodes, d, osm)
+    write_network(copy.deepcopy({'type': 'FeatureCollection', 'features': feats}), d, out)
+    if trip_spec:
+        build_trip(trip_spec, feats, d, trip_out, osm)
+
+
+def overlaps_existing(line, others, within_m=30, step_m=10):
+    """The share of `line`'s length that lies within `within_m` of any of the `others` lines."""
+    samples = []
+    for a, b in zip(line, line[1:]):
+        n = max(1, int(metres(a, b) // step_m))
+        samples += [[a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n] for i in range(n)]
+    samples.append(line[-1])
+    segs = [(a, b) for o in others for a, b in zip(o, o[1:])]
+    if not segs:
+        return 0.0
+
+    def near(p):
+        for a, b in segs:
+            k = math.cos(math.radians(p[1])) * 111_320
+            ax, ay, bx, by = (a[0] - p[0]) * k, (a[1] - p[1]) * 110_900, (b[0] - p[0]) * k, (b[1] - p[1]) * 110_900
+            dx, dy = bx - ax, by - ay
+            t = 0 if dx == dy == 0 else max(0, min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy)))
+            if math.hypot(ax + t * dx, ay + t * dy) <= within_m:
+                return True
+        return False
+    return sum(near(p) for p in samples) / len(samples)
+
+
+def build_features(routes, g, nodes, d, osm):
+    """Each spec route's legs as features, settled against each other and rounded."""
+    # Hand-built routes first: a route from OSM (osm_relations.py) that repeats one gives way to it.
     feats = []
-    for r in routes:
+    for r in sorted(routes, key=lambda r: 'osm' in r):
         bases = set()
+        hand = [f['geometry']['coordinates'] for f in feats if 'osmRelation' not in f['properties']]
+        if 'osm' in r and hand and all(overlaps_existing(leg['line'], hand) >= 0.8 for leg in r['legs']):
+            print(f"{r['id']} {r['name']}: dropped, a hand-built line already covers it")
+            continue
         for i, leg in enumerate(r['legs']):
             props = {'id': r['id'] if len(r['legs']) == 1 else f"{r['id']}-{i + 1}", 'route': r['id'],
                      'name': r['name'], 'from': leg.get('from', r['from'] if i == 0 else None),
@@ -420,7 +457,15 @@ def main():
             props = {k: v for k, v in props.items() if v is not None}
             if 'note' in leg or 'note' in r:
                 props['note'] = leg.get('note', r.get('note'))
-            if 'gpx' in leg:
+            if 'osm' in r:
+                props['osmRelation'] = r['osm']['relation']
+                for k in ('website', 'sac'):
+                    if k in r['osm']:
+                        props[k] = r['osm'][k]
+            if 'line' in leg:  # a line already made from mapped ways (osm_relations.py)
+                line = [list(c[:2]) for c in leg['line']]
+                props['basis'] = 'osm'
+            elif 'gpx' in leg:
                 pts = gpx_track(leg['gpx'], leg.get('track'), leg.get('day'))
                 if 'until' in leg:  # an out-and-back track, kept to its turning point
                     pts = pts[:min(range(len(pts)), key=lambda i: metres(pts[i], leg['until'])) + 1]
@@ -452,12 +497,14 @@ def main():
                 f['properties']['routeBasis'] = route_basis
     # Settle routes once against each other: a dashed end near a mapped end meets it exactly,
     # and a dashed end that runs along another route starts where it leaves it.
-    osm_ends = [c for f in feats if f['properties']['basis'] == 'osm'
+    # Only the hand-built lines settle against each other: the OSM routes leave them as they were.
+    osm_ends = [c for f in feats if f['properties']['basis'] == 'osm' and 'osmRelation' not in f['properties']
                 for c in (f['geometry']['coordinates'][0], f['geometry']['coordinates'][-1])]
     for f in feats:
         if f['properties']['basis'] != 'approximate':
             continue
-        others = [o['geometry']['coordinates'] for o in feats if o['properties']['route'] != f['properties']['route']]
+        others = [o['geometry']['coordinates'] for o in feats
+                  if o['properties']['route'] != f['properties']['route'] and 'osmRelation' not in o['properties']]
         line = trim_overlap(f['geometry']['coordinates'], others)
         for end in (0, -1):
             near = min(osm_ends, key=lambda c: metres(c, line[end]))
@@ -467,9 +514,7 @@ def main():
         print(f"{f['properties']['id']}: approximate, {len(line)} points")
     for f in feats:
         f['geometry']['coordinates'] = [[round(x, 6), round(y, 6)] for x, y in f['geometry']['coordinates']]
-    write_network(copy.deepcopy({'type': 'FeatureCollection', 'features': feats}), d, out)
-    if trip_spec:
-        build_trip(trip_spec, feats, d, trip_out, osm)
+    return feats
 
 
 if __name__ == '__main__':
