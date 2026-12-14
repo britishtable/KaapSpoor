@@ -1,7 +1,9 @@
 import type {
+  ExpressionSpecification,
   FilterSpecification, LayerSpecification, RasterDEMSourceSpecification, StyleSpecification
 } from 'maplibre-gl';
 import { SHIPPED_REGION, REGIONS, type Region } from './region';
+import { iconId } from './landmark-icons';
 import {
   routeLineFilter, routeLinePaint, routeLineCasingPaint,
   activeSegmentFilter, routeLineActivePaint,
@@ -58,6 +60,11 @@ const NETWORK_COLOUR = '#b3261e';
 const APPROX_COLOUR = '#6a4c93';
 const TRIP_COLOUR = '#f28c28';
 
+/** Landmark icons: 60% at the zoom they appear, full size (24 px) by z15. */
+function iconSize(minzoom: number): ExpressionSpecification {
+  return ['interpolate', ['linear'], ['zoom'], minzoom, 0.6, 15, 1];
+}
+
 /** Landmarks from the trails archive's `pois` layer: kind, colour, first zoom. Huts first, so they win collisions. */
 export const POI_KINDS: [string, string, number][] = [
   ['hut', '#b5442c', 10],
@@ -74,18 +81,14 @@ function poiLayers(kind: string, colour: string, minzoom: number): LayerSpecific
   const filter: FilterSpecification = ['==', ['get', 'kind'], kind];
   return [
     {
+      // The kind's icon (landmark-icons.ts), supplied by the map's missing-image resolver.
       id: `pois-${kind}-dot`,
-      type: 'circle',
+      type: 'symbol',
       source: 'trails',
       'source-layer': 'pois',
       minzoom,
       filter,
-      paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], minzoom, 3.5, 15, 6],
-        'circle-color': colour,
-        'circle-stroke-color': '#fff',
-        'circle-stroke-width': 1.5
-      }
+      layout: { 'icon-image': iconId(kind), 'icon-allow-overlap': true, 'icon-size': iconSize(minzoom) }
     },
     {
       id: `pois-${kind}`,
@@ -99,7 +102,8 @@ function poiLayers(kind: string, colour: string, minzoom: number): LayerSpecific
         'text-font': ['Open Sans Regular'],
         'text-size': kind === 'hut' ? 12 : 11,
         'text-anchor': 'top',
-        'text-offset': [0, 0.6],
+        // Below the icon (12 px at z15), not on it.
+        'text-offset': [0, 1.1],
         'symbol-sort-key': kind === 'hut' ? 0 : 1
       },
       paint: { 'text-color': colour, 'text-halo-color': '#fff', 'text-halo-width': 1.4 }
@@ -598,19 +602,28 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         }
       },
       {
-        // Every peak as a small dot, under its label: a peak whose label lost a collision
-        // still shows where it is and can be tapped.
-        id: 'peaks-dot',
+        // Every peak marked, under its label: a peak whose label lost a collision still shows
+        // where it is and can be tapped. A small dot far out, where icons would crowd the view.
+        id: 'peaks-dot-small',
         type: 'circle',
         source: 'trails',
         'source-layer': 'peaks',
         minzoom: 11,
+        maxzoom: 12,
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2, 15, 3.5],
+          'circle-radius': 2,
           'circle-color': '#5b4636',
           'circle-stroke-color': '#fff',
           'circle-stroke-width': 1
         }
+      },
+      {
+        id: 'peaks-dot',
+        type: 'symbol',
+        source: 'trails',
+        'source-layer': 'peaks',
+        minzoom: 12,
+        layout: { 'icon-image': iconId('peak'), 'icon-allow-overlap': true, 'icon-size': iconSize(12) }
       },
       {
         // The four highest summits on the peninsula (Table Mountain 1086 m

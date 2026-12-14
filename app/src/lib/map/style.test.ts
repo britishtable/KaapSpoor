@@ -641,6 +641,13 @@ describe('landmarks', () => {
     expect(dot.filter).toEqual(['==', ['get', 'kind'], kind]);
     expect(layers.some((l) => l.id === `pois-${kind}`)).toBe(true);
   });
+  it.each(['hut', 'pass', 'viewpoint', 'water', 'cave', 'camp', 'gate', 'waterfall'])('draws %s points as its icon', (kind) => {
+    const dot = layers.find((l) => l.id === `pois-${kind}-dot`) as { type: string; minzoom: number; layout: Record<string, unknown> };
+    expect(dot.type).toBe('symbol');
+    expect(dot.layout['icon-image']).toBe(`lm-${kind}`);
+    expect(dot.layout['icon-allow-overlap']).toBe(true);
+    expect(dot.layout['icon-size']).toEqual(['interpolate', ['linear'], ['zoom'], dot.minzoom, 0.6, 15, 1]);
+  });
 });
 
 describe('terrain', () => {
@@ -718,9 +725,15 @@ describe('ground detail', () => {
   it('names kloofs, gorges, valleys and ridges', () => {
     expect(L('terrain-names')?.['source-layer']).toBe('terrain_names');
   });
-  it('marks every peak with a dot, so a peak whose label lost a collision can still be tapped', () => {
-    expect(L('peaks-dot')?.type).toBe('circle');
+  it('marks every peak, so a peak whose label lost a collision can still be tapped: a dot far out, its icon closer in', () => {
+    expect(L('peaks-dot-small')?.type).toBe('circle');
+    expect(L('peaks-dot-small')?.['source-layer']).toBe('peaks');
+    expect(L('peaks-dot-small')?.minzoom).toBe(11);
+    expect(L('peaks-dot-small')?.maxzoom).toBe(12);
+    expect(L('peaks-dot')?.type).toBe('symbol');
     expect(L('peaks-dot')?.['source-layer']).toBe('peaks');
+    expect(L('peaks-dot')?.minzoom).toBe(12);
+    expect(L('peaks-dot')?.layout['icon-image']).toBe('lm-peak');
   });
   it.each(['gate', 'waterfall'])('draws %s points from the pois layer', (kind) => {
     expect(L(`pois-${kind}-dot`)?.filter).toEqual(['==', ['get', 'kind'], kind]);

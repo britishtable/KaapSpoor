@@ -28,6 +28,15 @@ describe('LAYER_GROUPS', () => {
     expect(LAYER_GROUPS.cliffs).toEqual(['cliffs', 'cliffs-teeth']);
     expect(LAYER_GROUPS.terrainNames).toEqual(['terrain-names', 'terrain-names-point']);
     expect(LAYER_GROUPS.peaks).toContain('peaks-dot');
+    expect(LAYER_GROUPS.peaks).toContain('peaks-dot-small');
+  });
+
+  it('shows each landmark kind in the legend by its icon', () => {
+    const icons: Partial<Record<GroupId, string>> = {
+      peaks: 'icon:peak', huts: 'icon:hut', passes: 'icon:pass', viewpoints: 'icon:viewpoint', water: 'icon:water',
+      waterfalls: 'icon:waterfall', caves: 'icon:cave', camps: 'icon:camp', gates: 'icon:gate'
+    };
+    for (const [g, sw] of Object.entries(icons)) expect(GROUP_INFO[g as GroupId].swatch).toBe(sw);
   });
 
   it('explains every group and sorts it into a section', () => {

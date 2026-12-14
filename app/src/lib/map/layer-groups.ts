@@ -8,7 +8,7 @@ const poi = (kind: string) => [`pois-${kind}-dot`, `pois-${kind}`];
 
 /** What the Layers sheet turns on and off, by the style layer ids each toggle owns. */
 export const LAYER_GROUPS: Record<GroupId, string[]> = {
-  peaks: ['peaks-dot', 'peaks-headline', 'peaks-major', 'peaks-minor'],
+  peaks: ['peaks-dot-small', 'peaks-dot', 'peaks-headline', 'peaks-major', 'peaks-minor'],
   huts: poi('hut'),
   passes: poi('pass'),
   viewpoints: poi('viewpoint'),
@@ -34,15 +34,15 @@ export type Section = 'Landmarks' | 'Lines' | 'Ground';
  * look (a CSS sample drawn beside the toggle).
  */
 export const GROUP_INFO: Record<GroupId, { label: string; section: Section; help: string; swatch: string }> = {
-  peaks: { label: 'Peaks', section: 'Landmarks', help: 'Summits with their names and heights. Tap one to read about it.', swatch: 'dot:#5b4636' },
-  huts: { label: 'Huts and shelters', section: 'Landmarks', help: 'Mountain huts, refuges and shelters. Many are locked or need a permit.', swatch: 'dot:#b5442c' },
-  passes: { label: 'Passes and saddles', section: 'Landmarks', help: 'Neks, saddles and road passes.', swatch: 'dot:#7a5a42' },
-  viewpoints: { label: 'Viewpoints', section: 'Landmarks', help: 'Marked viewpoints and falls lookouts.', swatch: 'dot:#2a7f62' },
-  water: { label: 'Water', section: 'Landmarks', help: 'Springs, taps and drinking water mapped in OpenStreetMap.', swatch: 'dot:#1f78b4' },
-  waterfalls: { label: 'Waterfalls', section: 'Landmarks', help: 'Waterfalls mapped in OpenStreetMap.', swatch: 'dot:#1f78b4' },
-  caves: { label: 'Caves', section: 'Landmarks', help: 'Cave entrances and overhangs.', swatch: 'dot:#444444' },
-  camps: { label: 'Campsites', section: 'Landmarks', help: 'Campsites, including kloof campsites that may be closed in season.', swatch: 'dot:#8a6d00' },
-  gates: { label: 'Gates and stiles', section: 'Landmarks', help: 'Farm gates and stiles on paths and tracks.', swatch: 'dot:#6d6d6d' },
+  peaks: { label: 'Peaks', section: 'Landmarks', help: 'Summits with their names and heights. Tap one to read about it.', swatch: 'icon:peak' },
+  huts: { label: 'Huts and shelters', section: 'Landmarks', help: 'Mountain huts, refuges and shelters. Many are locked or need a permit.', swatch: 'icon:hut' },
+  passes: { label: 'Passes and saddles', section: 'Landmarks', help: 'Neks, saddles and road passes.', swatch: 'icon:pass' },
+  viewpoints: { label: 'Viewpoints', section: 'Landmarks', help: 'Marked viewpoints and falls lookouts.', swatch: 'icon:viewpoint' },
+  water: { label: 'Water', section: 'Landmarks', help: 'Springs, taps and drinking water mapped in OpenStreetMap.', swatch: 'icon:water' },
+  waterfalls: { label: 'Waterfalls', section: 'Landmarks', help: 'Waterfalls mapped in OpenStreetMap.', swatch: 'icon:waterfall' },
+  caves: { label: 'Caves', section: 'Landmarks', help: 'Cave entrances and overhangs.', swatch: 'icon:cave' },
+  camps: { label: 'Campsites', section: 'Landmarks', help: 'Campsites, including kloof campsites that may be closed in season.', swatch: 'icon:camp' },
+  gates: { label: 'Gates and stiles', section: 'Landmarks', help: 'Farm gates and stiles on paths and tracks.', swatch: 'icon:gate' },
   places: { label: 'Named places', section: 'Landmarks', help: 'Described places with no map point of their own, such as Milner Vlakte.', swatch: 'text:#5a5040' },
   trip: { label: 'My trip', section: 'Lines', help: 'Your planned days, with distance and climb. Tap a day for its notes.', swatch: 'band:#f28c28' },
   network: { label: 'Route network', section: 'Lines', help: 'Solid: follows mapped paths. Dashed purple: approximate, placed from route descriptions and the terrain.', swatch: 'lines:#b3261e:#6a4c93' },

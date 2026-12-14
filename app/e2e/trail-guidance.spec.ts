@@ -74,3 +74,19 @@ test('a compass reading puts a cone on the dot', async ({ context, page }) => {
     }, 0);
   await expect.poll(cones, { timeout: 20_000 }).toBeGreaterThan(0);
 });
+
+test('landmarks are drawn as icons, with no image missing', async ({ page }) => {
+  const warnings: string[] = [];
+  page.on('console', (m) => { if (/could not be loaded|image .* missing/i.test(m.text())) warnings.push(m.text()); });
+  await page.addInitScript(() => localStorage.setItem('kaapspoor.region', 'hex-river'));
+  await page.goto('', { waitUntil: 'networkidle' });
+  const icons = () =>
+    page.evaluate(() => {
+      const el = document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap?: import('maplibre-gl').Map };
+      const map = el.__maplibreMap!;
+      if (map.getZoom() < 13 || map.isMoving()) map.jumpTo({ center: [19.38486, -33.49599], zoom: 14 });
+      return map.hasImage('lm-hut') ? map.queryRenderedFeatures(undefined, { layers: ['pois-hut-dot', 'peaks-dot'] }).length : 0;
+    });
+  await expect.poll(icons, { timeout: 30_000 }).toBeGreaterThan(0);
+  expect(warnings).toEqual([]);
+});

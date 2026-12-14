@@ -34,6 +34,7 @@
   import { regionContaining } from '$lib/map/region';
   import { CONE_IMAGE, CONE_TRAVEL_IMAGE, coneImage, POSITION_SOURCE, POSITION_LAYERS, positionFeatures } from '$lib/map/position-layer';
   import { facing, startFacing } from '$lib/position/heading';
+  import { onMissingImage } from '$lib/map/landmark-icons';
   import { derived as derivedStore } from 'svelte/store';
   import { livePosition, startLive, stopLive } from '$lib/position/live';
   import LocateButton from './LocateButton.svelte';
@@ -202,6 +203,10 @@
     // binding, rendered pin counts) read this property off the map container.
     // It is inert in production — nothing in the app reads it back.
     (container as HTMLDivElement & { __maplibreMap?: MapLibreMap }).__maplibreMap = map;
+    // Landmark icons are drawn the first time the map asks for one (each style swap asks again).
+    // A resolver, not a styleimagemissing listener: in MapLibre 6 a listener is too late for the
+    // tile that asked, and that tile draws without its icons.
+    map.setMissingStyleImageResolver((id) => { if (map) onMissingImage(map, id); });
 
     map.addControl(new AttributionControl({ compact: true }));
     // MapLibre opens a compact attribution expanded; on a phone that is a two-line bar over
@@ -549,7 +554,7 @@
   }
 
   const LANDMARK_LAYERS = [
-    'peaks-dot', 'peaks-headline', 'peaks-major', 'peaks-minor', 'landmark-places',
+    'peaks-dot-small', 'peaks-dot', 'peaks-headline', 'peaks-major', 'peaks-minor', 'landmark-places',
     ...POI_KINDS.flatMap(([k]) => [`pois-${k}`, `pois-${k}-dot`])
   ];
 

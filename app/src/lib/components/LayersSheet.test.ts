@@ -2,6 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/svelte';
 import { get } from 'svelte/store';
 import { beforeEach, describe, expect, it } from 'vitest';
 import LayersSheet from './LayersSheet.svelte';
+import { ICON_KINDS } from '$lib/map/landmark-icons';
 import { layerVisibility, ALL_ON } from '$lib/map/layer-groups';
 import { imagery } from '$lib/map/imagery';
 import { currentRegion, regionById } from '$lib/map/region';
@@ -34,6 +35,17 @@ describe('LayersSheet', () => {
     for (const h of ['Landmarks', 'Lines', 'Ground']) expect(screen.getByRole('heading', { name: h })).toBeTruthy();
     expect(screen.getByText(/Dashed purple: approximate/)).toBeTruthy();
     expect(screen.getByText(/teeth point downhill/)).toBeTruthy();
+  });
+
+  it("shows a landmark kind by the icon it has on the map", async () => {
+    const { container } = render(LayersSheet);
+    await fireEvent.click(screen.getByRole('button', { name: 'Layers' }));
+    const label = screen.getByRole('checkbox', { name: 'Huts and shelters' }).closest('label')!;
+    const svg = label.querySelector('svg.sw');
+    expect(svg).toBeTruthy();
+    expect(svg!.querySelector('circle')!.getAttribute('fill')).toBe('#b5442c');
+    expect(svg!.querySelector('path')!.getAttribute('d')).toBe(ICON_KINDS.hut.path);
+    void container;
   });
 
   it('closes with Done', async () => {

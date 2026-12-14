@@ -7,6 +7,7 @@
   import { imagery, PACKS, type Imagery } from '$lib/map/imagery';
   import { packs, packsAvailable, downloadPack, deletePack } from '$lib/map/packs';
   import { currentRegion } from '$lib/map/region';
+  import { ICON_KINDS } from '$lib/map/landmark-icons';
 
   let askOnline = $state(false);
   let pack = $derived(PACKS[$currentRegion.id]);
@@ -32,7 +33,7 @@
     layerVisibility.update((v) => ({ ...v, [g]: !v[g] }));
   }
 
-  /** The legend sample: dot:colour, line:colour, band:colour, text:colour, lines:solid:dashed. */
+  /** The legend sample: icon:kind (the map's landmark icon), dot:colour, line:colour, band:colour, text:colour, lines:solid:dashed. */
   function swatch(s: string) {
     const [kind, a, b] = s.split(':');
     return { kind, a, b };
@@ -100,7 +101,14 @@
                 onchange={() => toggle(g)}
                 aria-labelledby="layer-{g}"
                 aria-describedby="layer-{g}-help" />
-              <span class="sw {sw.kind}" style="--a:{sw.a};--b:{sw.b ?? sw.a}" aria-hidden="true">{sw.kind === 'text' ? 'Aa' : ''}</span>
+              {#if sw.kind === 'icon' && ICON_KINDS[sw.a]}
+                <svg class="sw" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10.6" fill={ICON_KINDS[sw.a].colour} stroke="#fff" stroke-width="1.5" />
+                  <path d={ICON_KINDS[sw.a].path} fill="#fff" fill-rule="evenodd" />
+                </svg>
+              {:else}
+                <span class="sw {sw.kind}" style="--a:{sw.a};--b:{sw.b ?? sw.a}" aria-hidden="true">{sw.kind === 'text' ? 'Aa' : ''}</span>
+              {/if}
               <span class="txt">
                 <span class="name" id="layer-{g}">{GROUP_INFO[g].label}</span>
                 <span class="help" id="layer-{g}-help">{GROUP_INFO[g].help}</span>
@@ -139,6 +147,7 @@
   .name { font-size: 0.9rem; }
   .help { font-size: 0.74rem; color: #666; line-height: 1.3; }
   .sw { flex: none; width: 26px; height: 20px; position: relative; margin-top: 0.05rem; }
+  svg.sw { width: 20px; height: 20px; margin: 0.05rem 3px 0; }
   .sw.dot::after {
     content: ''; position: absolute; left: 7px; top: 4px; width: 11px; height: 11px;
     border-radius: 50%; background: var(--a); border: 1.5px solid #fff; box-shadow: 0 0 0 1px #ccc;
