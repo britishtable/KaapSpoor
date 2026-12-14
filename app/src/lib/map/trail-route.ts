@@ -4,7 +4,9 @@
  * Where either end is off the network, the gap is a straight piece, and says so.
  */
 import { buildGraph, haversineM, nodeKey, routeEdges, snapToGraph, type Point } from './snap';
-import { totalAscentM, type Point3 } from './profile';
+import { formatDistance, locateOnLine, pointAtDistance, totalAscentM, type Point3 } from './profile';
+import { formatDuration, naismithS } from './trip-progress';
+import { pointReadout } from './guidance';
 
 export type P3 = [number, number, number?];
 export type Basis = 'osm' | 'track' | 'approximate' | 'straight';
@@ -157,4 +159,48 @@ export function routeToTarget(net: TrailNet, from: LL, to: LL): TrailRoute {
   const walkM = elevated.reduce((s, p) => s + lengthM(p.coords), 0);
   const climb = totalAscentM(elevated.flatMap((p) => p.coords).map((c) => (c[2] === undefined ? [c[0], c[1]] : c) as Point3));
   return { kind: 'route', pieces: elevated, walkM, climbM: Math.round((climb ?? 0) / 10) * 10, offLineM, rejoin };
+}
+
+/** How far ahead along the route the arrow aims: the way to walk now, not the far landmark. */
+export const AIM_AHEAD_M = 150;
+
+const flat = (coords: P3[]): Point3[] => coords.map((c) => [c[0], c[1]]);
+
+/** The point `aheadM` along the line past where the hiker is on it, clamped to its end. */
+export function aimPoint(coords: P3[], fix: LL, aheadM = AIM_AHEAD_M): LL {
+  const line = flat(coords);
+  const here = locateOnLine(line, [fix.lon, fix.lat]);
+  const [lon, lat] = pointAtDistance(line, (here?.alongM ?? 0) + aheadM);
+  return { lon, lat };
+}
+
+export interface PointGuide { headline: string; detail: string; aim: LL }
+
+const WHY: Record<'no-path' | 'far', string> = {
+  'no-path': 'No mapped way there: straight line only',
+  far: 'Too far from the mapped lines: straight line only'
+};
+
+/** What the strip says while guiding to a point, and where its arrow aims. */
+export function pointGuide(route: TrailRoute | null, fix: LL, target: LL, pace: number): PointGuide {
+  const read = pointReadout(fix, target);
+  if (!route || route.kind === 'straight') {
+    return { headline: `${read.distance} ${read.bearing}`, detail: route ? WHY[route.reason] : '', aim: target };
+  }
+  const straight = `straight ${read.distance}, ${read.bearing}`;
+  if (route.rejoin) {
+    const back = pointReadout(fix, route.rejoin);
+    const rest = route.walkM - lengthM(route.pieces[0].coords);
+    return {
+      headline: `Off the line: ${formatDistance(route.offLineM)} to rejoin, ${back.bearing}`,
+      detail: `then ${formatDistance(rest)} · +${route.climbM} m · ${straight}`,
+      aim: route.rejoin
+    };
+  }
+  const time = formatDuration(naismithS(route.walkM, route.climbM) * pace);
+  return {
+    headline: `${formatDistance(route.walkM)} to walk · +${route.climbM} m · ~${time}`,
+    detail: straight,
+    aim: aimPoint(route.pieces.flatMap((p, i) => (i ? p.coords.slice(1) : p.coords)), fix)
+  };
 }

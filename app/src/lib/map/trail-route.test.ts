@@ -119,3 +119,64 @@ describe('routeToTarget', () => {
     expect(r.walkM).toBeCloseTo(r.pieces.reduce((s, p) => s + lengthOf(p.coords), 0), 3);
   });
 });
+
+describe('aimPoint', () => {
+  const line = eastLine(0, 1000);
+  it('aims 150 m on from where the hiker is along the line', async () => {
+    const { aimPoint } = await import('./trail-route');
+    const a = aimPoint(line, ll(at(200, 30)));
+    expect(haversineM([a.lon, a.lat], [at(350, 0)[0], at(350, 0)[1]])).toBeLessThan(1);
+  });
+  it('near the end, aims at the end', async () => {
+    const { aimPoint } = await import('./trail-route');
+    const a = aimPoint(line, ll(at(950, 0)));
+    expect(haversineM([a.lon, a.lat], [at(1000, 0)[0], at(1000, 0)[1]])).toBeLessThan(1);
+  });
+});
+
+describe('pointGuide', () => {
+  const target = ll(at(3000, 1500));
+  const fix = ll(at(0, 0));
+  const piece = (basis: Basis, coords: P3[]) => ({ basis, coords });
+
+  it('on the line: walk, climb and time, then the straight distance and bearing', async () => {
+    const { pointGuide } = await import('./trail-route');
+    const { naismithS, formatDuration } = await import('./trip-progress');
+    const { pointReadout } = await import('./guidance');
+    const route = { kind: 'route' as const, pieces: [piece('osm', eastLine(0, 1000))], walkM: 6400, climbM: 820, offLineM: 10, rejoin: null };
+    const g = pointGuide(route, fix, target, 1);
+    const read = pointReadout(fix, target);
+    expect(g.headline).toBe(`6.4 km to walk · +820 m · ~${formatDuration(naismithS(6400, 820))}`);
+    expect(g.detail).toBe(`straight ${read.distance}, ${read.bearing}`);
+    expect(haversineM([g.aim.lon, g.aim.lat], [at(150, 0)[0], at(150, 0)[1]])).toBeLessThan(1);
+  });
+
+  it('off the line: how far to rejoin and which way, then the rest; the arrow aims at the rejoin point', async () => {
+    const { pointGuide } = await import('./trail-route');
+    const { pointReadout } = await import('./guidance');
+    const rejoin = ll(at(0, -340));
+    const route = {
+      kind: 'route' as const,
+      pieces: [piece('straight', [at(0, 0), at(0, -340)]), piece('osm', eastLine(0, 1000, -340))],
+      walkM: 6440, climbM: 820, offLineM: 340, rejoin
+    };
+    const g = pointGuide(route, fix, target, 1);
+    expect(g.headline).toBe(`Off the line: 340 m to rejoin, ${pointReadout(fix, rejoin).bearing}`);
+    expect(g.detail).toBe(`then 6.1 km · +820 m · straight ${pointReadout(fix, target).distance}, ${pointReadout(fix, target).bearing}`);
+    expect(g.aim).toEqual(rejoin);
+  });
+
+  it('no mapped way, too far, or no network yet: the straight readout and why', async () => {
+    const { pointGuide } = await import('./trail-route');
+    const { pointReadout } = await import('./guidance');
+    const read = pointReadout(fix, target);
+    const none = pointGuide({ kind: 'straight', reason: 'no-path' }, fix, target, 1);
+    expect(none.headline).toBe(`${read.distance} ${read.bearing}`);
+    expect(none.detail).toBe('No mapped way there: straight line only');
+    expect(none.aim).toEqual(target);
+    expect(pointGuide({ kind: 'straight', reason: 'far' }, fix, target, 1).detail).toBe('Too far from the mapped lines: straight line only');
+    const early = pointGuide(null, fix, target, 1);
+    expect(early.headline).toBe(`${read.distance} ${read.bearing}`);
+    expect(early.detail).toBe('');
+  });
+});
