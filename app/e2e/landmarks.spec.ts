@@ -73,3 +73,19 @@ test('extras like picnic spots stay off until turned on', async ({ page }) => {
   await open(page);
   expect(await settledCount(page, 18.4278, -33.9258, 13, ['pois-picnic-dot', 'pois-food-dot'])).toBe(0);
 });
+
+test("tapping King's Blockhouse shows its sourced description", async ({ page }) => {
+  await open(page);
+  expect(await settledCount(page, 18.45029, -33.95072, 15, ['pois-history'])).toBeGreaterThan(0);
+  const at = await page.evaluate(() => {
+    const el = document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap?: import('maplibre-gl').Map };
+    const map = el.__maplibreMap!;
+    const f = map.queryRenderedFeatures({ layers: ['pois-history'] }).find((x) => x.properties.name === "King's Blockhouse")!;
+    const p = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
+    const r = el.getBoundingClientRect();
+    return { x: r.left + p.x, y: r.top + p.y };
+  });
+  await page.mouse.click(at.x, at.y);
+  await expect(page.getByText('signal station between Table Bay and False Bay')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText('sahistory.org.za').first()).toBeVisible();
+});
