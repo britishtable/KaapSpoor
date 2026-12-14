@@ -53,8 +53,11 @@ describe('MapToolbar', () => {
 
   it('shows the saved forecast with its age, and updates it on a tap', async () => {
     currentRegion.set(regionById('hex-river'));
+    // Today, not a fixed date: a past day is rightly hidden as gone (forecast.ts upcoming()).
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     localStorage.setItem('kaapspoor.forecast.hex-river', JSON.stringify({ regionId: 'hex-river', fetchedAt: Date.now() - 5 * 3600_000, heightM: 1700,
-      days: [{ date: '2026-12-10', tmin: 5, tmax: 14, rainMm: 6.4, rainPct: 80, windKmh: 49, gustKmh: 81 }] }));
+      days: [{ date: today, tmin: 5, tmax: 14, rainMm: 6.4, rainPct: 80, windKmh: 49, gustKmh: 81 }] }));
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ daily: { time: [], temperature_2m_max: [], temperature_2m_min: [],
       precipitation_sum: [], precipitation_probability_max: [], wind_speed_10m_max: [], wind_gusts_10m_max: [] } })));
     vi.stubGlobal('fetch', fetchMock);
