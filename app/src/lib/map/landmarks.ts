@@ -24,16 +24,21 @@ function metres(a: { lon: number; lat: number }, b: { lon: number; lat: number }
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
+/** OSM maps the same nek as a pass or a saddle. */
+const sameKind = (a: string, b: string) => a === b || (a === 'pass' || a === 'saddle') && (b === 'pass' || b === 'saddle');
+
 /**
  * The entry for a tapped feature: the same name within reach if there is one, else the
  * nearest entry within reach. OSM's names and the display names differ ("Waaihoekpiek" is
- * "Waaihoek Peak"), so position decides and the name only breaks ties.
+ * "Waaihoek Peak"), so position decides and the name only breaks ties. When the tapped
+ * feature's kind is known, only entries of that kind count: a toilet beside a hut is not the hut.
  */
 export function landmarkFor(
   list: Landmark[],
-  f: { name?: string | null; lon: number; lat: number }
+  f: { name?: string | null; lon: number; lat: number; kind?: string | null }
 ): Landmark | null {
   const near = list
+    .filter((l) => !f.kind || sameKind(l.kind, f.kind))
     .map((l) => ({ l, d: metres(l, f) }))
     .filter((x) => x.d <= NEAR_M)
     .sort((a, b) => a.d - b.d);
@@ -44,7 +49,15 @@ export function landmarkFor(
 
 const KIND: Record<string, string> = {
   peak: 'Peak', hut: 'Hut', pass: 'Pass', saddle: 'Saddle', cave: 'Cave', river: 'River',
-  place: 'Place', cliff: 'Cliff', viewpoint: 'Viewpoint', water: 'Water', camp: 'Campsite', range: 'Mountain range'
+  place: 'Place', cliff: 'Cliff', viewpoint: 'Viewpoint', water: 'Water', camp: 'Campsite', range: 'Mountain range',
+  waterfall: 'Waterfall', gate: 'Gate', trailhead: 'Trailhead', toilets: 'Toilets', beacon: 'Trig beacon',
+  history: 'Historic site', picnic: 'Picnic spot', food: 'Café or restaurant', info: 'Information board', shelter: 'Shelter'
+};
+
+/** What a historic site is, from OSM's historic=* value. */
+const HISTORIC: Record<string, string> = {
+  ruins: 'Ruin', fort: 'Fort', cannon: 'Cannon', memorial: 'Memorial', monument: 'Monument', wreck: 'Wreck',
+  archaeological_site: 'Archaeological site', castle: 'Castle', tomb: 'Tomb'
 };
 
 export interface LandmarkPopup {
@@ -57,10 +70,10 @@ export interface LandmarkPopup {
 /** The popup for a tapped feature, with or without a description. */
 export function landmarkPopup(
   l: Landmark | null,
-  f: { name?: string | null; ele?: string | number | null; kind?: string | null }
+  f: { name?: string | null; ele?: string | number | null; kind?: string | null; subtype?: string | null }
 ): LandmarkPopup {
   const ele = Number(f.ele);
-  const kind = KIND[l?.kind ?? f.kind ?? ''] ?? 'Landmark';
+  const kind = (f.kind === 'history' && HISTORIC[f.subtype ?? '']) || KIND[l?.kind ?? f.kind ?? ''] || 'Landmark';
   const sub = Number.isFinite(ele) && ele > 0 ? `${kind} · ${Math.round(ele).toLocaleString('en-US')} m` : kind;
   return {
     title: l?.name ?? f.name ?? kind,

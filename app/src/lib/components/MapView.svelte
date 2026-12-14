@@ -576,8 +576,8 @@
     const [lon, lat] = (f.geometry as GeoJSON.Point).coordinates;
     const props = f.properties ?? {};
     const kind = props.kind ?? (f.layer.id.startsWith('peaks') ? 'peak' : null);
-    const entry = landmarks.id === shownRegion.id ? landmarkFor(landmarks.list, { name: props.name, lon, lat }) : null;
-    const pop = landmarkPopup(entry, { name: props.name, ele: props.ele, kind });
+    const entry = landmarks.id === shownRegion.id ? landmarkFor(landmarks.list, { name: props.name, lon, lat, kind }) : null;
+    const pop = landmarkPopup(entry, { name: props.name, ele: props.ele, kind, subtype: props.subtype });
     open({
       title: pop.title, sub: pop.sub, text: pop.text,
       lines: pop.text ? [] : [{ text: 'Nothing published about this place was found when the map was made.', tone: 'muted' }],

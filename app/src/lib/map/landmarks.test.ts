@@ -33,7 +33,36 @@ describe('landmarkFor', () => {
   });
 });
 
+describe('landmarkFor, by kind', () => {
+  const E = (name: string, kind: string, lon: number, lat: number): Landmark => ({ name, kind, lon, lat, text: 'x'.repeat(30), sources: [] });
+  const list = [E('Pells Hut', 'hut', 19.3196, -33.4883), E('Waaihoek Nek', 'pass', 19.33, -33.47), E('Waaihoek Peak', 'peak', 19.3165, -33.4715)];
+  it("never gives an unnamed toilet beside a hut the hut's description", () => {
+    expect(landmarkFor(list, { lon: 19.3201, lat: -33.4883, kind: 'toilets' })).toBeNull();
+  });
+  it('matches a saddle to a pass entry: OSM uses both for the same nek', () => {
+    expect(landmarkFor(list, { lon: 19.3301, lat: -33.4701, kind: 'pass' })?.name).toBe('Waaihoek Nek');
+    expect(landmarkFor([E('Nek', 'saddle', 19.33, -33.47)], { lon: 19.3301, lat: -33.4701, kind: 'pass' })?.name).toBe('Nek');
+  });
+  it('still matches a peak to a peak', () => {
+    expect(landmarkFor(list, { name: 'Waaihoekpiek', lon: 19.3166, lat: -33.4716, kind: 'peak' })?.name).toBe('Waaihoek Peak');
+  });
+  it('skips a nearer entry of another kind for a farther one of the same kind', () => {
+    const near = [E('Knob', 'peak', 19.3196, -33.4870), E('Pells Hut', 'hut', 19.3196, -33.4883)];
+    expect(landmarkFor(near, { lon: 19.3196, lat: -33.4875, kind: 'hut' })?.name).toBe('Pells Hut');
+  });
+});
+
 describe('landmarkPopup', () => {
+  it('names an unnamed new kind by what it is', () => {
+    expect(landmarkPopup(null, { kind: 'trailhead' })).toMatchObject({ title: 'Trailhead', sub: 'Trailhead' });
+    expect(landmarkPopup(null, { kind: 'beacon', ele: '1085' }).sub).toBe('Trig beacon · 1,085 m');
+    expect(landmarkPopup(null, { kind: 'shelter' }).title).toBe('Shelter');
+  });
+  it('says which kind of history a site is', () => {
+    expect(landmarkPopup(null, { kind: 'history', subtype: 'cannon' })).toMatchObject({ title: 'Cannon', sub: 'Cannon' });
+    expect(landmarkPopup(null, { name: 'Kings Blockhouse', kind: 'history', subtype: 'ruins' })).toMatchObject({ title: 'Kings Blockhouse', sub: 'Ruin' });
+    expect(landmarkPopup(null, { kind: 'history', subtype: 'something_else' }).sub).toBe('Historic site');
+  });
   it('shows the description and where it comes from', () => {
     const l: Landmark = { name: 'Perry Refuge', kind: 'hut', lon: 0, lat: 0, text: 'A small emergency shelter.', sources: [{ title: 'Perry Refuge - MCSA', url: 'https://www.mcsacapetown.co.za/perry-refuge/' }] };
     expect(landmarkPopup(l, { name: 'Perry Refuge', ele: null })).toEqual({
