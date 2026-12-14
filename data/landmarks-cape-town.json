@@ -222,6 +222,70 @@
      "url": "https://en.wikipedia.org/wiki/Constantia_Nek"
     }
    ]
+  },
+  {
+   "name": "Wally's Cave",
+   "kind": "cave",
+   "lon": 18.38969,
+   "lat": -33.93761,
+   "text": "A small cave on the face of Lion's Head, reached by a steep, rocky side path, looking across to Kloof Corner and the Twelve Apostles; it is a favourite sunset spot. It is linked to Wally Struthers, born in Hackney in 1909, who came to Cape Town young, joined the scouts in 1925 and spent his life on the mountain building up water pools and sheltered caves. He was still climbing Table Mountain four times a week at 73, and died in his 104th year on 2 May 2013.",
+   "sources": [
+    {
+     "title": "We've found Wally's Cave. But who was Wally? - Table Mountain Fund",
+     "url": "https://www.thetablemountainfund.org.za/weve-found-wallys-cave-but-who-was-wally/"
+    }
+   ]
+  },
+  {
+   "name": "Peers Cave",
+   "kind": "cave",
+   "lon": 18.40757,
+   "lat": -34.11931,
+   "text": "A huge overhang in the rock above the Fish Hoek dunes, looking over Fish Hoek and Sun Valley; it was once called Schildergat. Victor Peers, a Fish Hoek plant collector, and his son Bertie dug here and found a shell midden up to one and a half metres thick, stone tools, ostrich-egg beads, shell pendants and human burials, among them the skull that became known as Fish Hoek Man, first dated to 15,000 years and later revised to 12,000. In 1941 Fish Hoek's first mayor named the cave after Peers. It was never made a National Monument and its walls have been defaced with graffiti. The usual path starts at a signposted layby on Ou Kaapse Weg and climbs over sand dunes; another cave, the Cave of Ascension, lies just above.",
+   "sources": [
+    {
+     "title": "Peers Cave - Turtle SA",
+     "url": "https://turtlesa.com/peerscave.html"
+    },
+    {
+     "title": "Peers Cave - SA-Venues",
+     "url": "https://blog.sa-venues.com/provinces/western-cape/peers-cave/"
+    }
+   ]
+  },
+  {
+   "name": "Elephant's Eye Cave",
+   "kind": "cave",
+   "lon": 18.39499,
+   "lat": -34.0602,
+   "text": "A large cave high on Constantiaberg, named because the mountain seen from the side looks like an elephant's head, with the cave where the eye would be. Its roof is partly covered in ferns, and it looks out over Tokai, Constantia and False Bay. The easier way up is from the Silvermine parking area near the dam; the longer climb starts at Tokai Arboretum. The trail is marked with elephant signs, the last stretch to the cave is steep, and there is little shade. It is busy at weekends. Dogs need a SANParks activity permit.",
+   "sources": [
+    {
+     "title": "Elephant's Eye - Cape Town Magazine",
+     "url": "https://capetownmagazine.com/elephants-eye"
+    },
+    {
+     "title": "Elephant's Eye Cave Hike - SA-Venues",
+     "url": "https://www.sa-venues.com/things-to-do/westerncape/elephants-eye-cave-hike"
+    }
+   ]
+  },
+  {
+   "name": "East Fort",
+   "kind": "history",
+   "lon": 18.36497,
+   "lat": -34.0556,
+   "text": "One of four coastal forts built in Hout Bay in the late 18th century, when the bay was seen as a possible landing place for an invader. On 15 September 1795 its guns fired on the British sloop HMS Echo, which withdrew. By 1827 all the Hout Bay fortifications had been abandoned. Chapman's Peak Drive now cuts through the site, which holds four ruined buildings and a battery of eight 18-pounder guns restored by the Hout Bay and Llandudno Heritage Association. In 2016 its walls were collapsing and it was exposed to vandalism and fire.",
+   "sources": [
+    {
+     "title": "East Fort, Hout Bay - The Heritage Portal",
+     "url": "https://www.theheritageportal.co.za/thread/east-fort-hout-bay"
+    },
+    {
+     "title": "Eastern Fort/Battery and Blockhouse, Hout Bay - South African History Online",
+     "url": "https://sahistory.org.za/node/65742"
+    }
+   ]
   }
  ]
 }
