@@ -1466,17 +1466,20 @@
   <InfoCard />
   <EmergencySheet fix={sheet?.fix ?? null} recorded={sheet?.recorded ?? false} shelters={shelterList} exits={exits.exits} />
   <div class="locate-slot" class:under-card={!!$infoCard}>
-    <button type="button" class="mark" aria-label="Mark this spot" title="Mark this spot" onclick={() => void markSpot()}>
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 21V4h10l-2 4 2 4H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
-    </button>
-    <TrackButton
-      recording={$trackState.recording}
-      points={$trackState.points}
-      problem={$trackState.problem}
-      onstart={() => void startTrack()}
-      onstop={() => void stopTrack()}
-      onexport={() => void exportTrack().catch((e) => console.warn('track export failed', e))}
-      onclear={() => void clearTrack()} />
+    <!-- Recording is the phone's: nobody carries a computer on a hike. -->
+    {#if NATIVE}
+      <button type="button" class="mark" aria-label="Mark this spot" title="Mark this spot" onclick={() => void markSpot()}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 21V4h10l-2 4 2 4H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+      </button>
+      <TrackButton
+        recording={$trackState.recording}
+        points={$trackState.points}
+        problem={$trackState.problem}
+        onstart={() => void startTrack()}
+        onstop={() => void stopTrack()}
+        onexport={() => void exportTrack().catch((e) => console.warn('track export failed', e))}
+        onclear={() => void clearTrack()} />
+    {/if}
     <LocateButton
       on={$livePosition.on}
       {following}

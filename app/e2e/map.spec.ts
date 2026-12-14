@@ -121,6 +121,14 @@ test.describe('map', () => {
     await expect(page.locator('.maplibregl-ctrl-geolocate')).toHaveCount(0);
   });
 
+  test('the website has no record or mark buttons, and keeps locate', async ({ page }) => {
+    // Nobody carries a computer on a hike: recording is the phone app's.
+    await page.goto('');
+    await expect(page.getByRole('button', { name: 'Show where I am' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Record track' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Mark this spot' })).toHaveCount(0);
+  });
+
   test('keeps a layer turned off across a region switch', async ({ page }) => {
     await page.goto('');
     const ready = page.locator('[data-testid="map"][data-map-ready="true"]');
