@@ -25,6 +25,9 @@ import numpy as np
 TOWN_RULE_KINDS = {"trailhead", "toilets", "water", "gate", "beacon"}
 TOWN_LANDUSE = {"residential", "commercial", "retail", "industrial"}
 NEAR_PARK_M = 200
+# A block of toilets or a car park mapped point by point shows once.
+MERGE_KINDS = {"trailhead", "toilets", "water", "gate"}
+MERGE_M = 100
 FAR_FROM_TOWN_M = 1000
 # A car park away from parks is a trailhead only when its name is about walking.
 HIKING_NAME = re.compile(r"trail|hik|walk|kloof|nek|gorge|peak|berg|kop|mountain|forest|reserve|access|falls|cave", re.I)
@@ -201,6 +204,32 @@ def _osm_id(tags):
     return f"{t[0]}{tags['@id']}" if t else str(tags["@id"])
 
 
+def _merge_repeats(features):
+    """One point per MERGE_M for each merged kind, named points first so the kept one has a name."""
+    order = sorted(range(len(features)), key=lambda i: "name" not in features[i]["properties"])
+    kept, taken = [], {}
+    for i in order:
+        f = features[i]
+        kind = f["properties"]["kind"]
+        if kind not in MERGE_KINDS:
+            kept.append(i)
+            continue
+        lon, lat = f["geometry"]["coordinates"]
+        cell = (kind, math.floor(lon * 500), math.floor(lat * 500))  # 0.002° cells (>= 185 m): a 100 m neighbour is never two cells away
+        near = False
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for olon, olat in taken.get((kind, cell[1] + dx, cell[2] + dy), ()):
+                    dx_m = (olon - lon) * 111320 * math.cos(math.radians(lat))
+                    if math.hypot(dx_m, (olat - lat) * 111320) <= MERGE_M:
+                        near = True
+        if near:
+            continue
+        taken.setdefault(cell, []).append((lon, lat))
+        kept.append(i)
+    return [features[i] for i in sorted(kept)]
+
+
 def run(features_geojson, out_geojson, report_path):
     feats = json.load(open(features_geojson, encoding="utf-8"))["features"]
     town = TownIndex(
@@ -240,7 +269,8 @@ def run(features_geojson, out_geojson, report_path):
             "properties": props,
             "tippecanoe": {"minzoom": MINZOOM[kind]},
         })
-        counts[kind] += 1
+    out = _merge_repeats(out)
+    counts = Counter(f["properties"]["kind"] for f in out)
     json.dump({"type": "FeatureCollection", "features": out}, open(out_geojson, "w", encoding="utf-8"))
     open(report_path, "w", encoding="utf-8").write("\n".join(drops) + ("\n" if drops else ""))
     return dict(counts)

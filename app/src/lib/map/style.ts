@@ -109,7 +109,9 @@ function poiLayers(kind: string, colour: string, minzoom: number): LayerSpecific
       minzoom: Math.max(minzoom, 11),
       filter,
       layout: {
-        'text-field': ['coalesce', ['get', 'name'], ''],
+        // A trig beacon is named for the summit it sits on, whose peak label already says so:
+        // two labels on one spot, and the beacon's would knock the peak's out. Its card has the name.
+        'text-field': kind === 'beacon' ? '' : ['coalesce', ['get', 'name'], ''],
         'text-font': ['Open Sans Regular'],
         'text-size': kind === 'hut' ? 12 : 11,
         'text-anchor': 'top',

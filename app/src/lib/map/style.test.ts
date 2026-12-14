@@ -656,6 +656,12 @@ describe('landmarks', () => {
   ])('starts %s at zoom %i, so the extras never crowd the overview', (kind, z) => {
     expect((layers.find((l) => l.id === `pois-${kind}-dot`) as { minzoom: number }).minzoom).toBe(z);
   });
+  it('leaves trig beacons unlabelled: the summit they sit on already carries the name', () => {
+    const label = layers.find((l) => l.id === 'pois-beacon') as { layout: Record<string, unknown> };
+    expect(label.layout['text-field']).toBe('');
+    const hut = layers.find((l) => l.id === 'pois-hut') as { layout: Record<string, unknown> };
+    expect(hut.layout['text-field']).toEqual(['coalesce', ['get', 'name'], '']);
+  });
 });
 
 describe('terrain', () => {

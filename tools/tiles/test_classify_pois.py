@@ -236,3 +236,17 @@ def test_only_land_parks_and_reserves_count():
     assert not is_wild({"boundary": "protected_area", "name": "St James Restricted Zone"})
     # Most Hex reserves carry no class, and still count.
     assert is_wild({"boundary": "protected_area", "name": "Fonteintjiesberg Nature Reserve"})
+
+
+def test_a_block_mapped_many_times_shows_once(tmp_path):
+    # Imizamo Yethu's communal toilets: one node per cubicle. 0.0003 deg is about 30 m.
+    feats = [point(0.1 + i * 0.0003, 0.1, amenity="toilets") for i in range(5)]
+    feats += [point(0.1006, 0.1001, amenity="toilets", name="Block B")]
+    feats += [point(0.2, 0.2, amenity="toilets")]  # far away: its own
+    assert kinds(tmp_path, feats) == [("toilets", ""), ("toilets", "Block B")]
+
+
+def test_merging_keeps_kinds_apart_and_leaves_huts_alone(tmp_path):
+    feats = [point(0.1, 0.1, amenity="toilets"), point(0.1001, 0.1, man_made="water_tap"),
+             point(0.3, 0.3, tourism="alpine_hut", name="A"), point(0.3001, 0.3, tourism="alpine_hut", name="B")]
+    assert kinds(tmp_path, feats) == [("hut", "A"), ("hut", "B"), ("toilets", ""), ("water", "")]
