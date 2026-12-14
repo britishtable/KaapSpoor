@@ -45,6 +45,92 @@
      "url": "https://westerncape.scouts.org.za/?p=364"
     }
    ]
+  },
+  {
+   "name": "BOS 400 Shipwreck",
+   "kind": "history",
+   "lon": 18.30841,
+   "lat": -34.03702,
+   "text": "A French derrick and lay barge, 100 m long, that ran aground off Duiker Point near Sandy Bay on 26 June 1994 while being towed by the Russian tug Tigr, after the tow cable broke. It came ashore at the same place as the earlier wreck of the SS Oakburn. Several attempts to tow it off failed, and salvors recovered little. A large crane and part of the superstructure still stand above the water, and the wreck is slowly breaking up.",
+   "sources": [
+    {
+     "title": "BOS 400 - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/BOS_400"
+    }
+   ]
+  },
+  {
+   "name": "Old manganese mine",
+   "kind": "history",
+   "lon": 18.36588,
+   "lat": -34.04943,
+   "text": "Old manganese workings on the slopes just above Chapman's Peak Drive. By 1909 the difficulties of mining here had been overcome and ore was shipped to Belgium; Hout Bay Manganese Ltd mined the deposit from May 1910 to May 1911, and mining stopped in 1912 because the ore was variable and high in phosphorus. A 700 m chute carried ore down to the cliff, from where it went by jetty and lighter to the ships; two pillars of that jetty still stand just offshore at the start of Chapman's Peak. A 1929 attempt to reopen the mine failed when commodity prices fell. The climb is steep, many shafts are crumbling, and some deep holes are hidden by undergrowth. A path from East Fort passes close by.",
+   "sources": [
+    {
+     "title": "Cape Peninsular - Manganese Hikes and Mines - The Heritage Portal",
+     "url": "https://www.theheritageportal.co.za/article/cape-peninsular-manganese-hikes-and-mines"
+    }
+   ]
+  },
+  {
+   "name": "Woodhead Tunnel",
+   "kind": "history",
+   "lon": 18.38983,
+   "lat": -33.98233,
+   "text": "Work on this 700 m tunnel through the mountain began in 1887, and it opened in 1891, named after the Mayor of Cape Town. It took water from the Back Table by the shortest route through the mountain, emerging in Slangolie Ravine, and from there a pipeline and tall aqueducts carried it to Kloof Nek and the Molteno Reservoir. Part of it is arched in stonework, but most is raw rock, and pegs driven into the rock can still be seen. Rockfalls in the ravine led to the Apostles Tunnel, begun in June 1960 a couple of kilometres north; the Woodhead Tunnel is no longer in use.",
+   "sources": [
+    {
+     "title": "Table Mountain water supply - South African History Online",
+     "url": "https://www.sahistory.org.za/place/table-mountain-water-supply"
+    }
+   ]
+  },
+  {
+   "name": "King's Blockhouse",
+   "kind": "history",
+   "lon": 18.45029,
+   "lat": -33.95072,
+   "text": "A massive stone blockhouse, 7 m square, on a prominent point of Devil's Peak. After the first British occupation of the Cape in 1795, three blockhouses were built up the slopes of Devil's Peak, forming a defensive line that guarded the land approach to Cape Town and Table Bay; the line was strengthened with more redoubts in 1814 and for a time was the official boundary between Cape Town and the country districts. King's was kept in use as a signal station between Table Bay and False Bay, and was declared a National Monument on 4 February 1938. The quickest way up is the trail from Rhodes Memorial.",
+   "sources": [
+    {
+     "title": "King's Blockhouse, Devil's Peak - South African History Online",
+     "url": "https://www.sahistory.org.za/place/kings-blockhouse-devils-peak-cape-town"
+    },
+    {
+     "title": "Fortifications of the Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Fortifications_of_the_Cape_Peninsula"
+    }
+   ]
+  },
+  {
+   "name": "S.S. Kakapo",
+   "kind": "history",
+   "lon": 18.34874,
+   "lat": -34.12378,
+   "text": "A schooner-rigged steamship that ran aground on Long Beach, Noordhoek, on 25 May 1900 after mistaking Chapman's Peak for Cape Point in poor visibility. No lives were lost. Its boiler, ribs and parts of the stern still lie in the sand towards the Kommetjie end of the beach, more or less exposed as the sand shifts. Long Beach is an 8 km, lonely stretch: walk it in a group and in daylight.",
+   "sources": [
+    {
+     "title": "The Wreck of the SS Kakapo - SA-Venues",
+     "url": "https://www.sa-venues.com/things-to-do/westerncape/the-wreck-of-the-ss-kakapo/"
+    },
+    {
+     "title": "Shipwrecks - Kommetjie Ratepayers and Residents Association",
+     "url": "https://www.kommetjie.org/shipwrecks"
+    }
+   ]
+  },
+  {
+   "name": "Noon Gun",
+   "kind": "history",
+   "lon": 18.41154,
+   "lat": -33.91512,
+   "text": "Cape Town's time signal since 1806: a pair of black-powder 18-pounder naval guns, cast in 1794 and brought to the Cape during the 1795 occupation, fired alternately with one as a backup. They were moved from the Castle to the Lion Battery on Signal Hill because their report upset people nearby, and first fired from here on 4 August 1902. Triggered from the master clock of the South African Astronomical Observatory and kept by the South African Navy, they fire at noon every day except Sundays and public holidays. The site itself has been closed to visitors since around 2021, but the firing can be watched from the parking area outside the gate.",
+   "sources": [
+    {
+     "title": "Noon Gun - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Noon_Gun"
+    }
+   ]
   }
  ]
 }
