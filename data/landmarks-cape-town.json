@@ -286,6 +286,83 @@
      "url": "https://sahistory.org.za/node/65742"
     }
    ]
+  },
+  {
+   "name": "Boomslang Cave North Entrance",
+   "kind": "cave",
+   "lon": 18.43934,
+   "lat": -34.11874,
+   "text": "The best-known and most visited cave on Kalk Bay Mountain, the peninsula's richest ground for caves, at 500 to 600 m long. A 1913 account claims its discovery in 1911; in the early 1920s it was known as Aladdin's Cave, and the caver John Meyer renamed it Boomslang in 1928. Its halls include the Cathedral, about 100 feet long, where 200 to 300 bats roost in winter: fires and noise disturb them. Near the exit is a notorious narrow squeeze and some 60 feet of crawling. It is often used as an introductory cave, but it has very tight passages and smooth boulders, and above ground a slip near the Ventilator shaft could mean a 15 m fall into the cave.",
+   "sources": [
+    {
+     "title": "Boomslang Cave - Dark Life",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Boomslang_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Boomslang Cave South Entrance",
+   "kind": "cave",
+   "lon": 18.43944,
+   "lat": -34.1198,
+   "text": "The best-known and most visited cave on Kalk Bay Mountain, the peninsula's richest ground for caves, at 500 to 600 m long. A 1913 account claims its discovery in 1911; in the early 1920s it was known as Aladdin's Cave, and the caver John Meyer renamed it Boomslang in 1928. Its halls include the Cathedral, about 100 feet long, where 200 to 300 bats roost in winter: fires and noise disturb them. Near the exit is a notorious narrow squeeze and some 60 feet of crawling. It is often used as an introductory cave, but it has very tight passages and smooth boulders, and above ground a slip near the Ventilator shaft could mean a 15 m fall into the cave.",
+   "sources": [
+    {
+     "title": "Boomslang Cave - Dark Life",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Boomslang_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Simon's Town Martello Tower",
+   "kind": "history",
+   "lon": 18.44298,
+   "lat": -34.19307,
+   "text": "A round sandstone tower, 12.57 m across and 7.85 m high with walls 1.83 m thick, built on the orders of Major General James Craig and completed in 1796, soon after the British took the Cape in 1795, to guard a large powder magazine and the rear of a battery. Its pattern came from a tower at Cape Mortella in Corsica, which gave all such towers the name Martello. No guns are recorded as ever mounted on it; it was whitewashed in 1843 as a mark for ships, later housed Royal Marines guarding the magazine, and stood derelict after about 1900. Restored by the Navy from 1970, it was declared a National Monument on 1 September 1972 and opened as a museum in 1973. It may be the oldest surviving British-built structure in South Africa.",
+   "sources": [
+    {
+     "title": "A short history of Simon's Town's famous Martello Tower - The Heritage Portal",
+     "url": "https://www.theheritageportal.co.za/article/short-history-simons-towns-famous-martello-tower"
+    },
+    {
+     "title": "Martello Tower, Simonstown - South African History Online",
+     "url": "https://sahistory.org.za/ts/place/martello-tower-simonstown"
+    }
+   ]
+  },
+  {
+   "name": "Skeleton Waterfall",
+   "kind": "waterfall",
+   "lon": 18.42382,
+   "lat": -33.98197,
+   "text": "A waterfall on Skeleton Stream, which runs most of the year, falling over the granite that is the bedrock of Kirstenbosch; it is at its best in winter, especially after rain. It lies on the 300 m contour path, on Kirstenbosch's Yellowwood Trail. No one knows whose skeleton the gorge and stream are named for. Above it the Smuts Track climbs Skeleton Gorge to the top of Table Mountain: very steep, with ladders in places and stretches where the path is in the stream, very slippery in winter and dangerous after heavy rain.",
+   "sources": [
+    {
+     "title": "Kirstenbosch NBG Yellowwood Trail - SANBI",
+     "url": "https://www.sanbi.org/kirstenbosch-nbg-yellowwood-trail/"
+    },
+    {
+     "title": "Smuts Track up Skeleton Gorge - SANBI",
+     "url": "https://www.sanbi.org/gardens/kirstenboch/safety-on-the-mountain/smuts-track-up-skeleton-gorge/"
+    }
+   ]
+  },
+  {
+   "name": "Woodstock Cave",
+   "kind": "cave",
+   "lon": 18.44166,
+   "lat": -33.94957,
+   "text": "One of the largest caves on Table Mountain: a long horizontal crack about 50 m wide halfway up Devil's Peak, visible from De Waal Drive, with views of Lion's Head, Table Bay and the city. In winter a waterfall often pours over its mouth. It is about an hour's walk up, by a rough zigzag path from Tafelberg Road past the lower cable station, or along the contour path from Rhodes Memorial by way of King's Blockhouse. There is some scrambling. There have been muggings on the contour path: go in a group and leave valuables behind. The inside is heavily graffitied.",
+   "sources": [
+    {
+     "title": "Woodstock Cave - Cape Town Magazine",
+     "url": "https://www.capetownmagazine.com/woodstock-cave"
+    },
+    {
+     "title": "Woodstock Cave Hike - SA-Venues",
+     "url": "https://www.sa-venues.com/things-to-do/westerncape/woodstock-cave-hike"
+    }
+   ]
   }
  ]
 }
