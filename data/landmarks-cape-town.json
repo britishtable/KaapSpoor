@@ -446,7 +446,7 @@
    "sources": [
     {
      "title": "The Special Signal Services (SSS) - Military History Journal Vol 11 No 2, South African Military History Society",
-     "url": "http://samilitaryhistory.org/vol112gm.html"
+     "url": "https://samilitaryhistory.org/vol112ml.html"
     },
     {
      "title": "Duiker Ridge - Mountain Meanders",
@@ -511,6 +511,19 @@
     {
      "title": "Signal Hill (Cape Town) - Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Signal_Hill_(Cape_Town)"
+    }
+   ]
+  },
+  {
+   "name": "Historical Lime Kiln",
+   "kind": "history",
+   "lon": 18.46168,
+   "lat": -34.30628,
+   "text": "A double-barrelled lime kiln built in 1860 to burn the area's limestone for the Cape's lime trade, which supplied building material to the growing settlements. The rocky slopes around it gave both the limestone and the fuel. With two barrels, one side could burn while the other was being refilled, cutting the time the kiln stood idle.",
+   "sources": [
+    {
+     "title": "Buffels Bay Lime Kiln - SANParks",
+     "url": "https://www.sanparks.org/parks/table-mountain/explore/heritage/buffels-bay-lime-kiln"
     }
    ]
   }
