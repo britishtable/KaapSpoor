@@ -2,6 +2,8 @@
 
 Usage:
   python tools/network/build_network.py <spec.json> <osm.geojson> <dem.npy> W S E N <out.geojson>
+  python tools/network/build_network.py --heights-only <network.geojson> <dem.npy> W S E N
+    (heights onto the existing lines in place, and the unjoined ends listed; no OSM)
 
 <osm.geojson> is `osmium export --add-unique-id=type_id` of the region; <dem.npy> is the
 region DEM warped to the bbox W S E N (see the export step in the README).
@@ -14,6 +16,7 @@ Each spec route is a list of legs, and each leg becomes ONE feature with one bas
                                  hiking function, cliffs penalised). It is a guess at the line
                                  the description implies, and is labelled so on the map.
 """
+import copy
 import heapq
 import json
 import math
@@ -241,6 +244,28 @@ def densify_3d(d, line, step=30):
     return [[round(p[0], 6), round(p[1], 6), round(float(z), 1)] for p, z in zip(pts, e)]
 
 
+def add_heights(fc, d):
+    """Every line densified to ~30 m with a DEM height on each point, as the trip layer has:
+    the app's routing reads the climb along a route from these."""
+    for f in fc['features']:
+        f['geometry']['coordinates'] = densify_3d(d, [c[:2] for c in f['geometry']['coordinates']])
+    return fc
+
+
+def unjoined_ends(fc, within_m):
+    """(id, 'start'|'end', coordinate) for each line end with no other line within `within_m`.
+    The app joins ends that close; the rest are trailheads or breaks, listed to be read."""
+    out = []
+    feats = fc['features']
+    for f in feats:
+        coords = f['geometry']['coordinates']
+        others = [o['geometry']['coordinates'] for o in feats if o is not f]
+        for which, c in (('start', coords[0]), ('end', coords[-1])):
+            if nearest_on(c, others)[0] > within_m:
+                out.append((f['properties'].get('id'), which, c[:2]))
+    return out
+
+
 def profile(d, line, step=30):
     """Distance, ascent and descent along a line from the DEM, sampled every `step` m and smoothed."""
     pts = [line[0]]
@@ -362,7 +387,22 @@ def build_trip(trip_path, feats, d, out, osm_path=None):
               open(out, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 
 
+def write_network(fc, d, out):
+    """Heights on every line, the unjoined ends printed, then the file."""
+    add_heights(fc, d)
+    for fid, which, c in unjoined_ends(fc, 25):
+        print(f'unjoined: {fid} {which} {c[0]:.6f},{c[1]:.6f}')
+    json.dump(fc, open(out, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+    print(f"{len(fc['features'])} features -> {out}")
+
+
 def main():
+    if sys.argv[1] == '--heights-only':
+        # The existing lines as they are, given heights: no OSM, no re-routing.
+        path, dem, W, S, E, N = sys.argv[2:8]
+        fc = json.load(open(path, encoding='utf-8'))
+        write_network(fc, Dem(dem, float(W), float(S), float(E), float(N)), path)
+        return
     spec, osm, dem, W, S, E, N, out = sys.argv[1:9]
     trip_spec, trip_out = (sys.argv[9], sys.argv[10]) if len(sys.argv) > 10 else (None, None)
     routes = json.load(open(spec, encoding='utf-8'))['routes']
@@ -427,9 +467,7 @@ def main():
         print(f"{f['properties']['id']}: approximate, {len(line)} points")
     for f in feats:
         f['geometry']['coordinates'] = [[round(x, 6), round(y, 6)] for x, y in f['geometry']['coordinates']]
-    json.dump({'type': 'FeatureCollection', 'features': feats}, open(out, 'w', encoding='utf-8'),
-              indent=1, ensure_ascii=False)
-    print(f'{len(feats)} features -> {out}')
+    write_network(copy.deepcopy({'type': 'FeatureCollection', 'features': feats}), d, out)
     if trip_spec:
         build_trip(trip_spec, feats, d, trip_out, osm)
 
