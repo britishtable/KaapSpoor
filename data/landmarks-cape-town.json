@@ -131,6 +131,97 @@
      "url": "https://en.wikipedia.org/wiki/Noon_Gun"
     }
    ]
+  },
+  {
+   "name": "Lion's Head",
+   "kind": "peak",
+   "lon": 18.38914,
+   "lat": -33.93504,
+   "text": "A 669 m peak between Table Mountain and Signal Hill. The Dutch called it Leeuwen Kop, and Signal Hill the lion's tail, because together they look like a crouching lion; the English of the 17th century called it Sugar Loaf. Gold was found here in 1897 and a shaft was sunk more than 30 m, but the grade was too low and the mine closed the next year: a small depression is all that is left. The hour-long walk to the top, with views over the city and the Atlantic Seaboard, is especially popular at full moon. The summit holds a tiny patch of endangered Sandstone Fynbos.",
+   "sources": [
+    {
+     "title": "Lion's Head (Cape Town) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Lion%27s_Head_(Cape_Town)"
+    }
+   ]
+  },
+  {
+   "name": "Devil's Peak",
+   "kind": "peak",
+   "lon": 18.44039,
+   "lat": -33.95461,
+   "text": "A 1,000 m peak at the eastern end of the Table Mountain massif, once called Windberg or Charles Mountain; the English name translates the Dutch Duivels Kop. Newlands Ravine and Saddle Ravine climb to the saddle, from where a straightforward path goes to the top. As of January 2026 crime threatens hikers here, and the advice is to come up through Newlands Forest and to avoid Second Waterfall Ravine, which has seen a number of deaths. The lower slopes hold the old blockhouses and cannons, and an abandoned fire lookout high on Mowbray Ridge. On 26 May 1971 three Air Force jets practising for Republic Day flew into the peak, killing all 11 on board.",
+   "sources": [
+    {
+     "title": "Devil's Peak (Cape Town) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Devil%27s_Peak_(Cape_Town)"
+    }
+   ]
+  },
+  {
+   "name": "Signal Hill",
+   "kind": "peak",
+   "lon": 18.40391,
+   "lat": -33.917,
+   "text": "A flat-topped 350 m hill next to Lion's Head, also called Lion's Rump; its Afrikaans name, Seinheuwel, means signal hill. From 1836 a time ball here was dropped daily for ships in the harbour until 1934, and the Noon Gun still fires from the Lion Battery on its slope. A road leads to a parking area on top that is popular at sunset. The hill is one of the only places in the world with critically endangered Peninsula Shale Renosterveld, and the kramat of Sheikh Mohamed Hassen Ghaibie, a white building with a green dome, stands on it.",
+   "sources": [
+    {
+     "title": "Signal Hill (Cape Town) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Signal_Hill_(Cape_Town)"
+    }
+   ]
+  },
+  {
+   "name": "Chapman's Peak",
+   "kind": "peak",
+   "lon": 18.35961,
+   "lat": -34.08843,
+   "text": "A mountain on the western side of the peninsula between Hout Bay and Noordhoek, named after John Chapman, the pilot of an English ship becalmed in Hout Bay in 1607, who recorded the spot as \"Chapman's Chaunce\". The 9.5 km road below was cut into its near-vertical face between 1915 and 1922; it has closed more than once because of rockfalls and reopened in 2005 as a toll road. An abandoned manganese mine lies on the north-western slopes.",
+   "sources": [
+    {
+     "title": "Chapman's Peak - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Chapman%27s_Peak"
+    }
+   ]
+  },
+  {
+   "name": "Constantiaberg",
+   "kind": "peak",
+   "lon": 18.38548,
+   "lat": -34.05417,
+   "text": "A large, whale-backed 927 m mountain about 7 km south of Table Mountain, across Constantia Nek. Its summit carries a 148 m mast built in 1962, visible for perhaps 80 km, and a weather radar, reached by a tarred road. The lower eastern slopes are crossed by trails and gravel roads used for walking, running and mountain biking, and its best-known feature after the mast is Elephant's Eye, named because the mountain's eastern profile looks like an elephant. It is not known who first climbed it.",
+   "sources": [
+    {
+     "title": "Constantiaberg - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Constantiaberg"
+    }
+   ]
+  },
+  {
+   "name": "Table Mountain (Maclear's beacon)",
+   "kind": "peak",
+   "lon": 18.42556,
+   "lat": -33.96683,
+   "text": "The highest point of Table Mountain, at 1,086 m, on the eastern end of the plateau about 3 km from the upper cable station. The 5 m stone cairn was finished in December 1844 by William Mann, assistant to the astronomer Thomas Maclear, as a triangulation station for Maclear's measurement of the Earth, and was painted black to be visible. It collapsed in 1929 and was rebuilt in 1979, the centenary of Maclear's death. It is a National Monument and is still used by cartographers.",
+   "sources": [
+    {
+     "title": "Maclear's Beacon - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Maclear%27s_Beacon"
+    }
+   ]
+  },
+  {
+   "name": "Constantia Nek",
+   "kind": "pass",
+   "lon": 18.40492,
+   "lat": -34.0118,
+   "text": "A low pass over the Table Mountain range at 212 m, linking Constantia with Hout Bay, where three roads meet. Jan van Riebeeck crossed it on 23 March 1657 and called it Clooff Pas, and the restaurant at the top is the oldest in Cape Town. Many hikes start here: south over Vlakkenberg towards Constantiaberg, north up the Jeep Track (the Bridle Path) to the reservoirs on the Back Table, and west into the restricted area of Orange Kloof. Eagles Nest, a 421 m outcrop, overlooks the nek.",
+   "sources": [
+    {
+     "title": "Constantia Nek - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Constantia_Nek"
+    }
+   ]
   }
  ]
 }
