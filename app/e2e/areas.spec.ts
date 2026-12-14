@@ -33,7 +33,15 @@ async function onMap<T, A>(page: Page, fn: (map: MapHandle, arg: A) => T | Promi
     async ({ src, a }) => {
       const map = (document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap: MapHandle })
         .__maplibreMap;
-      if (!map.loaded() || map.isMoving()) await new Promise<void>((r) => map.once('idle', () => r()));
+      // Wait for the map to settle, but never unbounded: under parallel load an 'idle' that
+      // comes late held a whole poll past its timeout though the camera had long arrived
+      // (measured: back at the opening view 1.1 s after Back). Assertions still check state.
+      if (!map.loaded() || map.isMoving()) {
+        await new Promise<void>((r) => {
+          map.once('idle', () => r());
+          setTimeout(r, 3000);
+        });
+      }
       // eslint-disable-next-line no-new-func
       return new Function('map', 'arg', `return (${src})(map, arg);`)(map, a);
     },
