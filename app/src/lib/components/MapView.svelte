@@ -70,7 +70,7 @@
   import { detail, applyDetail, minzoomsOf } from '$lib/map/detail';
   import { terrain3d, TERRAIN_EXAGGERATION, TERRAIN_PITCH } from '$lib/map/terrain';
   import {
-    NETWORK_LAYERS, networkSummary, fullFeature, withLabelPoints, tripLabelPoints, tripSummary, networkEmphasis
+    NETWORK_LAYERS, networkSummary, alsoOn, sameRouteName, fullFeature, withLabelPoints, tripLabelPoints, tripSummary, networkEmphasis
   } from '$lib/map/network';
   import type { RouteIndexEntry } from '$lib/data/types';
 
@@ -846,13 +846,25 @@
           if (!f || waypointAt(e.point) || landmarkAt(e.point)) return;
           const whole = network?.id === shownRegion.id ? network.data : null;
           const s = networkSummary(fullFeature(whole, f as never) as never);
-          const lines: NonNullable<Card['lines']> = [{ text: s.basis, tone: 'muted' }];
+          const lines: NonNullable<Card['lines']> = [];
+          if (s.difficulty) lines.push({ text: s.difficulty });
+          lines.push({ text: s.basis, tone: 'muted' });
           if (s.note) lines.push({ text: s.note });
+          // Named routes often share a path: say which others this stretch is part of.
+          const here = map!.queryRenderedFeatures(e.point, { layers: [...NETWORK_LAYERS] }).map((x) => String(x.properties?.name ?? ''));
+          const others = alsoOn(here.filter(Boolean), s.title);
+          if (others.length) lines.push({ text: `Also part of: ${others.join(', ')}` });
           const geom = (fullFeature(whole, f as never) as { geometry: { type: string; coordinates: unknown } }).geometry;
           const [a, b] = [lineStart(geom), lineEnd(geom)];
           const props = (f.properties ?? {}) as Record<string, string>;
+          // The same route in the guide, when it has one.
+          const guide = entries.find((x) => sameRouteName(x.title, s.title));
+          const coords = geom.type === 'LineString' ? (geom.coordinates as Point3[]) : [];
           open({
-            title: s.title, sub: s.distance, lines, at: [e.lngLat.lng, e.lngLat.lat],
+            title: s.title, sub: s.climb ? `${s.distance} · ${s.climb}` : s.distance, lines, at: [e.lngLat.lng, e.lngLat.lat],
+            profile: coords.length > 1 && coords.every((c) => c.length > 2) ? { points: profilePoints(coords) } : undefined,
+            sources: s.links.length ? s.links : undefined,
+            link: guide ? { href: `${base}/route/${guide.id}`, label: 'Mountain Meanders guide' } : undefined,
             actions: [
               ...(b ? [{ label: `To ${props.to ?? 'the end'}`, tone: 'primary' as const, run: () => navigateTo(props.to ?? s.title, b[0], b[1]) }] : []),
               ...(a ? [{ label: `To ${props.from ?? 'the start'}`, run: () => navigateTo(props.from ?? s.title, a[0], a[1]) }] : [])

@@ -1,5 +1,5 @@
 import type { LineString } from 'geojson';
-import { formatDistance, isPoint3, pointAtDistance, totalDistanceM } from './profile';
+import { formatDistance, isPoint3, type Point3, pointAtDistance, totalAscentM, totalDescentM, totalDistanceM } from './profile';
 
 export const NETWORK_LAYERS = ['network-line', 'network-approx'] as const;
 
@@ -14,7 +14,50 @@ export interface NetworkSummary {
   basis: string;
   distance: string;
   note: string | null;
+  /** "↑200 m ↓50 m", or null for a line without heights. */
+  climb: string | null;
+  /** OSM's sac_scale in its own words, for a named OSM route that has one. */
+  difficulty: string | null;
+  /** The route's own website, then its OpenStreetMap relation: in the card's sources shape. */
+  links: { title: string; host: string; url: string }[];
 }
+
+/** OSM's SAC hiking scale, in the scale's own words (wiki.openstreetmap.org/wiki/Key:sac_scale). */
+const SAC: Record<string, string> = {
+  hiking: 'Hiking (SAC T1)',
+  mountain_hiking: 'Mountain hiking (SAC T2)',
+  demanding_mountain_hiking: 'Demanding mountain hiking (SAC T3)',
+  alpine_hiking: 'Alpine hiking (SAC T4)',
+  demanding_alpine_hiking: 'Demanding alpine hiking (SAC T5)',
+  difficult_alpine_hiking: 'Difficult alpine hiking (SAC T6)'
+};
+
+function linksOf(p: Record<string, unknown>): NetworkSummary['links'] {
+  const out: NetworkSummary['links'] = [];
+  if (typeof p.website === 'string') {
+    try {
+      const u = new URL(p.website);
+      if (u.protocol === 'http:' || u.protocol === 'https:') {
+        out.push({ title: 'Route website', host: u.hostname.replace(/^www\./, ''), url: u.href });
+      }
+    } catch {
+      /* not a web address: left out */
+    }
+  }
+  if (p.osmRelation != null) {
+    out.push({ title: 'On OpenStreetMap', host: 'OpenStreetMap', url: `https://www.openstreetmap.org/relation/${p.osmRelation}` });
+  }
+  return out;
+}
+
+/** The other routes on a tapped stretch, each once, never the tapped route itself. */
+export function alsoOn(names: string[], self: string): string[] {
+  return [...new Set(names)].filter((n) => n !== self);
+}
+
+const norm = (s: string) => s.toLowerCase().replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/** Whether two route names are the same name: case, apostrophes and spacing aside, nothing looser. */
+export const sameRouteName = (a: string, b: string) => norm(a) === norm(b);
 
 /** What a tapped network line says about itself. Distance is profile.ts's, the one definition. */
 export function networkSummary(f: {
@@ -27,8 +70,17 @@ export function networkSummary(f: {
     title: String(p.name ?? 'Route'),
     basis: BASIS[String(p.basis)] ?? BASIS.approximate,
     distance: formatDistance(totalDistanceM(coords)),
-    note: p.note ? String(p.note) : null
+    note: p.note ? String(p.note) : null,
+    climb: climbOf(coords),
+    difficulty: SAC[String(p.sac)] ?? null,
+    links: linksOf(p)
   };
+}
+
+function climbOf(coords: Point3[]): string | null {
+  const up = totalAscentM(coords);
+  const down = totalDescentM(coords);
+  return up == null || down == null ? null : `↑${Math.round(up)} m ↓${Math.round(down)} m`;
 }
 
 type Line = { properties: Record<string, unknown> | null; geometry: { type: string; coordinates: number[][] } };

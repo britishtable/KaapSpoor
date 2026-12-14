@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import network from '../../../../data/network-hex-river.geojson?raw';
 import { regionById } from './region';
-import { networkSummary, fullFeature, withLabelPoints, tripLabelPoints, tripSummary, tripBadge, networkEmphasis } from './network';
+import { networkSummary, fullFeature, withLabelPoints, tripLabelPoints, tripSummary, tripBadge, networkEmphasis, alsoOn, sameRouteName } from './network';
 
 const fc = JSON.parse(network) as {
   features: { properties: Record<string, string>; geometry: { type: string; coordinates: number[][] } }[];
@@ -156,5 +156,60 @@ describe('networkEmphasis', () => {
   it('draws the network faint and thin while the trip shows, so the trip stands out', () => {
     expect(networkEmphasis(true)['line-opacity']).toBeLessThan(0.6);
     expect(networkEmphasis(false)['line-opacity']).toBeGreaterThan(0.8);
+  });
+});
+
+describe('a named OpenStreetMap route on the card', () => {
+  const line = (props: Record<string, unknown>, coords: number[][] = [[18.4, -33.95, 100], [18.4, -33.94, 300], [18.4, -33.93, 250]]) => ({
+    properties: { name: 'Pipe Track', basis: 'osm', ...props },
+    geometry: { type: 'LineString' as const, coordinates: coords }
+  });
+
+  it('gives its climb and descent from the heights', () => {
+    expect(networkSummary(line({})).climb).toBe('↑200 m ↓50 m');
+  });
+
+  it('gives the climb in whole metres', () => {
+    expect(networkSummary(line({}, [[18.4, -33.95, 244.3], [18.4, -33.94, 266.2], [18.4, -33.93, 256.0]])).climb).toBe('↑22 m ↓10 m');
+  });
+
+  it('gives no climb for a line without heights', () => {
+    expect(networkSummary(line({}, [[18.4, -33.95], [18.4, -33.94]])).climb).toBeNull();
+  });
+
+  it("words its difficulty with the scale's own name", () => {
+    expect(networkSummary(line({ sac: 'mountain_hiking' })).difficulty).toBe('Mountain hiking (SAC T2)');
+    expect(networkSummary(line({ sac: 'demanding_alpine_hiking' })).difficulty).toBe('Demanding alpine hiking (SAC T5)');
+    expect(networkSummary(line({})).difficulty).toBeNull();
+  });
+
+  it('links its own website, then OpenStreetMap', () => {
+    expect(networkSummary(line({ osmRelation: 6305522, website: 'https://www.example.org/pipe' })).links).toEqual([
+      { title: 'Route website', host: 'example.org', url: 'https://www.example.org/pipe' },
+      { title: 'On OpenStreetMap', host: 'OpenStreetMap', url: 'https://www.openstreetmap.org/relation/6305522' }
+    ]);
+  });
+
+  it('has no links when it is not from an OpenStreetMap route', () => {
+    expect(networkSummary(line({})).links).toEqual([]);
+  });
+
+  it('ignores a website that is not a web address', () => {
+    expect(networkSummary(line({ osmRelation: 1, website: 'not a url' })).links.map((l) => l.title)).toEqual(['On OpenStreetMap']);
+  });
+});
+
+describe('alsoOn', () => {
+  it('names each other route once, never the tapped one', () => {
+    expect(alsoOn(['Pipe Track', 'Kasteelspoort', 'Pipe Track', 'Kasteelspoort', 'Apostles Path'], 'Pipe Track')).toEqual(['Kasteelspoort', 'Apostles Path']);
+  });
+});
+
+describe('sameRouteName', () => {
+  it('matches across case, apostrophes and spacing, and nothing looser', () => {
+    expect(sameRouteName("Lion's Head Summit", 'lions head  summit')).toBe(true);
+    expect(sameRouteName('India Venster', 'India Venster')).toBe(true);
+    expect(sameRouteName('Kasteelspoort', 'Kasteelpoort')).toBe(false);
+    expect(sameRouteName('Platteklip Gorge', 'Platteklip')).toBe(false);
   });
 });
