@@ -363,6 +363,58 @@
      "url": "https://www.sa-venues.com/things-to-do/westerncape/woodstock-cave-hike"
     }
    ]
+  },
+  {
+   "name": "Rhodes Memorial",
+   "kind": "history",
+   "lon": 18.45892,
+   "lat": -33.95235,
+   "text": "A memorial in the style of an ancient Greek temple on the slopes of Devil's Peak, designed by Sir Herbert Baker and dedicated in 1912 to Cecil John Rhodes (1853-1902), mining magnate and prime minister of the Cape Colony; it is controversial for his legacy. Its 49 steps of Table Mountain granite, one for each year of his life, are flanked by eight bronze lions, with the horse and rider Physical Energy at the foot. The bust of Rhodes was decapitated in July 2020 and its head reattached later that year. It is a starting point for walks up Devil's Peak, King's Blockhouse lies above it, and the area is closed from sunset to sunrise.",
+   "sources": [
+    {
+     "title": "Rhodes Memorial - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Rhodes_Memorial"
+    }
+   ]
+  },
+  {
+   "name": "former Rhodes Memorial Tea Room",
+   "kind": "history",
+   "lon": 18.45853,
+   "lat": -33.95211,
+   "text": "The site of the tea room behind Rhodes Memorial, which burnt down in the Table Mountain fire of 2021.",
+   "sources": [
+    {
+     "title": "Rhodes Memorial - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Rhodes_Memorial"
+    }
+   ]
+  },
+  {
+   "name": "Divingboard",
+   "kind": "viewpoint",
+   "lon": 18.39229,
+   "lat": -33.97301,
+   "text": "A flat granite slab jutting out of the mountainside at the top of the Kasteelspoort route, just past Breakfast Rock and the ruins of the old cable station, with views over the Atlantic and Camps Bay. It is two to four hours up the route from the Twelve Apostles side. Standing on it is not for the faint-hearted, and it is not safe on windy days.",
+   "sources": [
+    {
+     "title": "The Diving Board, Kasteelspoort - Secret Cape Town",
+     "url": "https://secretcapetown.co.za/the-diving-board-kasteelspoort/"
+    }
+   ]
+  },
+  {
+   "name": "Old Cableway",
+   "kind": "viewpoint",
+   "lon": 18.39257,
+   "lat": -33.97311,
+   "text": "The ruins of an old cable station at the top of Kasteelspoort, next to Breakfast Rock and the Diving Board. Its cableway carried equipment up for building the reservoirs on the Back Table in the late 1800s.",
+   "sources": [
+    {
+     "title": "The Diving Board, Kasteelspoort - Secret Cape Town",
+     "url": "https://secretcapetown.co.za/the-diving-board-kasteelspoort/"
+    }
+   ]
   }
  ]
 }
