@@ -46,6 +46,25 @@ node report-size.mjs
 `build-contours.sh` already produced for that region. Run contours before hillshade for any
 given region, or hillshade will fail with a missing-file error rather than silently refetching.
 
+### Landmarks (`pois`)
+
+Planetiler builds every layer but `pois`. `build-trails.sh` then calls `build-pois.sh`,
+which extracts the candidates with osmium, sorts them with `classify_pois.py` (tested by
+`test_classify_pois.py`: `python -m pytest`), tiles them with tippecanoe and joins them into
+the archive. They are sorted outside Planetiler because the rules need areas:
+
+- A shelter is a hut only when its `shelter_type` says so. Bus and taxi shelters are dropped,
+  and other shelters are kind `shelter`.
+- Toilets, taps, gates and trig beacons count only in or within 200 m of a land park or
+  reserve, or at least 1 km from built-up land. Most of Cape Town's suburbs are not mapped
+  as built-up land, so the park test does most of the work there.
+- A car park is a `trailhead` by a park or reserve. Away from parks it counts only if it is
+  1 km from town and its name is about walking. `highway=trailhead` and springs always count.
+
+Every old-rule hut or water point the rules no longer draw as one is listed in
+`$WORK/work/pois-<region>-drops.txt`. Read it after a rebuild: a real mountain hut in that
+list needs a rule.
+
 ### Adding a region
 
 Adding a region is a data change, not a code change: add an entry to `regions.json` (id,
@@ -59,7 +78,7 @@ breaks the map:
 
 | Archive | Source layers |
 |---|---|
-| `trails-<region>.pmtiles` | `paths`, `roads`, `water`, `peaks`, `landcover`, `places` |
+| `trails-<region>.pmtiles` | `paths`, `roads`, `water`, `peaks`, `landcover`, `places`, `waterways`, `cliffs`, `terrain_names`, `pois` (`kind`, `name`, `ele`, `subtype`) |
 | `contours-<region>.pmtiles` | `contours` (with an `ele` attribute) |
 | `hillshade-<region>.pmtiles` | single-band greyscale raster, no alpha channel |
 
@@ -88,8 +107,9 @@ own attribution belongs in the style's attribution string too.
 | 2026-07-26 | (province-wide, pre-recut) | 33.7 MB | 90.9 MB | — | 124.6 MB | release asset `tiles-v1` |
 | 2026-08-02 | cape-town | 5,774,061 B (~5.5 MB) | 1,114,448 B (~1.1 MB) | 2,121,908 B (~2.0 MB) | 8.6 MB | release asset `tiles-cape-town-v1` |
 
-Rebuilding: run the build scripts for the region, then `gh release upload tiles-<region>-v1
---clobber` the new archives. To cut a new tag instead, change `TILES_TAG` in
+Rebuilding: run the build scripts for the region, then upload the new archives. From
+2026-12-14 the archives with the landmark categories are `tiles-<region>-v2`; the website
+stays on `tiles-cape-town-v1` until its style knows the new kinds. To move a deploy, change `TILES_TAG` in
 `.github/workflows/deploy.yml`. That variable also gates the `fonts.tar.gz` fetch (same
 workflow, same tag), so **a new tiles release must carry `fonts.tar.gz` alongside the
 `.pmtiles` files** — omitting it fails CI, since the deploy step downloads glyphs from
