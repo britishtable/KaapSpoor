@@ -436,6 +436,83 @@
      "url": "https://www.geocaching.com/geocache/GCAT9BF"
     }
    ]
+  },
+  {
+   "name": "Karbonkelberg radar station ruins",
+   "kind": "history",
+   "lon": 18.31981,
+   "lat": -34.03787,
+   "text": "The ruins of a Second World War radar station on Karbonkelberg's western ridge, passed on the route up from the BOS 400 wreck. During the war South Africa built and ran its own coastal radar in great secrecy, operated by the Special Signal Services, to guard Allied shipping round the Cape. A very powerful 500 kW NT 277-S set on top of Karbonkelberg, which was then hard to reach, covered a vast area; it was named Fort Collins after the Director of Signals, Colonel F Collins. The ridge route has rock terraces where some moves are over a drop, and it is bushy.",
+   "sources": [
+    {
+     "title": "The Special Signal Services (SSS) - Military History Journal Vol 11 No 2, South African Military History Society",
+     "url": "http://samilitaryhistory.org/vol112gm.html"
+    },
+    {
+     "title": "Duiker Ridge - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/hout-bay/duiker-ridge"
+    }
+   ]
+  },
+  {
+   "name": "Thomas T. Tucker",
+   "kind": "history",
+   "lon": 18.38084,
+   "lat": -34.27349,
+   "text": "A Second World War Liberty ship built by the Houston Shipbuilding Corporation and named after Thomas Tudor Tucker, a physician and politician from Charleston who served as Treasurer of the United States. Carrying troops and weapons from New Orleans to Suez on her maiden voyage, she ran aground in heavy fog in 1942, about 2 km south of Olifantsbos. Her remains lie in three sections on the rocks, with a boiler higher up the beach where the waves have thrown it.",
+   "sources": [
+    {
+     "title": "SS Thomas T. Tucker Shipwreck - SANParks",
+     "url": "https://www.sanparks.org/parks/table-mountain/explore/heritage/ss-thomas-t-tucker-shipwreck"
+    }
+   ]
+  },
+  {
+   "name": "Dias Cross",
+   "kind": "history",
+   "lon": 18.44821,
+   "lat": -34.32173,
+   "text": "A monument to the voyage of Bartolomeu Dias in 1488, credited as the first European to reach the Cape Peninsula. It was first a navigation beacon for ships, used together with the lower Da Gama beacon and two others above the Simon's Town golf course.",
+   "sources": [
+    {
+     "title": "Bartolomeu Dias Cross / Dias Monument - SANParks",
+     "url": "https://www.sanparks.org/parks/table-mountain/explore/heritage/bartolomeu-dias-cross-dias-monument"
+    }
+   ]
+  },
+  {
+   "name": "Da Gama Cross",
+   "kind": "history",
+   "lon": 18.46026,
+   "lat": -34.31382,
+   "text": "A monument to Vasco da Gama's voyage of 1497, which opened the sea route from Europe to India. It was first a navigation beacon for ships, the lower of a pair with the Dias Cross above it.",
+   "sources": [
+    {
+     "title": "Da Gama Cross Monument - SANParks",
+     "url": "https://www.sanparks.org/parks/table-mountain/explore/heritage/da-gama-cross-monument"
+    },
+    {
+     "title": "Bartolomeu Dias Cross / Dias Monument - SANParks",
+     "url": "https://www.sanparks.org/parks/table-mountain/explore/heritage/bartolomeu-dias-cross-dias-monument"
+    }
+   ]
+  },
+  {
+   "name": "Kramat Of Mohamed Hassen Ghaibie",
+   "kind": "history",
+   "lon": 18.39468,
+   "lat": -33.92835,
+   "text": "The kramat of Sheikh Mohamed Hassen Ghaibie (Shah al-Qadri) on Signal Hill, a white building with a green dome. A kramat is the shrine or burial place of a Muslim saint; the saints buried in them were persecuted for resisting the oppression of the Dutch and the British, and the kramats stand for the coming of Islam to southern Africa and for that resistance. This one begins the Circle of Tombs, which runs from Signal Hill round by Oudekraal to Constantia and on to the kramat of Sheikh Yusuf at Faure; legend holds that those living within it are protected from fire, famine, plague and earthquake. The ten kramats of the circle were declared a National Heritage Site in 2021.",
+   "sources": [
+    {
+     "title": "Signal Hill Kramats - SANParks",
+     "url": "https://www.sanparks.org/parks/table-mountain/explore/heritage/signal-hill-kramats"
+    },
+    {
+     "title": "Signal Hill (Cape Town) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Signal_Hill_(Cape_Town)"
+    }
+   ]
   }
  ]
 }
