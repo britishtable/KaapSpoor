@@ -19,3 +19,9 @@ The user, on the phone: "landmarks and trails should pop-up sooner than currentl
 
 ## Not now
 "Modes" (explore landmarks, scramble routes, viewpoints) come after the current to-do list, per the user.
+
+## Revision, same day: a slider
+The user tried Sooner and found it better, but wanted the hiker to choose the zoom level. "Show details" is now a slider: Standard, then 1, 2 or 3 zoom levels sooner. An old stored "sooner" reads as 2.
+- The tiles carry landmarks 3 levels early, and paths from z9. The trails archives are now 6.44 MB for Cape Town and 9.44 MB for the Hex.
+- The cap is 3: beyond it, a whole region's paths draw at once.
+- Cape Town's bounds clamp stops the camera near z9.5 in a desktop viewport, so the deepest step shows paths at the furthest zoom the map allows.
