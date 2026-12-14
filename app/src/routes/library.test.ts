@@ -134,16 +134,31 @@ describe('library page selection', () => {
     expect(screen.getByLabelText('Search routes')).toBeTruthy();
   });
 
-  it('drops the route panel in a region with no guide routes, so the map has the screen', () => {
+  it('lists a region without areas as plain routes', () => {
     currentRegion.set(regionById('hex-river'));
-    const { unmount } = render(Page, { data: { entries, areas: [] } });
+    const hexRoute: RouteIndexEntry = { ...entries[0], id: 'hex-river--pells-perry', title: 'Pells Hut → Perry Refuge',
+      area: ['hex-river'], coords: { lat: -33.4, lon: 19.6, zoom: 14 }, coordsSource: 'line', grade: null, graded: false,
+      source: 'kaapspoor' };
+    const { unmount } = render(Page, { data: { entries: [hexRoute], areas } });
     try {
-      expect(screen.queryByPlaceholderText(/Search routes/)).toBeNull();
+      expect(screen.getByLabelText('Search routes')).toBeTruthy();
+      expect(screen.getByRole('heading', { name: 'Routes' })).toBeTruthy();
+      expect(screen.getByRole('link', { name: /Pells Hut → Perry Refuge/ })).toBeTruthy();
+      expect(screen.queryByRole('heading', { name: 'Hiking areas' })).toBeNull();
     } finally {
       // Unmounted first: switching back with the map still mounted runs a real style switch,
       // which needs web workers jsdom does not have.
       unmount();
       currentRegion.set(regionById('cape-town'));
     }
+  });
+
+  it('lists routes outside every area under Other routes, after the areas', () => {
+    const promenade: RouteIndexEntry = { ...entries[0], id: 'osm-4', title: 'Sea Point Promenade Walk', area: ['cape-town'],
+      coords: { lat: -33.91, lon: 18.39, zoom: 14 }, coordsSource: 'line', grade: null, graded: false, source: 'openstreetmap' };
+    render(Page, { data: { entries: [...entries, promenade], areas } });
+    expect(screen.getByRole('button', { name: 'Table Mountain, 1 route' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Other routes' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Sea Point Promenade Walk/ })).toBeTruthy();
   });
 });

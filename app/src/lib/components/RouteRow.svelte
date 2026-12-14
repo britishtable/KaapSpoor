@@ -38,7 +38,8 @@
   onclick={onclick}
 >
   <span class="title">{route.title}</span>
-  {#if route.grade}<span class="grade">{route.grade.split(' ')[0]}</span>{/if}
+  {#if route.grade}<span class="grade">{route.grade.split(' ')[0]}</span>
+  {:else if route.difficulty}<span class="grade" title={route.difficulty}>{route.difficulty.match(/T\d/)?.[0] ?? route.difficulty}</span>{/if}
   <!-- Three distinct states. Approximate is not absent: the route has a
        position, it is just an area centroid good to a few kilometres. Before
        the gate came off, such a route had no coords at all and so wore the

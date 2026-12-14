@@ -12,6 +12,16 @@ const located: RouteIndexEntry = { id: 'a', title: 'Blind Gully', area: ['x'],
   grade: '3 ***', gradeSource: 'label', graded: true, time: null, heightGain: null, isFullEntry: true, source: 'mountain-meanders', difficulty: null };
 
 describe('RouteRow', () => {
+  it('shows OSM difficulty, shortened, for a route the guide does not grade', () => {
+    render(RouteRow, { route: { ...located, grade: null, graded: false, source: 'openstreetmap', difficulty: 'Mountain hiking (SAC T2)' }, done: false });
+    const d = screen.getByTitle('Mountain hiking (SAC T2)');
+    expect(d.textContent).toBe('T2');
+  });
+  it('keeps the guide grade where there is one', () => {
+    render(RouteRow, { route: { ...located, difficulty: 'Mountain hiking (SAC T2)' }, done: false });
+    expect(screen.getByText('3')).toBeTruthy();
+    expect(screen.queryByText('T2')).toBeNull();
+  });
   it('links to the route page and shows the title', () => {
     render(RouteRow, { route: located, done: false });
     const link = screen.getByRole('link', { name: /Blind Gully/ });

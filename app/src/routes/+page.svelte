@@ -82,7 +82,10 @@
   let pins = $derived(pinEntries({ level, shown, browsing, selectedId }));
   let trailIds = $derived(trailRouteIds(level, shown));
   let insideArea = $derived(level.kind === 'inside' ? (byId.get(level.areaId) ?? null) : null);
-  let topAreas = $derived(areas.filter((a) => a.parent === null));
+  // Only areas holding routes of this region: the area list is Cape Town's, and the Hex has none.
+  let topAreas = $derived(areas.filter((a) => a.parent === null && routesInArea(regional, a.id).length > 0));
+  // Routes outside every area, filed under the region itself (scripts/trails.ts).
+  let lone = $derived(shown.filter((e) => areaIdOf(e) === $currentRegion.id));
   let sides = $derived(areas.filter((a) => a.parent === 'table-mountain'));
   let tableMountain = $derived(byId.get('table-mountain') ?? null);
   // Table Mountain's routes that belong to no side (the Back Table).
@@ -243,7 +246,7 @@
       </div>
     {/if}
   </div>
-  <!-- A region with no guide routes (Hex River) gives the whole screen to the map. -->
+  <!-- A region with no routes at all gives the whole screen to the map. -->
   {#if regional.length}
   <BottomSheet>
     <!-- Selecting a route turns the panel into that route, filters and all:
@@ -264,8 +267,16 @@
       {#if query}
         <AreaTree nodes={tree} {doneIds} />
       {:else if level.kind === 'top'}
-        <h2 class="list-head">Hiking areas</h2>
-        <AreaList areas={topAreas} entries={regional} onhover={onRowHover} onchoose={choose} />
+        {#if topAreas.length}
+          <h2 class="list-head">Hiking areas</h2>
+          <AreaList areas={topAreas} entries={regional} onhover={onRowHover} onchoose={choose} />
+        {/if}
+        {#if lone.length}
+          <h2 class="list-head">{topAreas.length ? 'Other routes' : 'Routes'}</h2>
+          {#each lone as route (route.id)}
+            <RouteRow {route} done={doneIds.has(route.id)} />
+          {/each}
+        {/if}
       {:else if level.kind === 'sides' && tableMountain}
         <button type="button" class="back" onclick={() => leaveTo(null)}>← All areas</button>
         <AreaCard area={tableMountain} entries={regional} {titleOf} explore={false} onexplore={() => {}} choosable {doneIds} />
