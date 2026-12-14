@@ -1,0 +1,65 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Cape Town's landmarks against the rebuilt trails archive: bus shelters are not huts, the
+ * extras stay off until turned on, and trail car parks show as trailheads.
+ */
+
+/** How many features of `layers` are drawn at [lon, lat] once the map there has settled. */
+function countAt(page: Page, lon: number, lat: number, zoom: number, layers: string[]) {
+  return page.evaluate(
+    ({ lon, lat, zoom, layers }) => {
+      const el = document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap?: import('maplibre-gl').Map };
+      const map = el?.__maplibreMap;
+      if (!map || !map.isStyleLoaded()) return -1;
+      const c = map.getCenter();
+      if (Math.abs(c.lng - lon) > 1e-5 || Math.abs(c.lat - lat) > 1e-5 || map.getZoom() !== zoom) {
+        map.jumpTo({ center: [lon, lat], zoom });
+        return -1;
+      }
+      if (map.isMoving() || !map.areTilesLoaded()) return -1;
+      const p = map.project([lon, lat]);
+      const present = layers.filter((id) => map.getLayer(id));
+      return map.queryRenderedFeatures([[p.x - 60, p.y - 60], [p.x + 60, p.y + 60]], { layers: present }).length;
+    },
+    { lon, lat, zoom, layers }
+  );
+}
+
+async function settledCount(page: Page, lon: number, lat: number, zoom: number, layers: string[]) {
+  let n = -1;
+  await expect.poll(async () => (n = await countAt(page, lon, lat, zoom, layers)), { timeout: 30_000 }).toBeGreaterThanOrEqual(0);
+  // One more look once settled: a symbol layer can place a frame after the tiles report loaded.
+  await page.waitForTimeout(300);
+  return Math.max(n, await countAt(page, lon, lat, zoom, layers));
+}
+
+const open = async (page: Page, layers?: Record<string, unknown>) => {
+  await page.addInitScript((stored) => {
+    localStorage.setItem('kaapspoor.region', 'cape-town');
+    if (stored) localStorage.setItem('kaapspoor.layers', JSON.stringify(stored));
+  }, layers ?? null);
+  await page.goto('', { waitUntil: 'networkidle' });
+};
+
+test('a bus shelter in Kenilworth is not drawn as a hut', async ({ page }) => {
+  await open(page);
+  // OSM way 697230736: shelter_type=public_transport, which the old tiles drew as a hut.
+  expect(await settledCount(page, 18.46728, -34.03513, 16, ['pois-hut-dot', 'pois-shelter-dot'])).toBe(0);
+});
+
+test('the Constantia Nek car park is a trailhead', async ({ page }) => {
+  await open(page);
+  expect(await settledCount(page, 18.40532, -34.0122, 15, ['pois-trailhead-dot'])).toBeGreaterThan(0);
+});
+
+test('history stays off until it is turned on', async ({ page }) => {
+  await open(page);
+  // King's Blockhouse, a ruin on Devil's Peak's lower slopes.
+  expect(await settledCount(page, 18.45031, -33.95059, 15, ['pois-history-dot'])).toBe(0);
+});
+
+test('history shows once it is turned on', async ({ page }) => {
+  await open(page, { v: 2, history: true });
+  expect(await settledCount(page, 18.45031, -33.95059, 15, ['pois-history-dot'])).toBeGreaterThan(0);
+});
