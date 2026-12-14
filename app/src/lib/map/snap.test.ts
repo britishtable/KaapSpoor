@@ -193,3 +193,17 @@ describe('walkOrBridge', () => {
     expect(walkOrBridge(graph, A, FAR)).toBe(null);
   });
 });
+
+describe('line tags', () => {
+  it("keeps each line's tag on its edges, also when a snap splits one", async () => {
+    const { routeEdges } = await import('./snap');
+    const g = buildGraph([[A, B], [B, C]], ['osm', 'approximate']);
+    const r = routeEdges(g, nodeKey(A), nodeKey(C));
+    expect(r?.tags).toEqual(['osm', 'approximate']);
+    const s = snapToGraph(g, [18.415, -34.0001], 50)!;
+    const halves = g.adjacency.get(s.key)!;
+    expect(halves).toHaveLength(2);
+    expect(halves.map((e) => e.tag)).toEqual(['approximate', 'approximate']);
+    expect(routeEdges(g, nodeKey(A), nodeKey(C))?.tags).toEqual(['osm', 'approximate', 'approximate']);
+  });
+});

@@ -46,6 +46,8 @@ export interface Edge {
   b: NodeKey;
   coords: Point[];
   lengthM: number;
+  /** What the line this edge came from is, when the caller said (e.g. its basis). */
+  tag?: string;
 }
 
 export interface SnapGraph {
@@ -93,7 +95,7 @@ function canonicaliser(): (point: Point) => Point {
   };
 }
 
-export function buildGraph(lines: Point[][]): SnapGraph {
+export function buildGraph(lines: Point[][], tags?: (string | undefined)[]): SnapGraph {
   const adjacency = new Map<NodeKey, Edge[]>();
   const nodes = new Map<NodeKey, Point>();
   const edges: Edge[] = [];
@@ -104,8 +106,9 @@ export function buildGraph(lines: Point[][]): SnapGraph {
     else adjacency.set(key, [edge]);
   };
 
-  for (const line of lines) {
+  for (const [n, line] of lines.entries()) {
     if (line.length < 2) continue;
+    const tag = tags?.[n];
     for (let i = 1; i < line.length; i++) {
       const from = canonical(line[i - 1]);
       const to = canonical(line[i]);
@@ -114,7 +117,7 @@ export function buildGraph(lines: Point[][]): SnapGraph {
       // A zero-length segment (a repeated coordinate) is not an edge, and it
       // would put a self-loop in the adjacency for nothing.
       if (a === b) continue;
-      const edge: Edge = { a, b, coords: [from, to], lengthM: haversineM(from, to) };
+      const edge: Edge = { a, b, coords: [from, to], lengthM: haversineM(from, to), tag };
       nodes.set(a, from);
       nodes.set(b, to);
       push(a, edge);
@@ -182,8 +185,8 @@ export function snapToGraph(graph: SnapGraph, click: Point, withinM: number): Sn
 /** Replace `edge` with two edges meeting at a new node. */
 function splitEdge(graph: SnapGraph, edge: Edge, key: NodeKey, point: Point): void {
   const [from, to] = edge.coords;
-  const first: Edge = { a: edge.a, b: key, coords: [from, point], lengthM: haversineM(from, point) };
-  const second: Edge = { a: key, b: edge.b, coords: [point, to], lengthM: haversineM(point, to) };
+  const first: Edge = { a: edge.a, b: key, coords: [from, point], lengthM: haversineM(from, point), tag: edge.tag };
+  const second: Edge = { a: key, b: edge.b, coords: [point, to], lengthM: haversineM(point, to), tag: edge.tag };
 
   const drop = (node: NodeKey) => {
     const list = graph.adjacency.get(node);
@@ -302,9 +305,19 @@ class MinHeap {
 
 /** The coordinates walked from `from` to `to` along the trails, or null. */
 export function routeBetween(graph: SnapGraph, from: NodeKey, to: NodeKey): Point[] | null {
+  return routeEdges(graph, from, to)?.coords ?? null;
+}
+
+/**
+ * The walk from `from` to `to`, with the tag of the edge each step travels:
+ * tags[i] belongs to coords[i] -> coords[i + 1]. Null if nothing connects them.
+ */
+export function routeEdges(
+  graph: SnapGraph, from: NodeKey, to: NodeKey
+): { coords: Point[]; tags: (string | undefined)[] } | null {
   const start = graph.nodes.get(from);
   if (!start) return null;
-  if (from === to) return [start];
+  if (from === to) return { coords: [start], tags: [] };
 
   const best = new Map<NodeKey, number>([[from, 0]]);
   const cameBy = new Map<NodeKey, { edge: Edge; prev: NodeKey }>();
@@ -334,18 +347,22 @@ export function routeBetween(graph: SnapGraph, from: NodeKey, to: NodeKey): Poin
   if (!best.has(to)) return null;
 
   // Walk back, collecting each edge's coordinates in the direction travelled.
-  const legs: Point[][] = [];
+  const legs: { coords: Point[]; tag?: string }[] = [];
   let at = to;
   while (at !== from) {
     const step = cameBy.get(at);
     if (!step) return null;
     const forward = nodeKey(step.edge.coords[0]) === step.prev;
-    legs.push(forward ? step.edge.coords : [...step.edge.coords].reverse());
+    legs.push({ coords: forward ? step.edge.coords : [...step.edge.coords].reverse(), tag: step.edge.tag });
     at = step.prev;
   }
   legs.reverse();
 
-  const out: Point[] = [];
-  for (const leg of legs) out.push(...(out.length ? leg.slice(1) : leg));
-  return out;
+  const coords: Point[] = [];
+  const tags: (string | undefined)[] = [];
+  for (const leg of legs) {
+    coords.push(...(coords.length ? leg.coords.slice(1) : leg.coords));
+    for (let i = 1; i < leg.coords.length; i++) tags.push(leg.tag);
+  }
+  return { coords, tags };
 }
