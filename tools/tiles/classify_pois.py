@@ -129,7 +129,11 @@ class TownIndex:
 def is_wild(tags):
     """A land park or reserve: not a marine protected area, a World Heritage outline or a city park."""
     label = (tags.get("name") or "") + (tags.get("protection_title") or "")
-    if "Marine" in label or "Floral Region" in label or tags.get("protect_class") in ("22", "97", "98", "99"):
+    # The marine reserve and its no-take "Restricted Zones" lie in the sea off the suburbs; most
+    # land reserves carry no protect_class, so the name is what tells them apart.
+    if any(w in label for w in ("Marine", "Floral Region", "Restricted Zone")):
+        return False
+    if tags.get("protect_class") in ("22", "97", "98", "99"):
         return False
     return tags.get("boundary") in ("national_park", "protected_area") or tags.get("leisure") == "nature_reserve"
 

@@ -232,3 +232,7 @@ def test_only_land_parks_and_reserves_count():
     assert not is_wild({"boundary": "protected_area", "name": "Table Mountain National Park Marine Protected Area"})
     assert not is_wild({"boundary": "protected_area", "name": "Cape Floral Region Protected Areas", "protect_class": "22"})
     assert not is_wild({"leisure": "park"})
+    # The marine reserve's no-take zones (St James, Boulders): protected areas with no class, in the sea.
+    assert not is_wild({"boundary": "protected_area", "name": "St James Restricted Zone"})
+    # Most Hex reserves carry no class, and still count.
+    assert is_wild({"boundary": "protected_area", "name": "Fonteintjiesberg Nature Reserve"})
