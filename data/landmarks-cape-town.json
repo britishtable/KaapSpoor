@@ -526,6 +526,157 @@
      "url": "https://www.sanparks.org/parks/table-mountain/explore/heritage/buffels-bay-lime-kiln"
     }
    ]
+  },
+  {
+   "name": "Oread Halls Cave",
+   "kind": "cave",
+   "lon": 18.43759,
+   "lat": -34.11847,
+   "text": "A Kalk Bay cave named after the Oreads, the mountain nymphs of Greek mythology. The caver John Meyer recorded finding a well near Devil's Head on 12 November 1941, and a week later he and two companions climbed down it on a rope ladder; the well is 32 feet deep at its lower end. Beyond it more than 300 m of passages run to the Grand Hall and Annie's Hall, with a stream flowing from April Grotto that holds shrimps in winter. Away from the well and an unstable-looking boulder choke, the cave is largely safe, being horizontal.",
+   "sources": [
+    {
+     "title": "Oread Halls Cave - Dark Life",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Oread_Halls_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Ronan's Well Cave",
+   "kind": "cave",
+   "lon": 18.43586,
+   "lat": -34.11521,
+   "text": "A Kalk Bay cave with water in it all year round, reaching about 75 yards from the entrance past a series of pits; the cave's name is painted at the fourth, which is 15 feet deep. Robin Hood Cave is its second entrance. Old descriptions call it the most difficult and dangerous of the Kalk Bay caves: take extreme care.",
+   "sources": [
+    {
+     "title": "Ronan's Well Cave - Dark Life",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Ronans_Well_Cave/index.html"
+    },
+    {
+     "title": "Robin Hood Cavern - Dark Life",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Robin_Hood_Cavern_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Robin Hood Cave",
+   "kind": "cave",
+   "lon": 18.43581,
+   "lat": -34.11404,
+   "text": "A cave in a quiet corner about 10 feet below the ground around it: deep, but not quite dark. It is the second entrance to Ronan's Well, one of the most dangerous of the Kalk Bay caves.",
+   "sources": [
+    {
+     "title": "Robin Hood Cavern - Dark Life",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Robin_Hood_Cavern_Cave/index.html"
+    },
+    {
+     "title": "Ronan's Well Cave - Dark Life",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Ronans_Well_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Echo Halt Cave",
+   "kind": "cave",
+   "lon": 18.43819,
+   "lat": -34.11746,
+   "text": "A cave on the northern side of Cave Peak, halfway between Harry's Halt and the Amphitheatre. Its outer part was visited by 1910; the caver John Meyer painted its name in 1936, wrote a poem about its echo, and in February 1937 found a further grotto, the Echo Halt extension. Together the passages run a little over 100 m. It is horizontal and not regarded as dangerous, though it is possible to get stuck in the tight passages.",
+   "sources": [
+    {
+     "title": "Echo Halt Cave - Dark Life",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Echo_Halt_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Avernus Cave",
+   "kind": "cave",
+   "lon": 18.43933,
+   "lat": -34.11973,
+   "text": "A cave whose entrance is on the cliff above the Fish Hoek valley, named by John Meyer in 1924 after a crater lake near Naples. It was a small grotto about 20 m long until cavers broke through in 1980; it now runs to just over 150 m, with white silt and a stream with shrimps. It is horizontal but should not be underestimated: there are very tight sections, and hypothermia is a danger for anyone who gets stuck.",
+   "sources": [
+    {
+     "title": "Avernus Cave - Dark Life",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Avernus_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "White Dome Grotto",
+   "kind": "cave",
+   "lon": 18.4395,
+   "lat": -34.11985,
+   "text": "A grotto less than 10 m to the right of the corridor up to the Boomslang entrance, probably named after its dome-shaped entrance; John Meyer painted its name in 1924. Its arch passage runs about 35 m into the mountain. In 1982 surveyors talked through a crack to Boomslang, proving the two are one cave system. It is of little danger to visitors, though someone could get stuck in a side passage.",
+   "sources": [
+    {
+     "title": "White Dome Grotto - Dark Life",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/White_Dome_Grotto_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Clovelly Cave",
+   "kind": "cave",
+   "lon": 18.43851,
+   "lat": -34.12001,
+   "text": "A Kalk Bay cave with an arch-like entrance from which a sluggish mix of water and mud flows; the drier entrance to the right is the one normally used, and remains of an old midden lie at the mouth. It was first recorded in the late 19th century and is part of a system of 350 to 400 m with Lower Aladdin, Harbour View and Wizard's Cell. Most explorers keep to the safe crawling passages of Clovelly and Lower Aladdin; vertical and narrow passages elsewhere in the system are really dangerous. Legend tells of an old fisherman who creeps up behind cavers and taps them on the shoulder.",
+   "sources": [
+    {
+     "title": "Clovelly Cave - Dark Life",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Clovelly_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Spook Cave",
+   "kind": "cave",
+   "lon": 18.43886,
+   "lat": -34.111,
+   "text": "A small system of open passages, about 30 m, at the northern end of Kalk Bay Mountain: the remnant of a larger network cave that has vanished as the top of the mountain was worn down.",
+   "sources": [
+    {
+     "title": "Spook Cave - Dark Life",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Spook_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "The Sentinel",
+   "kind": "peak",
+   "lon": 18.33783,
+   "lat": -34.05949,
+   "text": "A 331 m peak, also called Hangberg, marking the western end of the mouth of Hout Bay, with a sheer cliff dropping to the sea; a coastal path below it can be walked at low tide. Offshore lie Seal Island and the big-wave surf spot Dungeons. The mountain has been privately owned since 1901; its advertised sale in 2008 brought protests from the Hangberg community, and SANParks said it would not allow an access road to be built.",
+   "sources": [
+    {
+     "title": "The Sentinel (Hout Bay) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/The_Sentinel_(Hout_Bay)"
+    }
+   ]
+  },
+  {
+   "name": "Elsies Peak",
+   "kind": "peak",
+   "lon": 18.43561,
+   "lat": -34.15014,
+   "text": "A peak above the Glencairn valley with a clear view over Fish Hoek Bay, good for spotting sharks from October to January. Its name comes from a tree: the river down the Glencairn valley was called Elsje's River after the rooiels trees with candle-like flowers that lined its banks, and gradually Elsje became Elsie. There is traditional and sport climbing, and tea caves.",
+   "sources": [
+    {
+     "title": "Origin of the name for Elsie's Peak - MCSA Cape Town",
+     "url": "https://www.mcsacapetown.co.za/2010/07/origin-of-the-name-for-elsies-peak/"
+    }
+   ]
+  },
+  {
+   "name": "India Venster",
+   "kind": "viewpoint",
+   "lon": 18.40387,
+   "lat": -33.95548,
+   "text": "A steep, technical route up the front of Table Mountain from near the lower cable station, about 2.5 km and 670 m of climbing, three to four hours one way. It is named after the ravine between two buttresses that is shaped like the Indian subcontinent, and the venster, Afrikaans for window, is a viewpoint framed by rocks. There is a lot of scrambling, with chains and ladders in places; it is confusing to follow and not for inexperienced hikers or anyone afraid of heights. Don't go alone, and don't come down this way. SANParks has made several rescues here.",
+   "sources": [
+    {
+     "title": "India Venster Hike - Secret Cape Town",
+     "url": "https://secretcapetown.co.za/india-venster-hike-table-mountain/"
+    }
+   ]
   }
  ]
 }
