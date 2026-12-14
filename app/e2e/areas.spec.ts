@@ -20,6 +20,9 @@ const SIDES = [
 const fitCap = (areaId: string | null) =>
   areaId === null ? AREA_WASH_MAX_ZOOM - 0.5 : areaId === TABLE_MOUNTAIN ? SIDES_WASH_MAX_ZOOM - 0.5 : undefined;
 
+// The map polls below allow 30 s each under load, so a test needs more than the default 30 s.
+test.describe.configure({ timeout: 90_000 });
+
 type MapHandle = import('maplibre-gl').Map;
 
 async function ready(page: Page, path = ''): Promise<void> {
@@ -65,8 +68,11 @@ async function markDone(page: Page, routeId: string): Promise<void> {
   // hikes.spec does, and wait for the settled UI that says it was stored.
   await page.goto(`route/${routeId}`);
   await expect(async () => {
-    await page.getByRole('button', { name: 'Log a past hike' }).click();
-    await page.getByLabel("I don't remember the date").check();
+    // Open the form only when it is not open: the button toggles, so a retry that clicked it
+    // again under load closed the form it had just opened.
+    const noDate = page.getByLabel("I don't remember the date");
+    if (!(await noDate.isVisible())) await page.getByRole('button', { name: 'Log a past hike' }).click();
+    await noDate.check({ timeout: 2_000 });
     await page.getByRole('button', { name: 'Save hike' }).click();
     await expect(page.getByText('Date not recorded')).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
@@ -164,7 +170,7 @@ test.describe('the opening map', () => {
     const row = page.getByRole('button', { name: /^Silvermine/ });
     await row.focus();
     // Focus points at the area as hover does.
-    await expect.poll(() => areaHovered(page, 'peninsula--silvermine')).toBe(true);
+    await expect.poll(() => areaHovered(page, 'peninsula--silvermine'), { timeout: 30_000 }).toBe(true);
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\?area=peninsula--silvermine$/);
     await expect(page.getByRole('heading', { name: 'Silvermine' })).toBeVisible();
@@ -225,9 +231,9 @@ test.describe('going in', () => {
       await row.hover();
       expect(await lifted(page, KASTEELSPOORT_ID)).toBe(true);
     }).toPass({ timeout: 30_000 });
-    await expect.poll(() => renderedCount(page, 'area-trail-label')).toBe(1);
+    await expect.poll(() => renderedCount(page, 'area-trail-label'), { timeout: 30_000 }).toBe(1);
     await page.mouse.move(0, 0);
-    await expect.poll(() => lifted(page, KASTEELSPOORT_ID)).toBe(false);
+    await expect.poll(() => lifted(page, KASTEELSPOORT_ID), { timeout: 30_000 }).toBe(false);
   });
 
   test('opening Kasteelspoort and closing the preview returns to Atlantic (West)', async ({ page }) => {
@@ -434,7 +440,7 @@ test.describe('MapView fixes found by wiring the page', () => {
     const box = (await page.locator('[data-testid="map"]').boundingBox())!;
     // Onto the dot where no trail is: the dot is hovered, as it should be.
     await page.mouse.move(box.x + spot!.off[0], box.y + spot!.off[1]);
-    await expect.poll(() => onMap(page, (map, id: string) => !!map.getFeatureState({ source: 'routes', id }).active, spot!.pin)).toBe(true);
+    await expect.poll(() => onMap(page, (map, id: string) => !!map.getFeatureState({ source: 'routes', id }).active, spot!.pin), { timeout: 30_000 }).toBe(true);
     // Every on-trail pixel of the dot in turn: before the fix, the first move
     // that landed on the trail lifted it, while the dot stayed the click target.
     for (const { x, y, trail } of spot!.on) {
@@ -470,7 +476,7 @@ test.describe('MapView fixes found by wiring the page', () => {
     const box = (await page.locator('[data-testid="map"]').boundingBox())!;
     const silvermine = (await pointIn(page, 'peninsula--silvermine'))!;
     await page.mouse.move(box.x + silvermine.x, box.y + silvermine.y);
-    await expect.poll(() => areaHovered(page, 'peninsula--silvermine')).toBe(true);
+    await expect.poll(() => areaHovered(page, 'peninsula--silvermine'), { timeout: 30_000 }).toBe(true);
     await expect(page.getByTestId('floating-card')).toBeVisible();
     // The card is set beside the area it describes, never over the pointer on it.
     const card = (await page.getByTestId('floating-card').boundingBox())!;
@@ -482,7 +488,7 @@ test.describe('MapView fixes found by wiring the page', () => {
       const map = (document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap: MapHandle }).__maplibreMap;
       map.zoomTo(13, { around: map.getCenter(), duration: 0 });
     });
-    await expect.poll(() => areaHovered(page, 'peninsula--silvermine')).toBe(false);
+    await expect.poll(() => areaHovered(page, 'peninsula--silvermine'), { timeout: 30_000 }).toBe(false);
     await expect(page.getByTestId('floating-card')).toHaveCount(0);
   });
 
@@ -493,7 +499,7 @@ test.describe('MapView fixes found by wiring the page', () => {
     const box = (await page.locator('[data-testid="map"]').boundingBox())!;
     const tm = (await pointIn(page, 'table-mountain'))!;
     await page.mouse.move(box.x + tm.x, box.y + tm.y);
-    await expect.poll(() => areaHovered(page, 'table-mountain')).toBe(true);
+    await expect.poll(() => areaHovered(page, 'table-mountain'), { timeout: 30_000 }).toBe(true);
     await page.mouse.click(box.x + tm.x, box.y + tm.y);
     await expect(page).toHaveURL(/\?area=table-mountain$/);
     await expect.poll(async () => (await washesDrawn(page)).length, { timeout: 30_000 }).toBe(6);
@@ -611,7 +617,7 @@ test.describe('on a phone', () => {
     await expect(page.getByTestId('area-summary')).toHaveText(/^\d+ routes · grades \d+–\d+$/);
     // The card stands in for the list, and its wash is the one raised.
     await expect(page.locator('.areas')).toHaveCount(0);
-    await expect.poll(() => areaHovered(page, 'peninsula--silvermine')).toBe(true);
+    await expect.poll(() => areaHovered(page, 'peninsula--silvermine'), { timeout: 30_000 }).toBe(true);
     // Touch targets are thumb-sized.
     expect((await explore.boundingBox())!.height).toBeGreaterThanOrEqual(48);
 
