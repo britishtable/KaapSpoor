@@ -32,7 +32,9 @@
   import { doneRouteIds } from '$lib/journal/store';
   import { currentRegion, type Region } from '$lib/map/region';
   import { regionContaining } from '$lib/map/region';
-  import { POSITION_SOURCE, POSITION_LAYERS, positionFeatures } from '$lib/map/position-layer';
+  import { CONE_IMAGE, CONE_TRAVEL_IMAGE, coneImage, POSITION_SOURCE, POSITION_LAYERS, positionFeatures } from '$lib/map/position-layer';
+  import { facing, startFacing } from '$lib/position/heading';
+  import { derived as derivedStore } from 'svelte/store';
   import { livePosition, startLive, stopLive } from '$lib/position/live';
   import LocateButton from './LocateButton.svelte';
   import TrackButton from './TrackButton.svelte';
@@ -395,7 +397,9 @@
       });
 
       // The hiker's dot, last so it sits above every pin.
-      map.addSource(POSITION_SOURCE, { type: 'geojson', data: positionFeatures($livePosition.fix) });
+      if (!map.hasImage(CONE_IMAGE)) map.addImage(CONE_IMAGE, coneImage(60, 0.35));
+      if (!map.hasImage(CONE_TRAVEL_IMAGE)) map.addImage(CONE_TRAVEL_IMAGE, coneImage(30, 0.2));
+      map.addSource(POSITION_SOURCE, { type: 'geojson', data: positionFeatures($livePosition.fix, $facing) });
       for (const layer of POSITION_LAYERS) map.addLayer(layer);
 
       // A new style starts with every layer visible and no terrain: both go on again.
@@ -984,6 +988,16 @@
   });
   let mapBearing = $state(0);
 
+  // Which way the phone faces: only while the GPS is on and battery saver off (the sensor costs
+  // power), and only while the app is in front (startFacing watches that). Derived stores, so a
+  // new fix does not restart it: the travel direction needs the fixes to carry across.
+  const liveOn = derivedStore(livePosition, (p) => p.on);
+  const liveFix = derivedStore(livePosition, (p) => p.fix);
+  $effect(() => {
+    if (!$liveOn || $batterySaver) return;
+    return startFacing({ declination: $currentRegion.declination, fixes: liveFix });
+  });
+
   // Where am I. The watch runs only between the hiker's taps; the camera follows
   // the dot until the hiker drags the map, and a tap then brings it back.
   let liveToken: symbol | null = null;
@@ -1018,10 +1032,16 @@
     return r && r.id !== $currentRegion.id ? r : null;
   });
 
+  // The dot and its cone: apart from the camera below, which must not ease on every compass turn.
+  $effect(() => {
+    const fix = $livePosition.fix;
+    const f = $facing;
+    if (!map || !loaded) return;
+    (map.getSource(POSITION_SOURCE) as GeoJSONSource | undefined)?.setData(positionFeatures(fix, f));
+  });
   $effect(() => {
     const fix = $livePosition.fix;
     if (!map || !loaded) return;
-    (map.getSource(POSITION_SOURCE) as GeoJSONSource | undefined)?.setData(positionFeatures(fix));
     if (!fix || !following || elsewhere) return;
     if (!centred) {
       centred = true;
@@ -1425,7 +1445,7 @@
      are not queryable from Playwright. -->
 <div class="wrap">
   <div class="map" bind:this={container} data-testid="map" data-map-ready={loaded}></div>
-  <GuideStrip fix={$livePosition.fix} {mapBearing} facing={null} info={dayInfo ?? pointInfo} />
+  <GuideStrip fix={$livePosition.fix} {mapBearing} facing={$facing?.deg ?? null} info={dayInfo ?? pointInfo} />
   <InfoCard />
   <EmergencySheet fix={sheet?.fix ?? null} recorded={sheet?.recorded ?? false} shelters={shelterList} exits={exits.exits} />
   <div class="locate-slot" class:under-card={!!$infoCard}>

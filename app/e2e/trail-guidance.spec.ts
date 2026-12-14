@@ -57,3 +57,20 @@ test.describe('Navigate here along the network', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test('a compass reading puts a cone on the dot', async ({ context, page }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation(ON_PATH);
+  await guideToPerry(page);
+  await expect(page.getByRole('status').filter({ hasText: 'Perry Refuge' })).toContainText('km to walk', { timeout: 20_000 });
+  const cones = () =>
+    page.evaluate((alpha) => {
+      const e = new Event('deviceorientationabsolute');
+      Object.assign(e, { alpha, absolute: true });
+      window.dispatchEvent(e);
+      const el = document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap?: import('maplibre-gl').Map };
+      const map = el.__maplibreMap!;
+      return map.getLayer('position-facing') ? map.queryRenderedFeatures(undefined, { layers: ['position-facing'] }).length : -1;
+    }, 0);
+  await expect.poll(cones, { timeout: 20_000 }).toBeGreaterThan(0);
+});

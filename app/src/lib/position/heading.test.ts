@@ -65,6 +65,17 @@ describe('startFacing', () => {
     expect(get(facing)).toEqual({ deg: toTrue(270, -25), source: 'compass' });
   });
 
+  it('passes the compass on at most ten times a second: each one redraws the map', () => {
+    stop = startFacing({ declination: 0, fixes });
+    orient(0);
+    vi.advanceTimersByTime(10);
+    orient(90);
+    expect(get(facing)?.deg).toBe(0);
+    vi.advanceTimersByTime(150);
+    orient(90);
+    expect(get(facing)?.deg).not.toBe(0);
+  });
+
   it('ignores a reading that is not absolute', () => {
     stop = startFacing({ declination: -25, fixes });
     orient(90, false);

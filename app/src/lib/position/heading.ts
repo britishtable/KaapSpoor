@@ -20,6 +20,8 @@ export const TRAVEL_MIN_M = 15;
 export const TRAVEL_HOLD_MS = 60_000;
 /** No compass reading this long: the phone has none, or it is not reporting. */
 export const COMPASS_WAIT_MS = 2000;
+/** The compass reports many times a second; each new facing redraws the map. */
+export const EMIT_MS = 100;
 
 const norm = (d: number) => ((d % 360) + 360) % 360;
 
@@ -54,6 +56,7 @@ export function startFacing(opts: { declination: number; fixes: Readable<Fix | n
   let smoothed: number | null = null;
   let lastCompassAt = -Infinity;
   let lastEventAt = 0;
+  let lastEmitAt = -Infinity;
   let anchor: Fix | null = null;
   let holdTimer: ReturnType<typeof setTimeout> | null = null;
   let listening = false;
@@ -67,6 +70,8 @@ export function startFacing(opts: { declination: number; fixes: Readable<Fix | n
     smoothed = smoothAngle(smoothed, deg, now - lastEventAt);
     lastEventAt = now;
     lastCompassAt = now;
+    if (now - lastEmitAt < EMIT_MS) return;
+    lastEmitAt = now;
     store.set({ deg: smoothed, source: 'compass' });
   };
   const listen = (on: boolean) => {
@@ -76,6 +81,7 @@ export function startFacing(opts: { declination: number; fixes: Readable<Fix | n
     else {
       window.removeEventListener('deviceorientationabsolute', onOrient);
       smoothed = null;
+      lastEmitAt = -Infinity;
       store.update((f) => (f?.source === 'compass' ? null : f));
     }
   };
