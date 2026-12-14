@@ -58,3 +58,24 @@ def test_a_hand_built_line_from_a_recorded_track_also_wins(tmp_path):
     same = osm_route(8, [[19.0, -33.0], [19.0, -33.0 + 1000 * M_LAT]])
     ids = set(props(bn.build_features([same, hand], None, None, None, None)))
     assert ids == {'hand'}
+
+
+def test_adding_osm_routes_leaves_the_existing_lines_exactly_as_they_were(tmp_path):
+    import numpy as np
+    p = tmp_path / 'dem.npy'
+    np.save(p, np.full((10, 10), 500.0))
+    d = bn.Dem(str(p), 18.9, -33.1, 19.3, -32.9)
+    kept = {'type': 'Feature', 'properties': {'id': 'hand', 'route': 'hand', 'basis': 'approximate', 'ascentM': 3},
+            'geometry': {'type': 'LineString', 'coordinates': [[19.0, -33.0, 111.0], [19.0, -33.0 + 1000 * M_LAT, 222.0]]}}
+    fc = {'type': 'FeatureCollection', 'features': [kept]}
+    same = osm_route(8, [[19.0, -33.0], [19.0, -33.0 + 1000 * M_LAT]])
+    other = osm_route(9, [[19.2, -33.0], [19.2, -33.01]])
+    out = bn.add_routes(json_copy(fc), [same, other], d)
+    assert out['features'][0] == kept
+    assert [f['properties']['id'] for f in out['features']] == ['hand', 'osm-9']
+    assert out['features'][1]['geometry']['coordinates'][0][2] == 500
+
+
+def json_copy(x):
+    import json
+    return json.loads(json.dumps(x))

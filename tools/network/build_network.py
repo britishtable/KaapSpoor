@@ -1,7 +1,9 @@
 """Build data/network-<region>.geojson from a route spec, OSM and the DEM.
 
 Usage:
-  python tools/network/build_network.py <spec.json> <osm.geojson> <dem.npy> W S E N <out.geojson>
+  python tools/network/build_network.py <spec.json>[,<spec2.json>] <osm.geojson> <dem.npy> W S E N <out.geojson>
+  python tools/network/build_network.py --add <network.geojson> <osm-routes.json> <dem.npy> W S E N
+    (osm_relations.py's routes appended; the existing lines kept exactly as they are)
   python tools/network/build_network.py --heights-only <network.geojson> <dem.npy> W S E N
     (heights onto the existing lines in place, and the unjoined ends listed; no OSM)
 
@@ -396,7 +398,33 @@ def write_network(fc, d, out):
     print(f"{len(fc['features'])} features -> {out}")
 
 
+def add_routes(fc, routes, d):
+    """`fc` with `routes` (osm_relations.py's) appended. The existing features are left exactly
+    as they are, heights and all, and a route that repeats one of them is dropped."""
+    existing = [[c[:2] for c in f['geometry']['coordinates']] for f in fc['features']]
+    keep = [r for r in routes
+            if not (existing and all(overlaps_existing(leg['line'], existing) >= 0.8 for leg in r['legs']))]
+    for r in routes:
+        if r not in keep:
+            print(f"{r['id']} {r['name']}: dropped, an existing line already covers it")
+    new = {'type': 'FeatureCollection', 'features': build_features(keep, None, None, d, None)}
+    add_heights(new, d)
+    fc['features'] += new['features']
+    return fc
+
+
 def main():
+    if sys.argv[1] == '--add':
+        # OSM routes appended to a network as it is, without rebuilding its hand-built lines
+        # (a rebuild redraws the approximate ones over whatever DEM grid it is given).
+        path, spec, dem, W, S, E, N = sys.argv[2:9]
+        fc = json.load(open(path, encoding='utf-8'))
+        fc = add_routes(fc, json.load(open(spec, encoding='utf-8'))['routes'], Dem(dem, float(W), float(S), float(E), float(N)))
+        for fid, which, c in unjoined_ends(fc, 25):
+            print(f'unjoined: {fid} {which} {c[0]:.6f},{c[1]:.6f}')
+        json.dump(fc, open(path, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+        print(f"{len(fc['features'])} features -> {path}")
+        return
     if sys.argv[1] == '--heights-only':
         # The existing lines as they are, given heights: no OSM, no re-routing.
         path, dem, W, S, E, N = sys.argv[2:8]
