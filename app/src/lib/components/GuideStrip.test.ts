@@ -2,7 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/svelte';
 import { get } from 'svelte/store';
 import { beforeEach, describe, expect, it } from 'vitest';
 import GuideStrip from './GuideStrip.svelte';
-import { guidance } from '$lib/map/guidance';
+import { bearingDeg, guidance } from '$lib/map/guidance';
 
 beforeEach(() => guidance.set(null));
 
@@ -44,5 +44,25 @@ describe('GuideStrip', () => {
     guidance.set({ kind: 'point', name: 'X', lon: 19.4, lat: -33.4 });
     render(GuideStrip, { fix: { lon: 19.4, lat: -33.5, accuracy: 8, at: Date.now() - 6 * 60_000 }, mapBearing: 0 });
     expect(screen.getByRole('status').textContent).toContain('position 6 min old');
+  });
+
+  it('shows what the route says, and aims its arrow where the route says', () => {
+    guidance.set({ kind: 'point', name: 'Perry Refuge', lon: 19.4, lat: -33.4 });
+    const fix = { lon: 19.4, lat: -33.5, accuracy: 8, at: Date.now() };
+    const aim = { lon: 19.41, lat: -33.49 };
+    render(GuideStrip, { fix, mapBearing: 20, facing: null, info: { headline: '6.4 km to walk · +820 m · ~2 h 39', detail: 'straight 11.1 km, 0° true N', aim } });
+    const s = screen.getByRole('status');
+    expect(s.textContent).toContain('6.4 km to walk');
+    expect(s.textContent).toContain('straight 11.1 km');
+    const want = bearingDeg(fix, aim) - 20;
+    expect(screen.getByTestId('guide-arrow').getAttribute('style')).toContain(`rotate(${want}deg)`);
+  });
+
+  it('turns its arrow with the phone when it knows which way the phone faces', () => {
+    guidance.set({ kind: 'point', name: 'X', lon: 19.4, lat: -33.4 });
+    const fix = { lon: 19.4, lat: -33.5, accuracy: 8, at: Date.now() };
+    const aim = { lon: 19.41, lat: -33.49 };
+    render(GuideStrip, { fix, mapBearing: 20, facing: 90, info: { headline: 'h', detail: 'd', aim } });
+    expect(screen.getByTestId('guide-arrow').getAttribute('style')).toContain(`rotate(${bearingDeg(fix, aim) - 90}deg)`);
   });
 });

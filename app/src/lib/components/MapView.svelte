@@ -51,6 +51,9 @@
   import { ageOf, bestSheetFix, emergencyOpen } from '$lib/map/emergency';
   import { guidance, lineEnd, lineStart } from '$lib/map/guidance';
   import { dayProgress, paceFactor } from '$lib/map/trip-progress';
+  import { aimPoint, pointGuide, routeToTarget, trailNet, type TrailNet, type TrailRoute } from '$lib/map/trail-route';
+  import { GUIDE_COLOUR } from '$lib/map/guidance';
+  import { haversineM } from '$lib/map/snap';
   import { batterySaver, trackStepM } from '$lib/map/power';
   import { setTrackStep } from '$lib/track/recorder';
   import { sunset, hhmm } from '$lib/map/sun';
@@ -358,12 +361,37 @@
         paint: { 'text-color': '#0f766e', 'text-halo-color': '#fff', 'text-halo-width': 1.4 }
       });
 
-      // The straight line from the dot to what the hiker is being guided to.
+      // The way still to go: the route's network pieces in the guide colour, solid or dashed as
+      // the lines themselves are, and any straight piece dotted and named for what it is.
       map.addSource('guide', { type: 'geojson', data: guideLine() });
+      const isBasis = (...b: string[]) => ['match', ['get', 'basis'], b, true, false] as never;
       map.addLayer({
-        id: 'guide-line', type: 'line', source: 'guide',
+        id: 'guide-casing', type: 'line', source: 'guide', filter: isBasis('osm', 'track', 'approximate'),
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#ffffff', 'line-width': 7, 'line-opacity': 0.9 }
+      });
+      map.addLayer({
+        id: 'guide-solid', type: 'line', source: 'guide', filter: isBasis('osm', 'track'),
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': GUIDE_COLOUR, 'line-width': 4 }
+      });
+      map.addLayer({
+        id: 'guide-approx', type: 'line', source: 'guide', filter: isBasis('approximate'),
+        layout: { 'line-join': 'round' },
+        paint: { 'line-color': GUIDE_COLOUR, 'line-width': 4, 'line-dasharray': [2, 1.5] }
+      });
+      map.addLayer({
+        id: 'guide-straight', type: 'line', source: 'guide', filter: isBasis('straight'),
         layout: { 'line-cap': 'round' },
         paint: { 'line-color': '#22201c', 'line-width': 2, 'line-dasharray': [1, 2], 'line-opacity': 0.75 }
+      });
+      map.addLayer({
+        id: 'guide-straight-label', type: 'symbol', source: 'guide', filter: isBasis('straight'),
+        layout: {
+          'symbol-placement': 'line', 'text-field': 'straight line', 'text-font': ['Open Sans Regular'],
+          'text-size': 11, 'text-offset': [0, -0.8]
+        },
+        paint: { 'text-color': '#22201c', 'text-halo-color': '#fff', 'text-halo-width': 1.6 }
       });
 
       // The hiker's dot, last so it sits above every pin.
@@ -464,12 +492,15 @@
 
   // The current region's whole network, so a tapped line is measured end to end.
   let network: { id: string; data: { features: never[] } } | null = null;
+  // The same network made ready to route on, for Navigate here.
+  let trailNetwork = $state.raw<{ id: string; net: TrailNet } | null>(null);
   async function loadNetwork(id: string): Promise<void> {
     try {
       if (network?.id !== id) {
         const res = await fetch(`${base}/data/network-${id}.geojson`);
         if (!res.ok) return;
         network = { id, data: await res.json() };
+        trailNetwork = { id, net: trailNet(network.data as never) };
       }
       // The lines plus a name point for each; a new style starts from the bare file.
       if (network && map && shownRegion.id === id) {
@@ -693,12 +724,34 @@
     const p = dayProgress({ coords, fix, prev: dayPrev, now, pace: paceFactor($trackState.points, now) });
     if (!p) return null;
     dayStatus = p.status;
-    const end = coords[coords.length - 1];
     const sun = sunset(new Date(now), fix.lat, fix.lon);
     const late = sun && p.etaS > 0 && now + p.etaS * 1000 > sun.getTime();
     const detail = !sun || !p.detail ? p.detail
       : late ? `${p.detail} · after sunset (${hhmm(sun)})` : `${p.detail} · sunset ${hhmm(sun)}`;
-    return { headline: p.headline, detail, end: { lon: end[0], lat: end[1] } };
+    return { headline: p.headline, detail, aim: aimPoint(coords, fix) };
+  });
+
+  // Navigate here's route, worked out again only when the target or the network changes or
+  // the hiker has moved 25 m since: fixes arrive every few seconds and the strip should not jitter.
+  const ROUTE_AGAIN_M = 25;
+  let routeMemo: { key: string; at: [number, number]; route: TrailRoute } | null = null;
+  let pointRoute = $derived.by(() => {
+    const g = $guidance;
+    const fix = $livePosition.fix;
+    const tn = trailNetwork;
+    if (g?.kind !== 'point' || !fix || !tn || tn.id !== $currentRegion.id) return null;
+    const key = `${tn.id}|${g.lon},${g.lat}`;
+    const here: [number, number] = [fix.lon, fix.lat];
+    if (routeMemo?.key === key && haversineM(here, routeMemo.at) <= ROUTE_AGAIN_M) return routeMemo.route;
+    const route = routeToTarget(tn.net, fix, g);
+    routeMemo = { key, at: here, route };
+    return route;
+  });
+  let pointInfo = $derived.by(() => {
+    const g = $guidance;
+    const fix = $livePosition.fix;
+    if (g?.kind !== 'point' || !fix) return null;
+    return pointGuide(pointRoute, fix, g, paceFactor($trackState.points, Date.now()));
   });
 
   /** Guides to a point: the strip, a line from the dot, and live position on if it was off. */
@@ -911,13 +964,21 @@
     return null;
   });
   function guideLine() {
+    const line = (basis: string, coordinates: number[][]) => ({
+      type: 'Feature' as const, properties: { basis }, geometry: { type: 'LineString' as const, coordinates }
+    });
+    const route = pointRoute;
+    if (route?.kind === 'route') {
+      return { type: 'FeatureCollection' as const, features: route.pieces.map((p) => line(p.basis, p.coords.map((c) => [c[0], c[1]]))) };
+    }
     const fix = $livePosition.fix;
-    const coords = fix && guideTarget ? [[fix.lon, fix.lat], guideTarget] : [];
-    return { type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: coords } };
+    const features = fix && guideTarget ? [line('straight', [[fix.lon, fix.lat], guideTarget])] : [];
+    return { type: 'FeatureCollection' as const, features };
   }
   $effect(() => {
     void $livePosition.fix;
     void guideTarget;
+    void pointRoute;
     if (!map || !loaded) return;
     (map.getSource('guide') as GeoJSONSource | undefined)?.setData(guideLine() as never);
   });
@@ -1364,7 +1425,7 @@
      are not queryable from Playwright. -->
 <div class="wrap">
   <div class="map" bind:this={container} data-testid="map" data-map-ready={loaded}></div>
-  <GuideStrip fix={$livePosition.fix} {mapBearing} day={dayInfo} />
+  <GuideStrip fix={$livePosition.fix} {mapBearing} facing={null} info={dayInfo ?? pointInfo} />
   <InfoCard />
   <EmergencySheet fix={sheet?.fix ?? null} recorded={sheet?.recorded ?? false} shelters={shelterList} exits={exits.exits} />
   <div class="locate-slot" class:under-card={!!$infoCard}>

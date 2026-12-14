@@ -1,21 +1,26 @@
 <script lang="ts">
-  /** Where the hiker is being guided: distance, bearing and an arrow that turns with the map. */
+  /**
+   * Where the hiker is being guided: what is left, and an arrow pointing the way to walk now.
+   * The arrow turns with the phone when it knows which way the phone faces, else with the map.
+   */
   import { onDestroy } from 'svelte';
-  import { guidance, pointReadout } from '$lib/map/guidance';
+  import { bearingDeg, guidance, pointReadout } from '$lib/map/guidance';
   import type { Fix } from '$lib/position/source';
 
-  let { fix, mapBearing = 0, day = null }: {
+  let { fix, mapBearing = 0, facing = null, info = null }: {
     fix: Fix | null;
     mapBearing?: number;
-    /** Following a trip day: the lines the progress maths produced, and where its end is. */
-    day?: { headline: string; detail: string; end: { lon: number; lat: number } } | null;
+    /** Which way the phone faces, degrees true, when known. */
+    facing?: number | null;
+    /** What the route or the day's progress says, and the point the arrow aims at. */
+    info?: { headline: string; detail: string; aim: { lon: number; lat: number } } | null;
   } = $props();
 
-  let target = $derived(
-    $guidance?.kind === 'point' ? { name: $guidance.name, lon: $guidance.lon, lat: $guidance.lat }
-    : $guidance?.kind === 'day' && day ? { name: $guidance.label, ...day.end } : null
-  );
-  let read = $derived(fix && target ? pointReadout(fix, target) : null);
+  // With nothing worked out yet (no network, no day line), a point is guided to straight.
+  let target = $derived($guidance?.kind === 'point' ? { lon: $guidance.lon, lat: $guidance.lat } : null);
+  let read = $derived(fix && target && !info ? pointReadout(fix, target) : null);
+  let aim = $derived(info?.aim ?? target);
+  let arrowDeg = $derived(fix && aim ? bearingDeg(fix, aim) - (facing ?? mapBearing) : null);
 
   // A fix can go quiet in a kloof: say how old the position behind these numbers is.
   let now = $state(Date.now());
@@ -26,16 +31,16 @@
 
 {#if $guidance}
   <div class="strip" role="status">
-    <div class="arrow" data-testid="guide-arrow" style="transform: rotate({(read?.deg ?? 0) - mapBearing}deg)" class:idle={!read}>
+    <div class="arrow" data-testid="guide-arrow" style="transform: rotate({arrowDeg ?? 0}deg)" class:idle={arrowDeg === null}>
       <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2 19 21l-7-4-7 4z" fill="currentColor" /></svg>
     </div>
     <div class="txt">
       <div class="name">{$guidance.kind === 'day' ? $guidance.label : $guidance.name}</div>
       {#if !fix}
         <div class="sub">Waiting for your position…</div>
-      {:else if $guidance.kind === 'day' && day}
-        <div class="big">{day.headline}</div>
-        <div class="sub">{day.detail}</div>
+      {:else if info}
+        <div class="big">{info.headline}</div>
+        {#if info.detail}<div class="sub">{info.detail}</div>{/if}
       {:else if read}
         <div class="big">{read.distance} <span class="brg">{read.bearing}</span></div>
       {/if}

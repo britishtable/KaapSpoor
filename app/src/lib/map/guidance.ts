@@ -12,6 +12,9 @@ export type Guidance =
 
 const KEY = 'kaapspoor.guidance';
 
+/** The colour of the way still to go on the map: apart from the network's own colours. */
+export const GUIDE_COLOUR = '#c2410c';
+
 /** Guidance saved on the phone, so following a day survives the app being closed. */
 export function readStoredGuidance(raw: string | null): Guidance | null {
   try {
