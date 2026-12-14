@@ -33,7 +33,20 @@ async function onMap<T, A>(page: Page, fn: (map: MapHandle, arg: A) => T | Promi
     async ({ src, a }) => {
       const map = (document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap: MapHandle })
         .__maplibreMap;
-      if (!map.loaded() || map.isMoving()) await new Promise<void>((r) => map.once('idle', () => r()));
+      // A wait that runs long fails rather than hangs: inside expect.poll the poll then reads
+      // again, where one hung read used to hold the whole poll past its timeout though the map
+      // had settled (measured: loaded and still when the poll gave up). Alone the map settles in
+      // under a second; under parallel load it can take several, hence 10 s here and 30 s polls.
+      // A one-off read still fails rather than reading early.
+      if (!map.loaded() || map.isMoving()) {
+        await new Promise<void>((resolve, reject) => {
+          const late = setTimeout(() => reject(new Error('map did not settle within 10 s')), 10_000);
+          map.once('idle', () => {
+            clearTimeout(late);
+            resolve();
+          });
+        });
+      }
       // eslint-disable-next-line no-new-func
       return new Function('map', 'arg', `return (${src})(map, arg);`)(map, a);
     },
@@ -134,7 +147,7 @@ test.describe('the opening map', () => {
     await expect(async () => {
       await page.getByRole('button', { name: /^Silvermine/ }).hover();
       expect(await areaHovered(page, 'peninsula--silvermine')).toBe(true);
-    }).toPass({ timeout: 15_000 });
+    }).toPass({ timeout: 30_000 });
     const card = page.getByTestId('floating-card');
     await expect(card.getByRole('heading', { name: 'Silvermine' })).toBeVisible();
     await expect(card.getByTestId('area-summary')).toHaveText(/^\d+ routes · grades \d+–\d+$/);
@@ -165,14 +178,14 @@ test.describe('going in', () => {
     await ready(page);
     await page.getByRole('button', { name: /^Table Mountain/ }).click();
     await expect(page).toHaveURL(/\?area=table-mountain$/);
-    await expect.poll(async () => (await washesDrawn(page)).length, { timeout: 15_000 }).toBe(6);
+    await expect.poll(async () => (await washesDrawn(page)).length, { timeout: 30_000 }).toBe(6);
     await expect(page.getByRole('heading', { name: 'Table Mountain' })).toBeVisible();
 
     await page.getByRole('button', { name: /^Twelve Apostles/ }).click();
     await expect(page).toHaveURL(new RegExp(`\\?area=${ATLANTIC}$`));
     await expect(page.getByRole('heading', { name: 'Atlantic (West)' })).toBeVisible();
     await expect(page.getByRole('button', { name: '← All areas · Table Mountain' })).toBeVisible();
-    await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+    await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 30_000 }).toBeLessThan(0.002);
     expectFramed(await framedOnArea(page, ATLANTIC));
 
     // Every lined route in the area draws, one trail each. Counted from the
@@ -187,7 +200,7 @@ test.describe('going in', () => {
     await expect
       .poll(
         () => onMap(page, (map) => new Set(map.queryRenderedFeatures(undefined, { layers: ['area-trails'] }).map((f) => f.properties.routeId)).size),
-        { timeout: 15_000 }
+        { timeout: 30_000 }
       )
       .toBe(lined);
     // Inside an area no other area's wash draws, and the unlined routes are
@@ -202,12 +215,12 @@ test.describe('going in', () => {
 
   test("hovering Kasteelspoort's row lifts its line and names it", async ({ page }) => {
     await ready(page, `?area=${ATLANTIC}`);
-    await expect.poll(() => renderedCount(page, 'area-trails'), { timeout: 15_000 }).toBeGreaterThan(0);
+    await expect.poll(() => renderedCount(page, 'area-trails'), { timeout: 30_000 }).toBeGreaterThan(0);
     const row = page.getByTestId('route-link').filter({ hasText: KASTEELSPOORT_TITLE }).first();
     await expect(async () => {
       await row.hover();
       expect(await lifted(page, KASTEELSPOORT_ID)).toBe(true);
-    }).toPass({ timeout: 15_000 });
+    }).toPass({ timeout: 30_000 });
     await expect.poll(() => renderedCount(page, 'area-trail-label')).toBe(1);
     await page.mouse.move(0, 0);
     await expect.poll(() => lifted(page, KASTEELSPOORT_ID)).toBe(false);
@@ -215,15 +228,15 @@ test.describe('going in', () => {
 
   test('opening Kasteelspoort and closing the preview returns to Atlantic (West)', async ({ page }) => {
     await ready(page, `?area=${ATLANTIC}`);
-    await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+    await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 30_000 }).toBeLessThan(0.002);
     await page.getByTestId('route-link').filter({ hasText: KASTEELSPOORT_TITLE }).first().click();
     await expect(page.getByTestId('preview-body')).toBeVisible();
-    await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 15_000 }).toBeGreaterThan(0.002);
+    await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 30_000 }).toBeGreaterThan(0.002);
 
     await page.getByRole('button', { name: 'Close preview' }).click();
     await expect(page.getByRole('heading', { name: 'Atlantic (West)' })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`\\?area=${ATLANTIC}$`));
-    await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+    await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 30_000 }).toBeLessThan(0.002);
     expectFramed(await framedOnArea(page, ATLANTIC));
   });
 
@@ -237,12 +250,12 @@ test.describe('going in', () => {
     await page.goBack();
     await expect(page).toHaveURL(/\?area=table-mountain$/);
     await expect(page.getByRole('button', { name: /^Twelve Apostles/ })).toBeVisible();
-    await expect.poll(async () => (await washesDrawn(page)).length, { timeout: 15_000 }).toBe(6);
+    await expect.poll(async () => (await washesDrawn(page)).length, { timeout: 30_000 }).toBe(6);
 
     await page.goBack();
     await expect(page).not.toHaveURL(/\?area=/);
     await expect(page.locator('.areas .name')).toHaveCount(5);
-    await expect.poll(async () => (await washesDrawn(page)).length, { timeout: 15_000 }).toBe(5);
+    await expect.poll(async () => (await washesDrawn(page)).length, { timeout: 30_000 }).toBe(5);
   });
 
   test("the panel's back link steps back through history, so Back keeps walking out", async ({ page }) => {
@@ -265,19 +278,19 @@ test.describe('going in', () => {
     await expect(page).toHaveURL(/\?area=table-mountain$/);
     await page.getByRole('button', { name: /^Twelve Apostles/ }).click();
     await expect(page).toHaveURL(new RegExp(`\\?area=${ATLANTIC}$`));
-    await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+    await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 30_000 }).toBeLessThan(0.002);
 
     await page.getByRole('button', { name: '← All areas · Table Mountain' }).click();
     await expect(page).toHaveURL(/\?area=table-mountain$/);
     // The camera returns to the parent level as well.
-    await expect.poll(async () => (await framedOnArea(page, 'table-mountain')).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+    await expect.poll(async () => (await framedOnArea(page, 'table-mountain')).dLat, { timeout: 30_000 }).toBeLessThan(0.002);
     expectFramed(await framedOnArea(page, 'table-mountain'));
 
     await page.goBack();
     await expect(page).not.toHaveURL(/\?area=/);
     await expect(page.locator('.areas .name')).toHaveCount(5);
     // And back to the opening view.
-    await expect.poll(async () => Math.abs((await cameraNow()).lat - opening.lat), { timeout: 15_000 }).toBeLessThan(0.002);
+    await expect.poll(async () => Math.abs((await cameraNow()).lat - opening.lat), { timeout: 30_000 }).toBeLessThan(0.002);
     const back = await camera();
     expect(back.zoom).toBeCloseTo(opening.zoom, 1);
     expect(Math.abs(back.lng - opening.lng)).toBeLessThan(0.002);
@@ -292,7 +305,7 @@ test.describe('going in', () => {
         const f = map.queryRenderedFeatures(undefined, { layers: ['area-trails'] }).filter((x) => x.properties.routeId === id);
         return { drawn: f.length, done: f.length > 0 && f.every((x) => x.state.done === true) };
       }, KASTEELSPOORT_ID);
-    await expect.poll(async () => (await trailState()).done, { timeout: 15_000 }).toBe(true);
+    await expect.poll(async () => (await trailState()).done, { timeout: 30_000 }).toBe(true);
     // And the live layer turns that state into the done green. WebGL pixels
     // are not readable here; area-style.test.ts evaluates this expression with
     // MapLibre's own engine for done, lifted and both.
@@ -315,7 +328,7 @@ test.describe('going in', () => {
     await hit.click();
     await expect(page.locator('.preview').getByRole('heading', { name: 'Nursery Ravine and Skeleton Gorge' })).toBeVisible();
     // Its line draws, though it is in another area.
-    await expect.poll(() => renderedCount(page, 'route-line'), { timeout: 15_000 }).toBeGreaterThan(0);
+    await expect.poll(() => renderedCount(page, 'route-line'), { timeout: 30_000 }).toBeGreaterThan(0);
   });
 });
 
@@ -370,7 +383,7 @@ test.describe('MapView fixes found by wiring the page', () => {
     });
     await ready(page, `?area=${ATLANTIC}`);
     // Entering the area asked for the lines, and that one fetch failed.
-    await expect.poll(() => requests, { timeout: 15_000 }).toBe(1);
+    await expect.poll(() => requests, { timeout: 30_000 }).toBe(1);
     expect(await renderedCount(page, 'area-trails')).toBe(0);
     // Choosing a lined route asks again, and this time its line draws.
     await page.getByTestId('route-link').filter({ hasText: KASTEELSPOORT_TITLE }).first().click();
@@ -383,7 +396,7 @@ test.describe('MapView fixes found by wiring the page', () => {
     // Fix (b). The trails' mousemove now has the click's guard: a pointer on a
     // dot that sits on a trail must not lift the trail under it.
     await ready(page, `?area=${ATLANTIC}`);
-    await expect.poll(() => renderedCount(page, 'area-trails'), { timeout: 15_000 }).toBeGreaterThan(0);
+    await expect.poll(() => renderedCount(page, 'area-trails'), { timeout: 30_000 }).toBeGreaterThan(0);
     // A dot with a pixel that is on a trail and one that is not, found in the
     // page rather than hard-coded, so a redrawn line cannot silently void it.
     const spot = await onMap(page, (map) => {
@@ -479,7 +492,7 @@ test.describe('MapView fixes found by wiring the page', () => {
     await expect.poll(() => areaHovered(page, 'table-mountain')).toBe(true);
     await page.mouse.click(box.x + tm.x, box.y + tm.y);
     await expect(page).toHaveURL(/\?area=table-mountain$/);
-    await expect.poll(async () => (await washesDrawn(page)).length, { timeout: 15_000 }).toBe(6);
+    await expect.poll(async () => (await washesDrawn(page)).length, { timeout: 30_000 }).toBe(6);
     expect(await areaHovered(page, 'table-mountain')).toBe(false);
   });
 });
@@ -514,7 +527,7 @@ for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 72
       await ready(page);
       await page.getByRole('button', { name: /^Table Mountain/ }).click();
       await expect(page).toHaveURL(/\?area=table-mountain$/);
-      await expect.poll(async () => (await framedOnArea(page, TABLE_MOUNTAIN)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+      await expect.poll(async () => (await framedOnArea(page, TABLE_MOUNTAIN)).dLat, { timeout: 30_000 }).toBeLessThan(0.002);
       expectFramed(await framedOnArea(page, TABLE_MOUNTAIN));
       expect(await washesDrawn(page)).toEqual(SIDES);
       const w = await washStrength(page);
@@ -527,15 +540,15 @@ for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 72
 
     test('closing a popular pick returns to the Table Mountain fit, six washes showing', async ({ page }) => {
       await ready(page, `?area=${TABLE_MOUNTAIN}`);
-      await expect.poll(async () => (await framedOnArea(page, TABLE_MOUNTAIN)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+      await expect.poll(async () => (await framedOnArea(page, TABLE_MOUNTAIN)).dLat, { timeout: 30_000 }).toBeLessThan(0.002);
       // The first of Table Mountain's popular picks, in its card.
       await page.locator('.card').getByTestId('route-link').first().click();
       await expect(page.getByTestId('preview-body')).toBeVisible();
-      await expect.poll(async () => (await framedOnArea(page, TABLE_MOUNTAIN)).dLat, { timeout: 15_000 }).toBeGreaterThan(0.002);
+      await expect.poll(async () => (await framedOnArea(page, TABLE_MOUNTAIN)).dLat, { timeout: 30_000 }).toBeGreaterThan(0.002);
 
       await page.getByRole('button', { name: 'Close preview' }).click();
       await expect(page).toHaveURL(/\?area=table-mountain$/);
-      await expect.poll(async () => (await framedOnArea(page, TABLE_MOUNTAIN)).dLat, { timeout: 15_000 }).toBeLessThan(0.002);
+      await expect.poll(async () => (await framedOnArea(page, TABLE_MOUNTAIN)).dLat, { timeout: 30_000 }).toBeLessThan(0.002);
       expectFramed(await framedOnArea(page, TABLE_MOUNTAIN));
       expect(await washesDrawn(page)).toEqual(SIDES);
       expect((await washStrength(page)).opacity).toBeCloseTo(0.22, 6);
@@ -560,18 +573,18 @@ test.describe('filters at the opening level', () => {
     expect(await drawn(page)).toEqual({ pins: [], clusters: 0 });
 
     await page.getByLabel('Done status').selectOption('done');
-    await expect.poll(() => drawn(page), { timeout: 15_000 }).toEqual({ pins: [KASTEELSPOORT_ID], clusters: 0 });
+    await expect.poll(() => drawn(page), { timeout: 30_000 }).toEqual({ pins: [KASTEELSPOORT_ID], clusters: 0 });
     // The rows are facts about the areas, not about the filter.
     expect(await tmRow.getAttribute('aria-label')).toBe(before);
 
     // And "To do" pins the rest: something draws, and not the done route.
     await page.getByLabel('Done status').selectOption('todo');
-    await expect.poll(async () => { const d = await drawn(page); return d.pins.length + d.clusters; }, { timeout: 15_000 }).toBeGreaterThan(0);
+    await expect.poll(async () => { const d = await drawn(page); return d.pins.length + d.clusters; }, { timeout: 30_000 }).toBeGreaterThan(0);
     expect((await drawn(page)).pins).not.toContain(KASTEELSPOORT_ID);
 
     // Back to "All": the opening map is washes again, with no pins.
     await page.getByLabel('Done status').selectOption('all');
-    await expect.poll(() => drawn(page), { timeout: 15_000 }).toEqual({ pins: [], clusters: 0 });
+    await expect.poll(() => drawn(page), { timeout: 30_000 }).toEqual({ pins: [], clusters: 0 });
   });
 
   test('choosing "Mapped" pins every located route', async ({ page }) => {
@@ -579,7 +592,7 @@ test.describe('filters at the opening level', () => {
     // the location filter that shows on the map.
     await ready(page);
     await page.getByLabel('Location', { exact: true }).selectOption('mapped');
-    await expect.poll(async () => { const d = await drawn(page); return d.pins.length + d.clusters; }, { timeout: 15_000 }).toBeGreaterThan(0);
+    await expect.poll(async () => { const d = await drawn(page); return d.pins.length + d.clusters; }, { timeout: 30_000 }).toBeGreaterThan(0);
   });
 });
 
