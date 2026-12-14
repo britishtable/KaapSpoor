@@ -179,8 +179,9 @@ test.describe('going in', () => {
     // committed index rather than hard-coded: it is 20 today (the brief's 15
     // predates the last drawing session), and a new drawing must not fail this.
     const lined = await page.evaluate(async (area) => {
-      const routes = (await (await fetch('data/routes-index.json')).json()) as { id: string; hasLine: boolean }[];
-      return routes.filter((r) => r.id.startsWith(`${area}--`) && r.hasLine).length;
+      // By the area a route is filed in, not its id: an OSM route in the area has an osm- id.
+      const routes = (await (await fetch('data/routes-index.json')).json()) as { area: string[]; hasLine: boolean }[];
+      return routes.filter((r) => r.area.slice(0, 2).join('--').toLowerCase() === area && r.hasLine).length;
     }, ATLANTIC);
     expect(lined).toBeGreaterThan(0);
     await expect
@@ -301,7 +302,8 @@ test.describe('going in', () => {
   test('typing "Skeleton" inside Atlantic (West) finds Skeleton Gorge, and choosing it previews it', async ({ page }) => {
     await ready(page, `?area=${ATLANTIC}`);
     await page.getByLabel('Search routes').fill('Skeleton');
-    const hit = page.getByTestId('route-link').filter({ hasText: 'Skeleton Gorge' });
+    // OSM's own Skeleton Gorge route matches too, a different route; the guide's is the one wanted.
+    const hit = page.getByTestId('route-link').filter({ hasText: 'Nursery Ravine and Skeleton Gorge' });
     await expect(hit).toHaveCount(1);
     await hit.click();
     await expect(page.locator('.preview').getByRole('heading', { name: 'Nursery Ravine and Skeleton Gorge' })).toBeVisible();

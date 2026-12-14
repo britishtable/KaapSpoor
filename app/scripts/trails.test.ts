@@ -36,7 +36,7 @@ const cape: NetworkInput = {
   features: [
     // Two pieces of one relation, inside Lion's Head.
     { ...osm(1, 'Lions Path', [[18.385, -33.94, 300], [18.386, -33.94, 350]], { sac: 'mountain_hiking' }), properties: { id: 'osm-1-1', route: 'osm-1', name: 'Lions Path', osmRelation: 1, sac: 'mountain_hiking', basis: 'osm' } },
-    { ...osm(1, 'Lions Path', [[18.39, -33.94, 350], [18.391, -33.94, 400]]), properties: { id: 'osm-1-2', route: 'osm-1', name: 'Lions Path', osmRelation: 1, sac: 'mountain_hiking', basis: 'osm' } },
+    { ...osm(1, 'Lions Path', [[18.39, -33.94, 350], [18.393, -33.94, 400]]), properties: { id: 'osm-1-2', route: 'osm-1', name: 'Lions Path', osmRelation: 1, sac: 'mountain_hiking', basis: 'osm' } },
     osm(2, 'Diagonal Route', [[18.39, -33.97], [18.391, -33.971]]),
     osm(3, 'Apostles Path', [[18.36, -34.0], [18.361, -34.01]]),
     osm(4, 'Sea Point Promenade', [[18.6, -33.9], [18.61, -33.91]], { website: 'https://example.org/promenade' }),
@@ -61,10 +61,18 @@ describe('trailRoutes', () => {
     expect(run().entries.filter((e) => e.id === 'osm-1')).toHaveLength(1);
   });
 
-  it('sums the distance and climb of every piece', () => {
+  it('measures the longest connected stretch, the one a walker follows', () => {
     const c = run().content.find((x) => x.id === 'osm-1')!;
+    expect(c.lineStats!.ascentM).toBe(50);
+    expect(c.lineStats!.distanceM).toBeGreaterThan(250);
+    expect(c.lineStats!.distanceM).toBeLessThan(300);
+    expect(c.segments).toEqual([{ segmentId: 'osm-1/main/main', role: 'main', name: null, note: null }]);
+  });
+
+  it('joins pieces that meet end to end into one stretch', () => {
+    const c = run().content.find((x) => x.id === 'hex-river--pells-perry')!;
     expect(c.lineStats!.ascentM).toBe(100);
-    expect(c.lineStats!.distanceM).toBeGreaterThan(150);
+    expect(run().lines.filter((l) => l.properties.routeId === 'hex-river--pells-perry')).toHaveLength(1);
   });
 
   it('files a route in the smallest area holding its midpoint, in the guide area names', () => {
@@ -98,8 +106,9 @@ describe('trailRoutes', () => {
     expect(run().mergedStats.has('table-mountain--atlantic-west--diagonal-route')).toBe(false);
   });
 
-  it('writes one line per piece, keyed by the route id', () => {
-    expect(run().lines.filter((l) => l.properties.routeId === 'osm-1')).toHaveLength(2);
+  it('writes the main stretch as the plan segment and the other pieces as plain lines of the route', () => {
+    const mine = run().lines.filter((l) => l.properties.routeId === 'osm-1');
+    expect(mine.map((l) => l.properties.role ?? null).sort()).toEqual(['main', null].sort());
   });
 
   it('attaches sourced notes by relation and the route links', () => {

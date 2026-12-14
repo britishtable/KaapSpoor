@@ -9,6 +9,7 @@
     switch (route.coordsSource) {
       case 'crawl': return 'Location from the Mountain Meanders page.';
       case 'curated': return 'Location checked and corrected by hand.';
+      case 'line': return "Location from the route's line.";
       case 'osm-match': {
         const name = route.coordsOsm?.name;
         return name

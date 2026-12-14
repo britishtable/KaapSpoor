@@ -12,6 +12,7 @@
   import NearReportPrompt from '$lib/components/NearReportPrompt.svelte';
   import RouteProfile from '$lib/components/RouteProfile.svelte';
   import RoutePlan from '$lib/components/RoutePlan.svelte';
+  import TrailFacts from '$lib/components/TrailFacts.svelte';
   import { isPoint3 } from '$lib/map/profile';
   import { isRole } from '$lib/data/segments';
   import { resolvePlan, assemble, type PlanChoice, type PlanSegment } from '$lib/data/plan';
@@ -192,6 +193,7 @@
     <RouteProfile coords={lineCoords} onscrub={(d) => (scrubDistanceM = d)} {positionM} />
   {/if}
   <ProvenanceNote route={r} />
+  {#if r.trail}<TrailFacts trail={r.trail} source={r.source} />{/if}
 
   {#each Object.entries(r.sections) as [heading, body]}
     {#if heading}<h2>{heading}</h2>{/if}
@@ -225,7 +227,13 @@
 
   <p class="src">
     {#if r.photoCount}{r.photoCount} photos on the source page (not yet imported). {/if}
-    Source: <a href={r.sourceUrl}>Mountain Meanders</a>, CC BY-SA 2.5 ZA.
+    {#if r.source === 'mountain-meanders'}
+      Source: <a href={r.sourceUrl}>Mountain Meanders</a>, CC BY-SA 2.5 ZA.
+    {:else if r.source === 'openstreetmap'}
+      Line: <a href={r.sourceUrl}>OpenStreetMap</a> contributors, ODbL.
+    {:else}
+      Line built by KaapSpoor; its sources are listed above.
+    {/if}
   </p>
 </div>
 

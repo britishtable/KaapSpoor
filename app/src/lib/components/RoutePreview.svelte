@@ -5,6 +5,7 @@
   import StatsStrip from './StatsStrip.svelte';
   import ProvenanceNote from './ProvenanceNote.svelte';
   import MentionedPaths from './MentionedPaths.svelte';
+  import TrailFacts from './TrailFacts.svelte';
 
   let { routeId, onclose }: { routeId: string; onclose?: () => void } = $props();
 
@@ -69,6 +70,7 @@
       <div class="provenance"><ProvenanceNote route={r} /></div>
 
       <MentionedPaths names={r.mentionedPaths} />
+      {#if r.trail}<TrailFacts trail={r.trail} source={r.source} />{/if}
 
       {#each Object.entries(r.sections) as [heading, text]}
         {#if heading}<h3>{heading}</h3>{/if}

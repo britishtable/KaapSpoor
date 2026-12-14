@@ -23,7 +23,7 @@ export interface NetworkInput {
 }
 export interface TrailLine {
   type: 'Feature';
-  properties: { routeId: string };
+  properties: { routeId: string; segmentId?: string; role?: string };
   geometry: { type: 'LineString'; coordinates: number[][] };
 }
 
@@ -99,17 +99,22 @@ export function trailRoutes(args: {
       const name = String(p.name ?? key);
       const rel = typeof p.osmRelation === 'number' ? p.osmRelation : null;
       const pieces = group.map((f) => f.geometry.coordinates);
-      const coords3 = pieces.map((c) => c.filter(isPoint3));
-      const heights = pieces.every((c) => c.every((x) => x.length === 3));
-      const sum = (fn: (c: Point3[]) => number | null) =>
-        heights ? coords3.reduce((a, c) => a + (fn(c) ?? 0), 0) : null;
+      // The longest stretch whose pieces meet end to end is the line a walker follows;
+      // the rest (gaps in the relation, side branches) only draw.
+      const stretches = chain(pieces);
+      const main = stretches[0];
+      const heights = main.every((x) => x.length === 3);
+      const measure = (fn: (c: Point3[]) => number | null) => {
+        const v = heights ? fn(main.filter(isPoint3)) : null;
+        return v == null ? null : Math.round(v);
+      };
       const note = rel == null ? null : (notes[regionId] ?? []).find((n) => n.osmRelation === rel);
       const approxLegs = group.map((f) => f.properties.basis === 'approximate');
       const extra: TrailExtra = {
         osmRelation: rel,
         difficulty: SAC[String(p.sac)] ?? null,
         basis: String(p.routeBasis ?? p.basis ?? 'osm'),
-        descentM: sum(totalDescentM) == null ? null : Math.round(sum(totalDescentM)!),
+        descentM: measure(totalDescentM),
         legs: rel == null
           ? group.map((f, i) => ({
               from: (f.properties.from as string) ?? null,
@@ -133,8 +138,8 @@ export function trailRoutes(args: {
       if (guideEntry) {
         result.merged.set(guideId!, extra);
         if (!guideEntry.hasLine) {
-          for (const c of pieces) result.lines.push(lineOf(guideId!, c));
-          result.mergedStats.set(guideId!, statsOf(pieces, sum(totalAscentM)));
+          result.lines.push(...linesOf(guideId!, stretches));
+          result.mergedStats.set(guideId!, statsOf(main, measure(totalAscentM)));
         }
         continue;
       }
@@ -158,23 +163,43 @@ export function trailRoutes(args: {
       result.content.push({
         ...entry, sections: {}, description: '', related: [], attachments: [], photoCount: 0,
         sourceUrl: rel != null ? `https://www.openstreetmap.org/relation/${rel}` : '',
-        segments: [],
-        lineStats: statsOf(pieces, sum(totalAscentM)),
+        segments: [{ segmentId: mainSegment(id), role: 'main', name: null, note: null }],
+        lineStats: statsOf(main, measure(totalAscentM)),
         trail: extra
       });
-      for (const c of pieces) result.lines.push(lineOf(id, c));
+      result.lines.push(...linesOf(id, stretches));
     }
   }
   return result;
 }
 
-const lineOf = (routeId: string, coordinates: number[][]): TrailLine => ({
-  type: 'Feature', properties: { routeId }, geometry: { type: 'LineString', coordinates }
-});
+const mainSegment = (routeId: string) => `${routeId}/main/main`;
 
-function statsOf(pieces: number[][][], ascent: number | null) {
-  const distance = pieces.reduce((a, c) => a + totalDistanceM(c.map((x) => [x[0], x[1]] as Point3)), 0);
-  return { distanceM: Math.round(distance), ascentM: ascent == null ? null : Math.round(ascent) };
+/** The main stretch as the route's one plan segment; every other stretch as a plain line of the route. */
+function linesOf(routeId: string, stretches: number[][][]): TrailLine[] {
+  return stretches.map((coordinates, i) => ({
+    type: 'Feature',
+    properties: i === 0 ? { routeId, segmentId: mainSegment(routeId), role: 'main' } : { routeId },
+    geometry: { type: 'LineString', coordinates }
+  }));
+}
+
+const gapM = (a: number[], b: number[]) => totalDistanceM([[a[0], a[1]], [b[0], b[1]]]);
+const lengthM = (c: number[][]) => totalDistanceM(c.map((x) => [x[0], x[1]] as Point3));
+/** Pieces joined where one ends within 30 m of the next's start or end, longest stretch first. */
+export function chain(pieces: number[][][]): number[][][] {
+  const out: number[][][] = [];
+  for (const p of pieces) {
+    const last = out[out.length - 1];
+    if (last && gapM(last[last.length - 1], p[0]) < 30) last.push(...p.slice(1));
+    else if (last && gapM(last[last.length - 1], p[p.length - 1]) < 30) last.push(...[...p].reverse().slice(1));
+    else out.push([...p]);
+  }
+  return out.sort((a, b) => lengthM(b) - lengthM(a));
+}
+
+function statsOf(main: number[][], ascent: number | null) {
+  return { distanceM: Math.round(lengthM(main)), ascentM: ascent };
 }
 
 type Network = { type: 'FeatureCollection'; features: NetFeature[] };
@@ -206,7 +231,10 @@ export function withTrails(args: {
     const extra = t.merged.get(c.id);
     if (!extra) return c;
     const stats = t.mergedStats.get(c.id);
-    return { ...c, difficulty: extra.difficulty, trail: extra, ...(stats ? { hasLine: true, lineStats: stats } : {}) };
+    const drawn = stats
+      ? { hasLine: true, lineStats: stats, segments: [{ segmentId: mainSegment(c.id), role: 'main' as const, name: null, note: null }] }
+      : {};
+    return { ...c, difficulty: extra.difficulty, trail: extra, ...drawn };
   });
   const networks = new Map<string, Network>();
   for (const [id, fc] of raw) {

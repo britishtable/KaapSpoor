@@ -71,7 +71,7 @@
   import { detail, applyDetail, minzoomsOf } from '$lib/map/detail';
   import { terrain3d, TERRAIN_EXAGGERATION, TERRAIN_PITCH } from '$lib/map/terrain';
   import {
-    NETWORK_LAYERS, networkSummary, alsoOn, sameRouteName, fullFeature, withLabelPoints, tripLabelPoints, tripSummary, networkEmphasis
+    NETWORK_LAYERS, networkSummary, alsoOn, fullFeature, withLabelPoints, tripLabelPoints, tripSummary, networkEmphasis
   } from '$lib/map/network';
   import type { RouteIndexEntry } from '$lib/data/types';
 
@@ -871,8 +871,8 @@
           const geom = (fullFeature(whole, f as never) as { geometry: { type: string; coordinates: unknown } }).geometry;
           const [a, b] = [lineStart(geom), lineEnd(geom)];
           const props = (f.properties ?? {}) as Record<string, string>;
-          // The same route in the guide, when it has one.
-          const guide = entries.find((x) => sameRouteName(x.title, s.title));
+          // The route this line belongs to in the list (scripts/trails.ts), guide route or not.
+          const routeId = (fullFeature(whole, f as never) as { properties: Record<string, unknown> | null }).properties?.routeId;
           const coords = geom.type === 'LineString' ? (geom.coordinates as Point3[]) : [];
           const note = trailNotes.id === shownRegion.id ? noteFor(trailNotes.list, props.osmRelation) : null;
           const noteSources = (note?.sources ?? []).map((x) => ({ ...x, host: new URL(x.url).hostname.replace(/^www\./, '') }));
@@ -881,7 +881,7 @@
             profile: coords.length > 1 && coords.every((c) => c.length > 2) ? { points: profilePoints(coords) } : undefined,
             text: note?.text ?? null,
             sources: noteSources.length || s.links.length ? [...noteSources, ...s.links] : undefined,
-            link: guide ? { href: `${base}/route/${guide.id}`, label: 'Mountain Meanders guide' } : undefined,
+            link: typeof routeId === 'string' ? { href: `${base}/route/${routeId}`, label: 'Open route' } : undefined,
             actions: [
               ...(b ? [{ label: `To ${props.to ?? 'the end'}`, tone: 'primary' as const, run: () => navigateTo(props.to ?? s.title, b[0], b[1]) }] : []),
               ...(a ? [{ label: `To ${props.from ?? 'the start'}`, run: () => navigateTo(props.from ?? s.title, a[0], a[1]) }] : [])

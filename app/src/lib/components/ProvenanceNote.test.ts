@@ -10,6 +10,10 @@ const base: RouteIndexEntry = { id: 'a', title: 'Blind Gully', area: ['x'],
   grade: null, gradeSource: null, graded: false, time: null, heightGain: null, isFullEntry: true, source: 'mountain-meanders', difficulty: null };
 
 describe('ProvenanceNote', () => {
+  it("states a location taken from the route's own line", () => {
+    render(ProvenanceNote, { route: { ...base, coordsSource: 'line' } });
+    expect(screen.getByText("Location from the route's line.")).toBeTruthy();
+  });
   it('states a crawl-sourced location', () => {
     render(ProvenanceNote, { route: { ...base, coordsSource: 'crawl' } });
     expect(screen.getByText('Location from the Mountain Meanders page.')).toBeTruthy();

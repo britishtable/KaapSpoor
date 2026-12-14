@@ -94,6 +94,19 @@ beforeEach(async () => {
 });
 
 describe('route page', () => {
+  it('credits OpenStreetMap, not the guide, for an OSM route, and shows its notes', () => {
+    render(Page, { data: { route: { ...route, id: 'osm-6305522', title: 'Pipe Track', source: 'openstreetmap', sections: {},
+      sourceUrl: 'https://www.openstreetmap.org/relation/6305522', trail: { osmRelation: 6305522, difficulty: 'Mountain hiking (SAC T2)', basis: 'osm', descentM: null, legs: [], sourceText: null,
+      notes: [{ text: 'Starts at Kloof Nek.', sources: [{ title: 'A page', url: 'https://a.example/' }] }], links: [] } } } });
+    expect(screen.getByText('Starts at Kloof Nek.')).toBeTruthy();
+    expect(screen.queryByText(/CC BY-SA 2.5 ZA/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'OpenStreetMap' }).getAttribute('href')).toBe('https://www.openstreetmap.org/relation/6305522');
+  });
+
+  it('keeps the guide credit on a guide route', () => {
+    render(Page, { data: { route } });
+    expect(screen.getByText(/CC BY-SA 2.5 ZA/)).toBeTruthy();
+  });
   it('shows the title, prose-grade caveat, and unmapped note', () => {
     render(Page, { data: { route } });
     expect(screen.getByRole('heading', { name: 'Blind Gully' })).toBeTruthy();

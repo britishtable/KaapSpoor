@@ -8,6 +8,7 @@ import { expect, test, type Page } from '@playwright/test';
 /** Opens Cape Town at [lon, lat] and taps the map there once the network line is drawn under it. */
 // On the Diagonal Route where the longer Kasteelspoort - Diagonal Route loop shares it.
 const DIAGONAL = [18.395284, -33.966265] as const;
+const PIPE = [18.393875, -33.945629] as const;
 
 async function tapLine(page: Page, lon: number, lat: number) {
   await page.addInitScript(() => localStorage.setItem('kaapspoor.region', 'cape-town'));
@@ -55,10 +56,29 @@ test('a stretch two routes share says so on the card', async ({ page }) => {
   await expect(page.getByRole('dialog')).toContainText('Also part of: Diagonal Route');
 });
 
-test('a route the guide also has links to its guide page', async ({ page }) => {
+test('a route the guide also has opens the guide route, the same route', async ({ page }) => {
   await tapLine(page, 18.435683, -33.96284);
   const card = page.getByRole('dialog', { name: 'Newlands Ravine' });
-  await expect(card.getByRole('link', { name: /Mountain Meanders guide/ })).toHaveAttribute('href', /\/route\//);
+  await expect(card.getByRole('link', { name: 'Open route' })).toHaveAttribute('href', /\/route\/table-mountain--newlands-east--newlands-ravine$/);
+});
+
+test('an OSM-only route opens its own route page, notes and all', async ({ page }) => {
+  await tapLine(page, PIPE[0], PIPE[1]);
+  const card = page.getByRole('dialog', { name: 'Pipe Track' });
+  await card.getByRole('link', { name: 'Open route' }).click();
+  await expect(page).toHaveURL(/\/route\/osm-6305522$/);
+  await expect(page.getByRole('heading', { name: 'Pipe Track', level: 1 })).toBeVisible();
+  await expect(page.getByText('From a named route in OpenStreetMap.')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Secret Cape Town/i })).toBeVisible();
+});
+
+test('search finds an OSM route and previews it', async ({ page }) => {
+  await page.goto('./');
+  await page.getByLabel('Search routes').fill('Pipe Track');
+  await page.getByRole('link', { name: /Pipe Track/ }).click();
+  const preview = page.getByLabel('Route preview');
+  await expect(preview.getByText('From a named route in OpenStreetMap.')).toBeVisible();
+  await expect(preview.getByText(/Kloof Nek/).first()).toBeVisible();
 });
 
 test("a route with sourced notes shows them, with where they're from", async ({ page }) => {
