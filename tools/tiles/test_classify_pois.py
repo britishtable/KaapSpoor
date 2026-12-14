@@ -250,3 +250,18 @@ def test_merging_keeps_kinds_apart_and_leaves_huts_alone(tmp_path):
     feats = [point(0.1, 0.1, amenity="toilets"), point(0.1001, 0.1, man_made="water_tap"),
              point(0.3, 0.3, tourism="alpine_hut", name="A"), point(0.3001, 0.3, tourism="alpine_hut", name="B")]
     assert kinds(tmp_path, feats) == [("hut", "A"), ("hut", "B"), ("toilets", ""), ("water", "")]
+
+
+def test_a_spring_is_never_merged_into_a_tap(tmp_path):
+    feats = [point(0.1, 0.1, man_made="water_tap", name="Tap"), point(0.1003, 0.1, natural="spring")]
+    assert kinds(tmp_path, feats) == [("water", ""), ("water", "Tap")]
+
+
+def test_an_l_shaped_area_gets_a_point_inside_it(tmp_path):
+    # An L: its area-weighted centroid (about 2.0383, 2.0383) falls in the notch, outside the shape.
+    ring = [[2.0, 2.0], [2.1, 2.0], [2.1, 2.01], [2.01, 2.01], [2.01, 2.1], [2.0, 2.1], [2.0, 2.0]]
+    _, out, _ = args = write(tmp_path, [poly(ring, amenity="toilets")])
+    run(*args)
+    (f,) = kept(out)
+    lon, lat = f["geometry"]["coordinates"]
+    assert TownIndex([[ring]]).contains(lon, lat)

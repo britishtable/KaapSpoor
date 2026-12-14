@@ -43,6 +43,12 @@ describe('landmarkFor, by kind', () => {
     expect(landmarkFor(list, { lon: 19.3301, lat: -33.4701, kind: 'pass' })?.name).toBe('Waaihoek Nek');
     expect(landmarkFor([E('Nek', 'saddle', 19.33, -33.47)], { lon: 19.3301, lat: -33.4701, kind: 'pass' })?.name).toBe('Nek');
   });
+  it('gives a saddle its description when the tap lands on the peaks layer, which carries saddles too', () => {
+    expect(landmarkFor([E('Pulpit Nek', 'saddle', 19.33, -33.47)], { lon: 19.3301, lat: -33.4701, kind: 'peak' })?.name).toBe('Pulpit Nek');
+  });
+  it('does not give a tapped pass a nearby peak description', () => {
+    expect(landmarkFor([E('Knob', 'peak', 19.33, -33.47)], { lon: 19.3301, lat: -33.4701, kind: 'pass' })).toBeNull();
+  });
   it('still matches a peak to a peak', () => {
     expect(landmarkFor(list, { name: 'Waaihoekpiek', lon: 19.3166, lat: -33.4716, kind: 'peak' })?.name).toBe('Waaihoek Peak');
   });

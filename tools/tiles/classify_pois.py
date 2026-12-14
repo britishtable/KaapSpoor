@@ -192,8 +192,28 @@ def _centre(geom):
         else:
             c = (((x[:-1] + x[1:]) * cross).sum() / (6 * a), ((y[:-1] + y[1:]) * cross).sum() / (6 * a))
         if best is None or abs(a) > best[0]:
-            best = (abs(a), c)
-    return best[1]
+            best = (abs(a), c, p)
+    _, (cx, cy), p = best
+    rings = [np.asarray(r, dtype=float) for r in p]
+    if TownIndex._in_ring(rings[0], cx, cy) and not any(TownIndex._in_ring(h, cx, cy) for h in rings[1:]):
+        return (float(cx), float(cy))
+    return _on_surface(rings, cy)
+
+
+def _on_surface(rings, y):
+    """A point inside a concave polygon whose centroid falls outside it: the middle of the widest
+    span where the line of latitude `y` crosses it (holes included)."""
+    xs = []
+    for r in rings:
+        a, b = r[:-1], r[1:]
+        cross = (a[:, 1] > y) != (b[:, 1] > y)
+        t = (y - a[cross, 1]) / (b[cross, 1] - a[cross, 1])
+        xs.extend(a[cross, 0] + t * (b[cross, 0] - a[cross, 0]))
+    xs = sorted(xs)
+    spans = [(xs[i + 1] - xs[i], (xs[i] + xs[i + 1]) / 2) for i in range(0, len(xs) - 1, 2)]
+    if not spans:
+        return (float(rings[0][0, 0]), float(rings[0][0, 1]))
+    return (float(max(spans)[1]), float(y))
 
 
 def _osm_id(tags):
@@ -211,7 +231,7 @@ def _merge_repeats(features):
     for i in order:
         f = features[i]
         kind = f["properties"]["kind"]
-        if kind not in MERGE_KINDS:
+        if kind not in MERGE_KINDS or f.pop("_own", False):
             kept.append(i)
             continue
         lon, lat = f["geometry"]["coordinates"]
@@ -268,8 +288,12 @@ def run(features_geojson, out_geojson, report_path):
             "geometry": {"type": "Point", "coordinates": [lon, lat]},
             "properties": props,
             "tippecanoe": {"minzoom": MINZOOM[kind]},
+            # A spring is a water source of its own: never merged into a nearby tap.
+            "_own": tags.get("natural") == "spring",
         })
     out = _merge_repeats(out)
+    for f in out:
+        f.pop("_own", None)
     counts = Counter(f["properties"]["kind"] for f in out)
     json.dump({"type": "FeatureCollection", "features": out}, open(out_geojson, "w", encoding="utf-8"))
     open(report_path, "w", encoding="utf-8").write("\n".join(drops) + ("\n" if drops else ""))

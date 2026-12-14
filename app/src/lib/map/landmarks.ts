@@ -24,8 +24,14 @@ function metres(a: { lon: number; lat: number }, b: { lon: number; lat: number }
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-/** OSM maps the same nek as a pass or a saddle. */
-const sameKind = (a: string, b: string) => a === b || (a === 'pass' || a === 'saddle') && (b === 'pass' || b === 'saddle');
+const NEK = new Set(['pass', 'saddle']);
+
+/**
+ * Whether an entry of kind `entry` describes a tapped feature of kind `tapped`. OSM maps the
+ * same nek as a pass or a saddle, and the peaks layer (tapped as 'peak') carries saddles too.
+ */
+const sameKind = (entry: string, tapped: string) =>
+  entry === tapped || (NEK.has(entry) && (NEK.has(tapped) || tapped === 'peak'));
 
 /**
  * The entry for a tapped feature: the same name within reach if there is one, else the
