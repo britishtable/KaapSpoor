@@ -227,6 +227,12 @@ export function readRegionData(
 }
 
 /** A region's landmark descriptions from data/, or none. */
+/** A region's sourced trail notes from data/, or none when it has no file. */
+export function readTrailNotes(dataDir: string, regionId: string): { trails: unknown[] } {
+  const path = resolve(dataDir, `trail-notes-${regionId}.json`);
+  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : { trails: [] };
+}
+
 export function readLandmarks(dataDir: string, regionId: string): { landmarks: unknown[] } {
   const path = resolve(dataDir, `landmarks-${regionId}.json`);
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : { landmarks: [] };
@@ -305,6 +311,7 @@ async function main() {
   const regionIds = (JSON.parse(readFileSync(regionsPath, 'utf-8')).regions as { id: string }[]).map((r) => r.id);
   for (const id of regionIds) {
     await writeFile(resolve(out, `landmarks-${id}.json`), JSON.stringify(readLandmarks(resolve(here, '../../data'), id)));
+    await writeFile(resolve(out, `trail-notes-${id}.json`), JSON.stringify(readTrailNotes(resolve(here, '../../data'), id)));
     const exitsPath = resolve(here, '../../data', `exits-${id}.json`);
     await writeFile(resolve(out, `exits-${id}.json`), existsSync(exitsPath) ? readFileSync(exitsPath, 'utf-8') : '{"exits":[],"shelters":[]}');
     for (const kind of ['network', 'trip'] as const) {

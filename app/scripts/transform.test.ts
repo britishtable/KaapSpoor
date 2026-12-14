@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FeatureCollection, Polygon } from 'geojson';
 import {
-  transform, statValue, validateAreas, readNetwork, readRegionData, readLandmarks,
+  transform, statValue, validateAreas, readNetwork, readRegionData, readLandmarks, readTrailNotes,
   type RawDataset, type RouteLines
 } from './transform';
 import type { AreasFile } from '../src/lib/data/area-map';
@@ -479,6 +479,15 @@ describe('readNetwork', () => {
   it('is an empty collection for a region without one', () => {
     const dir = mkdtempSync(join(tmpdir(), 'ks-net-'));
     expect(readNetwork(dir, 'cape-town')).toEqual({ type: 'FeatureCollection', features: [] });
+  });
+});
+
+describe('readTrailNotes', () => {
+  it("reads a region's trail notes, none when it has no file", () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ks-notes-'));
+    writeFileSync(join(dir, 'trail-notes-cape-town.json'), '{"region":"cape-town","trails":[{"osmRelation":1}]}');
+    expect(readTrailNotes(dir, 'cape-town').trails).toHaveLength(1);
+    expect(readTrailNotes(dir, 'hex-river')).toEqual({ trails: [] });
   });
 });
 

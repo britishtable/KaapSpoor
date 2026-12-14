@@ -46,6 +46,7 @@
   import { webTrackSource } from '$lib/track/web-source';
   import { toGpx } from '$lib/track/track';
   import { NATIVE } from '$lib/native/flag';
+  import { noteFor, type TrailNote } from '$lib/map/trail-notes';
   import { landmarkFor, landmarkPopup, type Landmark } from '$lib/map/landmarks';
   import { featureInfo } from '$lib/map/feature-info';
   import InfoCard from './InfoCard.svelte';
@@ -417,6 +418,7 @@
       showImagery();
       if ($terrain3d) showTerrain();
       void loadNetwork(shownRegion.id);
+      void loadTrailNotes(shownRegion.id);
       void loadTrip(shownRegion.id);
       void loadLandmarks(shownRegion.id);
       void loadExits(shownRegion.id);
@@ -539,6 +541,18 @@
       (map.getSource('trip') as GeoJSONSource | undefined)?.setData(tripLabelPoints(tripData as never) as never);
     } catch {
       /* the day lines still draw from the style's own URL; only their labels are missing */
+    }
+  }
+
+  // Sourced notes on the region's named OSM routes, from trail-notes-<region>.json (once per region).
+  let trailNotes = $state.raw<{ id: string; list: TrailNote[] }>({ id: '', list: [] });
+  async function loadTrailNotes(id: string): Promise<void> {
+    if (trailNotes.id === id) return;
+    try {
+      const res = await fetch(`${base}/data/trail-notes-${id}.json`);
+      trailNotes = { id, list: res.ok ? (await res.json()).trails : [] };
+    } catch {
+      /* the cards still show their facts; only the notes are missing */
     }
   }
 
@@ -860,10 +874,13 @@
           // The same route in the guide, when it has one.
           const guide = entries.find((x) => sameRouteName(x.title, s.title));
           const coords = geom.type === 'LineString' ? (geom.coordinates as Point3[]) : [];
+          const note = trailNotes.id === shownRegion.id ? noteFor(trailNotes.list, props.osmRelation) : null;
+          const noteSources = (note?.sources ?? []).map((x) => ({ ...x, host: new URL(x.url).hostname.replace(/^www\./, '') }));
           open({
             title: s.title, sub: s.climb ? `${s.distance} · ${s.climb}` : s.distance, lines, at: [e.lngLat.lng, e.lngLat.lat],
             profile: coords.length > 1 && coords.every((c) => c.length > 2) ? { points: profilePoints(coords) } : undefined,
-            sources: s.links.length ? s.links : undefined,
+            text: note?.text ?? null,
+            sources: noteSources.length || s.links.length ? [...noteSources, ...s.links] : undefined,
             link: guide ? { href: `${base}/route/${guide.id}`, label: 'Mountain Meanders guide' } : undefined,
             actions: [
               ...(b ? [{ label: `To ${props.to ?? 'the end'}`, tone: 'primary' as const, run: () => navigateTo(props.to ?? s.title, b[0], b[1]) }] : []),

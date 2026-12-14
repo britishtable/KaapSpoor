@@ -60,3 +60,11 @@ test('a route the guide also has links to its guide page', async ({ page }) => {
   const card = page.getByRole('dialog', { name: 'Newlands Ravine' });
   await expect(card.getByRole('link', { name: /Mountain Meanders guide/ })).toHaveAttribute('href', /\/route\//);
 });
+
+test("a route with sourced notes shows them, with where they're from", async ({ page }) => {
+  await tapLine(page, 18.393875, -33.945629);
+  const card = page.getByRole('dialog', { name: 'Pipe Track' });
+  await expect(card).toContainText('named after the water pipeline beside it, built in 1887');
+  await expect(card.getByRole('link', { name: 'secretcapetown.co.za' })).toBeVisible();
+  await expect(card.getByRole('link', { name: 'OpenStreetMap' })).toBeVisible();
+});
