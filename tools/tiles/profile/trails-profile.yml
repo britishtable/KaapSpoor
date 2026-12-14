@@ -13,7 +13,7 @@ layers:
     features:
       - source: osm
         geometry: line
-        min_zoom: 11
+        min_zoom: 10  # "Show details: Sooner" draws paths from z10 (app detail.ts)
         include_when:
           highway: [path, footway, track, steps, bridleway]
         attributes:

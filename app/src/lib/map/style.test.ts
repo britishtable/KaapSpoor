@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   buildStyle, ATTRIBUTION_OSM, SHIPPED_BASEMAP,
-  pathNameFilter, NAMED_PATH_LAYER, terrainSource
+  pathNameFilter, NAMED_PATH_LAYER, terrainSource, POI_KINDS
 } from './style';
 import { SHIPPED_REGION, regionById } from './region';
 
@@ -752,5 +752,23 @@ describe('ground detail', () => {
   });
   it.each(['gate', 'waterfall'])('draws %s points from the pois layer', (kind) => {
     expect(L(`pois-${kind}-dot`)?.filter).toEqual(['==', ['get', 'kind'], kind]);
+  });
+});
+
+describe('landmark names find room', () => {
+  const style = buildStyle('selfhosted', '', SHIPPED_REGION);
+  const label = (kind: string) => style.layers.find((l) => l.id === `pois-${kind}`) as { layout: Record<string, unknown> };
+
+  it('tries below, above, right and left of the icon before dropping a name', () => {
+    for (const [kind] of POI_KINDS) {
+      expect(label(kind).layout['text-variable-anchor'], kind).toEqual(['top', 'bottom', 'right', 'left']);
+      expect(label(kind).layout['text-anchor'], kind).toBeUndefined();
+    }
+  });
+
+  it('places hut names first, then history, then the rest', () => {
+    expect(label('hut').layout['symbol-sort-key']).toBe(0);
+    expect(label('history').layout['symbol-sort-key']).toBe(1);
+    expect(label('cave').layout['symbol-sort-key']).toBe(2);
   });
 });

@@ -89,3 +89,25 @@ test("tapping King's Blockhouse shows its sourced description", async ({ page })
   await expect(page.getByText('signal station between Table Bay and False Bay')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText('sahistory.org.za').first()).toBeVisible();
 });
+
+test.describe('show details sooner', () => {
+  const at11 = async (page: Page, detailChoice: string) => {
+    await page.addInitScript((d) => localStorage.setItem('kaapspoor.detail', d), detailChoice);
+    await open(page);
+    return settledCount(page, 18.45029, -33.95072, 11, ['pois-history-dot']);
+  };
+
+  test("standard keeps King's Blockhouse back until zoom 13", async ({ page }) => {
+    expect(await at11(page, 'standard')).toBe(0);
+  });
+
+  test('sooner shows it, from tiles that carry it, at zoom 11', async ({ page }) => {
+    expect(await at11(page, 'sooner')).toBeGreaterThan(0);
+  });
+
+  test('sooner draws the paths at zoom 10', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('kaapspoor.detail', 'sooner'));
+    await open(page);
+    expect(await settledCount(page, 18.4093, -33.9625, 10, ['paths'])).toBeGreaterThan(0);
+  });
+});

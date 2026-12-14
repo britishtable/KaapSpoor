@@ -67,6 +67,7 @@
   import { packs } from '$lib/map/packs';
   import { POI_KINDS } from '$lib/map/style';
   import { layerVisibility, applyVisibility } from '$lib/map/layer-groups';
+  import { detail, applyDetail, minzoomsOf } from '$lib/map/detail';
   import { terrain3d, TERRAIN_EXAGGERATION, TERRAIN_PITCH } from '$lib/map/terrain';
   import {
     NETWORK_LAYERS, networkSummary, fullFeature, withLabelPoints, tripLabelPoints, tripSummary, networkEmphasis
@@ -409,6 +410,9 @@
 
       // A new style starts with every layer visible and no terrain: both go on again.
       applyVisibility(map, $layerVisibility);
+      // The style's own starting zooms, before "Show details" moves any of them.
+      detailBase = minzoomsOf(map);
+      applyDetail(map, detailBase, $detail);
       imageryShown = null;
       showImagery();
       if ($terrain3d) showTerrain();
@@ -420,6 +424,12 @@
       loaded = true;
       dataVersion = ++dataVersionCounter;
   }
+
+  let detailBase: Record<string, number> = {};
+  $effect(() => {
+    const d = $detail;
+    if (map && loaded) applyDetail(map, detailBase, d);
+  });
 
   $effect(() => {
     const vis = $layerVisibility;

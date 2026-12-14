@@ -114,10 +114,13 @@ function poiLayers(kind: string, colour: string, minzoom: number): LayerSpecific
         'text-field': kind === 'beacon' ? '' : ['coalesce', ['get', 'name'], ''],
         'text-font': ['Open Sans Regular'],
         'text-size': kind === 'hut' ? 12 : 11,
-        'text-anchor': 'top',
-        // Below the icon (12 px at z15), not on it.
-        'text-offset': [0, 1.1],
-        'symbol-sort-key': kind === 'hut' ? 0 : 1
+        // Below the icon (12 px at z15), not on it; where another label is in the way, above it,
+        // then to its right or left, before the name is dropped. A name with one place to go lost
+        // out wherever two landmarks stood close, which read as "only some icons are named".
+        'text-variable-anchor': ['top', 'bottom', 'right', 'left'],
+        'text-radial-offset': 1.1,
+        // Placed first, so they win a crowded spot: huts, then history, then the rest.
+        'symbol-sort-key': kind === 'hut' ? 0 : kind === 'history' ? 1 : 2
       },
       paint: { 'text-color': colour, 'text-halo-color': '#fff', 'text-halo-width': 1.4 }
     }

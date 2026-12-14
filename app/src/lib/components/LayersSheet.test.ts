@@ -5,15 +5,27 @@ import LayersSheet from './LayersSheet.svelte';
 import { ICON_KINDS } from '$lib/map/landmark-icons';
 import { layerVisibility, ALL_ON, readStoredVisibility } from '$lib/map/layer-groups';
 import { imagery } from '$lib/map/imagery';
+import { detail } from '$lib/map/detail';
 import { currentRegion, regionById } from '$lib/map/region';
 
 beforeEach(() => {
   layerVisibility.set({ ...ALL_ON });
   imagery.set('map');
+  detail.set('standard');
   currentRegion.set(regionById('hex-river'));
 });
 
 describe('LayersSheet', () => {
+  it('offers to show details sooner, and remembers it', async () => {
+    render(LayersSheet);
+    await fireEvent.click(screen.getByRole('button', { name: 'Layers' }));
+    expect(screen.getByRole('heading', { name: 'Show details' })).toBeTruthy();
+    expect((screen.getByRole('radio', { name: /Standard/ }) as HTMLInputElement).checked).toBe(true);
+    await fireEvent.click(screen.getByRole('radio', { name: /Sooner/ }));
+    expect(get(detail)).toBe('sooner');
+    expect(localStorage.getItem('kaapspoor.detail')).toBe('sooner');
+  });
+
   it('is closed until its button is tapped', async () => {
     render(LayersSheet);
     expect(screen.queryByRole('checkbox', { name: 'Peaks' })).toBeNull();
