@@ -21,7 +21,9 @@ E=$(jq -r '.bbox.east'  <<<"$REGION_JSON"); N=$(jq -r '.bbox.north' <<<"$REGION_
 OUT="$WORK/work/pois-$REGION"
 mkdir -p "$OUT"
 
-osmium extract --overwrite --bbox "$W,$S,$E,$N" "$WORK/downloads/region.osm.pbf" -o "$OUT/region.osm.pbf"
+# smart: a park's or suburb's boundary crossing the bbox edge is kept whole, so it still
+# assembles into an area (a plain bbox cut lost Table Mountain National Park).
+osmium extract --overwrite -s smart --bbox "$W,$S,$E,$N" "$WORK/downloads/region.osm.pbf" -o "$OUT/region.osm.pbf"
 osmium tags-filter --overwrite "$OUT/region.osm.pbf" \
   nwr/tourism=alpine_hut,wilderness_hut,viewpoint,camp_site,picnic_site,information \
   nwr/amenity=shelter,drinking_water,toilets,parking,cafe,restaurant,bbq \
@@ -34,6 +36,8 @@ osmium tags-filter --overwrite "$OUT/region.osm.pbf" \
   nwr/waterway=waterfall \
   nwr/barrier=gate,stile,kissing_gate \
   wr/landuse=residential,commercial,retail,industrial \
+  wr/boundary=national_park,protected_area \
+  wr/leisure=nature_reserve \
   -o "$OUT/candidates.osm.pbf"
 # type and id ride along as @type/@id, for the drops report and to drop a closed way's
 # duplicate linestring.
