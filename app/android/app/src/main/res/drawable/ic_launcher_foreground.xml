@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The owner's GitHub identicon (github.com/britishtable): a 5x5 grid, drawn cell for cell,
-     inside the adaptive icon's 66dp safe zone. -->
+<!-- kaapspoor.svg (repo root): the flat-topped massif and its zig-zag trail. The SVG's 512 square
+     maps onto the adaptive icon's visible 72dp, so the drawing keeps its own margins. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#D7906C"
-        android:pathData="M26.5,26.5h11v11h-11zM37.5,26.5h11v11h-11zM48.5,26.5h11v11h-11zM59.5,26.5h11v11h-11zM70.5,26.5h11v11h-11zM26.5,37.5h11v11h-11zM70.5,37.5h11v11h-11zM26.5,48.5h11v11h-11zM70.5,48.5h11v11h-11zM37.5,59.5h11v11h-11zM59.5,59.5h11v11h-11z" />
+    <group android:translateX="18" android:translateY="18" android:scaleX="0.140625" android:scaleY="0.140625">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M64,392L150,230L196,286L232,214L360,214L448,392Z" />
+        <path
+            android:fillColor="@color/ic_launcher_background"
+            android:pathData="M268,372m-11,0a11,11 0,1 1,22,0a11,11 0,1 1,-22,0M300,350m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M276,322m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M246,300m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M272,274m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M300,252m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M300,226m-13,0a13,13 0,1 1,26,0a13,13 0,1 1,-26,0" />
+    </group>
 </vector>

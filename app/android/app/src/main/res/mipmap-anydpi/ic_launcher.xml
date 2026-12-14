@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 7 (API 24 and 25), which has no adaptive icons: the same identicon on a rounded square. -->
+<!-- Android 7 (API 24 and 25), which has no adaptive icons: kaapspoor.svg as drawn, rounded square and all. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"
-    android:viewportWidth="48"
-    android:viewportHeight="48">
+    android:viewportWidth="512"
+    android:viewportHeight="512">
     <path
         android:fillColor="@color/ic_launcher_background"
-        android:pathData="M8,2h32a6,6 0,0 1,6 6v32a6,6 0,0 1,-6 6h-32a6,6 0,0 1,-6 -6v-32a6,6 0,0 1,6 -6z" />
-    <path
-        android:fillColor="#D7906C"
-        android:pathData="M6.5,6.5h7v7h-7zM13.5,6.5h7v7h-7zM20.5,6.5h7v7h-7zM27.5,6.5h7v7h-7zM34.5,6.5h7v7h-7zM6.5,13.5h7v7h-7zM34.5,13.5h7v7h-7zM6.5,20.5h7v7h-7zM34.5,20.5h7v7h-7zM13.5,27.5h7v7h-7zM27.5,27.5h7v7h-7z" />
+        android:pathData="M112,0h288a112,112 0,0 1,112 112v288a112,112 0,0 1,-112 112h-288a112,112 0,0 1,-112 -112v-288a112,112 0,0 1,112 -112z" />
+    <group>
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M64,392L150,230L196,286L232,214L360,214L448,392Z" />
+        <path
+            android:fillColor="@color/ic_launcher_background"
+            android:pathData="M268,372m-11,0a11,11 0,1 1,22,0a11,11 0,1 1,-22,0M300,350m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M276,322m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M246,300m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M272,274m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M300,252m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M300,226m-13,0a13,13 0,1 1,26,0a13,13 0,1 1,-26,0" />
+    </group>
 </vector>
