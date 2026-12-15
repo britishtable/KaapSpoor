@@ -620,10 +620,17 @@ describe('buildStyle per region', () => {
 });
 
 describe('route network', () => {
-  it.each(REGIONS.map((r) => [r.id, r] as const))('draws no network layers in %s: routes are drawn from the route lines alone', (_, region) => {
+  it.each(REGIONS.map((r) => [r.id, r] as const))('draws no network lines in %s: routes are drawn from the route lines alone', (_, region) => {
     const built = buildStyle('selfhosted', '', region);
-    expect(built.layers.filter((l) => l.id.startsWith('network-'))).toEqual([]);
-    expect('network' in built.sources).toBe(false);
+    expect(built.layers.filter((l) => l.id.startsWith('network-')).map((l) => l.id)).toEqual(['network-hit']);
+  });
+  it('keeps the network only to answer taps: invisible, wide enough for a finger, and matching nothing until MapView says which routes are drawn', () => {
+    const hit = buildStyle('selfhosted', '', regionById('hex-river')).layers.find((l) => l.id === 'network-hit') as {
+      filter: unknown; paint: Record<string, unknown>;
+    };
+    expect(hit.paint['line-opacity']).toBe(0);
+    expect(hit.paint['line-width']).toBeGreaterThanOrEqual(12);
+    expect(hit.filter).toEqual(['in', ['get', 'routeId'], ['literal', []]]);
   });
 });
 

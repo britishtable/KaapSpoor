@@ -2,6 +2,10 @@ import { test, expect, type Page } from '@playwright/test';
 
 const KASTEELSPOORT_ID = 'table-mountain--atlantic-west--kasteelspoort';
 const KASTEELSPOORT_TITLE = 'Kasteelspoort path (KP)';
+// A route with no drawn line: past the washes a pin stands in only for those (quiet map), so the
+// pin tests need one. Kasteelspoort has a line, and there its line is what draws.
+const PINNED_ID = 'table-mountain--atlantic-west--valken-ravine';
+const PINNED_TITLE = 'Valken Ravine';
 // One of the 31 area-approx routes, and one of the 7 stacked on the Table
 // Mountain / Atlantic West centroid (r=3911 m) that the plan calls out as a
 // known limitation. Its title is unique in the dataset, so the panel's search
@@ -64,7 +68,7 @@ async function selectFromPanel(page: Page, title: string): Promise<void> {
 // MapLibre state such as feature ids and rendered/source feature counts.
 // Pins cluster below zoom 13 (clusterMaxZoom), so tests that need an
 // individual, un-clustered pin jump to a known route at zoom 15 first.
-async function jumpToKasteelspoort(page: Page): Promise<{ x: number; y: number }> {
+async function jumpToPin(page: Page): Promise<{ x: number; y: number }> {
   return page.evaluate(async (id) => {
     const el = document.querySelector('[data-testid="map"]') as HTMLElement & {
       __maplibreMap?: import('maplibre-gl').Map;
@@ -90,7 +94,7 @@ async function jumpToKasteelspoort(page: Page): Promise<{ x: number; y: number }
       await new Promise((r) => setTimeout(r, 100));
     }
     return { x: point.x, y: point.y };
-  }, KASTEELSPOORT_ID);
+  }, PINNED_ID);
 }
 
 test.describe('map', () => {
@@ -224,7 +228,7 @@ test.describe('map', () => {
       timeout: 15_000
     });
 
-    await jumpToKasteelspoort(page);
+    await jumpToPin(page);
 
     const ids = await page.evaluate(() => {
       const el = document.querySelector('[data-testid="map"]') as HTMLElement & {
@@ -240,7 +244,7 @@ test.describe('map', () => {
       expect(id).not.toBe('NaN');
       expect((id as string).length).toBeGreaterThan(0);
     }
-    expect(ids).toContain(KASTEELSPOORT_ID);
+    expect(ids).toContain(PINNED_ID);
   });
 
   test('filtering the panel also filters the map pins, not just the list', async ({ page }) => {
@@ -337,7 +341,7 @@ test.describe('map', () => {
       timeout: 15_000
     });
 
-    const point = await jumpToKasteelspoort(page);
+    const point = await jumpToPin(page);
     // The map pane can be far taller than the viewport (it stretches to the
     // full, always-expanded route-tree sidebar's content height rather than
     // being clipped to the viewport — a pre-existing layout characteristic,
@@ -366,7 +370,7 @@ test.describe('map', () => {
 
     await link.click();
 
-    await expect(page).toHaveURL(new RegExp(`route/${KASTEELSPOORT_ID}$`));
+    await expect(page).toHaveURL(new RegExp(`route/${PINNED_ID}$`));
     expect(
       await page.evaluate(
         () => (window as unknown as { __kaapspoorNoReload?: boolean }).__kaapspoorNoReload
@@ -568,7 +572,7 @@ test.describe('selection and uncertainty', () => {
       timeout: 15_000
     });
 
-    const point = await jumpToKasteelspoort(page);
+    const point = await jumpToPin(page);
     const unscrolledBox = await page.locator('[data-testid="map"]').boundingBox();
     if (!unscrolledBox) throw new Error('map container has no bounding box');
     await page.evaluate(
@@ -585,7 +589,7 @@ test.describe('selection and uncertainty', () => {
     await expect(page.getByTestId('preview-body')).toBeVisible();
     // Scoped to the panel: the pin popup names the route too, so an unscoped
     // match would pass on the popup alone and prove nothing about the preview.
-    await expect(preview.getByRole('heading', { name: KASTEELSPOORT_TITLE })).toBeVisible();
+    await expect(preview.getByRole('heading', { name: PINNED_TITLE })).toBeVisible();
     // Still on the map, which is the whole point.
     await expect(page).toHaveURL(/\/$|\/KaapSpoor\/$/);
   });

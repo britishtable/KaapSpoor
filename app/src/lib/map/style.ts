@@ -179,6 +179,13 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         data: { type: 'FeatureCollection', features: [] },
         promoteId: 'routeId'
       },
+      // The region's route network, from static/data/network-<region>.geojson: not
+      // drawn (every route's line comes from route-lines), only there to answer a
+      // tap on one of its legs. A region without one answers nothing.
+      network: {
+        type: 'geojson',
+        data: `${base}/data/network-${region.id}.geojson`
+      },
       // Described landmarks as points, filled by MapView from landmarks-<region>.json. Only
       // places with no map point of their own (Milner Vlakte) are drawn from it.
       landmarks: {
@@ -445,6 +452,16 @@ function selfHosted(base: string, region: Region): StyleSpecification {
           'line-width': ['interpolate', ['linear'], ['zoom'], 9, 5, 14, 11],
           'line-opacity': 0.45
         }
+      },
+      {
+        // Invisible, and matching no route until MapView names the ones drawn:
+        // a tap on a network leg opens its card (how far, where it goes, what
+        // shares it), and nothing answers where no line shows.
+        id: 'network-hit',
+        type: 'line',
+        source: 'network',
+        filter: ['in', ['get', 'routeId'], ['literal', []]],
+        paint: { 'line-opacity': 0, 'line-width': 14 }
       },
       {
         // A pale casing under the route line, for the same reason the 4e

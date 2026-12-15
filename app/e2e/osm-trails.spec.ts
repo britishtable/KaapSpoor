@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Cape Town's named OpenStreetMap routes as network lines (data/network-cape-town.geojson):
- * a tap says what the route is, how far and how high, how hard OSM grades it, and where it is from.
+ * Cape Town's named OpenStreetMap routes (data/network-cape-town.geojson), drawn as every route
+ * is: a tap selects the route, and the leg's card says how far and how high, how hard OSM grades
+ * it, and where it is from.
  */
 
-/** Opens Cape Town at [lon, lat] and taps the map there once the network line is drawn under it. */
+/** Opens Cape Town at [lon, lat] and taps the map there once the route's line is drawn under it. */
 // On the Diagonal Route where the longer Kasteelspoort - Diagonal Route loop shares it.
 const DIAGONAL = [18.395284, -33.966265] as const;
 const PIPE = [18.393875, -33.945629] as const;
@@ -29,7 +30,7 @@ async function tapLine(page: Page, lon: number, lat: number) {
             }
             if (map.isMoving() || !map.areTilesLoaded()) return null;
             const p = map.project([lon, lat]);
-            if (!map.queryRenderedFeatures([[p.x - 3, p.y - 3], [p.x + 3, p.y + 3]], { layers: ['network-line'] }).length) return null;
+            if (!map.queryRenderedFeatures([[p.x - 3, p.y - 3], [p.x + 3, p.y + 3]], { layers: ['area-trails'] }).length) return null;
             const r = el.getBoundingClientRect();
             return { x: r.left + p.x, y: r.top + p.y };
           },
@@ -49,6 +50,13 @@ test('tapping the Pipe Track says how far, how high and how hard, and links Open
   await expect(card).toContainText('Mountain hiking (SAC T2)');
   await expect(card.getByRole('link', { name: 'OpenStreetMap' })).toHaveAttribute('href', 'https://www.openstreetmap.org/relation/6305522');
   await expect(card.getByRole('img').first()).toBeVisible();
+});
+
+test('tapping a line selects its route, as a guide route is selected', async ({ page }) => {
+  await tapLine(page, PIPE[0], PIPE[1]);
+  const preview = page.getByLabel('Route preview');
+  await expect(preview.getByRole('heading', { name: 'Pipe Track' })).toBeVisible();
+  await expect(preview.getByText('From a named route in OpenStreetMap.')).toBeVisible();
 });
 
 test('a stretch two routes share says so on the card', async ({ page }) => {

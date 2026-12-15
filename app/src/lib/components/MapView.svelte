@@ -21,9 +21,10 @@
   } from '$lib/map/route-lines';
   import {
     AREA_SOURCE, AREA_WASH_MAX_ZOOM, washFilter, enteredFilter, areaFillPaint, areaLinePaint, areaLabelLayout, areaBounds,
-    trailFilter, trailLabelFilter, areaTrailPaint, areaTrailLabelLayout
+    TRAIL_LAYERS, trailFilter, trailLabelFilter, areaTrailPaint, areaTrailLabelLayout
   } from '$lib/map/area-style';
   import { addAreaLayers, wireAreaEvents, setWashThreshold, WASH_LAYERS } from '$lib/map/area-layers';
+  import { areaAt } from '$lib/map/area-at';
   import type { FeatureCollection, LineString, MultiLineString, Polygon } from 'geojson';
   import { routesToGeoJSON, boundsOf } from '$lib/map/geojson';
   import { pinsPaint, uncertaintyPaint, uncertaintyBounds } from '$lib/map/pins';
@@ -71,7 +72,7 @@
   import { detail, applyDetail, minzoomsOf } from '$lib/map/detail';
   import { terrain3d, TERRAIN_EXAGGERATION, TERRAIN_PITCH } from '$lib/map/terrain';
   import {
-    NETWORK_LAYERS, networkSummary, alsoOn, fullFeature, withLabelPoints, tripLabelPoints, tripSummary, networkEmphasis
+    NETWORK_LAYERS, networkSummary, alsoOn, fullFeature, tripLabelPoints, tripSummary
   } from '$lib/map/network';
   import type { RouteIndexEntry } from '$lib/data/types';
 
@@ -95,7 +96,9 @@
     onzoom = () => {},
     onblankclick = () => {},
     trailIds = [],
-    trailColor = null,
+    trailColors = {},
+    faintIds = [],
+    onviewarea = () => {},
     trailNames = {},
     liftedId = null,
     dotColor = null
@@ -127,9 +130,14 @@
     onzoom?: (z: number) => void;
     /** A click on the map that hit no wash, pin, cluster or trail. */
     onblankclick?: () => void;
-    /** Inside an area: the routes whose drawn lines show, in trailColor. */
+    /** The routes whose lines draw (area-map's trailRouteIds), each in its own area's colour. */
     trailIds?: string[];
-    trailColor?: string | null;
+    /** Each lined route's area colour, by route id. */
+    trailColors?: Record<string, string>;
+    /** With "All routes, faintly" on: the routes drawn faint, which are not in trailIds. */
+    faintIds?: string[];
+    /** The area under the map's centre changed (smallest first), or null over none. */
+    onviewarea?: (areaId: string | null) => void;
     /** Each trail's name, by route id, for the lifted trail's label. */
     trailNames?: Record<string, string>;
     /** The trail drawn lifted, with its name: the page passes $selection.hoveredId. */
@@ -314,7 +322,7 @@
       });
 
       addAreaLayers(map, {
-        washes, enteredArea, areaColors, areaNames, washMaxZoom, trailColor, trailNames
+        washes, enteredArea, areaColors, areaNames, washMaxZoom, trailColors, trailNames
       });
       void loadAreas();
       // The area events need the area layers, and are layer-scoped, so they outlive a style
@@ -473,18 +481,6 @@
     if (map && loaded) showImagery();
   });
 
-  // With the trip on, the network steps back: thinner and fainter, so the trip reads first.
-  $effect(() => {
-    const tripOn = $layerVisibility.trip;
-    if (!map || !loaded) return;
-    const paint = networkEmphasis(tripOn);
-    for (const id of ['network-line', 'network-approx']) {
-      if (!map.getLayer(id)) continue;
-      map.setPaintProperty(id, 'line-opacity', paint['line-opacity']);
-      map.setPaintProperty(id, 'line-width', paint['line-width'] as never);
-    }
-  });
-
   // 3D: the terrain under the map and the camera tilted to see it; flat again off.
   // Acts on a change only: a style load re-attaches terrain in addRuntimeLayers
   // and must not also move the camera. Plain, not $state, for the same reason
@@ -523,12 +519,8 @@
         network = { id, data: await res.json() };
         trailNetwork = { id, net: trailNet(network.data as never) };
       }
-      // The lines plus a name point for each; a new style starts from the bare file.
-      if (network && map && shownRegion.id === id) {
-        (map.getSource('network') as GeoJSONSource | undefined)?.setData(withLabelPoints(network.data as never) as never);
-      }
     } catch {
-      /* lines still draw from the style's own URL; only the names are missing */
+      /* without it a tapped leg is measured as the piece under the finger, and Navigate here goes straight */
     }
   }
 
@@ -822,7 +814,7 @@
         // Route and trip lines answer for themselves (their own handlers); anything else
         // drawn from the map data says what it is.
         const box = [[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]] as [[number, number], [number, number]];
-        const owned = ['trip-line', ...NETWORK_LAYERS].filter((id) => map!.getLayer(id));
+        const owned = ['trip-line', ...NETWORK_LAYERS, ...TRAIL_LAYERS].filter((id) => map!.getLayer(id));
         if (map!.queryRenderedFeatures(box, { layers: owned }).length) return;
         const plain = ['paths', 'waterways', 'cliffs', 'cliffs-teeth'].filter((id) => map!.getLayer(id));
         const f = map!.queryRenderedFeatures(box, { layers: plain })[0];
@@ -832,8 +824,9 @@
       map.on('click', 'trip-line', (e) => {
         if (waypointAt(e.point) || landmarkAt(e.point)) return;
         const f = e.features?.[0];
-        // A network line on top of the trip answers the tap instead.
-        if (!f || map!.queryRenderedFeatures(e.point, { layers: [...NETWORK_LAYERS] }).length) return;
+        // A route line on top of the trip answers the tap instead.
+        const routeLayers = [...NETWORK_LAYERS, ...TRAIL_LAYERS].filter((id) => map!.getLayer(id));
+        if (!f || map!.queryRenderedFeatures(e.point, { layers: routeLayers }).length) return;
         const t = tripSummary(f as never);
         const lines: NonNullable<Card['lines']> = [];
         if (t.note) lines.push({ text: t.note });
@@ -853,7 +846,10 @@
           ]
         });
       });
-      // A network line says what it is, how long, how it was placed, and what to know.
+      // A leg of the network says what it is, how long, how it was placed, where it goes and
+      // what shares it. Its route is selected by the same tap (the route-line layers' own
+      // handler, area-layers.ts), as any route's is: the card adds what a preview cannot say
+      // about this one leg.
       for (const layer of NETWORK_LAYERS) {
         map.on('click', layer, (e) => {
           const f = e.features?.[0];
@@ -888,9 +884,9 @@
             ]
           });
         });
-        map.on('mouseenter', layer, () => (map!.getCanvas().style.cursor = 'pointer'));
-        map.on('mouseleave', layer, () => (map!.getCanvas().style.cursor = ''));
       }
+      // The area under the centre, for the panel's one-line offer of it.
+      map.on('moveend', reportViewArea);
 
       map.on('click', 'pins-cluster', (e) => {
         // Use e.features rather than re-querying: a layer-scoped handler already
@@ -1416,20 +1412,46 @@
   let trailsAskedFor = '';
   $effect(() => {
     const ids = trailIds;
+    const faint = faintIds;
+    const picked = $selection.selectedId;
     if (!map || !loaded || !map.getLayer('area-trails')) return;
-    const key = ids.join(',');
-    if (ids.length > 0 && key !== trailsAskedFor) void ensureRouteLines();
+    const key = [...ids, '|', ...faint].join(',');
+    if (ids.length + faint.length > 0 && key !== trailsAskedFor) void ensureRouteLines();
     trailsAskedFor = key;
-    map.setFilter('area-trails', trailFilter(ids));
+    map.setFilter('area-trails', trailFilter(ids, 'mapped'));
+    map.setFilter('area-trails-approx', trailFilter(ids, 'approximate'));
+    map.setFilter('area-trails-faint', trailFilter(faint, 'mapped'));
+    map.setFilter('area-trails-faint-approx', trailFilter(faint, 'approximate'));
+    // A network leg answers a tap only where its route's line is on the map.
+    if (map.getLayer('network-hit')) {
+      map.setFilter('network-hit', trailFilter(picked ? [...ids, ...faint, picked] : [...ids, ...faint]));
+    }
   });
 
-  // The area colour arrives with the page's areas.json, as the wash colours do.
+  // The area colours arrive with the page's areas.json, as the wash colours do.
   $effect(() => {
-    const color = areaTrailPaint(trailColor)['line-color'];
+    const quiet = areaTrailPaint(trailColors, 'quiet')['line-color'];
+    const faint = areaTrailPaint(trailColors, 'faint')['line-color'];
     const label = areaTrailLabelLayout(trailNames)['text-field'];
     if (!map || !loaded || !map.getLayer('area-trails')) return;
-    map.setPaintProperty('area-trails', 'line-color', color);
+    for (const id of TRAIL_LAYERS) map.setPaintProperty(id, 'line-color', id.includes('-faint') ? faint : quiet);
     map.setLayoutProperty('area-trail-label', 'text-field', label);
+  });
+
+  // The area last reported. Plain, so reading it never re-runs an effect.
+  let viewArea: string | null = null;
+  function reportViewArea(): void {
+    if (!map || !areaShapes) return;
+    const c = map.getCenter();
+    const among = new Set(areaShapes.features.map((f) => f.properties.areaId));
+    const id = areaAt([c.lng, c.lat], areaShapes, among);
+    if (id === viewArea) return;
+    viewArea = id;
+    onviewarea(id);
+  }
+  // The shapes land after the first camera settles, so that view is reported when they do.
+  $effect(() => {
+    if (areaShapes && loaded) reportViewArea();
   });
 
   // The route currently painted lifted. Plain, so writing it does not re-run
@@ -1441,7 +1463,7 @@
   // state rather than a filter, because promoteId makes routeId the feature
   // id, so one state lifts every segment of the route together.
   $effect(() => {
-    const id = liftedId && trailIds.includes(liftedId) ? liftedId : null;
+    const id = liftedId && (trailIds.includes(liftedId) || faintIds.includes(liftedId)) ? liftedId : null;
     if (!map || !loaded || !map.getLayer('area-trails')) return;
     if (id === paintedLift) return;
     if (paintedLift) map.setFeatureState({ source: ROUTE_LINE_SOURCE, id: paintedLift }, { lifted: false });

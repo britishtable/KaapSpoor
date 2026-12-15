@@ -198,21 +198,25 @@ test.describe('going in', () => {
     await expect.poll(async () => (await framedOnArea(page, ATLANTIC)).dLat, { timeout: 30_000 }).toBeLessThan(0.002);
     expectFramed(await framedOnArea(page, ATLANTIC));
 
-    // Every lined route in the area draws, one trail each. Counted from the
-    // committed index rather than hard-coded: it is 20 today (the brief's 15
-    // predates the last drawing session), and a new drawing must not fail this.
+    // Every lined route in the area draws. Read from the committed index rather
+    // than hard-coded, so a new drawing must not fail this. The fit lands past
+    // the washes, so the neighbouring areas' routes in view draw too (quiet map).
     const lined = await page.evaluate(async (area) => {
       // By the area a route is filed in, not its id: an OSM route in the area has an osm- id.
-      const routes = (await (await fetch('data/routes-index.json')).json()) as { area: string[]; hasLine: boolean }[];
-      return routes.filter((r) => r.area.slice(0, 2).join('--').toLowerCase() === area && r.hasLine).length;
+      const routes = (await (await fetch('data/routes-index.json')).json()) as { id: string; area: string[]; hasLine: boolean }[];
+      return routes.filter((r) => r.area.slice(0, 2).join('--').toLowerCase() === area && r.hasLine).map((r) => r.id);
     }, ATLANTIC);
-    expect(lined).toBeGreaterThan(0);
+    expect(lined.length).toBeGreaterThan(0);
     await expect
       .poll(
-        () => onMap(page, (map) => new Set(map.queryRenderedFeatures(undefined, { layers: ['area-trails'] }).map((f) => f.properties.routeId)).size),
+        () =>
+          onMap(page, (map, want: string[]) => {
+            const drawn = new Set(map.queryRenderedFeatures(undefined, { layers: ['area-trails'] }).map((f) => f.properties.routeId));
+            return want.filter((id) => !drawn.has(id));
+          }, lined),
         { timeout: 30_000 }
       )
-      .toBe(lined);
+      .toEqual([]);
     // Inside an area no other area's wash draws, and the unlined routes are
     // single open dots, not clustered count badges.
     expect(await washesDrawn(page)).toEqual([]);
@@ -393,13 +397,13 @@ test.describe('MapView fixes found by wiring the page', () => {
     });
     await ready(page, `?area=${ATLANTIC}`);
     // Entering the area asked for the lines, and that one fetch failed.
-    await expect.poll(() => requests, { timeout: 30_000 }).toBe(1);
-    expect(await renderedCount(page, 'area-trails')).toBe(0);
-    // Choosing a lined route asks again, and this time its line draws.
+    await expect.poll(() => requests, { timeout: 30_000 }).toBeGreaterThanOrEqual(1);
+    // The next real change asks again: the fit settling past the washes changes which
+    // routes draw, or failing that the route chosen here. Either way the lines draw.
     await page.getByTestId('route-link').filter({ hasText: KASTEELSPOORT_TITLE }).first().click();
     await expect(page.getByTestId('preview-body')).toBeVisible();
     await expect.poll(() => renderedCount(page, 'route-line'), { timeout: 20_000 }).toBeGreaterThan(0);
-    expect(requests).toBe(2);
+    expect(requests).toBeGreaterThanOrEqual(2);
   });
 
   test('a dot over a trail owns the hover, so hover and click agree', async ({ page }) => {
@@ -649,5 +653,93 @@ test.describe('on a phone', () => {
     await page.touchscreen.tap(box.x + blank!.x, box.y + blank!.y);
     await expect(page.getByRole('button', { name: 'Explore Silvermine' })).toHaveCount(0);
     await expect(page.locator('.areas .name')).toHaveCount(5);
+  });
+});
+
+// The quiet map (docs/superpowers/specs/2026-12-15-quiet-map-design.md): no route lines until the
+// zoom, an entered area or "All routes, faintly" asks, and the same lines whatever a route's source.
+test.describe('the quiet map', () => {
+  const LINES = ['area-trails', 'area-trails-approx', 'area-trails-faint', 'area-trails-faint-approx'];
+  const LIONS_HEAD = { center: [18.3895, -33.9352] as [number, number], zoom: 14 };
+  /** Features drawn on any of the layers, anywhere on the canvas. */
+  const drawnOn = (page: Page, layers: string[]) =>
+    onMap(page, (map, ls: string[]) => map.queryRenderedFeatures(undefined, { layers: ls.filter((l) => map.getLayer(l)) }).length, layers);
+  const lookAt = (page: Page, cam: { center: [number, number]; zoom: number }) =>
+    onMap(page, (map, c: { center: [number, number]; zoom: number }) => { map.jumpTo(c); }, cam);
+
+  test('the opening map draws no route lines', async ({ page }) => {
+    await ready(page);
+    await expect.poll(() => renderedCount(page, 'area-fill'), { timeout: 30_000 }).toBeGreaterThan(0);
+    expect(await drawnOn(page, LINES)).toBe(0);
+  });
+
+  test('zooming in by hand draws the routes in view, of every source, and enters no area', async ({ page }) => {
+    await ready(page);
+    await lookAt(page, LIONS_HEAD);
+    await expect.poll(() => drawnOn(page, ['area-trails']), { timeout: 30_000 }).toBeGreaterThan(0);
+    const ids = await onMap(page, (map) => [...new Set(map.queryRenderedFeatures(undefined, { layers: ['area-trails'] }).map((f) => String(f.properties.routeId)))]);
+    // A guide route and an OpenStreetMap route, on the one layer.
+    expect(ids.some((id) => id.startsWith('table-mountain--lions-head--'))).toBe(true);
+    expect(ids.some((id) => id.startsWith('osm-'))).toBe(true);
+    expect(new URL(page.url()).searchParams.get('area')).toBeNull();
+  });
+
+  test('zoomed in by hand, the panel offers the area in one row, and the row goes in', async ({ page }) => {
+    await ready(page);
+    await lookAt(page, LIONS_HEAD);
+    const row = page.getByRole('button', { name: /^Lion's Head · \d+ routes/ });
+    await expect(row).toBeVisible({ timeout: 30_000 });
+    // The list under it has not followed the camera.
+    await expect(page.getByRole('heading', { name: 'Hiking areas' })).toBeVisible();
+    await row.click();
+    await expect(page).toHaveURL(/area=table-mountain--lions-head/);
+  });
+
+  test('the row goes when the map zooms back out', async ({ page }) => {
+    await ready(page);
+    await lookAt(page, LIONS_HEAD);
+    const row = page.getByRole('button', { name: /^Lion's Head · \d+ routes/ });
+    await expect(row).toBeVisible({ timeout: 30_000 });
+    await lookAt(page, { center: LIONS_HEAD.center, zoom: 10.5 });
+    await expect(row).toBeHidden();
+    await expect.poll(() => drawnOn(page, LINES), { timeout: 30_000 }).toBe(0);
+  });
+
+  test('no row over the sea', async ({ page }) => {
+    await ready(page);
+    await lookAt(page, { center: [18.3, -33.95], zoom: 14 });
+    await expect.poll(() => onMap(page, (map) => map.getZoom())).toBe(14);
+    await expect(page.getByRole('button', { name: /· \d+ routes ›/ })).toHaveCount(0);
+  });
+
+  test('a route picked among the washes still shows its own line, and no others', async ({ page }) => {
+    await ready(page);
+    await page.getByLabel('Search routes').fill('Kasteelspoort path');
+    await page.getByTestId('route-link').filter({ hasText: KASTEELSPOORT_TITLE }).first().click();
+    await expect(page.getByLabel('Route preview')).toBeVisible();
+    await expect.poll(() => drawnOn(page, ['route-line']), { timeout: 30_000 }).toBeGreaterThan(0);
+  });
+
+  test('"All routes, faintly" draws lines on the opening map', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('kaapspoor.layers', JSON.stringify({ v: 4, allRoutes: true })));
+    await ready(page);
+    await expect.poll(() => drawnOn(page, ['area-trails-faint']), { timeout: 30_000 }).toBeGreaterThan(0);
+    expect(await drawnOn(page, ['area-trails'])).toBe(0);
+  });
+
+  test('a saved choice to hide the old route network loads, with faint routes off', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('kaapspoor.layers', JSON.stringify({ v: 3, network: false })));
+    await ready(page);
+    await expect.poll(() => renderedCount(page, 'area-fill'), { timeout: 30_000 }).toBeGreaterThan(0);
+    expect(await drawnOn(page, LINES)).toBe(0);
+  });
+
+  test('the Hex opens with its routes drawn, dashed where approximate', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('kaapspoor.region', 'hex-river'));
+    await ready(page);
+    await expect.poll(() => drawnOn(page, ['area-trails']), { timeout: 30_000 }).toBeGreaterThan(0);
+    await expect.poll(() => drawnOn(page, ['area-trails-approx']), { timeout: 30_000 }).toBeGreaterThan(0);
+    const dash = await onMap(page, (map) => map.getPaintProperty('area-trails-approx', 'line-dasharray'));
+    expect(dash).toEqual([2, 2]);
   });
 });

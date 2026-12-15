@@ -8,9 +8,11 @@
   import { buildAreaTree } from '$lib/data/areas';
   import { filterEntries, type FilterOptions } from '$lib/data/filter';
   import {
-    areaIdOf, isBrowsing, levelFor, pinEntries, routesInArea, trailRouteIds, washIds, type AreaDef
+    areaIdOf, faintRouteIds, isPastWashes, isSearching, levelFor, pinEntries, routesInArea, trailColors, trailRouteIds, washIds,
+    type AreaDef
   } from '$lib/data/area-map';
   import { doneRouteIds } from '$lib/journal/store';
+  import { layerVisibility } from '$lib/map/layer-groups';
   import AreaTree from '$lib/components/AreaTree.svelte';
   import AreaList from '$lib/components/AreaList.svelte';
   import AreaCard from '$lib/components/AreaCard.svelte';
@@ -74,16 +76,29 @@
   // The level's wash threshold: one value for the washes' zoom range and fade
   // (MapView) and for browsing below, so pins never show under full washes.
   let washZoom = $derived(washMaxZoom(level));
-  // Searching, filtering, or zoomed past where the washes help: the reader is
-  // looking for routes themselves, so every matching route's pin shows, as
-  // before areas. See isBrowsing.
-  let browsing = $derived(isBrowsing({ opts, zoom, washMaxZoom: washZoom }));
-  let washes = $derived(washIds(level, areas));
-  let pins = $derived(pinEntries({ level, shown, browsing, selectedId }));
-  let trailIds = $derived(trailRouteIds(level, shown));
-  let insideArea = $derived(level.kind === 'inside' ? (byId.get(level.areaId) ?? null) : null);
   // Only areas holding routes of this region: the area list is Cape Town's, and the Hex has none.
   let topAreas = $derived(areas.filter((a) => a.parent === null && routesInArea(regional, a.id).length > 0));
+  // Searching or filtering pins every match, as before areas. Otherwise the
+  // map is quiet until the reader zooms past the washes or enters an area:
+  // then the routes in view draw as lines, whatever their source, and a pin
+  // stands in for a route with no line. See area-map's pinEntries and trailRouteIds.
+  let searching = $derived(isSearching(opts));
+  let pastWashes = $derived(isPastWashes({ zoom, washMaxZoom: washZoom, hasAreas: topAreas.length > 0 }));
+  let washes = $derived(washIds(level, areas));
+  let pins = $derived(pinEntries({ level, shown, searching, pastWashes, selectedId }));
+  let trailIds = $derived(trailRouteIds({ level, shown, pastWashes }));
+  // "All routes, faintly" (Layers): every other lined route, at any zoom.
+  let faintIds = $derived(faintRouteIds({ on: $layerVisibility.allRoutes, shown, drawn: trailIds }));
+  let routeColors = $derived(trailColors(regional, areaColors));
+  // The area under the map's centre (MapView reports it). Zoomed in by hand,
+  // the panel offers it in one row; nothing else in the panel follows the camera.
+  let viewArea = $state<string | null>(null);
+  let offered = $derived(
+    pastWashes && level.kind !== 'inside' && !searching && viewArea !== null && routesInArea(regional, viewArea).length > 0
+      ? (byId.get(viewArea) ?? null)
+      : null
+  );
+  let insideArea = $derived(level.kind === 'inside' ? (byId.get(level.areaId) ?? null) : null);
   // Routes outside every area, filed under the region itself (scripts/trails.ts).
   let lone = $derived(shown.filter((e) => areaIdOf(e) === $currentRegion.id));
   let sides = $derived(areas.filter((a) => a.parent === 'table-mountain'));
@@ -231,7 +246,9 @@
         if (!canHover) dismissCard();
       }}
       {trailIds}
-      trailColor={insideArea?.color ?? null}
+      trailColors={routeColors}
+      {faintIds}
+      onviewarea={(id) => (viewArea = id)}
       {trailNames}
       liftedId={$selection.hoveredId}
       dotColor={insideArea?.color ?? null}
@@ -264,6 +281,13 @@
       <!-- One Filters for every level, mounted once, so the search box keeps
            its focus when typing switches the panel to matches. -->
       <Filters bind:value={opts} />
+      <!-- Zoomed in by hand: the area being looked at, offered in one row. The
+           list below never follows the camera. -->
+      {#if offered}
+        <button type="button" class="view-area" onclick={() => enter(offered.id)}>
+          {offered.name} · {routesInArea(regional, offered.id).length} routes ›
+        </button>
+      {/if}
       {#if query}
         <AreaTree nodes={tree} {doneIds} />
       {:else if level.kind === 'top'}
@@ -330,6 +354,23 @@
     color: CanvasText;
     border-radius: 6px;
     box-shadow: 0 4px 18px rgb(0 0 0 / 0.22);
+  }
+
+  .view-area {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 0.75rem;
+    margin: 0 0 0.5rem;
+    border: 1px solid var(--line, #d8d0c4);
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
   }
 
   .back {

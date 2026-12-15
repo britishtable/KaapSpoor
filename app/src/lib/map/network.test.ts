@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import network from '../../../../data/network-hex-river.geojson?raw';
 import { regionById } from './region';
-import { networkSummary, fullFeature, withLabelPoints, tripLabelPoints, tripSummary, tripBadge, networkEmphasis, alsoOn, sameRouteName } from './network';
+import { networkSummary, fullFeature, tripLabelPoints, tripSummary, tripBadge, alsoOn, sameRouteName } from './network';
 
 const fc = JSON.parse(network) as {
   features: { properties: Record<string, string>; geometry: { type: string; coordinates: number[][] } }[];
@@ -63,37 +63,6 @@ describe('fullFeature', () => {
   });
 });
 
-describe('withLabelPoints', () => {
-  const leg = (id: string, route: string, basis: string, routeBasis: string, coords: number[][]) => ({
-    type: 'Feature' as const,
-    properties: { id, route, name: 'Pells Hut – Perry Refuge', basis, routeBasis },
-    geometry: { type: 'LineString' as const, coordinates: coords }
-  });
-  const fc2 = {
-    type: 'FeatureCollection' as const,
-    features: [
-      leg('r-1', 'r', 'osm', 'mixed', [[19.3, -33.5], [19.31, -33.5]]),
-      leg('r-2', 'r', 'approximate', 'mixed', [[19.31, -33.5], [19.34, -33.5]])
-    ]
-  };
-  it('labels a route once, halfway along all its legs', () => {
-    const points = withLabelPoints(fc2).features.filter((f) => f.geometry.type === 'Point');
-    expect(points).toHaveLength(1);
-    expect((points[0].geometry.coordinates as number[])[0]).toBeCloseTo(19.32, 3);
-  });
-  it('says a part-mapped route is part approximate, and a dashed one approximate', () => {
-    const label = (rb: string) =>
-      (withLabelPoints({ type: 'FeatureCollection', features: [leg('x', 'x', 'osm', rb, [[19.3, -33.5], [19.31, -33.5]])] })
-        .features[1].properties as Record<string, unknown>).label;
-    expect(label('mixed')).toBe('Pells Hut – Perry Refuge (part approx)');
-    expect(label('approximate')).toBe('Pells Hut – Perry Refuge (approx)');
-    expect(label('osm')).toBe('Pells Hut – Perry Refuge');
-  });
-  it('leaves the lines as they were', () => {
-    expect(withLabelPoints(fc2).features[0]).toBe(fc2.features[0]);
-  });
-});
-
 describe('trip', () => {
   const day = {
     type: 'Feature' as const,
@@ -149,13 +118,6 @@ describe('trip badges', () => {
       properties: { id: 'day-a', label: 'Day A', distanceM: 1000, ascentM: 10, descentM: 0 },
       geometry: { type: 'LineString' as const, coordinates: [[19.3, -33.5], [19.31, -33.5]] } }] };
     expect(tripLabelPoints(fc).features[1].properties).toMatchObject({ badge: 'A' });
-  });
-});
-
-describe('networkEmphasis', () => {
-  it('draws the network faint and thin while the trip shows, so the trip stands out', () => {
-    expect(networkEmphasis(true)['line-opacity']).toBeLessThan(0.6);
-    expect(networkEmphasis(false)['line-opacity']).toBeGreaterThan(0.8);
   });
 });
 

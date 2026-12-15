@@ -48,7 +48,7 @@ describe('LayersSheet', () => {
     render(LayersSheet);
     await fireEvent.click(screen.getByRole('button', { name: 'Layers' }));
     for (const h of ['Landmarks', 'More landmarks', 'Lines', 'Ground']) expect(screen.getByRole('heading', { name: h })).toBeTruthy();
-    expect(screen.getByText(/Dashed purple: approximate/)).toBeTruthy();
+    expect(screen.getByText(/Dashed: approximate, placed from route descriptions/)).toBeTruthy();
     expect(screen.getByText(/teeth point downhill/)).toBeTruthy();
   });
 

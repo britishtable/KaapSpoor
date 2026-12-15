@@ -1,7 +1,8 @@
 import type { LineString } from 'geojson';
 import { formatDistance, isPoint3, type Point3, pointAtDistance, totalAscentM, totalDescentM, totalDistanceM } from './profile';
 
-export const NETWORK_LAYERS = ['network-line', 'network-approx'] as const;
+/** The network's one layer: invisible, there to answer a tap on a leg (style.ts). */
+export const NETWORK_LAYERS = ['network-hit'] as const;
 
 const BASIS: Record<string, string> = {
   osm: 'Follows paths and tracks mapped in OpenStreetMap',
@@ -99,40 +100,11 @@ export function fullFeature<T extends Line>(
 
 type Collection = { type: 'FeatureCollection'; features: { type: 'Feature'; properties: Record<string, unknown> | null; geometry: { type: string; coordinates: unknown } }[] };
 
-const SUFFIX: Record<string, string> = { approximate: ' (approx)', mixed: ' (part approx)' };
 
 /** A point at half a line's length. */
 function midpoint(coords: number[][]): number[] {
   const c = coords.filter(isPoint3);
   return pointAtDistance(c, totalDistanceM(c) / 2);
-}
-
-/**
- * The network plus one name point per route, halfway along all its legs. Labels placed
- * along the lines themselves almost never fit on these winding, tile-clipped paths, and a
- * route split into a mapped and a dashed leg is still one route with one name.
- */
-export function withLabelPoints<T extends Collection>(fc: T): Collection {
-  const routes = new Map<string, { coords: number[][]; props: Record<string, unknown> }>();
-  for (const f of fc.features) {
-    if (f.geometry.type !== 'LineString') continue;
-    const p = f.properties ?? {};
-    const key = String(p.route ?? p.id);
-    const coords = f.geometry.coordinates as number[][];
-    const r = routes.get(key);
-    if (r) r.coords.push(...coords.slice(1));
-    else routes.set(key, { coords: [...coords], props: p });
-  }
-  const points = [...routes].map(([route, { coords, props }]) => ({
-    type: 'Feature' as const,
-    properties: {
-      labelOf: route,
-      routeBasis: props.routeBasis ?? props.basis,
-      label: `${props.name}${SUFFIX[String(props.routeBasis ?? props.basis)] ?? ''}`
-    },
-    geometry: { type: 'Point', coordinates: midpoint(coords) }
-  }));
-  return { type: 'FeatureCollection', features: [...fc.features, ...points] };
 }
 
 type DayProps = { label?: unknown; distanceM?: unknown; ascentM?: unknown; descentM?: unknown; note?: unknown };
@@ -195,9 +167,3 @@ export function tripBadge(label: string): string {
   return m[1];
 }
 
-/** The network's paint while the trip shows (faint and thin) and while it doesn't. */
-export function networkEmphasis(tripOn: boolean): { 'line-opacity': number; 'line-width': unknown } {
-  return tripOn
-    ? { 'line-opacity': 0.45, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1, 14, 2] }
-    : { 'line-opacity': 0.9, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.5, 14, 3.5] };
-}
