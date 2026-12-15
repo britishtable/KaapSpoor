@@ -39,8 +39,23 @@ async function renderedCount(page: Page, layer: string): Promise<number> {
       __maplibreMap?: import('maplibre-gl').Map;
     };
     const map = el.__maplibreMap!;
+    // Settled is 'idle', or loaded and still on two looks a quarter second apart: waiting on
+    // 'idle' alone hangs when the event never comes (measured in areas.spec's onMap, and here
+    // on "deselecting clears the line", where each poll hung and the test timed out with the
+    // line long gone).
     if (!map.loaded() || map.isMoving()) {
-      await new Promise<void>((resolve) => map.once('idle', () => resolve()));
+      await new Promise<void>((resolve) => {
+        let still = 0;
+        const look = setInterval(() => {
+          still = map.loaded() && !map.isMoving() ? still + 1 : 0;
+          if (still >= 2) done();
+        }, 250);
+        const done = () => {
+          clearInterval(look);
+          resolve();
+        };
+        map.once('idle', done);
+      });
     }
     return map.getLayer(id) ? map.queryRenderedFeatures(undefined, { layers: [id] }).length : -1;
   }, layer);

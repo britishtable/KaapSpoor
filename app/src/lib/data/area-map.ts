@@ -102,6 +102,8 @@ export function isPastWashes(args: { zoom: number; washMaxZoom: number; hasAreas
 export function pinEntries(args: {
   level: AreaLevel;
   shown: RouteIndexEntry[];
+  /** Every route of the region, filtered or not: where the selected route is looked up. Defaults to `shown`. */
+  all?: RouteIndexEntry[];
   searching: boolean;
   pastWashes: boolean;
   selectedId: string | null;
@@ -118,7 +120,9 @@ export function pinEntries(args: {
           ? unlined(shown)
           : [];
   if (selectedId === null || base.some((e) => e.id === selectedId)) return base;
-  const selected = shown.find((e) => e.id === selectedId);
+  // From every route, not the filtered ones: a route picked by search is on the map whatever
+  // the filter says, or its preview would open over a map that does nothing.
+  const selected = (args.all ?? shown).find((e) => e.id === selectedId);
   return selected ? [...base, selected] : base;
 }
 

@@ -86,7 +86,7 @@
   let searching = $derived(isSearching(opts));
   let pastWashes = $derived(isPastWashes({ zoom, washMaxZoom: washZoom, hasAreas: topAreas.length > 0 }));
   let washes = $derived(washIds(level, areas));
-  let pins = $derived(pinEntries({ level, shown, searching, pastWashes, selectedId }));
+  let pins = $derived(pinEntries({ level, shown, all: regional, searching, pastWashes, selectedId }));
   let trailIds = $derived(trailRouteIds({ level, shown, pastWashes }));
   // "All routes, faintly" (Layers): every other lined route, at any zoom.
   let faintIds = $derived(faintRouteIds({ on: $layerVisibility.allRoutes, shown, drawn: trailIds }));

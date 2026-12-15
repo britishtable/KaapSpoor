@@ -100,6 +100,14 @@
   // an area row and a tap on a landmark take.
   async function pick(result: SearchResult) {
     if (result.regionId !== get(currentRegion).id) {
+      // Leave this region's area and route first, while its map is still the one shown: an
+      // area of the old region left entered would keep its panel, and send the camera back
+      // to it over the new region's map when the old preview closes.
+      if (get(areaState).areaId !== null) {
+        await goto(areaHref(base, null), { noScroll: true, keepFocus: true, state: { areaFrom: get(areaState).areaId } });
+      }
+      clearSelection();
+      await tick();
       currentRegion.set(regionById(result.regionId));
       // The map drops the old region's selection as it switches; pick after it has.
       await tick();

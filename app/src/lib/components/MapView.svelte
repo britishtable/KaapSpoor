@@ -659,6 +659,8 @@
     if (!req || !map || !loaded || list.id !== req.regionId) return;
     untrack(() => {
       placeRequest.set(null);
+      // Going to the place is the whole action: the next GPS fix must not take the map back.
+      following = false;
       map!.jumpTo({ center: [req.lon, req.lat], zoom: Math.max(map!.getZoom(), 15) });
       const pop = landmarkPopup(landmarkFor(list.list, req), { name: req.name, kind: req.kind });
       open({

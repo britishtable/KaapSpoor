@@ -147,3 +147,91 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('button', { name: 'Close search' })).toBeVisible();
   });
 });
+
+// What the first version got wrong (review, 2026-12-15): a pick has to land whatever the
+// reader was doing before it.
+test.describe('a pick lands wherever it is made from', () => {
+  const HEX = { west: 19.15, east: 20.1, south: -33.75, north: -33.1 };
+  const inHex = async (page: Page) => {
+    const c = await centre(page);
+    return c.lng > HEX.west && c.lng < HEX.east && c.lat > HEX.south && c.lat < HEX.north;
+  };
+
+  test('a route in the other region, picked from inside an area: the area is left and the map is on the route', async ({ page }) => {
+    await ready(page, '?area=table-mountain--atlantic-west');
+    await expect(page.getByRole('heading', { name: 'Atlantic (West)' })).toBeVisible();
+    await searchFor(page, 'pells hut waaihoek');
+    await option(page, /^Pells Hut . Waaihoek Peak/).click();
+    await expect(chip(page, 'Hex River')).toBeVisible();
+    await expect(page.getByLabel('Route preview').getByRole('heading', { name: /Pells Hut . Waaihoek Peak/ })).toBeVisible({ timeout: 30_000 });
+    await expect(page).not.toHaveURL(/area=/);
+    // On the route (its line is around 19.32, -33.48), zoomed in to it, and staying there.
+    await expect.poll(async () => { const c = await centre(page); return Math.max(Math.abs(c.lng - 19.319), Math.abs(c.lat - -33.48)); }, { timeout: 30_000 }).toBeLessThan(0.06);
+    await page.waitForTimeout(2_000);
+    const c = await centre(page);
+    expect(Math.max(Math.abs(c.lng - 19.319), Math.abs(c.lat - -33.48))).toBeLessThan(0.06);
+    // Closing the preview leaves the Hex list, not the Cape Town area.
+    await page.getByRole('button', { name: /close preview/i }).click();
+    await expect(page.getByRole('heading', { name: 'Atlantic (West)' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Routes' })).toBeVisible();
+    await page.waitForTimeout(1_500);
+    expect(await inHex(page)).toBe(true);
+  });
+
+  test('a place in the other region, picked from inside an area with a route open', async ({ page }) => {
+    await ready(page, '?area=table-mountain--atlantic-west');
+    await page.getByTestId('route-link').filter({ hasText: 'Kasteelspoort path (KP)' }).first().click();
+    await expect(page.getByTestId('preview-body')).toBeVisible();
+    await searchFor(page, 'thomas hut');
+    await option(page, /^Thomas Hut/).click();
+    await expect(chip(page, 'Hex River')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: /Thomas Hut/ })).toBeVisible({ timeout: 30_000 });
+    await expect(page).not.toHaveURL(/area=/);
+    await expect(page.getByRole('heading', { name: 'Atlantic (West)' })).toHaveCount(0);
+    await page.waitForTimeout(2_000);
+    const c = await centre(page);
+    expect(Math.max(Math.abs(c.lng - 19.40529), Math.abs(c.lat - -33.54942))).toBeLessThan(0.01);
+  });
+
+  test('a route in the other region, picked from the top: the map is on the route', async ({ page }) => {
+    await ready(page);
+    await searchFor(page, 'pells hut waaihoek');
+    await option(page, /^Pells Hut . Waaihoek Peak/).click();
+    await expect(page.getByLabel('Route preview')).toBeVisible({ timeout: 30_000 });
+    await expect.poll(async () => { const c = await centre(page); return Math.max(Math.abs(c.lng - 19.319), Math.abs(c.lat - -33.48)); }, { timeout: 30_000 }).toBeLessThan(0.06);
+  });
+
+  test('a route the filter hides still gets its line and the camera', async ({ page }) => {
+    await ready(page);
+    await page.getByRole('button', { name: 'Filter', exact: true }).click();
+    await page.getByLabel('Done status').selectOption('done');
+    const before = await centre(page);
+    await searchFor(page, 'kasteelspoort path');
+    await option(page, /Kasteelspoort path \(KP\)/).click();
+    await expect(page.getByLabel('Route preview')).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => {
+        const map = (document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap: MapHandle }).__maplibreMap;
+        return map.queryRenderedFeatures(undefined, { layers: ['route-line'] }).length;
+      }), { timeout: 30_000 })
+      .toBeGreaterThan(0);
+    // And the camera goes to it (the flight takes a moment).
+    await expect.poll(async () => (await centre(page)).zoom, { timeout: 30_000 }).toBeGreaterThan(before.zoom + 1);
+  });
+
+  test('a picked place stays on screen while the map is following the hiker', async ({ page, context }) => {
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation({ longitude: 18.4107, latitude: -33.9628, accuracy: 8 });
+    await ready(page);
+    await page.getByRole('button', { name: 'Show where I am' }).click();
+    await expect.poll(async () => Math.abs((await centre(page)).lng - 18.4107), { timeout: 30_000 }).toBeLessThan(0.005);
+    await searchFor(page, 'mcsa table mountain hut');
+    await option(page, /^MCSA Table Mountain Hut/).click();
+    await expect(page.getByRole('dialog', { name: /MCSA Table Mountain Hut/ })).toBeVisible({ timeout: 30_000 });
+    // The hiker moves; the map must not go back to them.
+    await context.setGeolocation({ longitude: 18.4112, latitude: -33.9631, accuracy: 8 });
+    await page.waitForTimeout(3_000);
+    const c = await centre(page);
+    expect(Math.max(Math.abs(c.lng - 18.39846), Math.abs(c.lat - -33.97265))).toBeLessThan(0.01);
+  });
+});

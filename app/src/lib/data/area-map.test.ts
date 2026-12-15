@@ -140,8 +140,13 @@ describe('pinEntries', () => {
     expect(pins({ selectedId: lined.id })).toEqual([lined.id]);
     expect(pins({ pastWashes: true, selectedId: unlined.id })).toEqual([unlined.id, unlinedB.id]);
   });
-  it('ignores a selected route that is not shown', () =>
+  it('ignores a selected route that is not in the region at all', () =>
     expect(pins({ selectedId: 'gone' })).toEqual([]));
+  it('includes a selected route the filter hides: a route picked by search is on the map whatever is filtered', () => {
+    const filtered = [unlined];
+    expect(ids(pinEntries({ level: top, shown: filtered, all: shown, searching: true, pastWashes: false, selectedId: lined.id })))
+      .toEqual([unlined.id, lined.id]);
+  });
 });
 
 describe('faintRouteIds', () => {
