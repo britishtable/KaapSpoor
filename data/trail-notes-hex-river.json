@@ -1,0 +1,59 @@
+{
+  "region": "hex-river",
+  "checked": "2026-12-15",
+  "comment": "Notes on the region's named OpenStreetMap routes (data/network-hex-river.geojson), keyed by OSM relation. Each text is written only from the listed pages, read in full on the 'checked' date; points the pages disagree on are left out. A route with nothing published about it has no entry.",
+  "trails": [
+    {
+      "osmRelation": 14139322,
+      "name": "Arangieskop Trail",
+      "text": "A strenuous two-day circuit in the Dassieshoek Nature Reserve outside Robertson, starting and ending at Dassieshoek and managed by the municipality. The first day is all uphill: about 9.5 km marked with white footprints, climbing some 1,150 m in a constant zig-zag, with one early drop into a ravine, and taking six to eight hours. The night is spent in the Arangieskop cottage just below the summit, which sleeps 20 and has a donkey boiler for hot water, solar lighting, braai grids and wood, but no pots or cooking utensils. The second day climbs about 150 m more to the summit, then follows yellow footprints down a steep ravine for about 11.4 km, some six hours, with a river crossing and a swimming hole at the bottom; an alternative route avoids the hardest of the descent. The path is good and clear but very steep, especially going down, and hiking poles are recommended. The trail may only be walked in the marked direction, no more than 20 hikers a day are allowed, and it must be booked and paid for in advance with the Langeberg municipality. The weather can change with little warning, so carry a warm layer and a rain jacket.",
+      "sources": [
+        {
+          "title": "Arangieskop Hiking Trail - Robertson Tourism",
+          "url": "https://www.robertsonr62.com/product-page/arangieskop-hiking-trail"
+        },
+        {
+          "title": "Arangieskop Hiking Trail in Robertson, Western Cape - SA-Venues",
+          "url": "https://sa-venues.com/things-to-do/westerncape/arangieskop-hiking-trail"
+        },
+        {
+          "title": "Arangieskop Weekend Trail 25 to 27 August 2017 - Mountain Club of South Africa, South Cape",
+          "url": "https://southcape.mcsa.org.za/2017/10/26/arangieskop-weekend-trail-25-to-27-august-2017/"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 16454822,
+      "name": "Shale Trail",
+      "text": "A circular walk of about 1 km, roughly half an hour, in the Karoo Desert National Botanical Garden at Worcester, named after the Malmesbury shale that is the garden's main rock. It starts near the upper parking area, is fairly steep at first, and ends near the spring annual beds, a little east of where it began. Vygies flower along it in spring, the botterboom in summer, Brunsvigia and Haemanthus in autumn, and Aloe microstigma, orange and yellow, in winter, when the Hex River Mountains beyond are usually under snow. Summer days can reach 43°C, so start early and carry water. The garden's trails are open to all visitors, at their own risk.",
+      "sources": [
+        {
+          "title": "Karoo Desert Shale Trail - SANBI",
+          "url": "https://www.sanbi.org/gardens/karoo-desert/information-6/karoo-desert-shale-trail/"
+        },
+        {
+          "title": "#SecretSeason: Winter at Karoo Desert National Botanical Gardens - The Botanical Society of South Africa",
+          "url": "https://botanicalsociety.org.za/secretseason-winter-at-karoo-desert-national-botanical-gardens/"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 16454821,
+      "name": "Grysbokkie Trail",
+      "text": "The longest trail in the Karoo Desert National Botanical Garden at Worcester: 3.4 km, two to three hours. It starts from the vygie beds, following poles marked with white paint, and begins with a steep climb up a kloof, rising from Robertson Karoo vegetation onto the higher renosterveld. It reaches Beacon Hill, at 526 m the highest point in the garden, with a view over the Breede River Valley, then wanders near the garden's eastern boundary and ends at the Shale Trail; it can also be walked from that side. The drier north-facing slopes carry Aloe microstigma, euphorbias, vygies and crassulas, and the round patches called heuweltjies, little hills, are made mainly by termites. Heavy rain damaged the trail in November 2013, and the garden asks walkers to check with its office that the route is open. Keep to the path and carry water and sun protection.",
+      "sources": [
+        {
+          "title": "Grysbokkie trail - SANBI",
+          "url": "https://www.sanbi.org/gardens/karoo-desert/information-6/grysbokkie-trail/"
+        },
+        {
+          "title": "#SecretSeason: Winter at Karoo Desert National Botanical Gardens - The Botanical Society of South Africa",
+          "url": "https://botanicalsociety.org.za/secretseason-winter-at-karoo-desert-national-botanical-gardens/"
+        }
+      ],
+      "checked": "2026-12-15"
+    }
+  ]
+}
