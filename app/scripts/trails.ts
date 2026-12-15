@@ -23,7 +23,7 @@ export interface NetworkInput {
 }
 export interface TrailLine {
   type: 'Feature';
-  properties: { routeId: string; segmentId?: string; role?: string };
+  properties: { routeId: string; segmentId?: string; role?: string; basis?: Basis };
   geometry: { type: 'LineString'; coordinates: number[][] };
 }
 
@@ -110,6 +110,8 @@ export function trailRoutes(args: {
       };
       const note = rel == null ? null : (notes[regionId] ?? []).find((n) => n.osmRelation === rel);
       const approxLegs = group.map((f) => f.properties.basis === 'approximate');
+      // Any guessed leg makes the whole drawn line dashed: a guess is never shown as a mapped path.
+      const basis: Basis = approxLegs.some(Boolean) ? 'approximate' : 'mapped';
       const extra: TrailExtra = {
         osmRelation: rel,
         difficulty: SAC[String(p.sac)] ?? null,
@@ -139,7 +141,7 @@ export function trailRoutes(args: {
       if (guideEntry) {
         result.merged.set(guideId!, { ...extra, lineFromOsm: !guideEntry.hasLine });
         if (!guideEntry.hasLine) {
-          result.lines.push(...linesOf(guideId!, stretches));
+          result.lines.push(...linesOf(guideId!, stretches, basis));
           result.mergedStats.set(guideId!, statsOf(main, measure(totalAscentM)));
         }
         continue;
@@ -168,19 +170,22 @@ export function trailRoutes(args: {
         lineStats: statsOf(main, measure(totalAscentM)),
         trail: extra
       });
-      result.lines.push(...linesOf(id, stretches));
+      result.lines.push(...linesOf(id, stretches, basis));
     }
   }
   return result;
 }
 
+/** How a network route's drawn line was placed: on mapped ways or a recorded track, or partly guessed. */
+type Basis = 'approximate' | 'mapped';
+
 const mainSegment = (routeId: string) => `${routeId}/main/main`;
 
 /** The main stretch as the route's one plan segment; every other stretch as a plain line of the route. */
-function linesOf(routeId: string, stretches: number[][][]): TrailLine[] {
+function linesOf(routeId: string, stretches: number[][][], basis: Basis): TrailLine[] {
   return stretches.map((coordinates, i) => ({
     type: 'Feature',
-    properties: i === 0 ? { routeId, segmentId: mainSegment(routeId), role: 'main' } : { routeId },
+    properties: i === 0 ? { routeId, segmentId: mainSegment(routeId), role: 'main', basis } : { routeId, basis },
     geometry: { type: 'LineString', coordinates }
   }));
 }

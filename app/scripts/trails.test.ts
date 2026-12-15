@@ -57,6 +57,18 @@ const run = () => trailRoutes({ networks: [cape, hex], shapes, guides, sameAs, n
 const entry = (id: string) => run().entries.find((e) => e.id === id);
 
 describe('trailRoutes', () => {
+  it('marks a route with an approximate leg as approximate on every line it draws', () => {
+    const lines = run().lines.filter((l) => l.properties.routeId === 'hex-river--pells-perry');
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.every((l) => l.properties.basis === 'approximate')).toBe(true);
+  });
+
+  it('marks a route on mapped paths as mapped', () => {
+    const lines = run().lines.filter((l) => l.properties.routeId === 'osm-1');
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.every((l) => l.properties.basis === 'mapped')).toBe(true);
+  });
+
   it('makes one entry per OSM relation, however many pieces it has', () => {
     expect(run().entries.filter((e) => e.id === 'osm-1')).toHaveLength(1);
   });
