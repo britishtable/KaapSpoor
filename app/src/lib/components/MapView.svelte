@@ -49,7 +49,7 @@
   import { NATIVE } from '$lib/native/flag';
   import { noteFor, type TrailNote } from '$lib/map/trail-notes';
   import { landmarkFor, landmarkPopup, type Landmark } from '$lib/map/landmarks';
-  import { placeRequest } from '$lib/map/place-request';
+  import { placeRequest, placeFate } from '$lib/map/place-request';
   import { featureInfo } from '$lib/map/feature-info';
   import InfoCard from './InfoCard.svelte';
   import GuideStrip from './GuideStrip.svelte';
@@ -659,7 +659,9 @@
   $effect(() => {
     const req = $placeRequest;
     const list = landmarks;
-    if (!req || !map || !loaded || list.id !== req.regionId) return;
+    const fate = req ? placeFate(req, $currentRegion.id, list.id) : 'wait';
+    if (fate === 'drop') { untrack(() => placeRequest.set(null)); return; }
+    if (!req || !map || !loaded || fate !== 'go') return;
     untrack(() => {
       placeRequest.set(null);
       // Going to the place is the whole action: the next GPS fix must not take the map back.

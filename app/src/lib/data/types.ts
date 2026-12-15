@@ -110,6 +110,8 @@ export interface RouteContent extends RouteIndexEntry {
   sections: Record<string, string>;
   description: string;
   related: { id: string; title: string }[];
+  /** Different outings that walk much of the same ground (data/route-shares-path.json). */
+  sharesPath?: { id: string; title: string }[];
   attachments: string[];
   photoCount: number;
   sourceUrl: string;

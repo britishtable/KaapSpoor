@@ -301,3 +301,11 @@ test.describe('names on the map', () => {
     await expect(page.getByRole('option').filter({ hasText: /^Devil's Peak\s*peak/ })).toHaveCount(1);
   });
 });
+
+test('a route that shares its path with others says so, and links to them', async ({ page }) => {
+  await page.goto('route/osm-19470956');
+  await expect(page.getByRole('heading', { name: 'Shares its path with' })).toBeVisible();
+  await page.getByRole('link', { name: 'Corridor Ravine', exact: true }).click();
+  await expect(page).toHaveURL(/route\/table-mountain--atlantic-west--corridor-ravine/);
+  await expect(page.getByRole('link', { name: /Pipe track - Woody and Corridor Ravine/ })).toBeVisible();
+});

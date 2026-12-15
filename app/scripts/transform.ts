@@ -1,3 +1,4 @@
+import { withSharedPaths } from './shares-path';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -325,6 +326,8 @@ async function main() {
   await writeFile(resolve(out, 'route-lines.geojson'), JSON.stringify(allLines));
   await writeFile(resolve(out, 'areas.json'), JSON.stringify(areasFile));
   await writeFile(resolve(out, 'areas.geojson'), JSON.stringify(areaShapes));
+  const sharesPath = resolve(dataDir, 'route-shares-path.json');
+  if (existsSync(sharesPath)) withSharedPaths(content, JSON.parse(readFileSync(sharesPath, 'utf-8')).pairs);
   for (const c of content) await writeFile(resolve(out, `routes/${c.id}.json`), JSON.stringify(c));
   // Every region gets a network file, empty or not, so the map's source never 404s.
   for (const id of regionIds) {

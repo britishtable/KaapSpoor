@@ -1,0 +1,10 @@
+{
+  "comment": "Pairs of routes that are different outings but share much of their path, measured on 2026-12-15 (share of each line within 30 m of the other) and left as separate routes by the user. Each shows the other on its page.",
+  "pairs": [
+    ["osm-19146153", "table-mountain--atlantic-west--diagonal-route"],
+    ["osm-18187101", "table-mountain--devils-peak--mobray-ridge"],
+    ["osm-19772198", "peninsula--hout-bay--twelve-apostles-path"],
+    ["osm-19470956", "table-mountain--atlantic-west--wood-ravine"],
+    ["osm-19470956", "table-mountain--atlantic-west--corridor-ravine"]
+  ]
+}

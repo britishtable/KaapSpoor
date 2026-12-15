@@ -200,6 +200,11 @@
     <p>{body}</p>
   {/each}
 
+  {#if r.sharesPath?.length}
+    <h2>Shares its path with</h2>
+    <ul>{#each r.sharesPath as other}<li><a href="{base}/route/{other.id}">{other.title}</a></li>{/each}</ul>
+  {/if}
+
   {#if r.related.length}
     <h2>Related</h2>
     <ul>{#each r.related as rel}<li><a href="{base}/route/{rel.id}">{rel.title}</a></li>{/each}</ul>
