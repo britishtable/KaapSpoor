@@ -146,7 +146,9 @@ describe('battery saver while recording', () => {
     };
     await mod.initTrack(src as never);
     const started = mod.startTrack();
-    await new Promise((r) => setTimeout(r, 0));
+    // Until the GPS has really been asked: one turn of the timer queue was not always
+    // enough for startTrack to get that far, and then there was nothing to release.
+    await vi.waitFor(() => expect(release).not.toBeNull());
     const changed = mod.setTrackStep(40);
     release!();
     await started;
