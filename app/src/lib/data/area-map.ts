@@ -79,6 +79,11 @@ export function levelFor(areaId: string | null, areas: AreaDef[]): AreaLevel {
   return { kind: 'inside', areaId };
 }
 
+/** The areas that hold at least one of these routes: a region shows no wash for a neighbour's area. */
+export function areasWithRoutes(areas: AreaDef[], entries: RouteIndexEntry[]): AreaDef[] {
+  return areas.filter((a) => routesInArea(entries, a.id).length > 0);
+}
+
 export function washIds(level: AreaLevel, areas: AreaDef[]): string[] {
   if (level.kind === 'top') return areas.filter((a) => a.parent === null).map((a) => a.id);
   if (level.kind === 'sides') return areas.filter((a) => a.parent === TABLE_MOUNTAIN).map((a) => a.id);

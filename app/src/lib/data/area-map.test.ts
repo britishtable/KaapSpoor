@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  areaIdOf, areaPathOf, routesInArea, areaSummary, levelFor, washIds, pinEntries, trailRouteIds, isFiltering, isPastWashes, faintRouteIds, trailColors,
+  areaIdOf, areaPathOf, areasWithRoutes, routesInArea, areaSummary, levelFor, washIds, pinEntries, trailRouteIds, isFiltering, isPastWashes, faintRouteIds, trailColors,
   type AreaDef, offeredArea, routesLabel } from './area-map';
 import type { RouteIndexEntry } from './types';
 
@@ -191,4 +191,16 @@ describe('faintRouteIds', () => {
 describe('trailColors', () => {
   it("gives each lined route its area's colour and leaves out routes in no coloured area", () =>
     expect(trailColors(shown, { 'a--b': '#111111' })).toEqual({ [lined.id]: '#111111' }));
+});
+
+describe('areasWithRoutes', () => {
+  const def = (id: string, parent: string | null = null) => ({ id, parent }) as AreaDef;
+  const e = (area: string[]) => ({ area }) as RouteIndexEntry;
+  it("keeps only the areas this region's routes are in, so a neighbouring map's wash is not drawn or tappable", () => {
+    const areas = [def('table-mountain'), def('table-mountain--lions-head', 'table-mountain'), def('peninsula--silvermine'), def('cape-country--winelands--du-toits-kloof-klein-drakenstein')];
+    const hex = [e(['hex-river'])];
+    expect(areasWithRoutes(areas, hex)).toEqual([]);
+    const capeTown = [e(['Table-Mountain', 'lions-head']), e(['peninsula', 'silvermine'])];
+    expect(areasWithRoutes(areas, capeTown).map((a) => a.id)).toEqual(['table-mountain', 'table-mountain--lions-head', 'peninsula--silvermine']);
+  });
 });

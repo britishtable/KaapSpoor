@@ -7,7 +7,7 @@
   import { page } from '$app/state';
   import { filterEntries, type FilterOptions } from '$lib/data/filter';
   import {
-    areaIdOf, faintRouteIds, isPastWashes, isFiltering, levelFor, offeredArea, pinEntries, routesLabel, routesInArea, trailColors, trailRouteIds, washIds,
+    areaIdOf, areasWithRoutes, faintRouteIds, isPastWashes, isFiltering, levelFor, offeredArea, pinEntries, routesLabel, routesInArea, trailColors, trailRouteIds, washIds,
     type AreaDef
   } from '$lib/data/area-map';
   import { doneRouteIds } from '$lib/journal/store';
@@ -85,7 +85,8 @@
   // stands in for a route with no line. See area-map's pinEntries and trailRouteIds.
   let filtering = $derived(isFiltering(opts));
   let pastWashes = $derived(isPastWashes({ zoom, washMaxZoom: washZoom, hasAreas: topAreas.length > 0 }));
-  let washes = $derived(washIds(level, areas));
+  // Only this region's areas: two maps can overlap, and a neighbour's wash would be drawn and tappable here.
+  let washes = $derived(washIds(level, areasWithRoutes(areas, regional)));
   let pins = $derived(pinEntries({ level, shown, all: regional, filtering, pastWashes, selectedId }));
   let trailIds = $derived(trailRouteIds({ level, shown, pastWashes }));
   // "All routes, faintly" (Layers): every other lined route, at any zoom.

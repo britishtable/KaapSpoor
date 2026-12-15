@@ -21,3 +21,25 @@ test('the Cape Winelands open on their hiking areas, and Jonkershoek lists guide
   await expect(page.getByTestId('route-link').filter({ hasText: 'Panorama Trail' })).toBeVisible();
   if (D) { await page.waitForTimeout(4000); await page.screenshot({ path: `${D}/wl-jonkershoek.png` }); }
 });
+
+// The Hex River map and the Winelands map share a strip of Du Toits Kloof.
+test("a neighbouring region's wash is not drawn where two maps overlap", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('kaapspoor.region', 'hex-river'));
+  await page.goto('');
+  await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({ timeout: 30_000 });
+  const drawn = await page.evaluate(async () => {
+    type M = { jumpTo(o: object): void; loaded(): boolean; isMoving(): boolean; queryRenderedFeatures(o: object): unknown[] };
+    const map = (document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap: M }).__maplibreMap;
+    // The south-west corner of the Hex River map, inside the Du Toits Kloof shape.
+    map.jumpTo({ center: [19.152, -33.74], zoom: 11 });
+    await new Promise<void>((resolve) => {
+      let still = 0;
+      const look = setInterval(() => {
+        still = map.loaded() && !map.isMoving() ? still + 1 : 0;
+        if (still >= 2) { clearInterval(look); resolve(); }
+      }, 250);
+    });
+    return map.queryRenderedFeatures({ layers: ['area-fill'] }).length;
+  });
+  expect(drawn).toBe(0);
+});
