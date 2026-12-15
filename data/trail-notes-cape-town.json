@@ -406,6 +406,138 @@
         }
       ],
       "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 6344542,
+      "name": "580 m Devil's Peak Traverse",
+      "text": "The middle of Devil's Peak's three contour paths. It starts at Saddle Rock on the Saddle Route, descends by the plantation path, then runs level across the face of the peak, passing above Woodstock Cave, to meet the Mowbray Ridge route. The three contour paths, at about 460 m, 580 m and 700 m, are linked to one another by other paths.",
+      "sources": [
+        {
+          "title": "Devil's Peak: The Saddle Route (Gateway Guides)",
+          "url": "https://www.gatewayguides.co.za/Downloads/DevilsPeak.pdf"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 6344543,
+      "name": "700 m Devil's Peak Traverse",
+      "text": "The highest of Devil's Peak's three contour paths. It starts at the end of Oppelskop Ridge, where the ridge meets the last uphill section of the Saddle Route, skirts the foot of the big rock face that looks over the city, crosses a gap, then traverses Minor Peak towards the Newlands side to end high on the Mowbray Ridge route. From Minor Peak it is the high-level way across to Devil's Peak for walkers coming up Mowbray Ridge.",
+      "sources": [
+        {
+          "title": "Devil's Peak: The Saddle Route (Gateway Guides)",
+          "url": "https://www.gatewayguides.co.za/Downloads/DevilsPeak.pdf"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 6457140,
+      "name": "Apostles Path",
+      "text": "The path along the top of the Twelve Apostles, signposted as the Twelve Apostles Spine Route. The Apostles run for about 6 km behind the Table, at an average of about 750 m, and around 15 routes climb them from the Atlantic side to join this path. From the top of Kasteelspoort it is about 2 hours to the upper cable station, with a fair part of the day's climbing still to do on the way. Southwards the path carries on past Grootkop and the turnoff to Judas Peak to the top of Llandudno Ravine, a long, undulating walk; this southern end is the remote part, where few people go.",
+      "sources": [
+        {
+          "title": "Hiking via the 12 Apostles (Hike Table Mountain)",
+          "url": "https://hiketablemountain.co.za/?p=17244"
+        },
+        {
+          "title": "Hiking Table Mountain via the 12 Apostles (Hike Table Mountain)",
+          "url": "https://hiketablemountain.co.za/?p=7756"
+        },
+        {
+          "title": "Llandudno Ravine (Mountain Meanders)",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/atlantic-west/llandudno-ravine"
+        },
+        {
+          "title": "Table Mountain's Woody Ravine route re-opens (Getaway)",
+          "url": "https://getaway.co.za/?p=15056914"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 19772198,
+      "name": "Suikerbossie to Grootkop via Judas Peak",
+      "text": "Climbs Llandudno Ravine, the only official path up the Hout Bay end of the Apostles. Park outside the Ruyteplaats Estate gates on the Suikerbossie turnoff, not at the restaurant; the path starts left of the gates, crosses the remains of the old Thomas Bain road and follows the fence above the restaurant to the contour path. From there it climbs through proteas towards the cliffs of Hout Bay Corner, turns east along a ridge to a rocky scramble with steel staples, and follows a long ledge below Bee Buttress that has big drops in places. It then enters the ravine bed, which can be wet, where more staples help, and comes out on a ridge and a long slope to the flats below Judas Peak. The peak is a short out-and-back, and the path carries on past Grootkop towards the upper cable station. The staples are on the most awkward steps, but the route still needs care. Dogs are allowed only as far as the lower contour path.",
+      "sources": [
+        {
+          "title": "Llandudno Ravine (Mountain Meanders)",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/atlantic-west/llandudno-ravine"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 19146153,
+      "name": "Kasteelpoort - Diagonal Route Trail (with Diving Board excursion)",
+      "text": "Kasteelspoort and the Diagonal Route start and finish close to each other on the Pipe Track, so one can be climbed and the other descended. At the top of Kasteelspoort the Diving Board, a rock that hangs over the edge of the cliff beside the old cableway station, is about 400 m from the end of the trail and about 1 km from Woodhead Reservoir. Kasteelspoort is a long, steep climb but not a technical one, marked with occasional yellow footprints. There is nowhere to refill water, the upper cable station is a long way off, and it is not a route for a very windy day.",
+      "sources": [
+        {
+          "title": "Kasteelspoort hiking trail on Table Mountain (Stingy Nomads)",
+          "url": "https://stingynomads.com/kasteelspoort-hiking-trail/"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 19573357,
+      "name": "Kloof Corner to Devils Peak Trail",
+      "text": "Begins up the Kloof Corner steps, which start from a parking area a few bends up Tafelberg Road: about 1.4 km and 30 minutes of steps, steepest just before the plateau, on a narrow path. From the overhanging rocks at the top the contour path leads off towards Devil's Peak, meeting Platteklip Gorge on the way. This is the 460 m contour path, which carries on around Table Mountain and Devil's Peak; about a kilometre along Tafelberg Road past Platteklip Gorge it crosses the Saddle Route, the zigzag path that climbs to the saddle and the summit of Devil's Peak.",
+      "sources": [
+        {
+          "title": "Take a hike: Up Kloof Corner steps (Cape Town Etc)",
+          "url": "https://www.capetownetc.com/?p=186993"
+        },
+        {
+          "title": "Devil's Peak: The Saddle Route (Gateway Guides)",
+          "url": "https://www.gatewayguides.co.za/Downloads/DevilsPeak.pdf"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 14156741,
+      "name": "Devils Peak Quarry Loop",
+      "text": "Passes the Vredehoek Quarry on the lower slopes of Devil's Peak. Shortly after the start of the low gravel road from Chelmsford Road, a tunnel leads into the mountain and comes out at a small dam ringed by high rock faces, with a view over the City Bowl. Stone for roads was first cut here in 1902; neighbours' complaints about noise and dust helped close the quarry in 1935. The path past it is about 1.6 km and easy. The quarry has also been a mugging hotspot in recent years, and local walkers go past it in groups.",
+      "sources": [
+        {
+          "title": "5 easy hiking trails for new hikers tackling the Cape Town mountains (Cape Town Etc)",
+          "url": "https://www.capetownetc.com/things-to-do-cape-town/easy-hiking-trails/"
+        },
+        {
+          "title": "Vredehoek Quarry (Steps for Saartjie)",
+          "url": "https://stepsforsaartjie.blogspot.com/2025/10/vredehoek-quarry-day-24.html"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 14146037,
+      "name": "Signal Hill Trail via Lion's Head Path",
+      "text": "A footpath links the Lion's Head car park on Signal Hill Road with the top of Signal Hill, about 2.6 km away by road. Signal Hill is 350 m high and joins Kloof Nek to Lion's Head. The viewpoint on top has a car park that is often full, toilets and a coffee truck, and is popular for sundowners; there are two kramats on the hill.",
+      "sources": [
+        {
+          "title": "Lion's Head hike, Cape Town (Stingy Nomads)",
+          "url": "https://stingynomads.com/lions-head-hike-cape-town/"
+        },
+        {
+          "title": "Signal Hill (SA-Venues)",
+          "url": "https://sa-venues.com/attractionswc/signal-hill.htm"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 14144756,
+      "name": "Noon Gun - Glengariff Road",
+      "text": "Starts at the Noon Gun at Lion Battery, on the lower slopes of Signal Hill. Two cannons cast in 1794 stand here, and one is fired at noon six days a week, not on Sundays or public holidays; the gun has been fired from this battery since 1902. Arriving from 11:30 allows for the navy's short history talk, which usually starts at 11:45. The battery is open at all hours and free, and it can turn cold quickly on the hill.",
+      "sources": [
+        {
+          "title": "The Noon Gun in Cape Town (Cape Town Magazine)",
+          "url": "https://www.capetownmagazine.com/noon-gun"
+        }
+      ],
+      "checked": "2026-12-15"
     }
   ]
 }
