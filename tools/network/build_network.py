@@ -467,15 +467,24 @@ def overlaps_existing(line, others, within_m=30, step_m=10):
     return sum(near(p) for p in samples) / len(samples)
 
 
+def from_osm(props):
+    """Is this feature one of OSM's own routes (a relation or a named path), not a hand-built line?"""
+    return 'osmRelation' in props or 'osmWay' in props
+
+
 def build_features(routes, g, nodes, d, osm):
     """Each spec route's legs as features, settled against each other and rounded."""
     # Hand-built routes first: a route from OSM (osm_relations.py) that repeats one gives way to it.
     feats = []
-    for r in sorted(routes, key=lambda r: 'osm' in r):
+    # Then OSM's route relations, then its named paths (osm_named_paths.py): a named path that
+    # repeats either kind gives way too.
+    rank = lambda r: 0 if 'osm' not in r else 2 if 'way' in r['osm'] else 1
+    for r in sorted(routes, key=rank):
         bases = set()
-        hand = [f['geometry']['coordinates'] for f in feats if 'osmRelation' not in f['properties']]
+        is_path = rank(r) == 2
+        hand = [f['geometry']['coordinates'] for f in feats if is_path or not from_osm(f['properties'])]
         if 'osm' in r and hand and all(overlaps_existing(leg['line'], hand) >= 0.8 for leg in r['legs']):
-            print(f"{r['id']} {r['name']}: dropped, a hand-built line already covers it")
+            print(f"{r['id']} {r['name']}: dropped, {'an earlier' if is_path else 'a hand-built'} line already covers it")
             continue
         for i, leg in enumerate(r['legs']):
             props = {'id': r['id'] if len(r['legs']) == 1 else f"{r['id']}-{i + 1}", 'route': r['id'],
@@ -486,7 +495,10 @@ def build_features(routes, g, nodes, d, osm):
             if 'note' in leg or 'note' in r:
                 props['note'] = leg.get('note', r.get('note'))
             if 'osm' in r:
-                props['osmRelation'] = r['osm']['relation']
+                if 'way' in r['osm']:
+                    props['osmWay'] = r['osm']['way']
+                else:
+                    props['osmRelation'] = r['osm']['relation']
                 for k in ('website', 'sac'):
                     if k in r['osm']:
                         props[k] = r['osm'][k]
@@ -526,13 +538,13 @@ def build_features(routes, g, nodes, d, osm):
     # Settle routes once against each other: a dashed end near a mapped end meets it exactly,
     # and a dashed end that runs along another route starts where it leaves it.
     # Only the hand-built lines settle against each other: the OSM routes leave them as they were.
-    osm_ends = [c for f in feats if f['properties']['basis'] == 'osm' and 'osmRelation' not in f['properties']
+    osm_ends = [c for f in feats if f['properties']['basis'] == 'osm' and not from_osm(f['properties'])
                 for c in (f['geometry']['coordinates'][0], f['geometry']['coordinates'][-1])]
     for f in feats:
         if f['properties']['basis'] != 'approximate':
             continue
         others = [o['geometry']['coordinates'] for o in feats
-                  if o['properties']['route'] != f['properties']['route'] and 'osmRelation' not in o['properties']]
+                  if o['properties']['route'] != f['properties']['route'] and not from_osm(o['properties'])]
         line = trim_overlap(f['geometry']['coordinates'], others)
         for end in (0, -1):
             near = min(osm_ends, key=lambda c: metres(c, line[end]))

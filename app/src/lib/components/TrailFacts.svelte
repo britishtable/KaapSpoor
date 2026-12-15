@@ -9,7 +9,9 @@
 
   let origin = $derived(
     source === 'openstreetmap'
-      ? 'From a named route in OpenStreetMap.'
+      ? trail.osmWay != null
+        ? 'From a named path in OpenStreetMap.'
+        : 'From a named route in OpenStreetMap.'
       : source === 'kaapspoor'
         ? trail.basis === 'osm'
           ? 'Line built by KaapSpoor along paths mapped in OpenStreetMap.'

@@ -78,7 +78,9 @@
   // (MapView) and for browsing below, so pins never show under full washes.
   let washZoom = $derived(washMaxZoom(level));
   // Only areas holding routes of this region: the area list is Cape Town's, and the Hex has none.
-  let topAreas = $derived(areas.filter((a) => a.parent === null && routesInArea(regional, a.id).length > 0));
+  // The areas that are this region's own: listed, washed, and what a route is filed under here.
+  let areasHere = $derived(areasWithRoutes(areas, regional, data.entries));
+  let topAreas = $derived(areasHere.filter((a) => a.parent === null));
   // Filtering pins every match, as before areas. Otherwise the
   // map is quiet until the reader zooms past the washes or enters an area:
   // then the routes in view draw as lines, whatever their source, and a pin
@@ -86,7 +88,7 @@
   let filtering = $derived(isFiltering(opts));
   let pastWashes = $derived(isPastWashes({ zoom, washMaxZoom: washZoom, hasAreas: topAreas.length > 0 }));
   // Only this region's areas: two maps can overlap, and a neighbour's wash would be drawn and tappable here.
-  let washes = $derived(washIds(level, areasWithRoutes(areas, regional)));
+  let washes = $derived(washIds(level, areasHere));
   let pins = $derived(pinEntries({ level, shown, all: regional, filtering, pastWashes, selectedId }));
   let trailIds = $derived(trailRouteIds({ level, shown, pastWashes }));
   // "All routes, faintly" (Layers): every other lined route, at any zoom.
@@ -101,7 +103,7 @@
   let offered = $derived(offeredId === null ? null : (byId.get(offeredId) ?? null));
   let insideArea = $derived(level.kind === 'inside' ? (byId.get(level.areaId) ?? null) : null);
   // Routes outside every area: filed under the region itself, or in a guide area that has no wash.
-  let definedAreas = $derived(new Set(areas.map((a) => a.id)));
+  let definedAreas = $derived(new Set(areasHere.map((a) => a.id)));
   let lone = $derived(shown.filter((e) => isLoneRoute(e, $currentRegion.id, definedAreas)));
   let sides = $derived(areas.filter((a) => a.parent === 'table-mountain'));
   let tableMountain = $derived(byId.get('table-mountain') ?? null);

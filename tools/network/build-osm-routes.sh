@@ -3,8 +3,9 @@
 # Runs in WSL (osmium-tool, gdalwarp, python3 with numpy):
 #   sh tools/network/build-osm-routes.sh <region> <out-dir>
 # Writes to <out-dir>: ways.geojson (OSM ways, for osm legs), dem.npy (the DEM warped to the
-# region's bbox), bbox.txt ("W S E N"), and tools/network/<region>-osm-routes.json (the
-# region's named OSM hiking routes, from osm_relations.py).
+# region's bbox), bbox.txt ("W S E N"), tools/network/<region>-osm-routes.json (the region's
+# named OSM hiking routes, from osm_relations.py) and tools/network/<region>-osm-paths.json
+# (its other named footpaths, from osm_named_paths.py).
 set -eu
 REGION=$1
 OUT=$2
@@ -25,6 +26,14 @@ osmium extract --overwrite -s smart -b "$W,$S,$E,$N" "$WORK/downloads/region.osm
 osmium tags-filter --overwrite "$OUT/region.osm.pbf" r/route=hiking,foot,walking -o "$OUT/rels.osm.pbf"
 osmium cat --overwrite -f opl "$OUT/rels.osm.pbf" -o "$OUT/rels.opl"
 python3 "$HERE/osm_relations.py" "$OUT/rels.opl" "$W" "$S" "$E" "$N" "$HERE/$REGION-osm-routes.json"
+
+# The named footpaths that are not already one of those routes (osm_named_paths.py): the
+# walkable ways with their nodes, and every route relation, bike routes included, without members.
+osmium tags-filter --overwrite "$OUT/region.osm.pbf" w/highway=path,footway,steps -o "$OUT/walk.osm.pbf"
+osmium cat --overwrite -f opl "$OUT/walk.osm.pbf" -o "$OUT/walk.opl"
+osmium tags-filter --overwrite -R "$OUT/region.osm.pbf" r/route -o "$OUT/allrels.osm.pbf"
+osmium cat --overwrite -f opl "$OUT/allrels.osm.pbf" -o "$OUT/allrels.opl"
+python3 "$HERE/osm_named_paths.py" "$OUT/walk.opl" "$OUT/allrels.opl" "$W" "$S" "$E" "$N" "$HERE/$REGION-osm-paths.json" | tail -1
 
 osmium tags-filter --overwrite "$OUT/region.osm.pbf" w/highway -o "$OUT/highways.osm.pbf"
 osmium export --overwrite --add-unique-id=type_id -f geojson "$OUT/highways.osm.pbf" -o "$OUT/ways.geojson"

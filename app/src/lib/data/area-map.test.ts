@@ -203,6 +203,17 @@ describe('areasWithRoutes', () => {
     const capeTown = [e(['Table-Mountain', 'lions-head']), e(['peninsula', 'silvermine'])];
     expect(areasWithRoutes(areas, capeTown).map((a) => a.id)).toEqual(['table-mountain', 'table-mountain--lions-head', 'peninsula--silvermine']);
   });
+  it("leaves out an area most of whose routes lie outside the region: one route in the overlap does not bring the neighbour's wash", () => {
+    const kloof = 'cape-country--winelands--du-toits-kloof-klein-drakenstein';
+    const areas = [def(kloof)];
+    const inOverlap = e(['cape-country', 'Winelands', 'du-toits-kloof--klein-drakenstein']);
+    const elsewhere = [1, 2, 3].map(() => e(['cape-country', 'Winelands', 'du-toits-kloof--klein-drakenstein']));
+    const all = [inOverlap, ...elsewhere, e(['hex-river'])];
+    expect(areasWithRoutes(areas, [inOverlap, e(['hex-river'])], all)).toEqual([]);
+    expect(areasWithRoutes(areas, [inOverlap, ...elsewhere], all).map((a) => a.id)).toEqual([kloof]);
+    // Half is enough: an area split evenly between two maps shows on both.
+    expect(areasWithRoutes(areas, [inOverlap, elsewhere[0]], all).map((a) => a.id)).toEqual([kloof]);
+  });
 });
 
 describe('isLoneRoute', () => {

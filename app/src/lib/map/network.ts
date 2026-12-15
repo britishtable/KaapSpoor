@@ -44,6 +44,8 @@ export function linksOf(p: Record<string, unknown>): NetworkSummary['links'] {
   }
   if (p.osmRelation != null) {
     out.push({ title: 'On OpenStreetMap', host: 'OpenStreetMap', url: `https://www.openstreetmap.org/relation/${p.osmRelation}` });
+  } else if (p.osmWay != null) {
+    out.push({ title: 'On OpenStreetMap', host: 'OpenStreetMap', url: `https://www.openstreetmap.org/way/${p.osmWay}` });
   }
   return out;
 }

@@ -10,6 +10,7 @@ import { inRing, ringArea } from '../src/lib/map/area-at';
 import type { FeatureCollection, Polygon } from 'geojson';
 import type { RouteContent, RouteIndexEntry, TrailExtra } from '../src/lib/data/types';
 import { areaIdOf, areaPathOf } from '../src/lib/data/area-map';
+import { REGIONS } from '../src/lib/map/region';
 import { linksOf, sameRouteName, SAC } from '../src/lib/map/network';
 import { isPoint3, totalAscentM, totalDescentM, totalDistanceM, type Point3 } from '../src/lib/map/profile';
 import type { TrailNote } from '../src/lib/map/trail-notes';
@@ -74,7 +75,12 @@ export function trailRoutes(args: {
   for (const [gid, rel] of Object.entries(sameAs)) byRelation.set(rel, gid);
 
   const result: TrailsResult = { entries: [], content: [], lines: [], merged: new Map(), aliases: new Map(), mergedStats: new Map(), routeOf: new Map() };
+  // An OSM route two overlapping regions both hold is one route.
+  const made = new Set<string>();
   for (const { regionId, features } of networks) {
+    const box = REGIONS.find((r) => r.id === regionId)?.bbox;
+    const inRegion = (g: RouteIndexEntry) =>
+      !!box && !!g.coords && g.coords.lon >= box.west && g.coords.lon <= box.east && g.coords.lat >= box.south && g.coords.lat <= box.north;
     const routeOf = new Map<string, string>();
     result.routeOf.set(regionId, routeOf);
     const groups = new Map<string, NetFeature[]>();
@@ -86,6 +92,14 @@ export function trailRoutes(args: {
       const p = group[0].properties;
       const name = String(p.name ?? key);
       const rel = typeof p.osmRelation === 'number' ? p.osmRelation : null;
+      // A named OSM path (tools/network/osm_named_paths.py), not a route relation.
+      const way = rel == null && typeof p.osmWay === 'number' ? p.osmWay : null;
+      const fromOsm = rel != null || way != null;
+      if (way != null) {
+        // The guide route of that name here is the route. The path is rarely all of it, so it adds
+        // nothing: as a leg of the guide route it would answer taps anywhere on the guide's line.
+        if (guides.some((g) => sameRouteName(g.title, name) && inRegion(g))) continue;
+      }
       const pieces = group.map((f) => f.geometry.coordinates);
       // The longest stretch whose pieces meet end to end is the line a walker follows;
       // the rest (gaps in the relation, side branches) only draw.
@@ -102,10 +116,11 @@ export function trailRoutes(args: {
       const basis: Basis = approxLegs.some(Boolean) ? 'approximate' : 'mapped';
       const extra: TrailExtra = {
         osmRelation: rel,
+        ...(way != null ? { osmWay: way } : {}),
         difficulty: SAC[String(p.sac)] ?? null,
         basis: String(p.routeBasis ?? p.basis ?? 'osm'),
         descentM: measure(totalDescentM),
-        legs: rel == null
+        legs: !fromOsm
           ? group.map((f, i) => ({
               from: (f.properties.from as string) ?? null,
               to: (f.properties.to as string) ?? null,
@@ -113,7 +128,7 @@ export function trailRoutes(args: {
               approximate: approxLegs[i]
             }))
           : [],
-        sourceText: rel == null && typeof p.source === 'string' ? p.source : null,
+        sourceText: !fromOsm && typeof p.source === 'string' ? p.source : null,
         notes: note ? [{ text: note.text, sources: note.sources }] : [],
         links: linksOf(p),
         lineFromOsm: false
@@ -121,10 +136,15 @@ export function trailRoutes(args: {
 
       // The same route in the guide: an exact title, or one the user confirmed.
       const guideId =
+        way != null ? undefined :
         (rel != null ? byRelation.get(rel) : undefined) ??
         guides.find((g) => sameRouteName(g.title, name))?.id;
-      const id = guideId ?? (rel != null ? `osm-${rel}` : `${regionId}--${key}`);
+      const id = guideId ?? (rel != null ? `osm-${rel}` : way != null ? `osm-way-${way}` : `${regionId}--${key}`);
       routeOf.set(key, id);
+      if (fromOsm && !guideId) {
+        if (made.has(id)) continue;
+        made.add(id);
+      }
       const guideEntry = guideId ? guides.find((g) => g.id === guideId) : undefined;
       if (guideEntry) {
         result.merged.set(guideId!, { ...extra, lineFromOsm: !guideEntry.hasLine });
@@ -149,13 +169,13 @@ export function trailRoutes(args: {
         coordsSource: 'line', coordsAccuracyM: null, coordsOsm: null,
         mentionedPaths: [], hasLine: true,
         grade: null, gradeSource: null, graded: false, time: null, heightGain: null, isFullEntry: false,
-        source: rel != null ? 'openstreetmap' : 'kaapspoor',
+        source: fromOsm ? 'openstreetmap' : 'kaapspoor',
         difficulty: extra.difficulty
       };
       result.entries.push(entry);
       result.content.push({
         ...entry, sections: {}, description: '', related: [], attachments: [], photoCount: 0,
-        sourceUrl: rel != null ? `https://www.openstreetmap.org/relation/${rel}` : '',
+        sourceUrl: rel != null ? `https://www.openstreetmap.org/relation/${rel}` : way != null ? `https://www.openstreetmap.org/way/${way}` : '',
         segments: [{ segmentId: mainSegment(id), role: 'main', name: null, note: null }],
         lineStats: statsOf(main, measure(totalAscentM)),
         trail: extra

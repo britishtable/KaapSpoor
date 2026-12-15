@@ -17,8 +17,8 @@ test('the Cape Winelands open on their hiking areas, and Jonkershoek lists guide
 
   await page.getByRole('button', { name: /^Jonkershoek/ }).click();
   await expect(page).toHaveURL(/\?area=cape-country--winelands--jonkershoek$/);
-  await expect(page.getByTestId('route-link').filter({ hasText: 'Victoria Peak' })).toBeVisible();
-  await expect(page.getByTestId('route-link').filter({ hasText: 'Panorama Trail' })).toBeVisible();
+  await expect(page.getByTestId('route-link').filter({ hasText: 'Victoria Peak' }).first()).toBeVisible();
+  await expect(page.getByTestId('route-link').filter({ hasText: 'Panorama Trail' }).first()).toBeVisible();
   if (D) { await page.waitForTimeout(4000); await page.screenshot({ path: `${D}/wl-jonkershoek.png` }); }
 });
 
@@ -63,4 +63,15 @@ test('the Cederberg lists its routes without areas, and search finds its peaks',
   await page.getByRole('button', { name: 'Search' }).click();
   await page.getByRole('combobox', { name: 'Search' }).fill('tafelberg');
   await expect(page.getByRole('option', { name: /Tafelberg.*peak/i }).first()).toBeVisible();
+});
+
+test('a named OpenStreetMap footpath is a route: listed, drawn and sourced', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('kaapspoor.region', 'cederberg'));
+  await page.goto('');
+  await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({ timeout: 30_000 });
+  await page.getByTestId('route-link').filter({ hasText: 'Duiwelsgat' }).click();
+  const preview = page.getByLabel('Route preview');
+  await expect(preview.getByRole('heading', { name: 'Duiwelsgat' })).toBeVisible();
+  await expect(preview.getByText('From a named path in OpenStreetMap.')).toBeVisible();
+  await expect(preview.getByText('15.4 km')).toBeVisible();
 });

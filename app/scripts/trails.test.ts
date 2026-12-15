@@ -162,3 +162,45 @@ describe('trailRoutes', () => {
     expect(m.get('hex-river')!.get('pells-perry')).toBe('hex-river--pells-perry');
   });
 });
+
+describe('trailRoutes: a named OSM path', () => {
+  const path = (way: number, name: string, coords: number[][], extra: Record<string, unknown> = {}) =>
+    line({ id: `osm-way-${way}`, route: `osm-way-${way}`, name, osmWay: way, source: `OpenStreetMap way ${way}`, basis: 'osm', routeBasis: 'osm', ...extra }, coords);
+  const here = { ...guide('peninsula--silvermine--echo-valley', 'Echo Valley', ['peninsula', 'silvermine']), coords: { lat: -34.1, lon: 18.43, zoom: 14 } };
+  const far = { ...guide('cape-country--winelands--diagonal-route', 'Kloof Path', ['cape-country', 'winelands']), coords: { lat: -33.95, lon: 19.0, zoom: 14 } };
+  const net = (regionId: string, features: NetworkInput['features']): NetworkInput => ({ regionId, features });
+  const go = (networks: NetworkInput[]) => trailRoutes({ networks, shapes, guides: [...guides, here, far], sameAs: {}, notes: {} });
+
+  it('is an OpenStreetMap route under its way, with the way as its page and no legs', () => {
+    const r = go([net('cape-town', [path(9, 'Kloof Path', [[18.385, -33.94, 300], [18.386, -33.94, 350]], { sac: 'hiking' })])]);
+    const e = r.entries.find((x) => x.id === 'osm-way-9')!;
+    expect([e.title, e.source, e.difficulty, e.area]).toEqual(['Kloof Path', 'openstreetmap', 'Hiking (SAC T1)', ['Table-Mountain', 'lions-head']]);
+    const c = r.content.find((x) => x.id === 'osm-way-9')!;
+    expect(c.sourceUrl).toBe('https://www.openstreetmap.org/way/9');
+    expect([c.trail!.osmWay, c.trail!.osmRelation, c.trail!.legs, c.trail!.sourceText]).toEqual([9, null, [], null]);
+    expect(c.trail!.links).toEqual([{ title: 'On OpenStreetMap', host: 'OpenStreetMap', url: 'https://www.openstreetmap.org/way/9' }]);
+  });
+
+  it('is not merged into a guide route of the same title in another region', () => {
+    const r = go([net('cape-town', [path(9, 'Kloof Path', [[18.385, -33.94], [18.386, -33.94]])])]);
+    expect(r.entries.map((e) => e.id)).toEqual(['osm-way-9']);
+    expect(r.merged.size).toBe(0);
+  });
+
+  it("is left out where the guide has a route of the same title in its own region: a path is rarely the whole route, and must not answer taps on the guide's line", () => {
+    const r = go([net('cape-town', [path(9, 'Echo Valley', [[18.43, -34.1], [18.431, -34.1]])])]);
+    expect(r.entries).toEqual([]);
+    expect(r.merged.size).toBe(0);
+    expect(r.lines).toEqual([]);
+    expect(r.routeOf.get('cape-town')!.has('osm-way-9')).toBe(false);
+  });
+
+  it('is one route when two overlapping regions both hold it', () => {
+    const f = path(9, 'Kloof Path', [[18.385, -33.94], [18.386, -33.94]]);
+    const r = go([net('cape-town', [f]), net('hex-river', [f])]);
+    expect(r.entries.map((e) => e.id)).toEqual(['osm-way-9']);
+    expect(r.lines).toHaveLength(1);
+    expect(r.routeOf.get('hex-river')!.get('osm-way-9')).toBe('osm-way-9');
+  });
+});
+

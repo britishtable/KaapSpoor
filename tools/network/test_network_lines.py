@@ -79,3 +79,20 @@ def test_adding_osm_routes_leaves_the_existing_lines_exactly_as_they_were(tmp_pa
 def json_copy(x):
     import json
     return json.loads(json.dumps(x))
+
+
+def path_route(way, line):
+    return {'id': f'osm-way-{way}', 'name': 'Kloof Path', 'from': None, 'to': None,
+            'source': f'OpenStreetMap way {way}', 'osm': {'way': way, 'sac': 'hiking'}, 'legs': [{'line': line}]}
+
+
+def test_a_named_path_carries_its_way_and_no_relation():
+    p = props(bn.build_features([path_route(9, [[19.1, -33.0], [19.1, -33.01]])], None, None, None, None))['osm-way-9']
+    assert (p['osmWay'], p['sac'], p['basis']) == (9, 'hiking', 'osm')
+    assert 'osmRelation' not in p
+
+
+def test_a_named_path_gives_way_to_a_route_relation_that_covers_it():
+    line = [[19.1, -33.0], [19.1, -33.01]]
+    ids = set(props(bn.build_features([path_route(9, line), osm_route(7, line)], None, None, None, None)))
+    assert ids == {'osm-7'}

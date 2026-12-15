@@ -89,9 +89,16 @@ export function isLoneRoute(entry: Pick<RouteIndexEntry, 'area'>, regionId: stri
   return id === regionId || (id.includes('--') && !defined.has(id));
 }
 
-/** The areas that hold at least one of these routes: a region shows no wash for a neighbour's area. */
-export function areasWithRoutes(areas: AreaDef[], entries: RouteIndexEntry[]): AreaDef[] {
-  return areas.filter((a) => routesInArea(entries, a.id).length > 0);
+/**
+ * The areas that are this region's: each holds at least one of the region's routes (`entries`),
+ * and at least half of all its routes (`all`, every region's) are the region's. A region shows
+ * no wash for a neighbour's area, even where one route of it falls in the overlap of two maps.
+ */
+export function areasWithRoutes(areas: AreaDef[], entries: RouteIndexEntry[], all: RouteIndexEntry[] = entries): AreaDef[] {
+  return areas.filter((a) => {
+    const here = routesInArea(entries, a.id).length;
+    return here > 0 && here * 2 >= routesInArea(all, a.id).length;
+  });
 }
 
 export function washIds(level: AreaLevel, areas: AreaDef[]): string[] {

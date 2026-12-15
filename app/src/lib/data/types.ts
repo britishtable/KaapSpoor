@@ -130,6 +130,8 @@ export interface RouteContent extends RouteIndexEntry {
 /** A network route's own facts, beyond the guide's. */
 export interface TrailExtra {
   osmRelation: number | null;
+  /** A named OSM path made a route: the lowest-numbered of its ways. */
+  osmWay?: number | null;
   difficulty: string | null;
   /** The line's basis: 'osm' (mapped paths), 'approximate', or 'mixed'. */
   basis: string;
