@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  areaIdOf, routesInArea, areaSummary, levelFor, washIds, pinEntries, trailRouteIds, isBrowsing,
+  areaIdOf, routesInArea, areaSummary, levelFor, washIds, pinEntries, trailRouteIds, isSearching, isPastWashes, faintRouteIds, trailColors,
   type AreaDef
 } from './area-map';
 import type { RouteIndexEntry } from './types';
@@ -80,62 +80,84 @@ describe('levelFor and washIds', () => {
   });
 });
 
-describe('pinEntries', () => {
-  const inside = { kind: 'inside', areaId: 'table-mountain--atlantic-west' } as const;
-  const lined = entry('table-mountain--atlantic-west--l', ['Table-Mountain', 'atlantic-west'], { hasLine: true });
-  const unlined = entry('table-mountain--atlantic-west--u', ['Table-Mountain', 'atlantic-west']);
-  const shown = [lined, unlined, outlier];
+const lined = entry('a--b--lined', ['a', 'b'], { hasLine: true });
+const unlined = entry('a--b--unlined', ['a', 'b']);
+const linedB = entry('c--d--lined', ['c', 'd'], { hasLine: true });
+const unlinedB = entry('c--d--unlined', ['c', 'd']);
+const shown = [lined, unlined, linedB, unlinedB];
+const top = { kind: 'top' } as const;
+const insideA = { kind: 'inside', areaId: 'a--b' } as const;
+const ids = (es: RouteIndexEntry[]) => es.map((e) => e.id);
+const none = { query: '', status: 'all', located: 'all' } as const;
 
-  it('top shows pins only while browsing', () => {
-    expect(pinEntries({ level: { kind: 'top' }, shown, browsing: false, selectedId: null })).toEqual([]);
-    expect(pinEntries({ level: { kind: 'top' }, shown, browsing: true, selectedId: null })).toEqual(shown);
+describe('isSearching', () => {
+  it('is false with nothing asked for', () => expect(isSearching(none)).toBe(false));
+  it('is true for a query, but not for spaces', () => {
+    expect(isSearching({ ...none, query: 'gorge' })).toBe(true);
+    expect(isSearching({ ...none, query: '   ' })).toBe(false);
   });
-  it('inside excludes lined routes and other areas', () => {
-    expect(pinEntries({ level: inside, shown, browsing: true, selectedId: null })).toEqual([unlined]);
+  it('is true for a status or location filter', () => {
+    expect(isSearching({ ...none, status: 'done' })).toBe(true);
+    expect(isSearching({ ...none, located: 'unmapped' })).toBe(true);
   });
-  it('always includes the selected entry exactly once', () => {
-    const out = pinEntries({ level: inside, shown, browsing: false, selectedId: lined.id });
-    expect(out.map((e) => e.id)).toEqual([unlined.id, lined.id]);
-    const again = pinEntries({ level: inside, shown, browsing: false, selectedId: unlined.id });
-    expect(again.map((e) => e.id)).toEqual([unlined.id]);
-    expect(pinEntries({ level: { kind: 'top' }, shown, browsing: true, selectedId: outlier.id }).filter((e) => e.id === outlier.id)).toHaveLength(1);
-  });
-  it('gives [] for an area emptied by filtering', () => {
-    expect(pinEntries({ level: inside, shown: [], browsing: true, selectedId: null })).toEqual([]);
-    expect(trailRouteIds(inside, [])).toEqual([]);
-  });
+});
+
+describe('isPastWashes', () => {
+  it('is false below the threshold where the region has areas', () =>
+    expect(isPastWashes({ zoom: 11.9, washMaxZoom: 12, hasAreas: true })).toBe(false));
+  it('is true at the threshold', () =>
+    expect(isPastWashes({ zoom: 12, washMaxZoom: 12, hasAreas: true })).toBe(true));
+  it("reads the level's own threshold", () =>
+    expect(isPastWashes({ zoom: 12.55, washMaxZoom: 13.5, hasAreas: true })).toBe(false));
+  it('is true at any zoom in a region with no areas', () =>
+    expect(isPastWashes({ zoom: 9, washMaxZoom: 12, hasAreas: false })).toBe(true));
 });
 
 describe('trailRouteIds', () => {
-  it('inside lists lined routes of the area only', () => {
-    const lined = entry('a--b--1', ['a', 'b'], { hasLine: true });
-    const unlined = entry('a--b--2', ['a', 'b']);
-    const elsewhere = entry('a--c--3', ['a', 'c'], { hasLine: true });
-    expect(trailRouteIds({ kind: 'inside', areaId: 'a--b' }, [lined, unlined, elsewhere])).toEqual([lined.id]);
-    expect(trailRouteIds({ kind: 'top' }, [lined])).toEqual([]);
+  it('draws nothing among the washes', () =>
+    expect(trailRouteIds({ level: top, shown, pastWashes: false })).toEqual([]));
+  it('draws every lined route past the washes, whatever its area', () =>
+    expect(trailRouteIds({ level: top, shown, pastWashes: true })).toEqual([lined.id, linedB.id]));
+  it("draws only the entered area's lined routes below the threshold", () =>
+    expect(trailRouteIds({ level: insideA, shown, pastWashes: false })).toEqual([lined.id]));
+  it('draws the other areas too once past the washes', () =>
+    expect(trailRouteIds({ level: insideA, shown, pastWashes: true })).toEqual([lined.id, linedB.id]));
+  it('draws nothing with nothing shown', () =>
+    expect(trailRouteIds({ level: insideA, shown: [], pastWashes: true })).toEqual([]));
+});
+
+describe('pinEntries', () => {
+  const pins = (over: Partial<Parameters<typeof pinEntries>[0]>) =>
+    ids(pinEntries({ level: top, shown, searching: false, pastWashes: false, selectedId: null, ...over }));
+  it('shows nothing among the washes', () => expect(pins({})).toEqual([]));
+  it('past the washes, pins only the routes with no line', () =>
+    expect(pins({ pastWashes: true })).toEqual([unlined.id, unlinedB.id]));
+  it('searching pins every match, lined or not, as before', () => {
+    expect(pins({ searching: true })).toEqual(ids(shown));
+    expect(pins({ searching: true, pastWashes: true })).toEqual(ids(shown));
+  });
+  it("inside an area, pins its routes with no line", () =>
+    expect(pins({ level: insideA })).toEqual([unlined.id]));
+  it("inside an area past the washes, the other areas' unlined routes too", () =>
+    expect(pins({ level: insideA, pastWashes: true })).toEqual([unlined.id, unlinedB.id]));
+  it('always includes the selected route, once', () => {
+    expect(pins({ selectedId: lined.id })).toEqual([lined.id]);
+    expect(pins({ pastWashes: true, selectedId: unlined.id })).toEqual([unlined.id, unlinedB.id]);
+  });
+  it('ignores a selected route that is not shown', () =>
+    expect(pins({ selectedId: 'gone' })).toEqual([]));
+});
+
+describe('faintRouteIds', () => {
+  it('is empty when the toggle is off', () =>
+    expect(faintRouteIds({ on: false, shown, drawn: [] })).toEqual([]));
+  it('is every lined route not already drawn', () => {
+    expect(faintRouteIds({ on: true, shown, drawn: [lined.id] })).toEqual([linedB.id]);
+    expect(faintRouteIds({ on: true, shown, drawn: [] })).toEqual([lined.id, linedB.id]);
   });
 });
 
-describe('isBrowsing', () => {
-  const none = { query: '', status: 'all', located: 'all' } as const;
-
-  it('is off at the opening level with no search, no filter and a low zoom', () => {
-    expect(isBrowsing({ opts: none, zoom: 10, washMaxZoom: 12 })).toBe(false);
-  });
-  it('is on while searching', () => {
-    expect(isBrowsing({ opts: { ...none, query: 'gorge' }, zoom: 10, washMaxZoom: 12 })).toBe(true);
-    expect(isBrowsing({ opts: { ...none, query: '   ' }, zoom: 10, washMaxZoom: 12 })).toBe(false);
-  });
-  it('is on when a status or location filter is chosen, as on the live site', () => {
-    expect(isBrowsing({ opts: { ...none, status: 'done' }, zoom: 10, washMaxZoom: 12 })).toBe(true);
-    expect(isBrowsing({ opts: { ...none, status: 'todo' }, zoom: 10, washMaxZoom: 12 })).toBe(true);
-    expect(isBrowsing({ opts: { ...none, located: 'unmapped' }, zoom: 10, washMaxZoom: 12 })).toBe(true);
-    expect(isBrowsing({ opts: { ...none, located: 'mapped' }, zoom: 10, washMaxZoom: 12 })).toBe(true);
-  });
-  it("is on from the level's own wash threshold", () => {
-    expect(isBrowsing({ opts: none, zoom: 11.99, washMaxZoom: 12 })).toBe(false);
-    expect(isBrowsing({ opts: none, zoom: 12, washMaxZoom: 12 })).toBe(true);
-    // The Table Mountain fit at 1920x1080 (z12.55) is not browsing at the sides level.
-    expect(isBrowsing({ opts: none, zoom: 12.55, washMaxZoom: 13.5 })).toBe(false);
-  });
+describe('trailColors', () => {
+  it("gives each lined route its area's colour and leaves out routes in no coloured area", () =>
+    expect(trailColors(shown, { 'a--b': '#111111' })).toEqual({ [lined.id]: '#111111' }));
 });

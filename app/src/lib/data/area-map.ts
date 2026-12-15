@@ -77,42 +77,73 @@ export function washIds(level: AreaLevel, areas: AreaDef[]): string[] {
   return [];
 }
 
+/** Reading or filtering the list: a query, or a status or location filter. */
+export function isSearching(opts: FilterOptions): boolean {
+  return opts.query.trim() !== '' || opts.status !== 'all' || opts.located !== 'all';
+}
+
+/**
+ * Whether the map is zoomed past where this level's washes help, so the routes
+ * themselves draw. `washMaxZoom` is the level's own threshold (area-style's
+ * washMaxZoom), the one the washes fade by, so no route line appears under a
+ * wash at full strength. A region with no areas has no washes to wait for: its
+ * routes draw from the opening view, or it would open as bare ground.
+ */
+export function isPastWashes(args: { zoom: number; washMaxZoom: number; hasAreas: boolean }): boolean {
+  return !args.hasAreas || args.zoom >= args.washMaxZoom;
+}
+
+/**
+ * The routes that get a pin. Searching pins every match, as it always has.
+ * Otherwise a pin stands in for a line: past the washes every route with no
+ * line, and inside an area that area's at any zoom. The selected route is
+ * always pinned.
+ */
 export function pinEntries(args: {
   level: AreaLevel;
   shown: RouteIndexEntry[];
-  browsing: boolean;
+  searching: boolean;
+  pastWashes: boolean;
   selectedId: string | null;
 }): RouteIndexEntry[] {
-  const { level, shown, browsing, selectedId } = args;
+  const { level, shown, searching, pastWashes, selectedId } = args;
+  const unlined = (es: RouteIndexEntry[]) => es.filter((e) => !e.hasLine);
   const base =
-    level.kind === 'inside'
-      ? routesInArea(shown, level.areaId).filter((e) => !e.hasLine)
-      : browsing
-        ? shown
-        : [];
+    level.kind !== 'inside' && searching
+      ? shown
+      : pastWashes
+        ? unlined(shown)
+        : level.kind === 'inside'
+          ? unlined(routesInArea(shown, level.areaId))
+          : [];
   if (selectedId === null || base.some((e) => e.id === selectedId)) return base;
   const selected = shown.find((e) => e.id === selectedId);
   return selected ? [...base, selected] : base;
 }
 
-export function trailRouteIds(level: AreaLevel, shown: RouteIndexEntry[]): string[] {
-  if (level.kind !== 'inside') return [];
-  return routesInArea(shown, level.areaId).filter((e) => e.hasLine).map((e) => e.id);
+/**
+ * The routes whose lines draw: past the washes every one with a line, whatever
+ * its source or area; below that, only an entered area's.
+ */
+export function trailRouteIds(args: { level: AreaLevel; shown: RouteIndexEntry[]; pastWashes: boolean }): string[] {
+  const { level, shown, pastWashes } = args;
+  const from = pastWashes ? shown : level.kind === 'inside' ? routesInArea(shown, level.areaId) : [];
+  return from.filter((e) => e.hasLine).map((e) => e.id);
 }
 
-/**
- * Whether the reader is looking for routes themselves, so every matching
- * route's pin shows, as before areas: searching, choosing a status or
- * location filter (on the live site those filter the opening map's pins),
- * or zoomed past where this level's washes help. `washMaxZoom` is the
- * level's own threshold (area-style's washMaxZoom), the one the washes fade
- * by, so pins never appear while the washes are still at full strength.
- */
-export function isBrowsing(args: {
-  opts: FilterOptions;
-  zoom: number;
-  washMaxZoom: number;
-}): boolean {
-  const { opts, zoom, washMaxZoom } = args;
-  return opts.query.trim() !== '' || opts.status !== 'all' || opts.located !== 'all' || zoom >= washMaxZoom;
+/** With "All routes, faintly" on: every lined route that is not already drawn at full strength. */
+export function faintRouteIds(args: { on: boolean; shown: RouteIndexEntry[]; drawn: string[] }): string[] {
+  if (!args.on) return [];
+  const drawn = new Set(args.drawn);
+  return args.shown.filter((e) => e.hasLine && !drawn.has(e.id)).map((e) => e.id);
+}
+
+/** Each lined route's area colour, by route id. A route in no coloured area is left out. */
+export function trailColors(entries: RouteIndexEntry[], areaColors: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const e of entries) {
+    const color = e.hasLine ? areaColors[areaIdOf(e)] : undefined;
+    if (color) out[e.id] = color;
+  }
+  return out;
 }
