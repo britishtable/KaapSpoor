@@ -1,7 +1,7 @@
 {
   "region": "cape-town",
   "checked": "2026-12-14",
-  "comment": "Notes on the region's named OpenStreetMap routes (data/network-cape-town.geojson), keyed by OSM relation. Each text is written only from the listed pages, read in full on the 'checked' date; points the pages disagree on are left out. A route with nothing published about it has no entry.",
+  "comment": "Notes on the region's named OpenStreetMap routes (data/network-cape-town.geojson), keyed by OSM relation. Each text is written only from the listed pages, read in full on the 'checked' date (an entry's own 'checked' where it has one); points the pages disagree on are left out. A route with nothing published about it has no entry.",
   "trails": [
     {
       "osmRelation": 2934380,
@@ -118,6 +118,198 @@
           "url": "https://www.sa-venues.com/things-to-do/westerncape/devils-peak-hike"
         }
       ]
+    },
+    {
+      "osmRelation": 6693845,
+      "name": "India Venster",
+      "text": "Starts on the right of the lower cableway station as you face the mountain, and climbs steep steps to the Contour Path, where the route goes on up the mountain behind the signpost. From there it is marked with yellow footprints painted on the rocks and runs roughly under the cables, up Venster Ravine to the top of Venster Buttress. Above that comes the hardest part: scrambling, with chains, ladders and handles fixed to the rock. The path then works round the western side, above Camps Bay, where there is some shade, and comes out on top about 700 m from the upper cableway station. It is the hardest of the usual routes up and people who wander onto it unprepared get stuck: not for anyone uneasy with heights, young children or dogs. Coming down it is trickier than going up; most people take the cableway or Platteklip Gorge down. Do not go when it is wet, in strong wind (which also stops the cableway) or in poor light, and start early in summer, as it is in the sun by afternoon. There is no water on the way. Allow 3 to 4 hours up.",
+      "sources": [
+        {
+          "title": "Table Mountain hiking routes: India Venster (Hike Table Mountain)",
+          "url": "https://hiketablemountain.co.za/hikes-table-mountain-india-venster/"
+        },
+        {
+          "title": "India Venster hike, the toughest Table Mountain trail (Stingy Nomads)",
+          "url": "https://stingynomads.com/india-venster-hike-table-mountain/"
+        },
+        {
+          "title": "Table Mountain's India Venster Route (The Outbound)",
+          "url": "https://theoutbound.com/south-africa/hiking/hike-table-mountain-s-india-venster-route"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 6334391,
+      "name": "Kloof Corner",
+      "text": "A short climb from Tafelberg Road to a viewpoint on the corner of the mountain. Park at the parking area on the left after the first hairpin bend; a sign marks the start across the road, at the Kloof Nek water treatment plant. The path, about 1.5 km, starts gently and then zigzags up some 215 stone and log steps, steepest at the end, to the Camps Bay end of the Contour Path; go right, round the corner, for the view over Camps Bay and the Twelve Apostles, with Lion's Head and the City Bowl behind. It takes 20 to 40 minutes up. The path is wide and stable with no sudden drops, and children manage it. It is a favourite at sunset: the parking fills up, it gets windy at the top, and you need a torch to come down in the dark. Dogs need a SANParks My Activity permit. The ridge above the viewpoint, Kloof Corner Ridge, is another matter entirely: a severe scramble with chains, where a rope should be used.",
+      "sources": [
+        {
+          "title": "Kloof Corner Hike (Secret Cape Town)",
+          "url": "https://secretcapetown.co.za/kloof-corner-hike/"
+        },
+        {
+          "title": "Kloof Corner hike and viewpoint: what you need to know (Wander Cape Town)",
+          "url": "https://wandercapetown.com/adventures/kloof-corner/"
+        },
+        {
+          "title": "Table Mountain hiking via Kloof Corner (Hike Table Mountain)",
+          "url": "https://hiketablemountain.co.za/table-mountain-hiking-kloof-corner/"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 7057846,
+      "name": "Newlands Ravine",
+      "text": "The easiest of the routes from the Newlands side up to the Saddle, the neck that joins Devil's Peak to Table Mountain. It leaves the Contour Path above Newlands Forest; the walk in is through forest, shaded on a hot day, and the ravine itself is a slog, so rest before starting up it. From the Saddle the summit of Devil's Peak is about an hour further on a well-defined path. The trail that leads from the top of the ravine towards Table Mountain, over the ridge called the Knife Edge, is vague, involves scrambling and is hard to follow: not one for the inexperienced. Dogs need a SANParks My Activity permit.",
+      "sources": [
+        {
+          "title": "Table Mountain hiking from the Saddle (Hike Table Mountain)",
+          "url": "https://hiketablemountain.co.za/table-mountain-hiking-from-the-saddle/"
+        },
+        {
+          "title": "Hiking up Devil's Peak (Cape Town Magazine)",
+          "url": "https://www.capetownmagazine.com/devils-peak"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 14150664,
+      "name": "Chelmsford Road - Woodstock Cave",
+      "text": "Woodstock Cave is a long horizontal crack halfway up Devil's Peak, about 50 m wide, 15 m deep and 3 to 4 m high at the mouth, one of the largest caves on Table Mountain and visible from De Waal Drive. The last stretch zigzags up the slope to the cave mouth and is rough underfoot; wear shoes with good grip. Inside it is dark, cool and covered in graffiti, and the mouth looks out over the city, Lion's Head and Table Bay. In winter a waterfall often drops over the front of the cave. Most of the walk is in the open with little shade, so start early on a hot day and take water. There are no bins: carry everything out. People have been mugged in this area and on the Contour Path; go in a group and leave valuables behind. The published descriptions approach from the end of Tafelberg Road or from Rhodes Memorial by way of the King's Blockhouse, about an hour to the cave either way, rather than from Chelmsford Road.",
+      "sources": [
+        {
+          "title": "Hiking up to Woodstock Cave (Cape Town Magazine)",
+          "url": "https://www.capetownmagazine.com/woodstock-cave"
+        },
+        {
+          "title": "Woodstock Cave Hike (SA-Venues)",
+          "url": "https://www.sa-venues.com/things-to-do/westerncape/woodstock-cave-hike"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 19470956,
+      "name": "Pipe track - Woody and Corridor Ravine via Tranquility Cracks",
+      "text": "Tranquility Cracks, also called Yellowwood Cracks, are deep, narrow fissures in the rock at the top of Slangolie Buttress, with walls at least 5 m high and yellowwood trees growing up from the floor. They cannot be seen from outside and the entrances are hidden by bushes. Corridor Ravine is the ravine after Slangolie Ravine on the Pipe Track; the climb is steep, narrow in places, with loose gravel and scree near the top. At the top turn left on the main Twelve Apostles path, and after about 5 minutes, where the path levels out, look for a small path off to the left that leads to an outcrop of rocks: the cracks are in there. If Lion's Head is straight ahead and you have not turned off, you have gone too far. The side path is vague and overgrown; watch for snakes. Woody Ravine is a steep but manageable way back down to the Pipe Track, about half an hour. Do not go up Slangolie Ravine: SANParks closed it because of rockfalls. Take plenty of water and something warm, as the weather can turn quickly.",
+      "sources": [
+        {
+          "title": "Tranquillity Cracks: Hiking Above Camps Bay (SA-Venues)",
+          "url": "https://blog.sa-venues.com/provinces/western-cape/tranquillity-cracks/"
+        },
+        {
+          "title": "Tranquility Cracks, Table Mountain (Secret Cape Town)",
+          "url": "https://secretcapetown.co.za/tranquility-cracks-table-mountain/"
+        },
+        {
+          "title": "Looking for some peace and quiet? Look for Tranquility Cracks (The Table Mountain Fund)",
+          "url": "https://www.thetablemountainfund.org.za/looking-for-some-peace-and-quiet-look-for-tranquility-cracks/"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 18871870,
+      "name": "Alphen Trail Loop",
+      "text": "The Alphen Trail itself is the best known of the Constantia green belt walks: a path beside the Diep River from Alphen Drive, off Constantia Main Road, to Le Sueur Avenue, about half an hour one way and not a circuit. It is tree-lined, partly wooded and partly open, with several bridges where you can swap banks, and you can park and start at either end. It is free, popular with families and dog walkers, and best walked in daylight. The green belt's trails join up, the Diep River, Klaasenbosch and Brommersvlei trails among them, which is how a longer loop like this one is made.",
+      "sources": [
+        {
+          "title": "The Alphen Trail (SA-Venues)",
+          "url": "https://sa-venues.com/things-to-do/westerncape/the-alphen-trail"
+        },
+        {
+          "title": "Constantia Green Belts (Constantia Valley)",
+          "url": "https://constantiavalley.com/constantia-green-belts/"
+        },
+        {
+          "title": "Constantia Greenbelt (Great Runs)",
+          "url": "https://greatruns.com/cape-town-constantia-greenbelt/"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 17649153,
+      "name": "Sea Point Promenade Walk",
+      "text": "A broad, flat, paved path that follows the curves of the shore beside Beach Road, from Mouille Point along the length of Sea Point to Bantry Bay, with a strip of lawn between it and the road. There are benches and children's play parks along the lawn, and near the lighthouse at the Mouille Point end a maze, a putt-putt course and a small train ride. The small beaches below are better for rock pools than for swimming. It is free of cars but gets crowded with walkers, runners, prams and dogs. Bicycles and rollerblades are not allowed on the busy sections: the signs show where they are. Sunsets are the draw in summer, and in winter it is a front-row seat for storms and big seas. It is open at all hours, but daylight is advised on foot.",
+      "sources": [
+        {
+          "title": "The Sea Point Promenade (SA-Venues)",
+          "url": "https://www.sa-venues.com/things-to-do/westerncape/beachfront-promenade/"
+        },
+        {
+          "title": "Sea Point Promenade: Two Oceans Beach to Bantry Bay (Great Runs)",
+          "url": "https://greatruns.com/capetown-sea_point_promenade/"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 17769143,
+      "name": "Liesbeek River Urban Walk",
+      "text": "The Liesbeek is less than 9 km long. It rises on the eastern slopes of Table Mountain above Kirstenbosch and meets the Black River at Observatory; from Rondebosch down, large sections run in a canal. It was the first river Jan van Riebeeck named, after a small river in the Netherlands, and the first free burghers were granted farms along it in 1657. The best-described stretch is the upper one, 4.5 km from the lawns below the main Kirstenbosch entrance on Rhodes Avenue to Josephine Mill in Newlands, an easy stroll. It passes the Church of the Good Shepherd (1864), the Boschenheuvel Arboretum and the Upper Liesbeek River Garden, and crosses Edinburgh Drive at a pedestrian crossing; after that about 1.5 km is on streets away from the bank, by Bucksburn, Lothian and Colinton roads, and the path meets the river again beyond SACS, at Sans Souci Road. Past Boundary Road an old stone bridge of about 1800 stands under the road bridge; the spot is a little dodgy, so go there in a group. Josephine Mill still grinds flour. The river is home to the platanna, the African clawed frog.",
+      "sources": [
+        {
+          "title": "Liesbeek River Walk (SA-Venues)",
+          "url": "https://sa-venues.com/things-to-do/westerncape/liesbeek-river-walk"
+        },
+        {
+          "title": "Liesbeek River (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/Liesbeek_River"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 18187101,
+      "name": "Rhodes Memorial - Mowbray Ridge - Knife's Edge - Minor Peak",
+      "text": "Starts on the path at the steepest corner of the Rhodes Memorial parking area and goes straight up, past the King's Blockhouse and the small fire lookout hut above it, onto Mowbray Ridge. The ground is jeep track and path at first, then steep rock and boulders. About 100 m below the Knife Edge a path leaves to the right: carry straight on and the ridge turns steep and sheer, a scramble with dramatic drop-offs that leads to the minor summit of Devil's Peak; the path to the right is the way for anyone unhappy with heights, and from it paths lead back down to Rhodes Memorial. It is tricky as well as steep, so go with someone who has done it before. Wind is the thing to watch: it often blows hard on this side of the mountain, and a strong wind is reason enough to stay off the Knife Edge. Allow about two and a half hours to the top of the ridge. There is a spring on the Contour Path on the way back to Rhodes Memorial.",
+      "sources": [
+        {
+          "title": "Rave Run: Mowbray Ridge, Cape Town (Runner's World)",
+          "url": "https://www.runnersworld.co.za/travel/rave-run-mowbray-ridge-cape-town/"
+        },
+        {
+          "title": "Hiking up Devil's Peak (Cape Town Magazine)",
+          "url": "https://www.capetownmagazine.com/devils-peak"
+        },
+        {
+          "title": "Mowbray Ridge & Knife Edge to Devil's Pk (Mountain Club of South Africa, Cape Town Section)",
+          "url": "https://www.mcsacapetown.co.za/2018/02/knife-edge-to-devils-peak/"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 18730506,
+      "name": "Blackburn Ravine (Atlas Pool) - Noordhoek Peak Loop",
+      "text": "Blackburn Ravine is climbed from the East Fort car park, near the toll booth on the Hout Bay side of Chapman's Peak Drive; the old cannon fort is worth a look before setting off. The path begins with a strenuous flight of steps, then zigzags up the ravine to a lookout over the sea, with Hout Bay behind you most of the way. The riverine forest further in is the highlight. Most of it is easy walking, with a steep stretch towards the end, and the top of the ravine is a good place to stop. To the top of the ravine and back is about 4.6 km. If you leave a second car further along the drive, ask at the toll booth for a day pass, not the drive-through fee. The published description stops at the top of the ravine and does not cover the rest of this loop over Noordhoek Peak.",
+      "sources": [
+        {
+          "title": "Hike to Blackburn Ravine (SA-Venues)",
+          "url": "https://www.sa-venues.com/things-to-do/westerncape/hike-to-blackburn-ravine/"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 14156729,
+      "name": "Deer Park Loop",
+      "text": "Deer Park is the big park at the top of Vredehoek, at the foot of Table Mountain, running straight into the national park. From the parking area an easy circuit of about 40 minutes starts on wooden walkways, turns to mountain gravel, curves past the old dam, now more of a splash pool, and a tunnel of trees, and comes back along a mountain road with views of Devil's Peak and Table Mountain. The network of gravel roads carries on up the slope and joins the Contour Path at several points; going straight up the incline brings you to Tafelberg Road in about an hour. There is plenty of shade, and small mountain pools to paddle in. It is a favourite with dog walkers, mountain bikers and trail runners. Cape Town's washerwomen worked at the wash houses here in the 19th century, and a Muslim shrine, the grave of Sayed Abdul Haq, stands near the stream. Walk in daylight.",
+      "sources": [
+        {
+          "title": "Deer Park (Cape Town Magazine)",
+          "url": "https://www.capetownmagazine.com/deer-park"
+        },
+        {
+          "title": "Deer Park (SA-Venues)",
+          "url": "https://www.sa-venues.com/game-reserves/deer-park.php"
+        }
+      ],
+      "checked": "2026-12-15"
     }
   ]
 }
