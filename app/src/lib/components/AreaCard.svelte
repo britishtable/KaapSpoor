@@ -38,7 +38,7 @@
 <article class="card" style:--area={area.color}>
   <h2><span class="swatch" aria-hidden="true"></span>{area.name}</h2>
   <p class="summary" data-testid="area-summary">{line}</p>
-  <p class="overview">{area.overview}</p>
+  {#if area.overview}<p class="overview">{area.overview}</p>{/if}
   {#if choosable && pickRoutes.length}
     <h3>Popular</h3>
     {#each pickRoutes as route (route.id)}

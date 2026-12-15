@@ -14,7 +14,7 @@ import type {
   RouteSegmentMeta
 } from '../src/lib/data/types';
 import { areaIdOf, routesInArea, type AreasFile } from '../src/lib/data/area-map';
-import { entriesInRegion } from '../src/lib/map/region';
+import { entriesInRegion, REGIONS } from '../src/lib/map/region';
 import type { FeatureCollection, Polygon } from 'geojson';
 import type { Point3 } from '../src/lib/map/profile';
 import { isRole } from '../src/lib/data/segments';
@@ -261,7 +261,7 @@ export function validateAreas(
   const routeIds = new Set(index.map((e) => e.id));
   // A one-segment id other than table-mountain is a lone route filed above any
   // area (Cape Point sits directly under 'peninsula'); it has no area to show.
-  const areaIds = new Set(entriesInRegion(index).map(areaIdOf));
+  const areaIds = new Set(REGIONS.flatMap((r) => entriesInRegion(index, r)).map(areaIdOf));
   for (const id of areaIds) {
     if (!id.includes('--') && id !== 'table-mountain') continue;
     if (!defined.has(id)) problems.push(`in-region area ${id} has no entry in areas.json`);

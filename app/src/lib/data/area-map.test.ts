@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  areaIdOf, routesInArea, areaSummary, levelFor, washIds, pinEntries, trailRouteIds, isFiltering, isPastWashes, faintRouteIds, trailColors,
+  areaIdOf, areaPathOf, routesInArea, areaSummary, levelFor, washIds, pinEntries, trailRouteIds, isFiltering, isPastWashes, faintRouteIds, trailColors,
   type AreaDef, offeredArea, routesLabel } from './area-map';
 import type { RouteIndexEntry } from './types';
 
@@ -35,6 +35,15 @@ describe('areaIdOf', () => {
   it('joins the first two slugified segments', () => {
     expect(areaIdOf({ area: ['Table-Mountain', 'atlantic-west'] })).toBe('table-mountain--atlantic-west');
     expect(areaIdOf({ area: ['Table-Mountain'] })).toBe('table-mountain');
+  });
+  it('goes one level deeper under the Winelands, which is a grouping and not a place to walk', () => {
+    expect(areaIdOf({ area: ['cape-country', 'Winelands', 'jonkershoek'] })).toBe('cape-country--winelands--jonkershoek');
+    expect(areaIdOf({ area: ['cape-country', 'Winelands'] })).toBe('cape-country--winelands');
+    expect(areaIdOf({ area: ['cape-country', 'overberg', 'hermanus'] })).toBe('cape-country--overberg');
+  });
+  it('gives the part of the guide path that names the area, for filing another route under it', () => {
+    expect(areaPathOf({ area: ['cape-country', 'Winelands', 'jonkershoek'] })).toEqual(['cape-country', 'Winelands', 'jonkershoek']);
+    expect(areaPathOf({ area: ['Table-Mountain', 'atlantic-west', 'x'] })).toEqual(['Table-Mountain', 'atlantic-west']);
   });
 });
 

@@ -19,7 +19,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDem } from '../dem-sample';
 import { areaIdOf } from '../src/lib/data/area-map';
-import { entriesInRegion, SHIPPED_REGION } from '../src/lib/map/region';
+import { entriesInRegion, regionById, SHIPPED_REGION } from '../src/lib/map/region';
 import type { RouteIndexEntry } from '../src/lib/data/types';
 
 const CELL_M = 75;
@@ -415,7 +415,50 @@ const INDEX = resolve(HERE, '../static/data/routes-index.json');
 const LINES = resolve(HERE, '../../data/route-lines.geojson');
 const DEM = process.env.KAAPSPOOR_DEM ?? resolve(HERE, '../../data/dem/dem-cape-town.tif');
 
+/**
+ * Another region's areas, added to the file without touching the shapes already in it:
+ *   npm run areas:shapes -- --region cape-winelands
+ * Away from Cape Town the guide's routes are single points with no drawn line, so the reach is long
+ * and the wash keeps to the mountains (ground at or above `floorM`) rather than circling each point.
+ * An area already in the file is left alone, hand corrections and all.
+ */
+const REGION_SHAPES: Record<string, { reachM: number; floorM: number; cellM: number }> = {
+  'cape-winelands': { reachM: 4500, floorM: 250, cellM: 100 }
+};
+
+async function addRegion(regionId: string) {
+  const cfg = REGION_SHAPES[regionId];
+  if (!cfg) throw new Error(`no shape settings for region ${regionId}`);
+  const region = regionById(regionId);
+  const dem = await openDem(process.env.KAAPSPOOR_DEM ?? resolve(HERE, `../../data/dem/dem-${regionId}.tif`));
+  if (!dem) throw new Error(`could not open the DEM for ${regionId}`);
+  const file = JSON.parse(readFileSync(OUT, 'utf-8')) as { type: string; features: { properties: { areaId: string } }[] };
+  const have = new Set(file.features.map((f) => f.properties.areaId));
+
+  const entries = entriesInRegion(JSON.parse(readFileSync(INDEX, 'utf-8')) as RouteIndexEntry[], region);
+  const lines = (JSON.parse(readFileSync(LINES, 'utf-8')) as { features: LineLike[] }).features;
+  const seeds = new Map([...seedPoints(entries, lines)].filter(([id]) => id.includes('--')));
+  const grid: Grid = { ...region.bbox, cellM: cfg.cellM };
+  const high = (lon: number, lat: number) => (dem.sample(lon, lat) ?? -Infinity) >= cfg.floorM;
+  const masks = partition(seeds, grid, high, cfg.reachM);
+  const ids = [...masks.keys()].sort();
+  const kept = new Map(ids.map((id) => [id, largestComponent(masks.get(id)!)]));
+  const owner = kept.get(ids[0])!.map((row, r) => row.map((_, c) => ids.findIndex((id) => kept.get(id)![r][c])));
+  const rings = outlines(owner, grid, new Map(ids.map((id, i) => [id, new Set([i])])));
+  const added = ids.filter((id) => !have.has(id) && rings.get(id)!.length > 3);
+  for (const areaId of added) {
+    file.features.push({
+      type: 'Feature', properties: { areaId, parent: null },
+      geometry: { type: 'Polygon', coordinates: [rings.get(areaId)!] }
+    } as never);
+  }
+  writeFileSync(OUT, JSON.stringify(file, null, 1) + '\n', 'utf-8');
+  console.log(`${regionId}: added ${added.length} area(s): ${added.join(', ') || 'none'}; left alone: ${ids.filter((id) => have.has(id)).join(', ') || 'none'}`);
+}
+
 async function main() {
+  const at = process.argv.indexOf('--region');
+  if (at !== -1) return addRegion(process.argv[at + 1]);
   if (existsSync(OUT) && !process.argv.includes('--force')) {
     console.error('data/areas.geojson exists; pass --force to replace it (this discards hand corrections)');
     process.exitCode = 1;

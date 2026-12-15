@@ -523,6 +523,60 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cape-country--winelands--jonkershoek",
+      "name": "Jonkershoek",
+      "short": "Jonkershoek",
+      "parent": null,
+      "color": "#7a5ea8",
+      "overview": "",
+      "popular": []
+    },
+    {
+      "id": "cape-country--winelands--hottents-holland",
+      "name": "Hottentots Holland",
+      "short": "Helderberg",
+      "parent": null,
+      "color": "#2f7fa8",
+      "overview": "",
+      "popular": []
+    },
+    {
+      "id": "cape-country--winelands--franschoek-wemmershoek",
+      "name": "Franschhoek and Wemmershoek",
+      "short": "Franschhoek",
+      "parent": null,
+      "color": "#c2553f",
+      "overview": "",
+      "popular": []
+    },
+    {
+      "id": "cape-country--winelands--du-toits-kloof-klein-drakenstein",
+      "name": "Du Toits Kloof and Klein Drakenstein",
+      "short": "Du Toits Kloof",
+      "parent": null,
+      "color": "#3f8f6a",
+      "overview": "",
+      "popular": []
+    },
+    {
+      "id": "cape-country--groot-drakenstein",
+      "name": "Groot Drakenstein",
+      "short": "Groot Drakenstein",
+      "parent": null,
+      "color": "#d9822b",
+      "overview": "",
+      "popular": []
+    },
+    {
+      "id": "cape-country--overberg",
+      "name": "Steenbras (Overberg)",
+      "short": "Steenbras",
+      "parent": null,
+      "color": "#a08a2e",
+      "overview": "",
+      "popular": []
     }
   ]
 }

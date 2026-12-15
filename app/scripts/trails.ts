@@ -9,7 +9,7 @@
 import { inRing, ringArea } from '../src/lib/map/area-at';
 import type { FeatureCollection, Polygon } from 'geojson';
 import type { RouteContent, RouteIndexEntry, TrailExtra } from '../src/lib/data/types';
-import { areaIdOf } from '../src/lib/data/area-map';
+import { areaIdOf, areaPathOf } from '../src/lib/data/area-map';
 import { linksOf, sameRouteName, SAC } from '../src/lib/map/network';
 import { isPoint3, totalAscentM, totalDescentM, totalDistanceM, type Point3 } from '../src/lib/map/profile';
 import type { TrailNote } from '../src/lib/map/trail-notes';
@@ -68,7 +68,7 @@ export function trailRoutes(args: {
   const areaNames = new Map<string, string[]>();
   for (const g of guides) {
     const id = areaIdOf(g);
-    if (!areaNames.has(id)) areaNames.set(id, g.area.slice(0, 2));
+    if (!areaNames.has(id)) areaNames.set(id, areaPathOf(g));
   }
   const byRelation = new Map<number, string>();
   for (const [gid, rel] of Object.entries(sameAs)) byRelation.set(rel, gid);

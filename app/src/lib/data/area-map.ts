@@ -19,10 +19,18 @@ export interface AreasFile {
 }
 
 const TABLE_MOUNTAIN = 'table-mountain';
+const GROUPINGS = new Set(['cape-country--winelands']);
 
 /** A route's area id is its route-id prefix, so membership never depends on coords. */
+/** The leading part of a route's guide path that names its area: two levels, three under a grouping. */
+export function areaPathOf(entry: Pick<RouteIndexEntry, 'area'>): string[] {
+  const two = entry.area.slice(0, 2);
+  // The guide's "Winelands" chapter groups several mountain areas; the area is the level below it.
+  return GROUPINGS.has(two.map(slugify).join('--')) && entry.area.length > 2 ? entry.area.slice(0, 3) : two;
+}
+
 export function areaIdOf(entry: Pick<RouteIndexEntry, 'area'>): string {
-  return entry.area.slice(0, 2).map(slugify).join('--');
+  return areaPathOf(entry).map(slugify).join('--');
 }
 
 export function routesInArea(entries: RouteIndexEntry[], areaId: string): RouteIndexEntry[] {

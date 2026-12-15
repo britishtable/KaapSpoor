@@ -524,7 +524,7 @@ describe('validateAreas', () => {
     ({ id: `${area.join('--').toLowerCase()}--${slug}`, area, coords } as unknown as RouteIndexEntry);
   const idx = [
     entry(['Table-Mountain'], 'a'),
-    entry(['Cape-Country', 'Far'], 'z', { lat: -33.2, lon: 19.5 })
+    entry(['Cape-Country', 'Far'], 'z', { lat: -30.2, lon: 21.5 })
   ];
   const aId = 'table-mountain--a';
   const shape = (areaId: string) => ({

@@ -45,8 +45,8 @@ export const REGIONS: Region[] = [
   {
     id: 'cape-winelands', label: 'Cape Winelands',
     bbox: { west: 18.78, south: -34.2, east: 19.3, north: -33.5 },
-    // Jonkershoek, the Hottentots Holland and Franschhoek: where most of the walking is.
-    focus: { west: 18.85, south: -34.08, east: 19.15, north: -33.85 },
+    // Every hiking area's wash, Helderberg to Bainskloof, without the empty farmland at the edges.
+    focus: { west: 18.82, south: -34.1, east: 19.26, north: -33.55 },
     // About 25 deg W, as for Cape Town 40 km to the west.
     declination: -25
   }
