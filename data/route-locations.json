@@ -30,39 +30,35 @@
     },
     "cape-country--cederberg--dwarsrivier-lot-s-wife-trail": {
       "coords": {
-        "lat": -32.56117,
-        "lon": 19.38227,
-        "zoom": 11
+        "lat": -32.49379,
+        "lon": 19.24961,
+        "zoom": 15
       },
-      "source": "area-approx",
-      "accuracyM": 2000
+      "source": "curated"
     },
     "cape-country--cederberg--kromriver-farm-disa-pool-hike": {
       "coords": {
-        "lat": -32.56117,
-        "lon": 19.38227,
-        "zoom": 11
+        "lat": -32.53481,
+        "lon": 19.24885,
+        "zoom": 14
       },
-      "source": "area-approx",
-      "accuracyM": 2000
+      "source": "curated"
     },
     "cape-country--cederberg--kromriver-farm-rensie-s-tv-mast-hike": {
       "coords": {
-        "lat": -32.56117,
-        "lon": 19.38227,
-        "zoom": 11
+        "lat": -32.5406,
+        "lon": 19.2849,
+        "zoom": 14
       },
-      "source": "area-approx",
-      "accuracyM": 2000
+      "source": "curated"
     },
     "cape-country--cederberg--maltese-cross-hike": {
       "coords": {
-        "lat": -32.56117,
-        "lon": 19.38227,
-        "zoom": 11
+        "lat": -32.50479,
+        "lon": 19.20366,
+        "zoom": 14
       },
-      "source": "area-approx",
-      "accuracyM": 2000
+      "source": "curated"
     },
     "cape-country--cederberg--rooiberg-trail": {
       "coords": {
@@ -74,30 +70,27 @@
     },
     "cape-country--cederberg--tafelberg-gully-route": {
       "coords": {
-        "lat": -32.56117,
-        "lon": 19.38227,
-        "zoom": 11
+        "lat": -32.42372,
+        "lon": 19.16608,
+        "zoom": 13
       },
-      "source": "area-approx",
-      "accuracyM": 2000
+      "source": "curated"
     },
     "cape-country--cederberg--truitjieskraal-trail": {
       "coords": {
-        "lat": -32.56117,
-        "lon": 19.38227,
-        "zoom": 11
+        "lat": -32.54101,
+        "lon": 19.32562,
+        "zoom": 15
       },
-      "source": "area-approx",
-      "accuracyM": 2000
+      "source": "curated"
     },
     "cape-country--cederberg--wolfberg-cracks": {
       "coords": {
-        "lat": -32.56117,
-        "lon": 19.38227,
-        "zoom": 11
+        "lat": -32.48049,
+        "lon": 19.2728,
+        "zoom": 14
       },
-      "source": "area-approx",
-      "accuracyM": 2000
+      "source": "curated"
     },
     "cape-country--garden-route-little-karoo--otter-trail": {
       "coords": {

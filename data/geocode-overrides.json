@@ -32,6 +32,62 @@
       "zoom": 13,
       "source": "OpenStreetMap way/331318677, 'Otter Trail Escape Route 1' — a point on the trail near its Storms River Mouth end. From the 2026-07-26 Geofabrik south-africa extract.",
       "note": "OSM carries no way named plainly 'Otter Trail', only its numbered escape routes, so no exact-name match was possible. The trail runs ~45 km west to Nature's Valley; this pins its eastern end rather than its middle."
+    },
+    {
+      "routeId": "cape-country--cederberg--maltese-cross-hike",
+      "lat": -32.50479,
+      "lon": 19.20366,
+      "zoom": 14,
+      "source": "OpenStreetMap node amenity=parking at the east end of way/222770213 'Bokveldskloof', the path to the node named 'Maltese Cross'. From the 2026-12-14 Geofabrik south-africa extract.",
+      "note": "The start of the walk, not the Cross itself, which is 3 km up the kloof."
+    },
+    {
+      "routeId": "cape-country--cederberg--wolfberg-cracks",
+      "lat": -32.48049,
+      "lon": 19.2728,
+      "zoom": 14,
+      "source": "OpenStreetMap amenity=parking area at the foot of way/110449191, the path up to way/229976829 'Narrow Crack' and way/229976810 'Wide Crack'. From the 2026-12-14 Geofabrik south-africa extract.",
+      "note": "The parking area above Sanddrif where the path starts."
+    },
+    {
+      "routeId": "cape-country--cederberg--tafelberg-gully-route",
+      "lat": -32.42372,
+      "lon": 19.16608,
+      "zoom": 13,
+      "source": "OpenStreetMap node amenity=parking beside the place node 'Welbedacht', at the foot of way/223148996. The guide gives the Welbedacht parking area as the usual access. From the 2026-12-14 Geofabrik south-africa extract.",
+      "note": "The start of the walk; Tafelberg's summit is 4 km east."
+    },
+    {
+      "routeId": "cape-country--cederberg--truitjieskraal-trail",
+      "lat": -32.54101,
+      "lon": 19.32562,
+      "zoom": 15,
+      "source": "OpenStreetMap node amenity=parking on way/147961020 'Truitjieskraal', where way/147960854 leaves it. The guide starts the trail at the first parking area. From the 2026-12-14 Geofabrik south-africa extract.",
+      "note": "The first of the three parking areas."
+    },
+    {
+      "routeId": "cape-country--cederberg--dwarsrivier-lot-s-wife-trail",
+      "lat": -32.49379,
+      "lon": 19.24961,
+      "zoom": 15,
+      "source": "OpenStreetMap amenity=parking area beside the rock named 'Lot's Wife', at the end of way/335954948. From the 2026-12-14 Geofabrik south-africa extract.",
+      "note": "The loop mapped there is 3.9 km against the guide's 3.58 km."
+    },
+    {
+      "routeId": "cape-country--cederberg--kromriver-farm-disa-pool-hike",
+      "lat": -32.53481,
+      "lon": 19.24885,
+      "zoom": 14,
+      "source": "OpenStreetMap node amenity=parking named 'Disa pool', on way/199214702. The guide parks opposite the Skilderkliphuis cave just before the track descends to the river. From the 2026-12-14 Geofabrik south-africa extract.",
+      "note": "The start of the walk; the node 'Disapool' is 4.5 km west along the river."
+    },
+    {
+      "routeId": "cape-country--cederberg--kromriver-farm-rensie-s-tv-mast-hike",
+      "lat": -32.5406,
+      "lon": 19.2849,
+      "zoom": 14,
+      "source": "OpenStreetMap: the north end of way/858289654 'Mountain Club Path' at Kromrivier, which the guide takes up to the nek. From the 2026-12-14 Geofabrik south-africa extract.",
+      "note": "The loop mapped from there is 5.0 km, as the guide's 'just over 5 km'."
     }
   ]
 }

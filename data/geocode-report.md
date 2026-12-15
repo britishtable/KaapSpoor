@@ -8,10 +8,10 @@ Located **181 / 184** routes; **3** remain unlocated.
 
 | Source | Routes |
 |---|---|
-| `curated` | 4 |
+| `curated` | 11 |
 | `crawl` | 125 |
 | `osm-match` | 13 |
-| `area-approx` | 39 |
+| `area-approx` | 32 |
 
 ## OSM matches
 
@@ -65,13 +65,6 @@ None.
 |---|---|
 | `cape-country--cape-karoo--elandsberg-stanley-s-light-trail` | 2000 |
 | `cape-country--cape-karoo--gamkaberg` | 2000 |
-| `cape-country--cederberg--dwarsrivier-lot-s-wife-trail` | 2000 |
-| `cape-country--cederberg--kromriver-farm-disa-pool-hike` | 2000 |
-| `cape-country--cederberg--kromriver-farm-rensie-s-tv-mast-hike` | 2000 |
-| `cape-country--cederberg--maltese-cross-hike` | 2000 |
-| `cape-country--cederberg--tafelberg-gully-route` | 2000 |
-| `cape-country--cederberg--truitjieskraal-trail` | 2000 |
-| `cape-country--cederberg--wolfberg-cracks` | 2000 |
 | `cape-country--winelands--du-toits-kloof-klein-drakenstein--elandspad-at-du-toits` | 8585 |
 | `peninsula--chapmans-peak-drive-noordhoek--blackburn-buttress` | 2000 |
 | `peninsula--chapmans-peak-drive-noordhoek--noordhoek-peak-gully` | 2000 |
