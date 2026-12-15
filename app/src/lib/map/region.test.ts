@@ -126,3 +126,20 @@ describe('regionAt', () => {
     expect(regionAt({ lat: 0, lon: 0 }).id).toBe(SHIPPED_REGION.id);
   });
 });
+
+describe('entriesInRegion, where one guide chapter spans several regions', () => {
+  const wl = regionById('cape-winelands');
+  const at = (id: string, area: string[], coords: { lat: number; lon: number } | null) =>
+    ({ id, area, coords }) as unknown as Parameters<typeof entriesInRegion>[0][number];
+  it('keeps the Cederberg out of the Winelands though both are filed under Cape Country', () => {
+    const jonkershoek = at('j', ['cape-country', 'Winelands', 'jonkershoek'], { lat: -33.99, lon: 18.97 });
+    const cederberg = at('c', ['cape-country', 'cederberg'], { lat: -32.4, lon: 19.1 });
+    expect(entriesInRegion([jonkershoek, cederberg], wl).map((e) => e.id)).toEqual(['j']);
+  });
+  it('still brings an unlocated route along with the located routes of its own area', () => {
+    const located = at('j', ['cape-country', 'Winelands', 'jonkershoek'], { lat: -33.99, lon: 18.97 });
+    const unlocated = at('u', ['cape-country', 'Winelands', 'jonkershoek'], null);
+    const elsewhere = at('x', ['cape-country', 'cederberg'], null);
+    expect(entriesInRegion([located, unlocated, elsewhere], wl).map((e) => e.id)).toEqual(['j', 'u']);
+  });
+});

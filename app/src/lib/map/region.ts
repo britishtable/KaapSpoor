@@ -40,6 +40,15 @@ export const REGIONS: Region[] = [
     focus: { west: 19.27, south: -33.56, east: 19.48, north: -33.41 },
     // About 25 deg W, as the emergency sheet tells hikers with a baseplate compass.
     declination: -25
+  },
+  // The Stellenbosch, Franschhoek and Du Toits Kloof mountains: Helderberg and Jonkershoek to Bainskloof.
+  {
+    id: 'cape-winelands', label: 'Cape Winelands',
+    bbox: { west: 18.78, south: -34.2, east: 19.3, north: -33.5 },
+    // Jonkershoek, the Hottentots Holland and Franschhoek: where most of the walking is.
+    focus: { west: 18.85, south: -34.08, east: 19.15, north: -33.85 },
+    // About 25 deg W, as for Cape Town 40 km to the west.
+    declination: -25
   }
 ];
 
@@ -111,11 +120,12 @@ export function entriesInRegion(
   entries: RouteIndexEntry[],
   region: Region = SHIPPED_REGION
 ): RouteIndexEntry[] {
-  const areaKey = (e: RouteIndexEntry) => e.area[0] ?? '';
-  const covered = new Set(
-    entries.filter((e) => e.coords && isInRegion(e.coords, region)).map(areaKey)
-  );
-  return entries.filter((e) => covered.has(areaKey(e)));
+  // The guide's own area, whole: its first level alone ("cape-country") spans several regions.
+  const areaKey = (e: RouteIndexEntry) => e.area.join('/');
+  const inside = (e: RouteIndexEntry) => !!e.coords && isInRegion(e.coords, region);
+  const covered = new Set(entries.filter(inside).map(areaKey));
+  // A located route is where it is; an unlocated one goes with its area.
+  return entries.filter((e) => (e.coords ? inside(e) : covered.has(areaKey(e))));
 }
 
 /** The region a coordinate falls in, or null outside every region. */

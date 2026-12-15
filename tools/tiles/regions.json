@@ -25,6 +25,23 @@
         "north": -33.1
       },
       "areas": []
+    },
+    {
+      "id": "cape-winelands",
+      "label": "Cape Winelands",
+      "bbox": {
+        "west": 18.78,
+        "south": -34.2,
+        "east": 19.3,
+        "north": -33.5
+      },
+      "areas": [
+        "cape-country/Winelands/jonkershoek",
+        "cape-country/Winelands/hottents-holland",
+        "cape-country/Winelands/franschoek-wemmershoek",
+        "cape-country/Winelands/du-toits-kloof--klein-drakenstein",
+        "cape-country/groot-drakenstein"
+      ]
     }
   ]
 }
