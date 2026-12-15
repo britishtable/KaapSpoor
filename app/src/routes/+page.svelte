@@ -7,7 +7,7 @@
   import { page } from '$app/state';
   import { filterEntries, type FilterOptions } from '$lib/data/filter';
   import {
-    areaIdOf, faintRouteIds, isPastWashes, isSearching, levelFor, pinEntries, routesInArea, trailColors, trailRouteIds, washIds,
+    areaIdOf, faintRouteIds, isPastWashes, isFiltering, levelFor, offeredArea, pinEntries, routesLabel, routesInArea, trailColors, trailRouteIds, washIds,
     type AreaDef
   } from '$lib/data/area-map';
   import { doneRouteIds } from '$lib/journal/store';
@@ -38,7 +38,7 @@
   let regional = $derived(entriesInRegion(data.entries, $currentRegion));
   let shown = $derived(filterEntries(regional, opts, doneIds));
   // The union of every in-region route's named paths. Derived from `regional`,
-  // NOT `shown`: searching the list must not un-label the mountain underneath
+  // NOT `shown`: filtering the list must not un-label the mountain underneath
   // it. See the MapView effect that consumes this.
   let pathVocabulary = $derived([...new Set(regional.flatMap((e) => e.mentionedPaths))]);
 
@@ -79,14 +79,14 @@
   let washZoom = $derived(washMaxZoom(level));
   // Only areas holding routes of this region: the area list is Cape Town's, and the Hex has none.
   let topAreas = $derived(areas.filter((a) => a.parent === null && routesInArea(regional, a.id).length > 0));
-  // Searching or filtering pins every match, as before areas. Otherwise the
+  // Filtering pins every match, as before areas. Otherwise the
   // map is quiet until the reader zooms past the washes or enters an area:
   // then the routes in view draw as lines, whatever their source, and a pin
   // stands in for a route with no line. See area-map's pinEntries and trailRouteIds.
-  let searching = $derived(isSearching(opts));
+  let filtering = $derived(isFiltering(opts));
   let pastWashes = $derived(isPastWashes({ zoom, washMaxZoom: washZoom, hasAreas: topAreas.length > 0 }));
   let washes = $derived(washIds(level, areas));
-  let pins = $derived(pinEntries({ level, shown, all: regional, searching, pastWashes, selectedId }));
+  let pins = $derived(pinEntries({ level, shown, all: regional, filtering, pastWashes, selectedId }));
   let trailIds = $derived(trailRouteIds({ level, shown, pastWashes }));
   // "All routes, faintly" (Layers): every other lined route, at any zoom.
   let faintIds = $derived(faintRouteIds({ on: $layerVisibility.allRoutes, shown, drawn: trailIds }));
@@ -94,11 +94,10 @@
   // The area under the map's centre (MapView reports it). Zoomed in by hand,
   // the panel offers it in one row; nothing else in the panel follows the camera.
   let viewArea = $state<string | null>(null);
-  let offered = $derived(
-    pastWashes && level.kind !== 'inside' && !searching && viewArea !== null && routesInArea(regional, viewArea).length > 0
-      ? (byId.get(viewArea) ?? null)
-      : null
+  let offeredId = $derived(
+    offeredArea({ pastWashes, level, filtering, viewArea, areaId, routeCount: viewArea === null ? 0 : routesInArea(regional, viewArea).length })
   );
+  let offered = $derived(offeredId === null ? null : (byId.get(offeredId) ?? null));
   let insideArea = $derived(level.kind === 'inside' ? (byId.get(level.areaId) ?? null) : null);
   // Routes outside every area, filed under the region itself (scripts/trails.ts).
   let lone = $derived(shown.filter((e) => areaIdOf(e) === $currentRegion.id));
@@ -169,8 +168,24 @@
   function leaveTo(parent: string | null) {
     const from = page.state.areaFrom;
     if (from !== undefined && from === parent) history.back();
+    // Came in from somewhere else in this visit (a search pick, the row for the area under
+    // the map): the parent takes this entry's place, so Back does not go into the area again.
+    else if (from !== undefined) void goto(areaHref(base, parent), { noScroll: true, keepFocus: true, replaceState: true, state: { areaFrom: from } });
     else enter(parent);
   }
+
+  // An area belongs to its region: switching region (the chip, the "you're in ..." offer)
+  // leaves it, or its panel would sit over the other region's map.
+  let regionWas: string | undefined = undefined;
+  $effect(() => {
+    const id = $currentRegion.id;
+    untrack(() => {
+      if (regionWas !== undefined && id !== regionWas && areaId !== null) {
+        void goto(areaHref(base, null), { noScroll: true, keepFocus: true, replaceState: true });
+      }
+      regionWas = id;
+    });
+  });
 
   /** A wash clicked or a row chosen: going in on a computer, its card on a phone. */
   function choose(id: string) {
@@ -286,7 +301,7 @@
            list below never follows the camera. -->
       {#if offered}
         <button type="button" class="view-area" onclick={() => enter(offered.id)}>
-          {offered.name} · {routesInArea(regional, offered.id).length} routes ›
+          {offered.name} · {routesLabel(routesInArea(regional, offered.id).length)} ›
         </button>
       {/if}
       {#if level.kind === 'top'}

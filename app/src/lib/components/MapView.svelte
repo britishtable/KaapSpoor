@@ -1346,7 +1346,7 @@
   });
 
   // The level's wash threshold: the layers' zoom range and their fade, from
-  // the one value the page's `browsing` reads too.
+  // the one value the page's `pastWashes` reads too.
   $effect(() => {
     const maxZoom = washMaxZoom;
     if (!map || !loaded) return;

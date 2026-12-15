@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The map's one bar: a menu, the region as a chip, 3D and Layers. It replaces the page
+   * The map's one bar: a menu, the region as a chip, search, 3D and Layers. It replaces the page
    * header on the map, so the map keeps the screen.
    */
   import { base } from '$app/paths';
@@ -116,6 +116,8 @@
       setSelected(result.id);
     } else if (result.kind === 'area') {
       clearSelection();
+      // Already there: nothing to go to, and no second Back step to undo it.
+      if (get(areaState).areaId === result.id) return;
       void goto(areaHref(base, result.id), { noScroll: true, keepFocus: true, state: { areaFrom: get(areaState).areaId } });
     } else if (result.kind === 'place') {
       placeRequest.set({ name: result.name, kind: result.placeKind, lon: result.lon, lat: result.lat, regionId: result.regionId });

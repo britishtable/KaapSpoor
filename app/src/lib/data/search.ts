@@ -69,7 +69,8 @@ export function search(query: string, sources: SearchSources, openRegionId: stri
     return [{ starts: found.some(starts), result: { kind: 'route' as const, id: r.id, name: r.title, regionId: r.regionId, detail: elsewhere(r.detail, r.regionId) } }];
   });
   const places: Hit[] = sources.places
-    .filter((p) => matches(query, p.name) || matches(query, p.kindLabel))
+    // Name and kind together, so "kasteelspoort cave" finds the cave and not the hut.
+    .filter((p) => matches(query, `${p.name} ${p.kindLabel}`))
     .map((p) => ({
       starts: starts(p.name),
       result: { kind: 'place', name: p.name, regionId: p.regionId, detail: elsewhere(p.kindLabel.toLowerCase(), p.regionId), lon: p.lon, lat: p.lat, placeKind: p.kind }

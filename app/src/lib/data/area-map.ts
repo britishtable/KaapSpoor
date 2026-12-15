@@ -77,8 +77,31 @@ export function washIds(level: AreaLevel, areas: AreaDef[]): string[] {
   return [];
 }
 
+/** "1 route", "43 routes". */
+export function routesLabel(n: number): string {
+  return `${n} ${n === 1 ? 'route' : 'routes'}`;
+}
+
+/**
+ * The area the panel offers to go into, from where the map is looking: the one under the
+ * map's centre once zoomed past the washes. Never the level the reader is already on.
+ */
+export function offeredArea(args: {
+  pastWashes: boolean;
+  level: AreaLevel;
+  filtering: boolean;
+  viewArea: string | null;
+  areaId: string | null;
+  routeCount: number;
+}): string | null {
+  const { pastWashes, level, filtering, viewArea, areaId, routeCount } = args;
+  if (!pastWashes || level.kind === 'inside' || filtering) return null;
+  if (viewArea === null || viewArea === areaId || routeCount === 0) return null;
+  return viewArea;
+}
+
 /** Filtering the list: a status or location filter is chosen. */
-export function isSearching(opts: FilterOptions): boolean {
+export function isFiltering(opts: FilterOptions): boolean {
   return opts.status !== 'all' || opts.located !== 'all';
 }
 
@@ -94,7 +117,7 @@ export function isPastWashes(args: { zoom: number; washMaxZoom: number; hasAreas
 }
 
 /**
- * The routes that get a pin. Searching pins every match, as it always has.
+ * The routes that get a pin. Filtering pins every match.
  * Otherwise a pin stands in for a line: past the washes every route with no
  * line, and inside an area that area's at any zoom. The selected route is
  * always pinned.
@@ -104,17 +127,17 @@ export function pinEntries(args: {
   shown: RouteIndexEntry[];
   /** Every route of the region, filtered or not: where the selected route is looked up. Defaults to `shown`. */
   all?: RouteIndexEntry[];
-  searching: boolean;
+  filtering: boolean;
   pastWashes: boolean;
   selectedId: string | null;
 }): RouteIndexEntry[] {
-  const { level, shown, searching, pastWashes, selectedId } = args;
+  const { level, shown, filtering, pastWashes, selectedId } = args;
   const unlined = (es: RouteIndexEntry[]) => es.filter((e) => !e.hasLine);
   // Inside an area the dots are its own, whatever the zoom: they wear its colour.
   const base =
     level.kind === 'inside'
       ? unlined(routesInArea(shown, level.areaId))
-      : searching
+      : filtering
         ? shown
         : pastWashes
           ? unlined(shown)

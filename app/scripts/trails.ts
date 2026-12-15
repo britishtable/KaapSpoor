@@ -128,7 +128,8 @@ export function trailRoutes(args: {
       const guideEntry = guideId ? guides.find((g) => g.id === guideId) : undefined;
       if (guideEntry) {
         result.merged.set(guideId!, { ...extra, lineFromOsm: !guideEntry.hasLine });
-        if (name.trim().toLowerCase() !== guideEntry.title.trim().toLowerCase()) result.aliases.set(guideId!, [name]);
+        // Only a name the network gives: without one, `name` is the group's key, not a name.
+        if (p.name != null && name.trim().toLowerCase() !== guideEntry.title.trim().toLowerCase()) result.aliases.set(guideId!, [name]);
         if (!guideEntry.hasLine) {
           result.lines.push(...linesOf(guideId!, stretches, basis));
           result.mergedStats.set(guideId!, statsOf(main, measure(totalAscentM)));

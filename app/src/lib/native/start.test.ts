@@ -33,6 +33,17 @@ it("startNative makes live position use the phone's own location", async () => {
 	expect(setSource).toHaveBeenCalledWith(nativeSource);
 });
 
+it('back closes something open on the page first, and goes nowhere', async () => {
+	const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+	const use = (e: Event) => e.preventDefault();
+	window.addEventListener('kaapspoor:back', use);
+	await startNative();
+	app.handler!({ canGoBack: true });
+	window.removeEventListener('kaapspoor:back', use);
+	expect(back).not.toHaveBeenCalled();
+	expect(app.minimizeApp).not.toHaveBeenCalled();
+});
+
 it('back with history goes back a page', async () => {
 	const back = vi.spyOn(history, 'back').mockImplementation(() => {});
 	await startNative();

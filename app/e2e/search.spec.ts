@@ -235,3 +235,39 @@ test.describe('a pick lands wherever it is made from', () => {
     expect(Math.max(Math.abs(c.lng - 18.39846), Math.abs(c.lat - -33.97265))).toBeLessThan(0.01);
   });
 });
+
+test.describe('small things the reviews left', () => {
+  test('switching region by the chip from inside an area leaves the area', async ({ page }) => {
+    await ready(page, '?area=table-mountain--atlantic-west');
+    await expect(page.getByRole('heading', { name: 'Atlantic (West)' })).toBeVisible();
+    await chip(page, 'Cape Town').click();
+    await page.getByRole('menuitemradio', { name: 'Hex River' }).click();
+    await expect(chip(page, 'Hex River')).toBeVisible();
+    await expect(page).not.toHaveURL(/area=/);
+    await expect(page.getByRole('heading', { name: 'Atlantic (West)' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Routes' })).toBeVisible();
+  });
+
+  test('picking the area you are in adds no Back step', async ({ page }) => {
+    await ready(page);
+    await page.getByRole('button', { name: /^Silvermine/ }).click();
+    await expect(page).toHaveURL(/area=peninsula--silvermine/);
+    await searchFor(page, 'silvermine');
+    await option(page, /^Silvermine/).first().click();
+    await expect(page.getByRole('combobox', { name: 'Search' })).toHaveCount(0);
+    await expect(page).toHaveURL(/area=peninsula--silvermine/);
+    await page.goBack();
+    await expect(page).not.toHaveURL(/area=/);
+  });
+
+  test('into a side from search at the top, out by the back link, then Back: the top, not the side again', async ({ page }) => {
+    await ready(page);
+    await searchFor(page, 'atlantic');
+    await option(page, /Atlantic \(West\)/).click();
+    await expect(page).toHaveURL(/area=table-mountain--atlantic-west/);
+    await page.getByRole('button', { name: '← All areas · Table Mountain' }).click();
+    await expect(page).toHaveURL(/\?area=table-mountain$/);
+    await page.goBack();
+    await expect(page).not.toHaveURL(/area=/);
+  });
+});

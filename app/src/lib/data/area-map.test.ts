@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
-  areaIdOf, routesInArea, areaSummary, levelFor, washIds, pinEntries, trailRouteIds, isSearching, isPastWashes, faintRouteIds, trailColors,
-  type AreaDef
-} from './area-map';
+  areaIdOf, routesInArea, areaSummary, levelFor, washIds, pinEntries, trailRouteIds, isFiltering, isPastWashes, faintRouteIds, trailColors,
+  type AreaDef, offeredArea, routesLabel } from './area-map';
 import type { RouteIndexEntry } from './types';
 
 function entry(id: string, area: string[], over: Partial<RouteIndexEntry> = {}): RouteIndexEntry {
@@ -90,11 +89,11 @@ const insideA = { kind: 'inside', areaId: 'a--b' } as const;
 const ids = (es: RouteIndexEntry[]) => es.map((e) => e.id);
 const none = { status: 'all', located: 'all' } as const;
 
-describe('isSearching', () => {
-  it('is false with nothing asked for', () => expect(isSearching(none)).toBe(false));
+describe('isFiltering', () => {
+  it('is false with nothing asked for', () => expect(isFiltering(none)).toBe(false));
   it('is true for a status or location filter', () => {
-    expect(isSearching({ ...none, status: 'done' })).toBe(true);
-    expect(isSearching({ ...none, located: 'unmapped' })).toBe(true);
+    expect(isFiltering({ ...none, status: 'done' })).toBe(true);
+    expect(isFiltering({ ...none, located: 'unmapped' })).toBe(true);
   });
 });
 
@@ -124,13 +123,13 @@ describe('trailRouteIds', () => {
 
 describe('pinEntries', () => {
   const pins = (over: Partial<Parameters<typeof pinEntries>[0]>) =>
-    ids(pinEntries({ level: top, shown, searching: false, pastWashes: false, selectedId: null, ...over }));
+    ids(pinEntries({ level: top, shown, filtering: false, pastWashes: false, selectedId: null, ...over }));
   it('shows nothing among the washes', () => expect(pins({})).toEqual([]));
   it('past the washes, pins only the routes with no line', () =>
     expect(pins({ pastWashes: true })).toEqual([unlined.id, unlinedB.id]));
-  it('searching pins every match, lined or not, as before', () => {
-    expect(pins({ searching: true })).toEqual(ids(shown));
-    expect(pins({ searching: true, pastWashes: true })).toEqual(ids(shown));
+  it('filtering pins every match, lined or not, as before', () => {
+    expect(pins({ filtering: true })).toEqual(ids(shown));
+    expect(pins({ filtering: true, pastWashes: true })).toEqual(ids(shown));
   });
   it("inside an area, pins its routes with no line", () =>
     expect(pins({ level: insideA })).toEqual([unlined.id]));
@@ -144,8 +143,30 @@ describe('pinEntries', () => {
     expect(pins({ selectedId: 'gone' })).toEqual([]));
   it('includes a selected route the filter hides: a route picked by search is on the map whatever is filtered', () => {
     const filtered = [unlined];
-    expect(ids(pinEntries({ level: top, shown: filtered, all: shown, searching: true, pastWashes: false, selectedId: lined.id })))
+    expect(ids(pinEntries({ level: top, shown: filtered, all: shown, filtering: true, pastWashes: false, selectedId: lined.id })))
       .toEqual([unlined.id, lined.id]);
+  });
+});
+
+describe('offeredArea', () => {
+  const base = { pastWashes: true, level: top, filtering: false, viewArea: 'a--b', areaId: null, routeCount: 3 } as const;
+  it('offers the area under the map centre once zoomed past the washes', () => expect(offeredArea(base)).toBe('a--b'));
+  it('offers nothing among the washes, inside an area, while filtering, over no area, or for an area with no routes', () => {
+    expect(offeredArea({ ...base, pastWashes: false })).toBeNull();
+    expect(offeredArea({ ...base, level: insideA, areaId: 'a--b' })).toBeNull();
+    expect(offeredArea({ ...base, filtering: true })).toBeNull();
+    expect(offeredArea({ ...base, viewArea: null })).toBeNull();
+    expect(offeredArea({ ...base, routeCount: 0 })).toBeNull();
+  });
+  it('never offers the level the reader is already on', () =>
+    expect(offeredArea({ ...base, level: { kind: 'sides' }, viewArea: 'table-mountain', areaId: 'table-mountain' })).toBeNull());
+});
+
+describe('routesLabel', () => {
+  it('counts in words that agree', () => {
+    expect(routesLabel(1)).toBe('1 route');
+    expect(routesLabel(0)).toBe('0 routes');
+    expect(routesLabel(43)).toBe('43 routes');
   });
 });
 

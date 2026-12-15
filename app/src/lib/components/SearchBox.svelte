@@ -30,19 +30,29 @@
   let open = $state(false);
   let text = $state('');
   let field = $state<HTMLInputElement | null>(null);
+  let opener = $state<HTMLButtonElement | null>(null);
+  let root = $state<HTMLElement | null>(null);
   let places = $state.raw<SearchSources['places']>([]);
   let placesAsked = false;
   let expanded = $state<Record<string, boolean>>({});
   let active = $state(-1);
 
+  // A row is a result, or the way to the rest of its group: one list for the arrow keys.
+  type Row = { result: SearchResult } | { moreOf: SearchResult['kind']; count: number };
   let groups = $derived(
-    search(text, { ...sources, places }, openRegionId).map((g) => ({
-      kind: g.kind,
-      shown: expanded[g.kind] ? g.results : g.results.slice(0, SHOWN),
-      more: expanded[g.kind] ? 0 : Math.max(0, g.results.length - SHOWN)
-    }))
+    search(text, { ...sources, places }, openRegionId).map((g) => {
+      const shown = expanded[g.kind] ? g.results : g.results.slice(0, SHOWN);
+      const rest = g.results.length - shown.length;
+      const rows: Row[] = shown.map((result) => ({ result }));
+      if (rest > 0) rows.push({ moreOf: g.kind, count: rest });
+      return { kind: g.kind, rows };
+    })
   );
-  let options = $derived(groups.flatMap((g) => g.shown));
+  let options = $derived(groups.flatMap((g) => g.rows));
+  const keyOf = (row: Row) =>
+    'moreOf' in row
+      ? `more-${row.moreOf}`
+      : row.result.kind + ('id' in row.result ? row.result.id : `${row.result.name}@${row.result.lon},${row.result.lat}`);
   let asked = $derived(text.trim() !== '');
 
   async function show() {
@@ -58,24 +68,40 @@
     field?.focus();
   }
 
-  function close() {
+  /** `refocus`: closed from the keyboard or its own button, so the keyboard goes back to the Search button. */
+  async function close(refocus = false) {
     if (!open) return;
     open = false;
     text = '';
     expanded = {};
     active = -1;
     onopenchange(false);
+    if (!refocus) return;
+    await tick();
+    opener?.focus();
   }
 
   function pick(result: SearchResult) {
-    close();
+    void close();
     onpick(result);
+  }
+
+  /** Shows the rest of a group. The highlight stays where it was: on the first row revealed. */
+  function expand(kind: SearchResult['kind'], at: number) {
+    expanded = { ...expanded, [kind]: true };
+    active = at;
+    field?.focus();
+  }
+
+  function choose(row: Row, at: number) {
+    if ('moreOf' in row) expand(row.moreOf, at);
+    else pick(row.result);
   }
 
   function onkeydown(e: KeyboardEvent) {
     if (e.key === 'Escape') {
       e.preventDefault();
-      close();
+      void close(true);
     } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       if (!options.length) return;
@@ -83,13 +109,24 @@
       active = active < 0 ? (step > 0 ? 0 : options.length - 1) : (active + step + options.length) % options.length;
       document.getElementById(`search-option-${active}`)?.scrollIntoView?.({ block: 'nearest' });
     } else if (e.key === 'Enter') {
-      const result = options[active] ?? options[0];
-      if (result) {
+      const at = active >= 0 && active < options.length ? active : 0;
+      if (options[at]) {
         e.preventDefault();
-        pick(result);
+        choose(options[at], at);
       }
     }
   }
+
+  // The phone's Back button closes an open search before it goes anywhere (native/start.ts).
+  $effect(() => {
+    const back = (e: Event) => {
+      if (!open) return;
+      e.preventDefault();
+      void close();
+    };
+    window.addEventListener('kaapspoor:back', back);
+    return () => window.removeEventListener('kaapspoor:back', back);
+  });
 
   // "/" opens search from anywhere, unless it is being typed into something.
   function onwindowkey(e: KeyboardEvent) {
@@ -101,17 +138,21 @@
   }
 </script>
 
-<svelte:window onkeydown={onwindowkey} />
+<!-- A press anywhere else (the map) closes it, and so does the phone's Back (native/start.ts). -->
+<svelte:window
+  onkeydown={onwindowkey}
+  onpointerdown={(e) => { if (open && root && !root.contains(e.target as Node)) void close(); }}
+/>
 
 {#if !open}
-  <button type="button" class="round" aria-label="Search" onclick={() => void show()}>
+  <button bind:this={opener} type="button" class="round" aria-label="Search" onclick={() => void show()}>
     <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
       <circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2" />
       <path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
     </svg>
   </button>
 {:else}
-  <div class="search">
+  <div class="search" bind:this={root}>
     <div class="field">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
         <circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2" />
@@ -125,8 +166,8 @@
         type="text"
         role="combobox"
         aria-label="Search"
-        aria-expanded={asked}
-        aria-controls="search-results"
+        aria-expanded={options.length > 0}
+        aria-controls={options.length ? 'search-results' : undefined}
         aria-autocomplete="list"
         aria-activedescendant={active >= 0 ? `search-option-${active}` : undefined}
         placeholder="Search routes, places, areas"
@@ -135,7 +176,7 @@
         spellcheck="false"
         enterkeyhint="search"
       />
-      <button type="button" class="close" aria-label="Close search" onclick={close}>
+      <button type="button" class="close" aria-label="Close search" onclick={() => void close(true)}>
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
       </button>
     </div>
@@ -145,8 +186,8 @@
           <div id="search-results" role="listbox" aria-label="Search results">
             {#each groups as group (group.kind)}
               <div class="head" role="presentation">{HEADING[group.kind]}</div>
-              {#each group.shown as result (result.kind + ('id' in result ? result.id : `${result.name}@${result.lon},${result.lat}`))}
-                {@const i = options.indexOf(result)}
+              {#each group.rows as row (keyOf(row))}
+                {@const i = options.indexOf(row)}
                 <!-- svelte-ignore a11y_click_events_have_key_events (the field's arrow keys and Enter drive the list) -->
                 <div
                   id="search-option-{i}"
@@ -154,22 +195,22 @@
                   tabindex="-1"
                   aria-selected={i === active}
                   class:active={i === active}
-                  onclick={() => pick(result)}
+                  class:more={'moreOf' in row}
+                  onclick={() => choose(row, i)}
                   onpointermove={() => (active = i)}
                 >
-                  <span class="name">{result.name}</span>
-                  {#if result.detail}<span class="detail">{result.detail}</span>{/if}
+                  {#if 'moreOf' in row}
+                    + {row.count} more {HEADING[row.moreOf].toLowerCase()}
+                  {:else}
+                    <span class="name">{row.result.name}</span>
+                    {#if row.result.detail}<span class="detail">{row.result.detail}</span>{/if}
+                  {/if}
                 </div>
               {/each}
-              {#if group.more}
-                <button type="button" class="more" onclick={() => { expanded = { ...expanded, [group.kind]: true }; field?.focus(); }}>
-                  + {group.more} more {HEADING[group.kind].toLowerCase()}
-                </button>
-              {/if}
             {/each}
           </div>
         {:else}
-          <p class="none">Nothing found for '{text.trim()}'</p>
+          <p class="none" role="status">Nothing found for '{text.trim()}'</p>
         {/if}
       </div>
     {/if}
@@ -214,10 +255,7 @@
   [role='option'].active { background: #f0e9dd; }
   .name { font-size: 0.95rem; font-weight: 600; overflow-wrap: anywhere; }
   .detail { font-size: 0.8rem; color: var(--ks-muted, #6b655c); }
-  .more {
-    display: block; width: 100%; min-height: 40px; padding: 0 0.7rem; border: 0; border-radius: 10px;
-    background: none; color: var(--ks-muted, #6b655c); font: inherit; font-size: 0.85rem; text-align: left;
-  }
-  .more:hover { color: var(--ks-ink, #22201c); }
+  [role='option'].more { min-height: 40px; color: var(--ks-muted, #6b655c); font-size: 0.85rem; }
+  [role='option'].more:hover, [role='option'].more.active { color: var(--ks-ink, #22201c); }
   .none { margin: 0.6rem 0.7rem; font-size: 0.9rem; color: var(--ks-muted, #6b655c); }
 </style>

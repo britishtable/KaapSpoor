@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import network from '../../../../data/network-hex-river.geojson?raw';
 import { regionById } from './region';
-import { networkSummary, fullFeature, legNear, tripLabelPoints, tripSummary, tripBadge, alsoOn, sameRouteName } from './network';
+import { networkSummary, legNear, tripLabelPoints, tripSummary, tripBadge, alsoOn, sameRouteName } from './network';
 
 const fc = JSON.parse(network) as {
   features: { properties: Record<string, string>; geometry: { type: string; coordinates: number[][] } }[];
@@ -43,23 +43,6 @@ describe('networkSummary', () => {
   });
   it('says a mapped line follows paths on the map', () => {
     expect(networkSummary(line('osm')).basis).toBe('Follows paths and tracks mapped in OpenStreetMap');
-  });
-});
-
-describe('fullFeature', () => {
-  const whole = {
-    type: 'FeatureCollection' as const,
-    features: [{ type: 'Feature' as const, properties: { id: 'a', name: 'A', basis: 'osm' },
-      geometry: { type: 'LineString' as const, coordinates: [[19.3, -33.5], [19.31, -33.5], [19.32, -33.5]] } }]
-  };
-  it('measures the whole line, not the tile piece that was tapped', () => {
-    const piece = { properties: { id: 'a', name: 'A', basis: 'osm' }, geometry: { type: 'LineString', coordinates: [[19.3, -33.5], [19.301, -33.5]] } };
-    expect(networkSummary(fullFeature(whole, piece)).distance).toBe('1.9 km');
-  });
-  it('falls back to the tapped piece when the line is unknown', () => {
-    const piece = { properties: { id: 'zz' }, geometry: { type: 'LineString', coordinates: [[19.3, -33.5], [19.301, -33.5]] } };
-    expect(fullFeature(whole, piece)).toBe(piece);
-    expect(fullFeature(null, piece)).toBe(piece);
   });
 });
 

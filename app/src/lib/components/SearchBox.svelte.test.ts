@@ -47,10 +47,74 @@ describe('SearchBox', () => {
     await type('gully');
     expect(screen.getByText('Areas')).toBeTruthy();
     expect(screen.getByText('Routes')).toBeTruthy();
-    expect(screen.getAllByRole('option')).toHaveLength(1 + 6);
-    await fireEvent.click(screen.getByRole('button', { name: '+ 2 more routes' }));
+    // The seventh row of the group is the way to the rest: a row like the others, so the
+    // arrow keys reach it and the list holds nothing but rows.
+    expect(screen.getAllByRole('option')).toHaveLength(1 + 6 + 1);
+    await fireEvent.click(screen.getByRole('option', { name: '+ 2 more routes' }));
     expect(screen.getAllByRole('option')).toHaveLength(1 + 8);
-    expect(screen.queryByRole('button', { name: /more routes/ })).toBeNull();
+    expect(screen.queryByRole('option', { name: /more routes/ })).toBeNull();
+    expect(screen.getByRole('combobox')).toBeTruthy();
+  });
+
+  it('the rest of a group opens from the keyboard, and the highlight does not jump to another row', async () => {
+    const { onpick } = mount();
+    await open();
+    await type('gully');
+    const field = screen.getByRole('combobox');
+    for (let i = 0; i < 8; i++) await fireEvent.keyDown(field, { key: 'ArrowDown' });
+    expect(screen.getByRole('option', { name: '+ 2 more routes' }).getAttribute('aria-selected')).toBe('true');
+    await fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onpick).not.toHaveBeenCalled();
+    expect(screen.getAllByRole('option')).toHaveLength(1 + 8);
+    // The row that took the place of "+ 2 more" is the one highlighted: the next Enter picks it.
+    expect(screen.getByRole('option', { name: /Gully 6/ }).getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('gives the keyboard back to the Search button when it closes without a pick', async () => {
+    mount();
+    await open();
+    await fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' });
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Search' })));
+  });
+
+  it('closes when the map (anything outside it) is pressed, and stays open for a press inside', async () => {
+    mount();
+    await open();
+    await type('gully');
+    await fireEvent.pointerDown(screen.getByRole('option', { name: /Gully 2/ }));
+    expect(screen.queryByRole('combobox')).toBeTruthy();
+    await fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole('combobox')).toBeNull();
+  });
+
+  it("closes on the phone's Back button, and tells the app the press was used", async () => {
+    mount();
+    const idle = new Event('kaapspoor:back', { cancelable: true });
+    window.dispatchEvent(idle);
+    expect(idle.defaultPrevented).toBe(false);
+    await open();
+    const back = new Event('kaapspoor:back', { cancelable: true });
+    window.dispatchEvent(back);
+    expect(back.defaultPrevented).toBe(true);
+    await waitFor(() => expect(screen.queryByRole('combobox')).toBeNull());
+  });
+
+  it('tells a screen reader the truth about the list', async () => {
+    mount();
+    await open();
+    const field = screen.getByRole('combobox');
+    expect(field.getAttribute('aria-expanded')).toBe('false');
+    expect(field.hasAttribute('aria-controls')).toBe(false);
+    await type('zzzz');
+    expect(screen.getByRole('status').textContent).toContain("Nothing found for 'zzzz'");
+    expect(field.getAttribute('aria-expanded')).toBe('false');
+    expect(field.hasAttribute('aria-controls')).toBe(false);
+    await type('gully');
+    expect(field.getAttribute('aria-expanded')).toBe('true');
+    expect(document.getElementById(field.getAttribute('aria-controls')!)).toBe(screen.getByRole('listbox'));
+    for (const child of Array.from(screen.getByRole('listbox').children)) {
+      expect(['option', 'presentation']).toContain(child.getAttribute('role'));
+    }
   });
 
   it('finds places once they have loaded, and says which region', async () => {

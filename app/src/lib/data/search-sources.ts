@@ -5,7 +5,7 @@
 import { writable } from 'svelte/store';
 import { REGIONS, entriesInRegion } from '$lib/map/region';
 import { kindLabel } from '$lib/map/landmarks';
-import { areaIdOf, routesInArea, type AreaDef } from './area-map';
+import { areaIdOf, routesInArea, routesLabel, type AreaDef } from './area-map';
 import { summariseGrade } from './grade';
 import type { RouteIndexEntry } from './types';
 import type { SearchSources } from './search';
@@ -37,7 +37,7 @@ export function routeAndAreaSources(entries: RouteIndexEntry[], areas: AreaDef[]
   const areaSources = areas.flatMap((a) => {
     const inside = routesInArea(covered, a.id);
     if (!inside.length) return [];
-    const count = `${inside.length} ${inside.length === 1 ? 'route' : 'routes'}`;
+    const count = routesLabel(inside.length);
     const parent = a.parent ? area.get(a.parent)?.name : null;
     return [{ id: a.id, name: a.name, regionId: regionOf.get(inside[0].id)!, detail: parent ? `${parent} · ${count}` : count }];
   });

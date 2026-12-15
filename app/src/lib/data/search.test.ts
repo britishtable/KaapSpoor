@@ -46,6 +46,14 @@ describe('search', () => {
     expect(got[0].results[0].detail).toBe('hut');
   });
 
+  it('finds a place by its name and what it is together', () => {
+    const s = sources({ places: [{ name: 'Kasteelspoort', kind: 'cave', kindLabel: 'Cave', lon: 18, lat: -33, regionId: 'cape-town' }, { name: 'Kasteelspoort', kind: 'hut', kindLabel: 'Hut', lon: 18.1, lat: -33, regionId: 'cape-town' }] });
+    const got = search('kasteelspoort cave', s, 'cape-town');
+    expect(got).toHaveLength(1);
+    expect(got[0].results).toHaveLength(1);
+    expect(got[0].results[0]).toMatchObject({ kind: 'place', placeKind: 'cave' });
+  });
+
   it('puts names that start with the text first, then the open region, then the alphabet', () => {
     const s = sources({ routes: [route('Kasteels Buttress', 'hex-river'), route('Old Kasteelspoort'), route('Kasteelspoort'), route('Kasteel Zebra', 'hex-river'), route('Kasteel Aardvark', 'hex-river')] });
     expect(names('kast', s, 'route')).toEqual(['Kasteelspoort', 'Kasteel Aardvark', 'Kasteel Zebra', 'Kasteels Buttress', 'Old Kasteelspoort']);

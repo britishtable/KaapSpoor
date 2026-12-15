@@ -60,6 +60,12 @@ describe('trailRoutes', () => {
   it("gives a merged guide route the network's name as another name, when it differs", () => {
     expect(run().aliases.get('peninsula--hout-bay--twelve-apostles-path')).toEqual(['Apostles Path']);
   });
+  it('gives no other name when the network route has none of its own', () => {
+    const unnamed: NetworkInput = { regionId: 'cape-town', features: [{ ...osm(3, 'x', [[18.36, -34.0], [18.361, -34.01]]), properties: { id: 'osm-3', route: 'osm-3', osmRelation: 3, basis: 'osm' } }] };
+    const got = trailRoutes({ networks: [unnamed], shapes, guides, sameAs, notes });
+    expect(got.merged.has('peninsula--hout-bay--twelve-apostles-path')).toBe(true);
+    expect(got.aliases.has('peninsula--hout-bay--twelve-apostles-path')).toBe(false);
+  });
   it('gives no other name when the titles are the same, or the route is not merged', () => {
     expect(run().aliases.has('table-mountain--atlantic-west--diagonal-route')).toBe(false);
     expect(run().aliases.has('table-mountain--lions-head--x')).toBe(false);

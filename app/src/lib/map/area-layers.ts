@@ -158,7 +158,7 @@ export function addAreaLayers(map: MapLibreMap, opts: AreaLayerOptions): void {
  * Moves the wash layers to a level's threshold: their zoom range, so a wash
  * past it is not there to answer the pointer, and their fade, so it is at
  * full strength until half a level below it. One value for both, the same
- * one the page's `browsing` reads.
+ * one the page's `pastWashes` reads.
  */
 export function setWashThreshold(map: MapLibreMap, maxZoom: number): void {
   const fade = washFade(maxZoom);

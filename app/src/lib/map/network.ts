@@ -84,18 +84,6 @@ function climbOf(coords: Point3[]): string | null {
 type Line = { properties: Record<string, unknown> | null; geometry: { type: string; coordinates: number[][] } };
 
 /**
- * The whole network line a tap landed on. A tapped feature comes from a map tile:
- * clipped to that tile and simplified, so measuring it gives the length of a piece.
- */
-export function fullFeature<T extends Line>(
-  collection: { features: Line[] } | null,
-  tapped: T
-): T | Line {
-  const id = tapped.properties?.id;
-  return collection?.features.find((f) => f.properties?.id === id) ?? tapped;
-}
-
-/**
  * The leg of a route nearest a point: the one a tap on that route's drawn line means.
  * The network is not drawn (every route's line comes from route-lines), so a tap is
  * answered from the line that shows and the leg is found from it, never from a second
