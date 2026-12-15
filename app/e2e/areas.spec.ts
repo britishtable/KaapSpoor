@@ -647,13 +647,18 @@ test.describe('on a phone', () => {
     const blank = await onMap(page, (map) => {
       const c = map.getCanvas();
       const r = c.getBoundingClientRect();
-      const layers = ['area-fill', 'pins', 'pins-cluster'];
+      // Nothing a tap answers for within its reach (MapView looks up to 12 px around the
+      // finger): a wash or pin, and equally a landmark, path, stream or cliff, each of which
+      // opens a card of its own. Which spot comes first depends on how the machine lays the
+      // page out, and in CI it was one beside such a feature.
+      const quiet = /^(area-|pins|waypoints|landmark|peaks|pois|paths$|waterways$|cliffs|trip-line)/;
+      const layers = map.getStyle().layers.map((l) => l.id).filter((id) => quiet.test(id));
       for (let y = 40; y < c.clientHeight - 60; y += 10) {
         for (let x = 10; x < c.clientWidth - 60; x += 10) {
           // Blank map, and the map is what a finger there would touch: the toolbar and the
           // map's own buttons sit over its corners.
           if (document.elementFromPoint(r.left + x, r.top + y) !== c) continue;
-          if (map.queryRenderedFeatures([x, y], { layers }).length === 0) return { x, y };
+          if (map.queryRenderedFeatures([[x - 14, y - 14], [x + 14, y + 14]], { layers }).length === 0) return { x, y };
         }
       }
       return null;
