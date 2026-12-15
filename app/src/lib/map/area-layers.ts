@@ -183,7 +183,8 @@ export interface AreaEventCallbacks {
   /** The pointer is over this trail, and no dot sits over it there. */
   onTrailMove: (id: string) => void;
   onTrailLeave: () => void;
-  onTrailClick: (id: string) => void;
+  /** The route tapped, where, and every drawn route under the tap (shared paths). */
+  onTrailClick: (id: string, at: [number, number], under: string[]) => void;
   /** A click on the map that hit no wash, pin, cluster or trail. */
   onBlankClick: () => void;
   onZoom: (z: number) => void;
@@ -215,8 +216,8 @@ export function wireAreaEvents(map: MapLibreMap, cb: AreaEventCallbacks): void {
       map.on('click', layer, (e) => {
         // A dot over a trail owns its own click, or one tap selects twice.
         if (onDot(map, e.point)) return;
-        const id = e.features?.[0]?.properties?.routeId;
-        if (typeof id === 'string') cb.onTrailClick(id);
+        const under = [...new Set((e.features ?? []).map((f) => f.properties?.routeId).filter((x): x is string => typeof x === 'string'))];
+        if (under.length) cb.onTrailClick(under[0], [e.lngLat.lng, e.lngLat.lat], under);
       });
     }
   }

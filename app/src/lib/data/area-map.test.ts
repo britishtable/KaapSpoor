@@ -138,8 +138,8 @@ describe('pinEntries', () => {
   });
   it("inside an area, pins its routes with no line", () =>
     expect(pins({ level: insideA })).toEqual([unlined.id]));
-  it("inside an area past the washes, the other areas' unlined routes too", () =>
-    expect(pins({ level: insideA, pastWashes: true })).toEqual([unlined.id, unlinedB.id]));
+  it("inside an area past the washes, still only its own: a dot there wears the area's colour", () =>
+    expect(pins({ level: insideA, pastWashes: true })).toEqual([unlined.id]));
   it('always includes the selected route, once', () => {
     expect(pins({ selectedId: lined.id })).toEqual([lined.id]);
     expect(pins({ pastWashes: true, selectedId: unlined.id })).toEqual([unlined.id, unlinedB.id]);

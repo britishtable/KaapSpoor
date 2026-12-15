@@ -21,8 +21,21 @@ export function routeLineFilter(routeId: string | null): FilterSpecification {
   return ['in', ['get', 'routeId'], ['literal', routeId ? [routeId] : []]];
 }
 
+/**
+ * Dashed where the route was placed from descriptions rather than a mapped path: the same
+ * dash the quiet lines wear (area-style's APPROX_DASH), so picking a route never turns a
+ * guess into a path. A line with no basis is solid.
+ */
+const APPROX_DASHARRAY = [
+  'case',
+  ['==', ['get', 'basis'], 'approximate'],
+  ['literal', [2, 2]],
+  ['literal', [1, 0]]
+] as unknown as NonNullable<LineLayerSpecification['paint']>['line-dasharray'];
+
 export function routeLinePaint(): NonNullable<LineLayerSpecification['paint']> {
   return {
+    'line-dasharray': APPROX_DASHARRAY,
     // feature-state 'done' is set by MapView from the journal, the same signal
     // that colours the pin.
     'line-color': [
@@ -53,6 +66,7 @@ export function activeSegmentFilter(segmentIds: string[]): FilterSpecification {
 /** The plan the reader has chosen: same colour, fully present. */
 export function routeLineActivePaint(): NonNullable<LineLayerSpecification['paint']> {
   return {
+    'line-dasharray': APPROX_DASHARRAY,
     'line-color': [
       'case',
       ['boolean', ['feature-state', 'done'], false],

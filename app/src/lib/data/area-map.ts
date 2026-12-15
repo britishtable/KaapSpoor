@@ -108,13 +108,14 @@ export function pinEntries(args: {
 }): RouteIndexEntry[] {
   const { level, shown, searching, pastWashes, selectedId } = args;
   const unlined = (es: RouteIndexEntry[]) => es.filter((e) => !e.hasLine);
+  // Inside an area the dots are its own, whatever the zoom: they wear its colour.
   const base =
-    level.kind !== 'inside' && searching
-      ? shown
-      : pastWashes
-        ? unlined(shown)
-        : level.kind === 'inside'
-          ? unlined(routesInArea(shown, level.areaId))
+    level.kind === 'inside'
+      ? unlined(routesInArea(shown, level.areaId))
+      : searching
+        ? shown
+        : pastWashes
+          ? unlined(shown)
           : [];
   if (selectedId === null || base.some((e) => e.id === selectedId)) return base;
   const selected = shown.find((e) => e.id === selectedId);

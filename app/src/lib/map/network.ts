@@ -1,9 +1,6 @@
 import type { LineString } from 'geojson';
 import { formatDistance, isPoint3, type Point3, pointAtDistance, totalAscentM, totalDescentM, totalDistanceM } from './profile';
 
-/** The network's one layer: invisible, there to answer a tap on a leg (style.ts). */
-export const NETWORK_LAYERS = ['network-hit'] as const;
-
 const BASIS: Record<string, string> = {
   osm: 'Follows paths and tracks mapped in OpenStreetMap',
   track: 'Follows a recorded GPS track',
@@ -96,6 +93,34 @@ export function fullFeature<T extends Line>(
 ): T | Line {
   const id = tapped.properties?.id;
   return collection?.features.find((f) => f.properties?.id === id) ?? tapped;
+}
+
+/**
+ * The leg of a route nearest a point: the one a tap on that route's drawn line means.
+ * The network is not drawn (every route's line comes from route-lines), so a tap is
+ * answered from the line that shows and the leg is found from it, never from a second
+ * hit test that could name a different route. Null for a route the network has no leg of.
+ */
+export function legNear<T extends Line>(features: T[], routeId: string, at: [number, number]): T | null {
+  const k = Math.cos((at[1] * Math.PI) / 180);
+  const d2 = (a: number[], b: number[]) => {
+    const [ax, ay, bx, by] = [(a[0] - at[0]) * k, a[1] - at[1], (b[0] - at[0]) * k, b[1] - at[1]];
+    const [dx, dy] = [bx - ax, by - ay];
+    const len = dx * dx + dy * dy;
+    const t = len === 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len));
+    return (ax + t * dx) ** 2 + (ay + t * dy) ** 2;
+  };
+  let best: T | null = null;
+  let bestD = Infinity;
+  for (const f of features) {
+    if (f.properties?.routeId !== routeId || f.geometry.type !== 'LineString') continue;
+    const c = f.geometry.coordinates;
+    for (let i = 0; i < c.length; i++) {
+      const d = d2(c[i], c[Math.min(i + 1, c.length - 1)]);
+      if (d < bestD) [best, bestD] = [f, d];
+    }
+  }
+  return best;
 }
 
 type Collection = { type: 'FeatureCollection'; features: { type: 'Feature'; properties: Record<string, unknown> | null; geometry: { type: string; coordinates: unknown } }[] };

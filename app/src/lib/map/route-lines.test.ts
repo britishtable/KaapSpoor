@@ -5,6 +5,7 @@ import {
   ARROW_IMAGE, arrowImage, routeArrowLayout
 } from './route-lines';
 import { PIN_COLOR_DONE, PIN_COLOR_TODO } from './pins';
+import { createPropertyExpression, latest, type StylePropertySpecification } from '@maplibre/maplibre-gl-style-spec';
 
 describe('route lines', () => {
   it('matches nothing when nothing is selected', () => {
@@ -151,5 +152,23 @@ describe('direction', () => {
     // the vertex -- the strokes have visibly spread apart by then.
     const tailRow = litRows.reduce((min, r) => (r.y < min.y ? r : min));
     expect(tailRow.n).toBeGreaterThan(vertex.n);
+  });
+});
+
+describe('a selected route says how it was placed', () => {
+  // MapLibre's own answer for the dash on a feature, not the expression's shape.
+  const dash = (paint: Record<string, unknown>, basis?: string) => {
+    const spec = (latest as unknown as Record<string, Record<string, StylePropertySpecification>>).paint_line['line-dasharray'];
+    const parsed = createPropertyExpression(paint['line-dasharray'], 'layers[0].paint.line-dasharray', spec);
+    if (parsed.result !== 'success') throw new Error(JSON.stringify(parsed.value));
+    const got = parsed.value.evaluate({ zoom: 14 }, { type: 2, properties: basis ? { basis } : {} } as never) as unknown as { from?: number[]; to?: number[] } | number[];
+    return Array.isArray(got) ? got : (got.to ?? got.from);
+  };
+  it.each([['the line', routeLinePaint()], ['the chosen plan', routeLineActivePaint()]] as const)('%s is dashed where the route is approximate, and only there', (_, paint) => {
+    const approx = dash(paint as never, 'approximate')!;
+    expect(approx.length).toBe(2);
+    expect(approx[1]).toBeGreaterThan(0);
+    // Mapped, or a line from before basis was written: no gap.
+    for (const basis of ['mapped', undefined]) expect(dash(paint as never, basis)![1] ?? 0).toBe(0);
   });
 });

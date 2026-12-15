@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import network from '../../../../data/network-hex-river.geojson?raw';
 import { regionById } from './region';
-import { networkSummary, fullFeature, tripLabelPoints, tripSummary, tripBadge, alsoOn, sameRouteName } from './network';
+import { networkSummary, fullFeature, legNear, tripLabelPoints, tripSummary, tripBadge, alsoOn, sameRouteName } from './network';
 
 const fc = JSON.parse(network) as {
   features: { properties: Record<string, string>; geometry: { type: string; coordinates: number[][] } }[];
@@ -173,5 +173,28 @@ describe('sameRouteName', () => {
     expect(sameRouteName('India Venster', 'India Venster')).toBe(true);
     expect(sameRouteName('Kasteelspoort', 'Kasteelpoort')).toBe(false);
     expect(sameRouteName('Platteklip Gorge', 'Platteklip')).toBe(false);
+  });
+});
+
+describe('legNear', () => {
+  const leg = (id: string, routeId: string, coordinates: number[][]) => ({ properties: { id, routeId }, geometry: { type: 'LineString', coordinates } });
+  const west = leg('west', 'r1', [[19.0, -33.4], [19.1, -33.4]]);
+  const east = leg('east', 'r1', [[19.1, -33.4], [19.2, -33.4]]);
+  const other = leg('other', 'r2', [[19.14, -33.39], [19.16, -33.39]]);
+  it("picks the tapped route's leg nearest the tap", () => {
+    expect(legNear([west, east, other], 'r1', [19.05, -33.401])).toBe(west);
+    expect(legNear([west, east, other], 'r1', [19.15, -33.401])).toBe(east);
+  });
+  it("never answers with another route's leg, however near", () => {
+    expect(legNear([west, east, other], 'r1', [19.15, -33.39])).toBe(east);
+  });
+  it('measures to the line, not to its corners', () => {
+    const long = leg('long', 'r1', [[19.0, -33.5], [19.4, -33.5]]);
+    const corner = leg('corner', 'r1', [[19.2, -33.47], [19.2, -33.3]]);
+    expect(legNear([long, corner], 'r1', [19.2, -33.499])).toBe(long);
+  });
+  it('is null for a route with no leg in the network', () => {
+    expect(legNear([west], 'guide-route', [19.05, -33.4])).toBeNull();
+    expect(legNear([], 'r1', [19.05, -33.4])).toBeNull();
   });
 });
