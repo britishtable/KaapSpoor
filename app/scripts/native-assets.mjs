@@ -16,7 +16,11 @@ const tiles = [
   ['trails-hex-river.pmtiles', 2000000],
   ['contours-hex-river.pmtiles', 5000000],
   ['hillshade-hex-river.pmtiles', 5000000],
-  ['terrain-hex-river.pmtiles', 5000000]
+  ['terrain-hex-river.pmtiles', 5000000],
+  ['trails-cape-winelands.pmtiles', 7000000],
+  ['contours-cape-winelands.pmtiles', 5000000],
+  ['hillshade-cape-winelands.pmtiles', 6000000],
+  ['terrain-cape-winelands.pmtiles', 3000000]
 ];
 const MIN_FONT_GLYPHS = 100;
 
