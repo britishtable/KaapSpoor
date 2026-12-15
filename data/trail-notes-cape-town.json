@@ -310,6 +310,90 @@
         }
       ],
       "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 6198096,
+      "name": "Diagonal Route",
+      "text": "Leaves the Pipe Track at a signposted start, about 45 minutes' walk from Kloof Nek or about 20 minutes up from Theresa Avenue in Camps Bay, and climbs diagonally across three buttresses: Porcupine, Jubilee and Barrier. It begins steeply on zig-zag steps, then a short rock step leads right to the overhang below Porcupine Buttress. Porcupine Ravine is a steep scramble that needs both hands; partway up, the path leaves the watercourse to the right, a turn that is easy to miss, and traverses Jubilee Buttress before finishing up Barrier Ravine into the Valley of the Red Gods on the Back Table. It gains about 530 m and takes 2 to 3 hours up. Winter rain often washes out the watercourse in Porcupine Ravine and leaves the rock wet and slippery, and it can be very windy on top. Kasteelspoort is the usual way back down.",
+      "sources": [
+        {
+          "title": "Diagonal Path up Table Mountain (Secret Cape Town)",
+          "url": "https://secretcapetown.co.za/diagonal-path-up-table-mountain/"
+        },
+        {
+          "title": "Diagonal (SummitPost)",
+          "url": "https://summitpost.org/diagonal/341290"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 7057976,
+      "name": "Mowbray Ridge",
+      "text": "The ridge above and behind the King's Blockhouse, reached from the Rhodes Memorial car park. Behind the blockhouse the path goes left around the water tanks, then keeps right to a series of steep rock scrambles that lead up to the abandoned fire lookout hut on the point of the ridge. Above the hut the ridge narrows to the Knife Edge, which leads to Minor Peak: there are sheer drops into First Waterfall Ravine on the left, and keeping to the right gives a rocky but kinder slope. About 100 m below the Knife Edge a path goes off right and contours towards the city side, the way out for anyone who does not want the exposure. It is steep throughout, the scrambles are slippery when wet, and it is not a route for windy weather, which is common on this side of the mountain.",
+      "sources": [
+        {
+          "title": "Hike Devil's Peak from Kings Blockhouse, via Knife Edge (Hiking Cape Town)",
+          "url": "https://hike-cape-town.blogspot.com/2011/12/devils-peak-from-kings-blockhouse-via.html"
+        },
+        {
+          "title": "Rave Run: Mowbray Ridge, Cape Town (Runner's World)",
+          "url": "https://www.runnersworld.co.za/travel/rave-run-mowbray-ridge-cape-town/"
+        },
+        {
+          "title": "Hiking up Devil's Peak (Cape Town Magazine)",
+          "url": "https://www.capetownmagazine.com/devils-peak"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 7057852,
+      "name": "Corridor Ravine",
+      "text": "Climbs from the far end of the Pipe Track above Camps Bay to the Twelve Apostles plateau. The Pipe Track is well marked as far as the milkwood forest at the foot of Slangolie Ravine; Slangolie itself is closed because of rockfall and must not be used, and the path to Corridor Ravine carries on past it. There are shallow caves along the way, and some narrow stretches on loose gravel. The ravine is quite steep, and near the top the path can be loose scree. At the top, turning left leads along the plateau towards Kasteelspoort and the cableway. Several faint side paths on that stretch look alike and lead to other viewpoints and buttresses.",
+      "sources": [
+        {
+          "title": "Tranquility Cracks, Table Mountain (Secret Cape Town)",
+          "url": "https://secretcapetown.co.za/tranquility-cracks-table-mountain/"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 7057850,
+      "name": "Grootkop Route",
+      "text": "Grootkop, \"big hill\", is the prominent peak at the far southern end of the Twelve Apostles, and getting to it is a stiff hike whichever way is chosen: from the north by a route up the Apostles such as Kasteelspoort, Woody Ravine or Oudekraal Ravine and then south along the ridge path, or from the south by Llandudno Ravine. Kasteelspoort from Camps Bay is the shortest approach, and the final ascent is marked with beacons. Finding the way to the summit can be difficult. Few people go there. The top looks out over all four corners of the Table Mountain massif, the peak has many caves, and it is a good winter objective, when the springs are running.",
+      "sources": [
+        {
+          "title": "Table Mountain hiking around Grootkop (Hike Table Mountain)",
+          "url": "https://hiketablemountain.co.za/table-mountain-hiking-grootkop/"
+        },
+        {
+          "title": "Grootkop: A Summit of Solitude (Hike Table Mountain)",
+          "url": "https://hiketablemountain.co.za/grootkop-a-summit-of-solitude/"
+        },
+        {
+          "title": "Grootkop Walk (SA-Venues)",
+          "url": "https://www.sa-venues.com/things-to-do/westerncape/grootkop-walk"
+        }
+      ],
+      "checked": "2026-12-15"
+    },
+    {
+      "osmRelation": 19457630,
+      "name": "Constantia Nek - Skeleton Gorge - Woodhead, Victoria and Alexandra Reservoir Trail",
+      "text": "From Constantia Nek, the pass at 212 m between Constantia and Hout Bay, the Jeep Track, also called the Bridle Path, climbs north to the reservoirs on the Back Table. This concrete road is the easiest way to see the mountain's five dams: Woodhead, Hely-Hutchinson, De Villiers, Alexandra and Victoria. It is about an hour to the first dam and another 30 minutes to the two largest, on the Back Table; 3 to 4 hours covers a return trip.",
+      "sources": [
+        {
+          "title": "The best day hikes in Cape Town (Time Out)",
+          "url": "https://www.timeout.com/cape-town/things-to-do/best-day-hikes-cape-town"
+        },
+        {
+          "title": "Constantia Nek (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/Constantia_Nek"
+        }
+      ],
+      "checked": "2026-12-15"
     }
   ]
 }
