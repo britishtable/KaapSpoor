@@ -25,8 +25,7 @@ export const SOONER_LAYERS: string[] = [
   'peaks-dot',
   'peaks-major',
   'peaks-minor',
-  'landmark-places',
-  'network-label'
+  'landmark-places'
 ];
 
 type MapLike = {

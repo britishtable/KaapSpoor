@@ -56,8 +56,6 @@ export function pathNameFilter(names: string[]): FilterSpecification {
 const NO_PATHS = pathNameFilter([]);
 
 
-const NETWORK_COLOUR = '#b3261e';
-const APPROX_COLOUR = '#6a4c93';
 const TRIP_COLOUR = '#f28c28';
 
 /** Landmark icons: 60% at the zoom they appear, full size (24 px) by z15. */
@@ -180,12 +178,6 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
         promoteId: 'routeId'
-      },
-      // Lines for travelling between places: the region's route network, from
-      // static/data/network-<region>.geojson. A region without one draws nothing.
-      network: {
-        type: 'geojson',
-        data: `${base}/data/network-${region.id}.geojson`
       },
       // Described landmarks as points, filled by MapView from landmarks-<region>.json. Only
       // places with no map point of their own (Milner Vlakte) are drawn from it.
@@ -441,7 +433,7 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         }
       },
       {
-        // The trip as a highlighter stroke under the network lines, so their solid or
+        // The trip as a highlighter stroke under the route lines, so their solid or
         // dashed basis still reads on top of it.
         id: 'trip-line',
         type: 'line',
@@ -452,35 +444,6 @@ function selfHosted(base: string, region: Region): StyleSpecification {
           'line-color': TRIP_COLOUR,
           'line-width': ['interpolate', ['linear'], ['zoom'], 9, 5, 14, 11],
           'line-opacity': 0.45
-        }
-      },
-      {
-        // Network lines that follow mapped ways or a recorded track: solid.
-        id: 'network-line',
-        type: 'line',
-        source: 'network',
-        filter: ['match', ['get', 'basis'], ['osm', 'track'], true, false],
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: {
-          'line-color': NETWORK_COLOUR,
-          'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.5, 14, 3.5],
-          'line-opacity': 0.85
-        }
-      },
-      {
-        // Lines placed from written descriptions and the terrain, not from a
-        // mapped way: dashed and in a colour of their own, so they are never
-        // mistaken for a path on the ground.
-        id: 'network-approx',
-        type: 'line',
-        source: 'network',
-        filter: ['==', ['get', 'basis'], 'approximate'],
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: {
-          'line-color': APPROX_COLOUR,
-          'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.5, 14, 3.5],
-          'line-dasharray': [2, 2],
-          'line-opacity': 0.9
         }
       },
       {
@@ -718,27 +681,6 @@ function selfHosted(base: string, region: Region): StyleSpecification {
           'symbol-sort-key': ['-', 0, ['to-number', ['get', 'ele'], 0]]
         },
         paint: { 'text-color': '#5b4636', 'text-halo-color': '#fff', 'text-halo-width': 1.2 }
-      },
-      {
-        // Names sit on points halfway along each line (MapView adds them with
-        // withLabelPoints): labels placed along these winding lines rarely fit.
-        id: 'network-label',
-        type: 'symbol',
-        source: 'network',
-        minzoom: 15,
-        filter: ['==', ['geometry-type'], 'Point'],
-        layout: {
-          'text-field': ['get', 'label'],
-          'text-font': ['Open Sans Regular'],
-          'text-size': 11,
-          'text-max-width': 40,
-          'text-padding': 4
-        },
-        paint: {
-          'text-color': ['case', ['==', ['get', 'routeBasis'], 'osm'], NETWORK_COLOUR, APPROX_COLOUR],
-          'text-halo-color': '#fff',
-          'text-halo-width': 1.6
-        }
       },
       {
         id: 'landmark-places',

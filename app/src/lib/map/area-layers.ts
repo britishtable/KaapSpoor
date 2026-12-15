@@ -4,7 +4,7 @@ import {
   AREA_SOURCE, washFilter, enteredFilter, washFade,
   areaFillPaint, areaLinePaint, areaLabelLayout, areaLabelPaint,
   areaEnteredFillPaint, areaEnteredLinePaint,
-  trailFilter, trailLabelFilter, areaTrailPaint, areaTrailLabelLayout, areaTrailLabelPaint
+  TRAIL_LAYERS, APPROX_DASH, trailFilter, trailLabelFilter, areaTrailPaint, areaTrailLabelLayout, areaTrailLabelPaint
 } from './area-style';
 
 /**
@@ -24,7 +24,8 @@ export interface AreaLayerOptions {
   areaNames: Record<string, string>;
   /** The current level's wash threshold (area-style's washMaxZoom). */
   washMaxZoom: number;
-  trailColor: string | null;
+  /** Each lined route's area colour, by route id (area-map's trailColors). */
+  trailColors: Record<string, string>;
   trailNames: Record<string, string>;
 }
 
@@ -107,21 +108,29 @@ export function addAreaLayers(map: MapLibreMap, opts: AreaLayerOptions): void {
     areaCeiling
   );
 
-  // An area's trails. On the route-lines source, under every route-line*
-  // layer, so a selected route's own line still draws over its area's.
+  // The route lines: every route's, whatever its source, drawn only when the
+  // zoom, an entered area or "All routes, faintly" asks (area-map's
+  // trailRouteIds and faintRouteIds). On the route-lines source, under every
+  // route-line* layer, so a selected route's own line still draws over them.
   // The raster basemap has no route-lines source, and then no trails.
   if (map.getSource(ROUTE_LINE_SOURCE)) {
-    map.addLayer(
-      {
-        id: 'area-trails',
-        type: 'line',
-        source: ROUTE_LINE_SOURCE,
-        filter: trailFilter([]),
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: areaTrailPaint(opts.trailColor)
-      },
-      'route-line-casing'
-    );
+    for (const id of TRAIL_LAYERS) {
+      const dashed = id.endsWith('-approx');
+      map.addLayer(
+        {
+          id,
+          type: 'line',
+          source: ROUTE_LINE_SOURCE,
+          filter: trailFilter([], dashed ? 'approximate' : 'mapped'),
+          layout: { 'line-cap': dashed ? 'butt' : 'round', 'line-join': 'round' },
+          paint: {
+            ...areaTrailPaint(opts.trailColors, id.includes('-faint') ? 'faint' : 'quiet'),
+            ...(dashed ? { 'line-dasharray': APPROX_DASH } : {})
+          }
+        },
+        'route-line-casing'
+      );
+    }
     map.addLayer(
       {
         id: 'area-trail-label',
@@ -189,25 +198,27 @@ export function wireAreaEvents(map: MapLibreMap, cb: AreaEventCallbacks): void {
     // mousemove rather than mouseenter, because trails touch and cross:
     // sliding from one onto another never leaves the layer, so mouseenter
     // would keep the first one lifted. The caller passes on only a change.
-    map.on('mousemove', 'area-trails', (e) => {
-      // The same guard the click has: a dot over a trail owns the pointer,
-      // or hover lifts trail A while a click selects dot B over it.
-      if (onDot(map, e.point)) return;
-      const id = e.features?.[0]?.properties?.routeId;
-      if (typeof id !== 'string') return;
-      map.getCanvas().style.cursor = 'pointer';
-      cb.onTrailMove(id);
-    });
-    map.on('mouseleave', 'area-trails', () => {
-      map.getCanvas().style.cursor = '';
-      cb.onTrailLeave();
-    });
-    map.on('click', 'area-trails', (e) => {
-      // A dot over a trail owns its own click, or one tap selects twice.
-      if (onDot(map, e.point)) return;
-      const id = e.features?.[0]?.properties?.routeId;
-      if (typeof id === 'string') cb.onTrailClick(id);
-    });
+    for (const layer of TRAIL_LAYERS) {
+      map.on('mousemove', layer, (e) => {
+        // The same guard the click has: a dot over a trail owns the pointer,
+        // or hover lifts trail A while a click selects dot B over it.
+        if (onDot(map, e.point)) return;
+        const id = e.features?.[0]?.properties?.routeId;
+        if (typeof id !== 'string') return;
+        map.getCanvas().style.cursor = 'pointer';
+        cb.onTrailMove(id);
+      });
+      map.on('mouseleave', layer, () => {
+        map.getCanvas().style.cursor = '';
+        cb.onTrailLeave();
+      });
+      map.on('click', layer, (e) => {
+        // A dot over a trail owns its own click, or one tap selects twice.
+        if (onDot(map, e.point)) return;
+        const id = e.features?.[0]?.properties?.routeId;
+        if (typeof id === 'string') cb.onTrailClick(id);
+      });
+    }
   }
 
   map.on('mousemove', 'area-fill', (e) => {
@@ -224,7 +235,7 @@ export function wireAreaEvents(map: MapLibreMap, cb: AreaEventCallbacks): void {
     // A pin, cluster or trail drawn over the wash owns its own click; going into
     // the area as well would answer one tap twice.
     const onPin = map.queryRenderedFeatures(e.point, {
-      layers: map.getLayer('area-trails') ? ['pins', 'pins-cluster', 'area-trails'] : ['pins', 'pins-cluster']
+      layers: ['pins', 'pins-cluster', ...TRAIL_LAYERS].filter((l) => map.getLayer(l))
     });
     if (onPin.length > 0) return;
     const id = e.features?.[0]?.properties?.areaId;
@@ -239,7 +250,7 @@ export function wireAreaEvents(map: MapLibreMap, cb: AreaEventCallbacks): void {
     cb.onZoom(z);
   });
   map.on('click', (e) => {
-    const layers = ['area-fill', 'pins', 'pins-cluster', 'area-trails'].filter((l) => map.getLayer(l));
+    const layers = ['area-fill', 'pins', 'pins-cluster', ...TRAIL_LAYERS].filter((l) => map.getLayer(l));
     if (map.queryRenderedFeatures(e.point, { layers }).length === 0) cb.onBlankClick();
   });
 }

@@ -3,7 +3,7 @@ import {
   buildStyle, ATTRIBUTION_OSM, SHIPPED_BASEMAP,
   pathNameFilter, NAMED_PATH_LAYER, terrainSource, POI_KINDS
 } from './style';
-import { SHIPPED_REGION, regionById } from './region';
+import { SHIPPED_REGION, REGIONS, regionById } from './region';
 
 describe('route lines and named paths', () => {
   const ids = () => buildStyle('selfhosted', '').layers.map((l) => l.id);
@@ -620,16 +620,10 @@ describe('buildStyle per region', () => {
 });
 
 describe('route network', () => {
-  const layers = buildStyle('selfhosted', '', regionById('hex-river')).layers;
-  const layer = (id: string) => layers.find((l) => l.id === id) as { filter: unknown; paint: Record<string, unknown> };
-  it('draws mapped and recorded lines solid, never the approximate ones', () => {
-    expect(layer('network-line').filter).toEqual(['match', ['get', 'basis'], ['osm', 'track'], true, false]);
-    expect(layer('network-line').paint['line-dasharray']).toBeUndefined();
-  });
-  it('draws approximate lines dashed, in a colour of their own', () => {
-    expect(layer('network-approx').filter).toEqual(['==', ['get', 'basis'], 'approximate']);
-    expect(layer('network-approx').paint['line-dasharray']).toBeDefined();
-    expect(layer('network-approx').paint['line-color']).not.toEqual(layer('network-line').paint['line-color']);
+  it.each(REGIONS.map((r) => [r.id, r] as const))('draws no network layers in %s: routes are drawn from the route lines alone', (_, region) => {
+    const built = buildStyle('selfhosted', '', region);
+    expect(built.layers.filter((l) => l.id.startsWith('network-'))).toEqual([]);
+    expect('network' in built.sources).toBe(false);
   });
 });
 
@@ -696,22 +690,15 @@ describe('my trip', () => {
   it("reads the region's trip file", () => {
     expect((style.sources.trip as { data: string }).data).toBe('/b/data/trip-hex-river.geojson');
   });
-  it('highlights the trip under the network lines, so their dashes still show', () => {
+  it('highlights the trip under the route lines, so their dashes still show', () => {
     expect(ids.indexOf('trip-line')).toBeGreaterThan(-1);
-    expect(ids.indexOf('trip-line')).toBeLessThan(ids.indexOf('network-line'));
-    expect(ids.indexOf('trip-line')).toBeLessThan(ids.indexOf('network-approx'));
+    expect(ids.indexOf('trip-line')).toBeLessThan(ids.indexOf('route-line-casing'));
   });
   it('marks days with a small badge on a disc, not a long label', () => {
     const l = style.layers.find((x) => x.id === 'trip-label') as { filter: unknown; layout: Record<string, unknown> };
     expect(l.filter).toEqual(['==', ['geometry-type'], 'Point']);
     expect(l.layout['text-field']).toEqual(['get', 'badge']);
     expect(ids.indexOf('trip-badge')).toBeLessThan(ids.indexOf('trip-label'));
-  });
-  it('names network routes on one line, only once zoomed right in', () => {
-    const l = style.layers.find((x) => x.id === 'network-label') as { minzoom: number; layout: Record<string, unknown> };
-    expect(l.layout['text-field']).toEqual(['get', 'label']);
-    expect(l.minzoom).toBeGreaterThanOrEqual(15);
-    expect(l.layout['text-max-width']).toBeGreaterThanOrEqual(30);
   });
   it('draws campsites only close in', () => {
     const l = style.layers.find((x) => x.id === 'pois-camp-dot') as { minzoom: number };

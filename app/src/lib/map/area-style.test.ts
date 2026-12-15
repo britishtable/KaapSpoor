@@ -20,6 +20,8 @@ import {
   washFilter,
   areaBounds,
   trailFilter,
+  TRAIL_LAYERS,
+  APPROX_DASH,
   trailLabelFilter,
   areaTrailPaint,
   areaTrailLabelLayout,
@@ -245,7 +247,7 @@ describe('area trails', () => {
 
   /** One trail paint value, evaluated by MapLibre for a route-line feature. */
   const trail = (prop: 'line-opacity' | 'line-width' | 'line-color', lifted: boolean) => {
-    const value = areaTrailPaint('#d9822b')[prop];
+    const value = areaTrailPaint({ r: '#d9822b' }, 'quiet')[prop];
     const parsed = createPropertyExpression(value, `layers[0].paint.${prop}`, paintSpec('paint_line', prop));
     if (parsed.result !== 'success') throw new Error(parsed.value.map((e) => e.message).join('; '));
     return parsed.value.evaluate({ zoom: 13 }, routeLine('r'), { lifted });
@@ -254,6 +256,64 @@ describe('area trails', () => {
   it('matches only the route ids it is given, every segment of each', () => {
     expect(matches(['a', 'b'], 'a')).toBe(true);
     expect(matches(['a', 'b'], 'c')).toBe(false);
+  });
+
+  const basisLine = (routeId: string, basis?: string) =>
+    ({ type: 'LineString', properties: basis ? { routeId, basis } : { routeId } }) as never;
+  const takes = (which: 'mapped' | 'approximate', basis?: string) =>
+    featureFilter(trailFilter(['a'], which), 'layers[0].filter').filter({ zoom: 13 }, basisLine('a', basis));
+
+  it('with no basis asked for, takes a route whatever its basis', () => {
+    expect(trailFilter(['a'])).toEqual(['in', ['get', 'routeId'], ['literal', ['a']]]);
+  });
+
+  it('mapped leaves out approximate lines, and counts a guide line with no basis as mapped', () => {
+    expect(takes('mapped', 'mapped')).toBe(true);
+    expect(takes('mapped')).toBe(true);
+    expect(takes('mapped', 'approximate')).toBe(false);
+  });
+
+  it('approximate takes only approximate lines', () => {
+    expect(takes('approximate', 'approximate')).toBe(true);
+    expect(takes('approximate', 'mapped')).toBe(false);
+    expect(takes('approximate')).toBe(false);
+  });
+
+  it('a basis never lets in a route that was not asked for', () => {
+    const f = featureFilter(trailFilter(['a'], 'approximate'), 'layers[0].filter');
+    expect(f.filter({ zoom: 13 }, basisLine('b', 'approximate'))).toBe(false);
+  });
+
+  const paintOf = (colors: Record<string, string>, strength: 'quiet' | 'faint', prop: 'line-opacity' | 'line-width' | 'line-color', routeId: string, state: Record<string, boolean> = {}) => {
+    const parsed = createPropertyExpression(areaTrailPaint(colors, strength)[prop], `layers[0].paint.${prop}`, paintSpec('paint_line', prop));
+    if (parsed.result !== 'success') throw new Error(parsed.value.map((e) => e.message).join('; '));
+    return parsed.value.evaluate({ zoom: 13 }, routeLine(routeId), state);
+  };
+
+  it("colours each route by its own area, and a route in no area a neutral brown", () => {
+    const colors = { a: '#111111', b: '#222222' };
+    expect(String(paintOf(colors, 'quiet', 'line-color', 'a'))).toBe('rgba(17,17,17,1)');
+    expect(String(paintOf(colors, 'quiet', 'line-color', 'b'))).toBe('rgba(34,34,34,1)');
+    expect(String(paintOf(colors, 'quiet', 'line-color', 'elsewhere'))).toBe('rgba(122,110,98,1)');
+  });
+
+  it('faint is thinner and paler than quiet', () => {
+    expect(paintOf({}, 'faint', 'line-opacity', 'a')).toBeCloseTo(0.22, 6);
+    expect(paintOf({}, 'faint', 'line-width', 'a')).toBeCloseTo(2.5, 6);
+  });
+
+  it('a faint line still lifts to full strength under the pointer', () => {
+    expect(paintOf({}, 'faint', 'line-opacity', 'a', { lifted: true })).toBeCloseTo(1, 6);
+    expect(paintOf({}, 'faint', 'line-width', 'a', { lifted: true })).toBeCloseTo(7, 6);
+  });
+
+  it('a done route drawn faint is still done-green', () => {
+    expect(String(paintOf({ a: '#111111' }, 'faint', 'line-color', 'a', { done: true }))).toBe('rgba(74,103,65,1)');
+  });
+
+  it('names the four line layers, faint ones first so quiet lines draw over them', () => {
+    expect([...TRAIL_LAYERS]).toEqual(['area-trails-faint', 'area-trails-faint-approx', 'area-trails', 'area-trails-approx']);
+    expect(APPROX_DASH).toEqual([2, 2]);
   });
 
   it('matches nothing for an empty area', () => {
@@ -276,7 +336,7 @@ describe('area trails', () => {
   });
 
   it('draws a done route in the done green, as its pin and selected line are', () => {
-    const value = areaTrailPaint('#d9822b');
+    const value = areaTrailPaint({ r: '#d9822b' }, 'quiet');
     const at = (prop: 'line-opacity' | 'line-width' | 'line-color', state: Record<string, boolean>) => {
       const parsed = createPropertyExpression(value[prop], `layers[0].paint.${prop}`, paintSpec('paint_line', prop));
       if (parsed.result !== 'success') throw new Error(parsed.value.map((e) => e.message).join('; '));
@@ -300,14 +360,14 @@ describe('area trails', () => {
     // Measured in Chromium: a constant line-color beside feature-state
     // line-opacity and line-width drew the trails pale yellow and the lifted
     // one near-white. With the colour data-driven too it draws true.
-    expect(JSON.stringify(areaTrailPaint('#d9822b')['line-color'])).toContain('feature-state');
+    expect(JSON.stringify(areaTrailPaint({ r: '#d9822b' }, 'quiet')['line-color'])).toContain('feature-state');
   });
 
   it('still draws a valid colour before the area colour is known', () => {
     const style = {
       version: 8,
       sources: { s: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
-      layers: [{ id: 't', type: 'line', source: 's', paint: areaTrailPaint(null) }]
+      layers: [{ id: 't', type: 'line', source: 's', paint: areaTrailPaint({}, 'quiet') }]
     } as unknown as StyleSpecification;
     expect(validateStyleMin(style).map((e) => e.message)).toEqual([]);
   });
@@ -362,7 +422,7 @@ describe('area trails', () => {
       glyphs: 'https://example.invalid/{fontstack}/{range}.pbf',
       sources: { 'route-lines': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
       layers: [
-        { id: 't', type: 'line', source: 'route-lines', filter: trailFilter(['a']), paint: areaTrailPaint('#d9822b') },
+        { id: 't', type: 'line', source: 'route-lines', filter: trailFilter(['a']), paint: areaTrailPaint({ r: '#d9822b' }, 'quiet') },
         {
           id: 'tl',
           type: 'symbol',

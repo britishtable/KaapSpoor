@@ -225,25 +225,55 @@ export function areaBounds(geometry: Polygon): [[number, number], [number, numbe
 const LIFTED: ExpressionSpecification = ['boolean', ['feature-state', 'lifted'], false];
 const DONE: ExpressionSpecification = ['boolean', ['feature-state', 'done'], false];
 
-/** Route ids in the list draw, every segment of each; an empty list draws nothing. */
-export function trailFilter(ids: string[]): FilterSpecification {
-  return ['in', ['get', 'routeId'], ['literal', ids]];
+/**
+ * The route-line layers, in drawing order: the faint pair under the quiet pair,
+ * so a route drawn at full strength sits over the faint ones around it. Each
+ * pair is a solid layer and a dashed one, because a dash pattern cannot vary
+ * by feature.
+ */
+export const TRAIL_LAYERS = ['area-trails-faint', 'area-trails-faint-approx', 'area-trails', 'area-trails-approx'] as const;
+
+/** The dash of a line placed from descriptions and the terrain, not from a mapped path. */
+export const APPROX_DASH = [2, 2];
+
+/**
+ * Route ids in the list draw, every segment of each; an empty list draws
+ * nothing. With a basis, only that kind of line: `approximate` is a network
+ * route with a guessed leg (scripts/trails.ts), and everything else, a
+ * guide-drawn line with no basis included, is `mapped`.
+ */
+export function trailFilter(ids: string[], basis?: 'mapped' | 'approximate'): FilterSpecification {
+  const listed: FilterSpecification = ['in', ['get', 'routeId'], ['literal', ids]];
+  if (!basis) return listed;
+  return ['all', listed, [basis === 'approximate' ? '==' : '!=', ['get', 'basis'], 'approximate']] as FilterSpecification;
 }
 
-export function areaTrailPaint(color: string | null): NonNullable<LineLayerSpecification['paint']> {
-  const c = color ?? FALLBACK_COLOR;
+/**
+ * How a route line is painted: `quiet` where the zoom or an entered area asks
+ * for it, `faint` for the rest under "All routes, faintly". Each route takes
+ * its own area's colour (`colors`, by route id), so a view across two areas
+ * reads as two areas; a route in no area takes the neutral fallback.
+ */
+export function areaTrailPaint(
+  colors: Record<string, string>,
+  strength: 'quiet' | 'faint'
+): NonNullable<LineLayerSpecification['paint']> {
+  const pairs = Object.entries(colors).flat();
+  const own = (pairs.length === 0
+    ? FALLBACK_COLOR
+    : ['match', ['get', 'routeId'], ...pairs, FALLBACK_COLOR]) as ExpressionSpecification | string;
   return {
-    // The same colour either way, but written as a feature-state expression on
-    // purpose. Measured in Chromium (Playwright, SwiftShader WebGL): a constant
-    // line-color beside feature-state line-opacity and line-width drew the
-    // trails pale yellow and the lifted one near-white instead of the area
-    // colour; with the colour data-driven as well it draws true.
+    // Written as a feature-state expression on purpose. Measured in Chromium
+    // (Playwright, SwiftShader WebGL): a constant line-color beside
+    // feature-state line-opacity and line-width drew the trails pale yellow
+    // and the lifted one near-white instead of the area colour; with the
+    // colour data-driven as well it draws true.
     // A done route keeps its done green, as its pin and its selected line do
-    // (spec: done routes keep their done styling). Lifting still wins the
-    // strength below, so a lifted done trail is full and wide, and green.
-    'line-color': ['case', DONE, PIN_COLOR_DONE, LIFTED, c, c],
-    'line-opacity': ['case', LIFTED, 1, 0.45],
-    'line-width': ['case', LIFTED, 7, 4]
+    // (spec: done routes keep their done styling), faint or not. Lifting still
+    // wins the strength below, so a lifted done trail is full and wide, and green.
+    'line-color': ['case', DONE, PIN_COLOR_DONE, own] as ExpressionSpecification,
+    'line-opacity': ['case', LIFTED, 1, strength === 'quiet' ? 0.45 : 0.22],
+    'line-width': ['case', LIFTED, 7, strength === 'quiet' ? 4 : 2.5]
   };
 }
 
