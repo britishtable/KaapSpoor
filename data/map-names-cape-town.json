@@ -1,0 +1,2604 @@
+{
+ "region": "cape-town",
+ "comment": "Names read from the map tiles by app/scripts/map-names.ts (npm run names). Rebuild after the tiles change; do not edit by hand.",
+ "names": [
+  {
+   "name": "12-pounder MK IX Naval Gun",
+   "kind": "history",
+   "lon": 18.42817,
+   "lat": -34.14126
+  },
+  {
+   "name": "24 Beresford",
+   "kind": "history",
+   "lon": 18.44724,
+   "lat": -33.93765
+  },
+  {
+   "name": "6-Pounder Hotchkiss Dual Purpose Gun",
+   "kind": "history",
+   "lon": 18.43259,
+   "lat": -34.1933
+  },
+  {
+   "name": "Admirals Waterfall",
+   "kind": "waterfall",
+   "lon": 18.41968,
+   "lat": -34.19149
+  },
+  {
+   "name": "Admiralty House",
+   "kind": "history",
+   "lon": 18.4265,
+   "lat": -34.18987
+  },
+  {
+   "name": "Adullam Cave",
+   "kind": "cave",
+   "lon": 18.44596,
+   "lat": -34.09328
+  },
+  {
+   "name": "Albertyn's Cottage",
+   "kind": "history",
+   "lon": 18.43445,
+   "lat": -34.19314
+  },
+  {
+   "name": "Albertyn's Stables",
+   "kind": "history",
+   "lon": 18.43489,
+   "lat": -34.19299
+  },
+  {
+   "name": "Andy's Cave",
+   "kind": "cave",
+   "lon": 18.40883,
+   "lat": -33.95612
+  },
+  {
+   "name": "Angela",
+   "kind": "history",
+   "lon": 18.41641,
+   "lat": -34.00323
+  },
+  {
+   "name": "Antipolis",
+   "kind": "history",
+   "lon": 18.35626,
+   "lat": -33.98373
+  },
+  {
+   "name": "Arendskop",
+   "kind": "peak",
+   "lon": 18.40041,
+   "lat": -34.20116,
+   "ele": 189
+  },
+  {
+   "name": "Ark Valley",
+   "kind": "kloof",
+   "lon": 18.40523,
+   "lat": -33.96954
+  },
+  {
+   "name": "Arnoldsnek",
+   "kind": "pass",
+   "lon": 18.44111,
+   "lat": -34.25625
+  },
+  {
+   "name": "Ascension Buttress",
+   "kind": "peak",
+   "lon": 18.42868,
+   "lat": -33.96632
+  },
+  {
+   "name": "Atla's Pool",
+   "kind": "waterfall",
+   "lon": 18.3773,
+   "lat": -34.0579
+  },
+  {
+   "name": "Avernus Cave",
+   "kind": "cave",
+   "lon": 18.43933,
+   "lat": -34.11973
+  },
+  {
+   "name": "Baboon Hill",
+   "kind": "peak",
+   "lon": 18.4026,
+   "lat": -34.08167,
+   "ele": 500
+  },
+  {
+   "name": "Baboon's Armchair",
+   "kind": "cave",
+   "lon": 18.44257,
+   "lat": -34.20239
+  },
+  {
+   "name": "Baley's Kloof",
+   "kind": "kloof",
+   "lon": 18.45971,
+   "lat": -34.11165
+  },
+  {
+   "name": "Barrier Cave",
+   "kind": "cave",
+   "lon": 18.39334,
+   "lat": -33.96672
+  },
+  {
+   "name": "Baskloof",
+   "kind": "kloof",
+   "lon": 18.39389,
+   "lat": -34.19809
+  },
+  {
+   "name": "Battle of Muizenberg",
+   "kind": "history",
+   "lon": 18.46578,
+   "lat": -34.113
+  },
+  {
+   "name": "Baviaanskloof",
+   "kind": "kloof",
+   "lon": 18.41985,
+   "lat": -34.19564
+  },
+  {
+   "name": "Baviaanskloof River",
+   "kind": "stream",
+   "lon": 18.37116,
+   "lat": -34.04191
+  },
+  {
+   "name": "Baviaanskloof Waterfall",
+   "kind": "waterfall",
+   "lon": 18.37723,
+   "lat": -34.04327
+  },
+  {
+   "name": "Bel Ombre",
+   "kind": "viewpoint",
+   "lon": 18.40749,
+   "lat": -34.00002
+  },
+  {
+   "name": "Berlin Wall segment",
+   "kind": "history",
+   "lon": 18.41947,
+   "lat": -33.9243
+  },
+  {
+   "name": "Bikkur Cholim",
+   "kind": "camp",
+   "lon": 18.45789,
+   "lat": -34.08823
+  },
+  {
+   "name": "Bird hide",
+   "kind": "viewpoint",
+   "lon": 18.46892,
+   "lat": -34.08146
+  },
+  {
+   "name": "Bishop Robert Gray Memorial",
+   "kind": "history",
+   "lon": 18.41956,
+   "lat": -33.92427
+  },
+  {
+   "name": "Black River",
+   "kind": "river",
+   "lon": 18.48519,
+   "lat": -33.94168
+  },
+  {
+   "name": "Black River",
+   "kind": "stream",
+   "lon": 18.47743,
+   "lat": -33.9718
+  },
+  {
+   "name": "Black Slab Gully",
+   "kind": "kloof",
+   "lon": 18.38647,
+   "lat": -33.99597
+  },
+  {
+   "name": "Blackburn Kloof",
+   "kind": "kloof",
+   "lon": 18.37503,
+   "lat": -34.05928
+  },
+  {
+   "name": "Blinkwater",
+   "kind": "river",
+   "lon": 18.38328,
+   "lat": -33.95706
+  },
+  {
+   "name": "Blinkwater",
+   "kind": "stream",
+   "lon": 18.39924,
+   "lat": -33.96271
+  },
+  {
+   "name": "Blinkwater Needle",
+   "kind": "peak",
+   "lon": 18.40146,
+   "lat": -33.96533
+  },
+  {
+   "name": "Blinkwater Peak",
+   "kind": "peak",
+   "lon": 18.40313,
+   "lat": -33.96723,
+   "ele": 989
+  },
+  {
+   "name": "Blinkwater Pinacle",
+   "kind": "viewpoint",
+   "lon": 18.40149,
+   "lat": -33.96536
+  },
+  {
+   "name": "Block House 1",
+   "kind": "history",
+   "lon": 18.4467,
+   "lat": -34.2098
+  },
+  {
+   "name": "Block House 2",
+   "kind": "history",
+   "lon": 18.44515,
+   "lat": -34.21081
+  },
+  {
+   "name": "Blokhuiskop",
+   "kind": "peak",
+   "lon": 18.42401,
+   "lat": -34.11305,
+   "ele": 417
+  },
+  {
+   "name": "Bo-Kaap",
+   "kind": "viewpoint",
+   "lon": 18.4142,
+   "lat": -33.91823
+  },
+  {
+   "name": "Bo-Kaap view",
+   "kind": "viewpoint",
+   "lon": 18.41496,
+   "lat": -33.92026
+  },
+  {
+   "name": "Bobby's Grotto",
+   "kind": "cave",
+   "lon": 18.44157,
+   "lat": -34.11298
+  },
+  {
+   "name": "Bokkemanskloof",
+   "kind": "kloof",
+   "lon": 18.38402,
+   "lat": -34.02651
+  },
+  {
+   "name": "Bokkop",
+   "kind": "peak",
+   "lon": 18.41353,
+   "lat": -34.09611,
+   "ele": 405
+  },
+  {
+   "name": "Bokramspruit",
+   "kind": "stream",
+   "lon": 18.35077,
+   "lat": -34.14985
+  },
+  {
+   "name": "Bonteberg",
+   "kind": "peak",
+   "lon": 18.38402,
+   "lat": -34.21848,
+   "ele": 232.5
+  },
+  {
+   "name": "Boomslang Cave North Entrance",
+   "kind": "cave",
+   "lon": 18.43934,
+   "lat": -34.11874
+  },
+  {
+   "name": "Boomslang Cave South Entrance",
+   "kind": "cave",
+   "lon": 18.43944,
+   "lat": -34.1198
+  },
+  {
+   "name": "Bordjiesrif Parking Lot",
+   "kind": "trailhead",
+   "lon": 18.46272,
+   "lat": -34.31392
+  },
+  {
+   "name": "BOS 400 Shipwreck",
+   "kind": "history",
+   "lon": 18.3084,
+   "lat": -34.03702
+  },
+  {
+   "name": "Boulders Parking",
+   "kind": "trailhead",
+   "lon": 18.45357,
+   "lat": -34.19818
+  },
+  {
+   "name": "Brakkloofrant",
+   "kind": "peak",
+   "lon": 18.41148,
+   "lat": -34.13894,
+   "ele": 305.4
+  },
+  {
+   "name": "Broken Pot Grotto",
+   "kind": "cave",
+   "lon": 18.43051,
+   "lat": -34.11224
+  },
+  {
+   "name": "Brookwood Stream",
+   "kind": "stream",
+   "lon": 18.38248,
+   "lat": -34.10213
+  },
+  {
+   "name": "Buffels Bay Parking",
+   "kind": "trailhead",
+   "lon": 18.46023,
+   "lat": -34.32033
+  },
+  {
+   "name": "Buffelsfontein Parking",
+   "kind": "trailhead",
+   "lon": 18.44948,
+   "lat": -34.31365
+  },
+  {
+   "name": "Cairn",
+   "kind": "stream",
+   "lon": 18.39694,
+   "lat": -33.95766
+  },
+  {
+   "name": "Camps Bay Stream",
+   "kind": "stream",
+   "lon": 18.39146,
+   "lat": -33.94793
+  },
+  {
+   "name": "Cape of Good Hope",
+   "kind": "history",
+   "lon": 18.47396,
+   "lat": -34.35715
+  },
+  {
+   "name": "Cape Point",
+   "kind": "history",
+   "lon": 18.48442,
+   "lat": -34.35089
+  },
+  {
+   "name": "Cape Point",
+   "kind": "viewpoint",
+   "lon": 18.49498,
+   "lat": -34.35574
+  },
+  {
+   "name": "Cape Point Bus-Parking",
+   "kind": "trailhead",
+   "lon": 18.48431,
+   "lat": -34.3506
+  },
+  {
+   "name": "Cape Point Car-Parking",
+   "kind": "trailhead",
+   "lon": 18.48218,
+   "lat": -34.3502
+  },
+  {
+   "name": "Cape Point S.W. Lookout",
+   "kind": "viewpoint",
+   "lon": 18.48413,
+   "lat": -34.35092
+  },
+  {
+   "name": "Casa Labia",
+   "kind": "history",
+   "lon": 18.46633,
+   "lat": -34.11114
+  },
+  {
+   "name": "Castle Lichtenstein",
+   "kind": "history",
+   "lon": 18.34166,
+   "lat": -34.04222
+  },
+  {
+   "name": "Castle of Good Hope",
+   "kind": "history",
+   "lon": 18.42771,
+   "lat": -33.92588
+  },
+  {
+   "name": "Cecilia Forest",
+   "kind": "trailhead",
+   "lon": 18.42661,
+   "lat": -33.99857
+  },
+  {
+   "name": "Cecilia Forest Parking",
+   "kind": "trailhead",
+   "lon": 18.41745,
+   "lat": -34.00716
+  },
+  {
+   "name": "Cecilia Stream",
+   "kind": "stream",
+   "lon": 18.42421,
+   "lat": -33.99774
+  },
+  {
+   "name": "Cecilia Waterfall",
+   "kind": "waterfall",
+   "lon": 18.41669,
+   "lat": -33.99549
+  },
+  {
+   "name": "Central Redoubt",
+   "kind": "history",
+   "lon": 18.44173,
+   "lat": -33.92968
+  },
+  {
+   "name": "Chapman's Peak",
+   "kind": "peak",
+   "lon": 18.35961,
+   "lat": -34.08843,
+   "ele": 592.5
+  },
+  {
+   "name": "Chapman's Peak",
+   "kind": "viewpoint",
+   "lon": 18.3555,
+   "lat": -34.08544
+  },
+  {
+   "name": "Chapman's Peak Caravan Park",
+   "kind": "camp",
+   "lon": 18.37894,
+   "lat": -34.09975
+  },
+  {
+   "name": "Chapman's Peak View Point",
+   "kind": "viewpoint",
+   "lon": 18.35644,
+   "lat": -34.07758
+  },
+  {
+   "name": "Clan Stewart",
+   "kind": "history",
+   "lon": 18.43072,
+   "lat": -34.17167
+  },
+  {
+   "name": "Cleft Peak",
+   "kind": "peak",
+   "lon": 18.41268,
+   "lat": -33.98001,
+   "ele": 833
+  },
+  {
+   "name": "Clovelly Cave",
+   "kind": "cave",
+   "lon": 18.43851,
+   "lat": -34.12001,
+   "ele": 368
+  },
+  {
+   "name": "Clovelly Surfers Parking",
+   "kind": "trailhead",
+   "lon": 18.43822,
+   "lat": -34.13198
+  },
+  {
+   "name": "Cobra Camp",
+   "kind": "history",
+   "lon": 18.32459,
+   "lat": -34.14807
+  },
+  {
+   "name": "Commemoration Cave",
+   "kind": "cave",
+   "lon": 18.43043,
+   "lat": -34.11198
+  },
+  {
+   "name": "Commonly known as ERF #1",
+   "kind": "peak",
+   "lon": 18.41428,
+   "lat": -34.15894
+  },
+  {
+   "name": "Constantia",
+   "kind": "viewpoint",
+   "lon": 18.3829,
+   "lat": -34.05273
+  },
+  {
+   "name": "Constantia Nek",
+   "kind": "trailhead",
+   "lon": 18.40532,
+   "lat": -34.0122
+  },
+  {
+   "name": "Constantiaberg",
+   "kind": "peak",
+   "lon": 18.38548,
+   "lat": -34.05417,
+   "ele": 927.7
+  },
+  {
+   "name": "Constantianek",
+   "kind": "pass",
+   "lon": 18.40492,
+   "lat": -34.0118
+  },
+  {
+   "name": "Coot's Cove",
+   "kind": "viewpoint",
+   "lon": 18.47069,
+   "lat": -34.09083
+  },
+  {
+   "name": "CPMC Hut",
+   "kind": "hut",
+   "lon": 18.39763,
+   "lat": -33.97375
+  },
+  {
+   "name": "Da Gama Cross",
+   "kind": "history",
+   "lon": 18.46026,
+   "lat": -34.31382
+  },
+  {
+   "name": "Dam View",
+   "kind": "viewpoint",
+   "lon": 18.38914,
+   "lat": -34.07567
+  },
+  {
+   "name": "Dassenberg",
+   "kind": "peak",
+   "lon": 18.38786,
+   "lat": -34.10877,
+   "ele": 163
+  },
+  {
+   "name": "Dassie Kasteel",
+   "kind": "cave",
+   "lon": 18.42677,
+   "lat": -34.10984
+  },
+  {
+   "name": "De Boer",
+   "kind": "peak",
+   "lon": 18.46155,
+   "lat": -34.2836,
+   "ele": 287
+  },
+  {
+   "name": "De Goede Hoop",
+   "kind": "stream",
+   "lon": 18.37678,
+   "lat": -34.09409
+  },
+  {
+   "name": "De Meule",
+   "kind": "history",
+   "lon": 18.46659,
+   "lat": -33.95215
+  },
+  {
+   "name": "Devil's Peak",
+   "kind": "peak",
+   "lon": 18.44039,
+   "lat": -33.95461,
+   "ele": 1000.5
+  },
+  {
+   "name": "Devil's Pit",
+   "kind": "cave",
+   "lon": 18.4366,
+   "lat": -34.11791
+  },
+  {
+   "name": "Diagonal Cave",
+   "kind": "cave",
+   "lon": 18.39459,
+   "lat": -33.96476,
+   "ele": 500
+  },
+  {
+   "name": "Dias Cross",
+   "kind": "history",
+   "lon": 18.44821,
+   "lat": -34.32173
+  },
+  {
+   "name": "Die Oog",
+   "kind": "water",
+   "lon": 18.44745,
+   "lat": -34.04802
+  },
+  {
+   "name": "Die Saal",
+   "kind": "pass",
+   "lon": 18.4338,
+   "lat": -33.95848,
+   "ele": 690
+  },
+  {
+   "name": "Diep River",
+   "kind": "stream",
+   "lon": 18.46488,
+   "lat": -34.02569
+  },
+  {
+   "name": "Diepsloot",
+   "kind": "stream",
+   "lon": 18.38638,
+   "lat": -33.94492
+  },
+  {
+   "name": "Disa Gorge",
+   "kind": "kloof",
+   "lon": 18.39303,
+   "lat": -33.9803
+  },
+  {
+   "name": "Disa River",
+   "kind": "river",
+   "lon": 18.38342,
+   "lat": -34.01405
+  },
+  {
+   "name": "Divingboard",
+   "kind": "viewpoint",
+   "lon": 18.39229,
+   "lat": -33.97301
+  },
+  {
+   "name": "Donkerboskloof",
+   "kind": "kloof",
+   "lon": 18.40672,
+   "lat": -34.03552
+  },
+  {
+   "name": "Donkerkloof",
+   "kind": "kloof",
+   "lon": 18.44068,
+   "lat": -33.97203
+  },
+  {
+   "name": "Drinking fountain",
+   "kind": "water",
+   "lon": 18.37602,
+   "lat": -33.93182
+  },
+  {
+   "name": "Duiker Island viewpoint",
+   "kind": "viewpoint",
+   "lon": 18.32861,
+   "lat": -34.05788
+  },
+  {
+   "name": "Eagles Nest Viewpoint",
+   "kind": "viewpoint",
+   "lon": 18.38061,
+   "lat": -34.06912
+  },
+  {
+   "name": "Eagles' Nest",
+   "kind": "peak",
+   "lon": 18.40401,
+   "lat": -34.00709,
+   "ele": 421.2
+  },
+  {
+   "name": "East Fort",
+   "kind": "history",
+   "lon": 18.36497,
+   "lat": -34.0556
+  },
+  {
+   "name": "Echo Halt Cave",
+   "kind": "cave",
+   "lon": 18.43819,
+   "lat": -34.11746
+  },
+  {
+   "name": "Echo Valley",
+   "kind": "kloof",
+   "lon": 18.44258,
+   "lat": -34.11898
+  },
+  {
+   "name": "Egyptian Cave",
+   "kind": "cave",
+   "lon": 18.43543,
+   "lat": -34.11363
+  },
+  {
+   "name": "Elephant's Eye Cave",
+   "kind": "cave",
+   "lon": 18.39499,
+   "lat": -34.06021
+  },
+  {
+   "name": "Else River",
+   "kind": "stream",
+   "lon": 18.41478,
+   "lat": -34.15271
+  },
+  {
+   "name": "Elsies Peak",
+   "kind": "peak",
+   "lon": 18.43561,
+   "lat": -34.15013,
+   "ele": 302.9
+  },
+  {
+   "name": "Enigma Mansion",
+   "kind": "history",
+   "lon": 18.38499,
+   "lat": -33.94594
+  },
+  {
+   "name": "Erica Cave",
+   "kind": "cave",
+   "lon": 18.44338,
+   "lat": -34.11517
+  },
+  {
+   "name": "Erol's Cave",
+   "kind": "cave",
+   "lon": 18.40297,
+   "lat": -33.97892
+  },
+  {
+   "name": "Falcon Peak",
+   "kind": "peak",
+   "lon": 18.39395,
+   "lat": -34.08454,
+   "ele": 527
+  },
+  {
+   "name": "False Bay lookout",
+   "kind": "viewpoint",
+   "lon": 18.47435,
+   "lat": -34.34163
+  },
+  {
+   "name": "Fawlty Towers Crag",
+   "kind": "cliff",
+   "lon": 18.3964,
+   "lat": -34.06823
+  },
+  {
+   "name": "Fernwood Peak",
+   "kind": "peak",
+   "lon": 18.42712,
+   "lat": -33.97287,
+   "ele": 1003.1
+  },
+  {
+   "name": "First Waterfal Ravine",
+   "kind": "kloof",
+   "lon": 18.44493,
+   "lat": -33.9536
+  },
+  {
+   "name": "First Waterfall",
+   "kind": "waterfall",
+   "lon": 18.44658,
+   "lat": -33.95436
+  },
+  {
+   "name": "former Rhodes Memorial Tea Room",
+   "kind": "history",
+   "lon": 18.45853,
+   "lat": -33.95211
+  },
+  {
+   "name": "Fountain",
+   "kind": "stream",
+   "lon": 18.4,
+   "lat": -33.95983
+  },
+  {
+   "name": "Fountain Buttress",
+   "kind": "stream",
+   "lon": 18.39805,
+   "lat": -33.95909
+  },
+  {
+   "name": "Fountain Peak",
+   "kind": "peak",
+   "lon": 18.40663,
+   "lat": -33.96194,
+   "ele": 1051
+  },
+  {
+   "name": "Frustration Gorge",
+   "kind": "kloof",
+   "lon": 18.38686,
+   "lat": -33.98769
+  },
+  {
+   "name": "Gallinule Beach",
+   "kind": "viewpoint",
+   "lon": 18.47055,
+   "lat": -34.08732
+  },
+  {
+   "name": "Goeiehooprivier",
+   "kind": "stream",
+   "lon": 18.37403,
+   "lat": -34.08746
+  },
+  {
+   "name": "Grebe Gully",
+   "kind": "viewpoint",
+   "lon": 18.47153,
+   "lat": -34.08618
+  },
+  {
+   "name": "Grootboskloof",
+   "kind": "kloof",
+   "lon": 18.42399,
+   "lat": -34.0382
+  },
+  {
+   "name": "Groote Schuur Zoo",
+   "kind": "history",
+   "lon": 18.45954,
+   "lat": -33.96209
+  },
+  {
+   "name": "Grootkop",
+   "kind": "peak",
+   "lon": 18.3754,
+   "lat": -33.99228,
+   "ele": 857
+  },
+  {
+   "name": "Grootkop",
+   "kind": "peak",
+   "lon": 18.39098,
+   "lat": -34.18463,
+   "ele": 390
+  },
+  {
+   "name": "Grotto",
+   "kind": "stream",
+   "lon": 18.40066,
+   "lat": -33.96142
+  },
+  {
+   "name": "Grotto Cave",
+   "kind": "cave",
+   "lon": 18.40673,
+   "lat": -33.96474
+  },
+  {
+   "name": "Gun magazine",
+   "kind": "history",
+   "lon": 18.44286,
+   "lat": -34.1932
+  },
+  {
+   "name": "Harvest Capella Shipwreck",
+   "kind": "history",
+   "lon": 18.31248,
+   "lat": -34.02745
+  },
+  {
+   "name": "Het Huis te Kraaienstjin",
+   "kind": "history",
+   "lon": 18.36209,
+   "lat": -33.98069
+  },
+  {
+   "name": "Het Posthuys",
+   "kind": "history",
+   "lon": 18.46698,
+   "lat": -34.11038
+  },
+  {
+   "name": "Hiddingh Ravine",
+   "kind": "kloof",
+   "lon": 18.42883,
+   "lat": -33.96951
+  },
+  {
+   "name": "Higher Steenberg",
+   "kind": "peak",
+   "lon": 18.43619,
+   "lat": -34.09326,
+   "ele": 537
+  },
+  {
+   "name": "Historical Lime Kiln",
+   "kind": "history",
+   "lon": 18.46168,
+   "lat": -34.30628
+  },
+  {
+   "name": "Hoek se Krans",
+   "kind": "cliff",
+   "lon": 18.36882,
+   "lat": -34.18901
+  },
+  {
+   "name": "Houtbaainek",
+   "kind": "pass",
+   "lon": 18.34947,
+   "lat": -34.01094,
+   "ele": 154.1
+  },
+  {
+   "name": "India Venster",
+   "kind": "viewpoint",
+   "lon": 18.40387,
+   "lat": -33.95548
+  },
+  {
+   "name": "Intake Ravine",
+   "kind": "kloof",
+   "lon": 18.38659,
+   "lat": -33.99352
+  },
+  {
+   "name": "Johalvin Cave",
+   "kind": "cave",
+   "lon": 18.43077,
+   "lat": -34.11208
+  },
+  {
+   "name": "Jubilee Cave",
+   "kind": "cave",
+   "lon": 18.44311,
+   "lat": -34.11517
+  },
+  {
+   "name": "Judas Peak",
+   "kind": "peak",
+   "lon": 18.36084,
+   "lat": -34.001,
+   "ele": 758
+  },
+  {
+   "name": "Judas Peak",
+   "kind": "peak",
+   "lon": 18.47234,
+   "lat": -34.2783,
+   "ele": 319
+  },
+  {
+   "name": "Junction Peak",
+   "kind": "peak",
+   "lon": 18.41588,
+   "lat": -33.97383,
+   "ele": 919
+  },
+  {
+   "name": "Kalk Bay Peak",
+   "kind": "peak",
+   "lon": 18.43954,
+   "lat": -34.11236,
+   "ele": 516
+  },
+  {
+   "name": "Kapteinspiek",
+   "kind": "peak",
+   "lon": 18.33558,
+   "lat": -34.04709,
+   "ele": 414
+  },
+  {
+   "name": "Karbonkelberg",
+   "kind": "peak",
+   "lon": 18.32433,
+   "lat": -34.04002,
+   "ele": 653.4
+  },
+  {
+   "name": "Kasteel Buttress Cave",
+   "kind": "cave",
+   "lon": 18.39135,
+   "lat": -33.96937
+  },
+  {
+   "name": "Kasteelpoort River",
+   "kind": "stream",
+   "lon": 18.37912,
+   "lat": -33.96635
+  },
+  {
+   "name": "Kasteelpoort Stream",
+   "kind": "stream",
+   "lon": 18.38907,
+   "lat": -33.97167
+  },
+  {
+   "name": "Kasteelspoort",
+   "kind": "cliff",
+   "lon": 18.39067,
+   "lat": -33.97279
+  },
+  {
+   "name": "Keysers River",
+   "kind": "river",
+   "lon": 18.46274,
+   "lat": -34.07356
+  },
+  {
+   "name": "Keysers River",
+   "kind": "stream",
+   "lon": 18.44591,
+   "lat": -34.05422
+  },
+  {
+   "name": "King's Blockhouse",
+   "kind": "history",
+   "lon": 18.45029,
+   "lat": -33.95072
+  },
+  {
+   "name": "Klassenkop",
+   "kind": "peak",
+   "lon": 18.40864,
+   "lat": -33.99454,
+   "ele": 742
+  },
+  {
+   "name": "Klein Slangkop",
+   "kind": "peak",
+   "lon": 18.34374,
+   "lat": -34.12996
+  },
+  {
+   "name": "Klein Tuinkloof",
+   "kind": "kloof",
+   "lon": 18.42094,
+   "lat": -34.10697
+  },
+  {
+   "name": "Klein-Tuinkop",
+   "kind": "peak",
+   "lon": 18.42898,
+   "lat": -34.11046,
+   "ele": 492
+  },
+  {
+   "name": "Kloof Corner",
+   "kind": "viewpoint",
+   "lon": 18.39885,
+   "lat": -33.94912
+  },
+  {
+   "name": "Kloof Corner Ridge",
+   "kind": "ridge",
+   "lon": 18.4007,
+   "lat": -33.95464
+  },
+  {
+   "name": "Kloof Corner Window",
+   "kind": "viewpoint",
+   "lon": 18.39984,
+   "lat": -33.95429
+  },
+  {
+   "name": "Knife's Edge",
+   "kind": "cliff",
+   "lon": 18.44169,
+   "lat": -33.95256
+  },
+  {
+   "name": "Knight's Inspiration",
+   "kind": "viewpoint",
+   "lon": 18.47287,
+   "lat": -34.08903
+  },
+  {
+   "name": "Kommetjie tented camp",
+   "kind": "camp",
+   "lon": 18.31999,
+   "lat": -34.1459
+  },
+  {
+   "name": "Kramat Of Mohamed Hassen Ghaibie",
+   "kind": "history",
+   "lon": 18.39469,
+   "lat": -33.92835
+  },
+  {
+   "name": "Kramat Of Sayed Abdul Haq",
+   "kind": "history",
+   "lon": 18.41799,
+   "lat": -33.94801
+  },
+  {
+   "name": "Kramat Of Sheikh Abdurahman Matebe Shah",
+   "kind": "history",
+   "lon": 18.4156,
+   "lat": -34.03827
+  },
+  {
+   "name": "Kramat Sheikh Noorul Mubeen",
+   "kind": "history",
+   "lon": 18.36729,
+   "lat": -33.97862
+  },
+  {
+   "name": "Kromrivier",
+   "kind": "river",
+   "lon": 18.3899,
+   "lat": -34.23551
+  },
+  {
+   "name": "Kroon se Bos",
+   "kind": "picnic",
+   "lon": 18.43782,
+   "lat": -34.11626
+  },
+  {
+   "name": "Labyrinth Cave",
+   "kind": "cave",
+   "lon": 18.45843,
+   "lat": -34.1082
+  },
+  {
+   "name": "Lakeside Pinnacle",
+   "kind": "cliff",
+   "lon": 18.45617,
+   "lat": -34.09163
+  },
+  {
+   "name": "Lakeside Ridge",
+   "kind": "ridge",
+   "lon": 18.44543,
+   "lat": -34.09202
+  },
+  {
+   "name": "Lakeside Station Parking",
+   "kind": "trailhead",
+   "lon": 18.46215,
+   "lat": -34.08849
+  },
+  {
+   "name": "Langboskloof",
+   "kind": "kloof",
+   "lon": 18.40355,
+   "lat": -34.03275
+  },
+  {
+   "name": "Langkloof",
+   "kind": "kloof",
+   "lon": 18.36956,
+   "lat": -34.18569
+  },
+  {
+   "name": "Lekkerwater",
+   "kind": "stream",
+   "lon": 18.36455,
+   "lat": -33.98865
+  },
+  {
+   "name": "Liermanskloof",
+   "kind": "kloof",
+   "lon": 18.3459,
+   "lat": -34.00559
+  },
+  {
+   "name": "Liesbeeck Canal",
+   "kind": "river",
+   "lon": 18.47766,
+   "lat": -33.93041
+  },
+  {
+   "name": "Liesbeeck River",
+   "kind": "river",
+   "lon": 18.47429,
+   "lat": -33.93525
+  },
+  {
+   "name": "Liesbeeck River",
+   "kind": "stream",
+   "lon": 18.45382,
+   "lat": -33.98039
+  },
+  {
+   "name": "Lion's Head",
+   "kind": "peak",
+   "lon": 18.38914,
+   "lat": -33.93504,
+   "ele": 669
+  },
+  {
+   "name": "Lion´s Head",
+   "kind": "trailhead",
+   "lon": 18.39506,
+   "lat": -33.93649
+  },
+  {
+   "name": "Little Lion's Head",
+   "kind": "peak",
+   "lon": 18.34347,
+   "lat": -34.01679,
+   "ele": 436.6
+  },
+  {
+   "name": "Llandudno Ravine",
+   "kind": "kloof",
+   "lon": 18.35314,
+   "lat": -34.00137
+  },
+  {
+   "name": "Loosestone Gully",
+   "kind": "kloof",
+   "lon": 18.3668,
+   "lat": -34.00637
+  },
+  {
+   "name": "Lower Aladdin Cave",
+   "kind": "cave",
+   "lon": 18.43939,
+   "lat": -34.12029,
+   "ele": 392
+  },
+  {
+   "name": "Lower Chapman's Peak",
+   "kind": "peak",
+   "lon": 18.36263,
+   "lat": -34.08425,
+   "ele": 547
+  },
+  {
+   "name": "Lower East Fort Gun Battery",
+   "kind": "history",
+   "lon": 18.36337,
+   "lat": -34.05544
+  },
+  {
+   "name": "Lower Steenberg",
+   "kind": "peak",
+   "lon": 18.44706,
+   "lat": -34.0938,
+   "ele": 504
+  },
+  {
+   "name": "Maiden Peak",
+   "kind": "peak",
+   "lon": 18.43282,
+   "lat": -34.10341,
+   "ele": 372
+  },
+  {
+   "name": "Matrooskop",
+   "kind": "peak",
+   "lon": 18.46404,
+   "lat": -34.32719,
+   "ele": 107.7
+  },
+  {
+   "name": "MCSA Table Mountain Hut",
+   "kind": "hut",
+   "lon": 18.39846,
+   "lat": -33.97265
+  },
+  {
+   "name": "Miller's Point",
+   "kind": "camp",
+   "lon": 18.47059,
+   "lat": -34.22852
+  },
+  {
+   "name": "Mimetes Ravine",
+   "kind": "kloof",
+   "lon": 18.43801,
+   "lat": -34.09138
+  },
+  {
+   "name": "Minor Peak",
+   "kind": "peak",
+   "lon": 18.4406,
+   "lat": -33.95233,
+   "ele": 856
+  },
+  {
+   "name": "Mocke River",
+   "kind": "stream",
+   "lon": 18.47536,
+   "lat": -34.0414
+  },
+  {
+   "name": "Muizenberg Cave",
+   "kind": "cave",
+   "lon": 18.44986,
+   "lat": -34.10782
+  },
+  {
+   "name": "Muizenberg Crag",
+   "kind": "cliff",
+   "lon": 18.46117,
+   "lat": -34.09929
+  },
+  {
+   "name": "Muizenberg Peak",
+   "kind": "peak",
+   "lon": 18.45911,
+   "lat": -34.10034,
+   "ele": 507.2
+  },
+  {
+   "name": "Myburghskloof",
+   "kind": "kloof",
+   "lon": 18.36967,
+   "lat": -34.00669
+  },
+  {
+   "name": "Needle Ravine",
+   "kind": "kloof",
+   "lon": 18.36748,
+   "lat": -33.99353
+  },
+  {
+   "name": "Neptune's Diary",
+   "kind": "trailhead",
+   "lon": 18.46697,
+   "lat": -34.34755
+  },
+  {
+   "name": "Newlands Forrest Picnic Site",
+   "kind": "picnic",
+   "lon": 18.43852,
+   "lat": -33.96334
+  },
+  {
+   "name": "Newlands Spring",
+   "kind": "water",
+   "lon": 18.45778,
+   "lat": -33.9747
+  },
+  {
+   "name": "Newlands Spring",
+   "kind": "water",
+   "lon": 18.46425,
+   "lat": -33.97247
+  },
+  {
+   "name": "Newlands Stream",
+   "kind": "stream",
+   "lon": 18.45528,
+   "lat": -33.973
+  },
+  {
+   "name": "Nolloth",
+   "kind": "history",
+   "lon": 18.3872,
+   "lat": -34.27582
+  },
+  {
+   "name": "Nolloth",
+   "kind": "history",
+   "lon": 18.38841,
+   "lat": -34.2838
+  },
+  {
+   "name": "Noon Gun",
+   "kind": "history",
+   "lon": 18.41154,
+   "lat": -33.91512
+  },
+  {
+   "name": "Noordhoek Crag",
+   "kind": "cliff",
+   "lon": 18.39225,
+   "lat": -34.08288
+  },
+  {
+   "name": "Noordhoek Lookout",
+   "kind": "viewpoint",
+   "lon": 18.39268,
+   "lat": -34.08163
+  },
+  {
+   "name": "Noordhoek Lower",
+   "kind": "peak",
+   "lon": 18.39605,
+   "lat": -34.09086,
+   "ele": 493.5
+  },
+  {
+   "name": "Noordhoek Peak",
+   "kind": "peak",
+   "lon": 18.38016,
+   "lat": -34.07273,
+   "ele": 764
+  },
+  {
+   "name": "North Peak",
+   "kind": "peak",
+   "lon": 18.43578,
+   "lat": -34.2025,
+   "ele": 486
+  },
+  {
+   "name": "Not Spook Cave",
+   "kind": "cave",
+   "lon": 18.43827,
+   "lat": -34.11045
+  },
+  {
+   "name": "Nursery Ravine",
+   "kind": "kloof",
+   "lon": 18.42718,
+   "lat": -33.98734
+  },
+  {
+   "name": "Oatlands",
+   "kind": "camp",
+   "lon": 18.4557,
+   "lat": -34.20403
+  },
+  {
+   "name": "Old Cableway",
+   "kind": "viewpoint",
+   "lon": 18.39257,
+   "lat": -33.97311
+  },
+  {
+   "name": "Old Cableway Pylon",
+   "kind": "history",
+   "lon": 18.42702,
+   "lat": -34.19396
+  },
+  {
+   "name": "Old Guns Placement",
+   "kind": "history",
+   "lon": 18.44412,
+   "lat": -34.19496
+  },
+  {
+   "name": "Old Lighthouse",
+   "kind": "viewpoint",
+   "lon": 18.49033,
+   "lat": -34.35388
+  },
+  {
+   "name": "Old Lookout",
+   "kind": "history",
+   "lon": 18.39303,
+   "lat": -34.08225
+  },
+  {
+   "name": "Old Main Gate site",
+   "kind": "history",
+   "lon": 18.45496,
+   "lat": -34.28112
+  },
+  {
+   "name": "Old manganese mine",
+   "kind": "history",
+   "lon": 18.36587,
+   "lat": -34.04943
+  },
+  {
+   "name": "Old Military Bunkers",
+   "kind": "history",
+   "lon": 18.44708,
+   "lat": -34.20208
+  },
+  {
+   "name": "Old Muizenberg Magistrates Court",
+   "kind": "history",
+   "lon": 18.46683,
+   "lat": -34.11079
+  },
+  {
+   "name": "Old Muizenberg Post Office",
+   "kind": "history",
+   "lon": 18.46682,
+   "lat": -34.11057
+  },
+  {
+   "name": "Old Navy Laundry",
+   "kind": "history",
+   "lon": 18.42638,
+   "lat": -34.19422
+  },
+  {
+   "name": "Old Newlands Spring",
+   "kind": "water",
+   "lon": 18.46498,
+   "lat": -33.97435
+  },
+  {
+   "name": "Old Pump House",
+   "kind": "history",
+   "lon": 18.38372,
+   "lat": -33.97137
+  },
+  {
+   "name": "Old Silvermine tented camp",
+   "kind": "camp",
+   "lon": 18.40737,
+   "lat": -34.07757
+  },
+  {
+   "name": "Old Water Works",
+   "kind": "history",
+   "lon": 18.44083,
+   "lat": -33.97186
+  },
+  {
+   "name": "Olifantsbosbaai",
+   "kind": "trailhead",
+   "lon": 18.38227,
+   "lat": -34.25896
+  },
+  {
+   "name": "Oppelskop",
+   "kind": "peak",
+   "lon": 18.4298,
+   "lat": -33.94909
+  },
+  {
+   "name": "Orange Kloof Pumphouse",
+   "kind": "history",
+   "lon": 18.39691,
+   "lat": -33.99585
+  },
+  {
+   "name": "Orange Kloof Tented Camp",
+   "kind": "camp",
+   "lon": 18.39207,
+   "lat": -34.00437
+  },
+  {
+   "name": "Oread Halls Cave",
+   "kind": "cave",
+   "lon": 18.43759,
+   "lat": -34.11847
+  },
+  {
+   "name": "Original Disa Stream",
+   "kind": "stream",
+   "lon": 18.40267,
+   "lat": -33.99319
+  },
+  {
+   "name": "Ou Kraal Lookout",
+   "kind": "viewpoint",
+   "lon": 18.44783,
+   "lat": -34.12167
+  },
+  {
+   "name": "Oudekraalkloof",
+   "kind": "kloof",
+   "lon": 18.37194,
+   "lat": -33.98347
+  },
+  {
+   "name": "Outlook Jetty",
+   "kind": "viewpoint",
+   "lon": 18.46546,
+   "lat": -34.08217
+  },
+  {
+   "name": "Over Hout Bay",
+   "kind": "viewpoint",
+   "lon": 18.38264,
+   "lat": -34.05277
+  },
+  {
+   "name": "Overseer's Cottage",
+   "kind": "hut",
+   "lon": 18.41472,
+   "lat": -33.99135
+  },
+  {
+   "name": "Pagasvlei",
+   "kind": "stream",
+   "lon": 18.43329,
+   "lat": -34.03584
+  },
+  {
+   "name": "Pagasvlei Seep",
+   "kind": "stream",
+   "lon": 18.43472,
+   "lat": -34.02635
+  },
+  {
+   "name": "Pagasvlei Steep",
+   "kind": "stream",
+   "lon": 18.42897,
+   "lat": -34.02456
+  },
+  {
+   "name": "Paradise",
+   "kind": "history",
+   "lon": 18.44048,
+   "lat": -33.97634
+  },
+  {
+   "name": "Paulsberg",
+   "kind": "peak",
+   "lon": 18.46315,
+   "lat": -34.29395,
+   "ele": 366.8
+  },
+  {
+   "name": "Peagrams Point",
+   "kind": "viewpoint",
+   "lon": 18.45948,
+   "lat": -34.34411
+  },
+  {
+   "name": "Pears Cave Parking",
+   "kind": "trailhead",
+   "lon": 18.39827,
+   "lat": -34.11311
+  },
+  {
+   "name": "Peck's Valley",
+   "kind": "kloof",
+   "lon": 18.45732,
+   "lat": -34.10449
+  },
+  {
+   "name": "Peers Cave",
+   "kind": "cave",
+   "lon": 18.40757,
+   "lat": -34.11931
+  },
+  {
+   "name": "Perdekloof",
+   "kind": "picnic",
+   "lon": 18.40559,
+   "lat": -34.20792
+  },
+  {
+   "name": "Phyllisia Shipwreck",
+   "kind": "history",
+   "lon": 18.40187,
+   "lat": -34.30787
+  },
+  {
+   "name": "Picnic",
+   "kind": "picnic",
+   "lon": 18.46973,
+   "lat": -34.08293
+  },
+  {
+   "name": "Platberg",
+   "kind": "peak",
+   "lon": 18.37144,
+   "lat": -34.18913,
+   "ele": 307.5
+  },
+  {
+   "name": "Platkop",
+   "kind": "peak",
+   "lon": 18.3582,
+   "lat": -34.1731,
+   "ele": 371.1
+  },
+  {
+   "name": "Platpoortstroom",
+   "kind": "stream",
+   "lon": 18.36709,
+   "lat": -33.98194
+  },
+  {
+   "name": "Platteklip",
+   "kind": "stream",
+   "lon": 18.41762,
+   "lat": -33.94611
+  },
+  {
+   "name": "Platteklip Stream",
+   "kind": "stream",
+   "lon": 18.41585,
+   "lat": -33.95559
+  },
+  {
+   "name": "Platteklipkloof",
+   "kind": "kloof",
+   "lon": 18.41054,
+   "lat": -33.96028
+  },
+  {
+   "name": "Porcupine Ravine",
+   "kind": "kloof",
+   "lon": 18.39481,
+   "lat": -33.96613
+  },
+  {
+   "name": "Postern Cave",
+   "kind": "cave",
+   "lon": 18.3896,
+   "lat": -33.97398
+  },
+  {
+   "name": "Postern Stream",
+   "kind": "stream",
+   "lon": 18.38726,
+   "lat": -33.97208
+  },
+  {
+   "name": "Prince of Wales Blockhouse",
+   "kind": "history",
+   "lon": 18.45325,
+   "lat": -33.94194
+  },
+  {
+   "name": "Prinseskasteelrivier",
+   "kind": "stream",
+   "lon": 18.43721,
+   "lat": -34.05898
+  },
+  {
+   "name": "Prinskasteelrivier",
+   "kind": "stream",
+   "lon": 18.42192,
+   "lat": -34.05777
+  },
+  {
+   "name": "Prism Cave",
+   "kind": "cave",
+   "lon": 18.44052,
+   "lat": -34.11433
+  },
+  {
+   "name": "Pulpit Rock",
+   "kind": "viewpoint",
+   "lon": 18.42952,
+   "lat": -33.96855
+  },
+  {
+   "name": "Queen's Blockhouse",
+   "kind": "history",
+   "lon": 18.44203,
+   "lat": -33.94453
+  },
+  {
+   "name": "Radar Tower Contrete Base",
+   "kind": "history",
+   "lon": 18.47545,
+   "lat": -34.34571
+  },
+  {
+   "name": "Red Hill",
+   "kind": "peak",
+   "lon": 18.41899,
+   "lat": -34.18896,
+   "ele": 266.8
+  },
+  {
+   "name": "Rendezvous Cave",
+   "kind": "cave",
+   "lon": 18.39167,
+   "lat": -33.97334
+  },
+  {
+   "name": "Reserve Peak",
+   "kind": "peak",
+   "lon": 18.41052,
+   "lat": -33.98213,
+   "ele": 844
+  },
+  {
+   "name": "Rhodes Memorial",
+   "kind": "history",
+   "lon": 18.45892,
+   "lat": -33.95235
+  },
+  {
+   "name": "Ridge Peak",
+   "kind": "peak",
+   "lon": 18.43986,
+   "lat": -34.11516,
+   "ele": 507.2
+  },
+  {
+   "name": "Robin Hood Cave",
+   "kind": "cave",
+   "lon": 18.43581,
+   "lat": -34.11404
+  },
+  {
+   "name": "Rock Shelter",
+   "kind": "cave",
+   "lon": 18.44682,
+   "lat": -34.12133
+  },
+  {
+   "name": "Ronan's Well Cave",
+   "kind": "cave",
+   "lon": 18.43586,
+   "lat": -34.11521
+  },
+  {
+   "name": "Rooihoogte",
+   "kind": "peak",
+   "lon": 18.45129,
+   "lat": -34.26591,
+   "ele": 274.9
+  },
+  {
+   "name": "Rooikatkloof",
+   "kind": "kloof",
+   "lon": 18.42203,
+   "lat": -33.9937
+  },
+  {
+   "name": "Rooikrans",
+   "kind": "peak",
+   "lon": 18.37548,
+   "lat": -34.14411,
+   "ele": 364.3
+  },
+  {
+   "name": "Ruined Oppelskop Fire Watch",
+   "kind": "history",
+   "lon": 18.4298,
+   "lat": -33.94911
+  },
+  {
+   "name": "Rust-en-Vrede",
+   "kind": "history",
+   "lon": 18.46449,
+   "lat": -34.11391
+  },
+  {
+   "name": "S.S. Kakapo",
+   "kind": "history",
+   "lon": 18.34875,
+   "lat": -34.12378
+  },
+  {
+   "name": "Saddle Rock",
+   "kind": "picnic",
+   "lon": 18.43122,
+   "lat": -33.95606
+  },
+  {
+   "name": "Salt Marsh hide",
+   "kind": "viewpoint",
+   "lon": 18.46745,
+   "lat": -34.08141
+  },
+  {
+   "name": "Salt River",
+   "kind": "river",
+   "lon": 18.47864,
+   "lat": -33.91873
+  },
+  {
+   "name": "Sand River",
+   "kind": "stream",
+   "lon": 18.48159,
+   "lat": -34.06657
+  },
+  {
+   "name": "Sand river bird hide",
+   "kind": "viewpoint",
+   "lon": 18.46845,
+   "lat": -34.08398
+  },
+  {
+   "name": "Sandy Bay Nek",
+   "kind": "trailhead",
+   "lon": 18.34208,
+   "lat": -34.02755
+  },
+  {
+   "name": "Scouts hut",
+   "kind": "hut",
+   "lon": 18.39949,
+   "lat": -33.97314
+  },
+  {
+   "name": "Scurpis Bird hide",
+   "kind": "viewpoint",
+   "lon": 18.46682,
+   "lat": -34.08333
+  },
+  {
+   "name": "Sections Rock",
+   "kind": "viewpoint",
+   "lon": 18.31964,
+   "lat": -34.02754
+  },
+  {
+   "name": "Sentinel View",
+   "kind": "viewpoint",
+   "lon": 18.38141,
+   "lat": -34.06085
+  },
+  {
+   "name": "Separation Buttress",
+   "kind": "peak",
+   "lon": 18.36545,
+   "lat": -33.99749,
+   "ele": 757
+  },
+  {
+   "name": "Shark Spotters",
+   "kind": "shelter",
+   "lon": 18.46329,
+   "lat": -34.1128
+  },
+  {
+   "name": "Shortys cave",
+   "kind": "cave",
+   "lon": 18.31752,
+   "lat": -34.02813
+  },
+  {
+   "name": "Signal Hill",
+   "kind": "peak",
+   "lon": 18.40391,
+   "lat": -33.917,
+   "ele": 350
+  },
+  {
+   "name": "Signal Hill Frame",
+   "kind": "viewpoint",
+   "lon": 18.40233,
+   "lat": -33.9181
+  },
+  {
+   "name": "Sillery Seep",
+   "kind": "stream",
+   "lon": 18.43948,
+   "lat": -34.02787
+  },
+  {
+   "name": "Silvermine Main Crag",
+   "kind": "cliff",
+   "lon": 18.40261,
+   "lat": -34.07106
+  },
+  {
+   "name": "Silvermine River",
+   "kind": "river",
+   "lon": 18.41851,
+   "lat": -34.10402
+  },
+  {
+   "name": "Silvermine Waterfall",
+   "kind": "waterfall",
+   "lon": 18.42925,
+   "lat": -34.10011
+  },
+  {
+   "name": "Silverstream",
+   "kind": "stream",
+   "lon": 18.41838,
+   "lat": -33.95797
+  },
+  {
+   "name": "Silverstream Waterfall",
+   "kind": "waterfall",
+   "lon": 18.41839,
+   "lat": -33.95877
+  },
+  {
+   "name": "Simon's Town Martello Tower",
+   "kind": "history",
+   "lon": 18.44298,
+   "lat": -34.19307
+  },
+  {
+   "name": "Simonsberg",
+   "kind": "peak",
+   "lon": 18.44058,
+   "lat": -34.20649,
+   "ele": 564
+  },
+  {
+   "name": "Skeleton Gorge",
+   "kind": "kloof",
+   "lon": 18.42929,
+   "lat": -33.98576
+  },
+  {
+   "name": "Skeleton Gorge Stream",
+   "kind": "stream",
+   "lon": 18.42209,
+   "lat": -33.98149
+  },
+  {
+   "name": "Skeleton Waterfall",
+   "kind": "waterfall",
+   "lon": 18.42383,
+   "lat": -33.98198
+  },
+  {
+   "name": "Skildersgatkop",
+   "kind": "peak",
+   "lon": 18.40768,
+   "lat": -34.11835,
+   "ele": 127
+  },
+  {
+   "name": "Skinny Leg Cave",
+   "kind": "cave",
+   "lon": 18.4369,
+   "lat": -34.09398
+  },
+  {
+   "name": "Skoorsteenberg",
+   "kind": "peak",
+   "lon": 18.3714,
+   "lat": -34.03235,
+   "ele": 549.7
+  },
+  {
+   "name": "Slangolie",
+   "kind": "cliff",
+   "lon": 18.38065,
+   "lat": -33.98049
+  },
+  {
+   "name": "Slangoliekloof",
+   "kind": "kloof",
+   "lon": 18.38306,
+   "lat": -33.97674
+  },
+  {
+   "name": "Slankop lighthouse",
+   "kind": "trailhead",
+   "lon": 18.31951,
+   "lat": -34.14861
+  },
+  {
+   "name": "Small Cave",
+   "kind": "cave",
+   "lon": 18.40611,
+   "lat": -34.07439
+  },
+  {
+   "name": "Smith's Spot",
+   "kind": "viewpoint",
+   "lon": 18.47196,
+   "lat": -34.08957
+  },
+  {
+   "name": "Smits Winkel Bay View site",
+   "kind": "viewpoint",
+   "lon": 18.46419,
+   "lat": -34.26701
+  },
+  {
+   "name": "Smits Winkel Bay View site",
+   "kind": "viewpoint",
+   "lon": 18.4653,
+   "lat": -34.27034
+  },
+  {
+   "name": "Smitswinkel Bay Parking",
+   "kind": "trailhead",
+   "lon": 18.46658,
+   "lat": -34.26186
+  },
+  {
+   "name": "Smitswinkelbaai tented camp",
+   "kind": "camp",
+   "lon": 18.46137,
+   "lat": -34.25729
+  },
+  {
+   "name": "Southfield Canal",
+   "kind": "stream",
+   "lon": 18.48935,
+   "lat": -34.03707
+  },
+  {
+   "name": "Spaanschemat River",
+   "kind": "stream",
+   "lon": 18.4393,
+   "lat": -34.02953
+  },
+  {
+   "name": "Spes Bona stream",
+   "kind": "stream",
+   "lon": 18.4099,
+   "lat": -33.93564
+  },
+  {
+   "name": "Spes Bona Valley",
+   "kind": "kloof",
+   "lon": 18.44202,
+   "lat": -34.11548
+  },
+  {
+   "name": "Spilhaus Ridge",
+   "kind": "viewpoint",
+   "lon": 18.41351,
+   "lat": -33.99614
+  },
+  {
+   "name": "Spitskop",
+   "kind": "peak",
+   "lon": 18.39674,
+   "lat": -34.09525,
+   "ele": 447
+  },
+  {
+   "name": "Splitkop Cave",
+   "kind": "cave",
+   "lon": 18.44358,
+   "lat": -34.0961
+  },
+  {
+   "name": "Spook Cave",
+   "kind": "cave",
+   "lon": 18.43886,
+   "lat": -34.111
+  },
+  {
+   "name": "St. James Peak",
+   "kind": "peak",
+   "lon": 18.45817,
+   "lat": -34.10832,
+   "ele": 422.3
+  },
+  {
+   "name": "St. Michael Peak",
+   "kind": "peak",
+   "lon": 18.41162,
+   "lat": -33.97103,
+   "ele": 917
+  },
+  {
+   "name": "Steenburg",
+   "kind": "stream",
+   "lon": 18.42625,
+   "lat": -34.06832
+  },
+  {
+   "name": "Sun Shelter",
+   "kind": "shelter",
+   "lon": 18.42869,
+   "lat": -33.98984
+  },
+  {
+   "name": "Sunbeam Cave",
+   "kind": "cave",
+   "lon": 18.4352,
+   "lat": -34.11457
+  },
+  {
+   "name": "Sunbird Centre",
+   "kind": "trailhead",
+   "lon": 18.40798,
+   "lat": -34.11151
+  },
+  {
+   "name": "Sunset Rock Viewpoint",
+   "kind": "viewpoint",
+   "lon": 18.37874,
+   "lat": -33.93143
+  },
+  {
+   "name": "Sunsetpoint",
+   "kind": "viewpoint",
+   "lon": 18.39827,
+   "lat": -33.92095
+  },
+  {
+   "name": "Suther Peak",
+   "kind": "peak",
+   "lon": 18.32761,
+   "lat": -34.03326,
+   "ele": 614.7
+  },
+  {
+   "name": "Swartkop",
+   "kind": "peak",
+   "lon": 18.45069,
+   "lat": -34.21589,
+   "ele": 678
+  },
+  {
+   "name": "Table Mountain",
+   "kind": "cliff",
+   "lon": 18.4038,
+   "lat": -33.959
+  },
+  {
+   "name": "Table Mountain (Maclear's beacon)",
+   "kind": "peak",
+   "lon": 18.42555,
+   "lat": -33.96683,
+   "ele": 1086
+  },
+  {
+   "name": "Tap",
+   "kind": "water",
+   "lon": 18.41434,
+   "lat": -33.99115
+  },
+  {
+   "name": "Tartarus Cave",
+   "kind": "cave",
+   "lon": 18.44155,
+   "lat": -34.11364
+  },
+  {
+   "name": "Tea cave",
+   "kind": "cave",
+   "lon": 18.44,
+   "lat": -34.20361
+  },
+  {
+   "name": "The Great Wall",
+   "kind": "cliff",
+   "lon": 18.43554,
+   "lat": -34.0923
+  },
+  {
+   "name": "The Hole",
+   "kind": "cliff",
+   "lon": 18.4612,
+   "lat": -34.10356
+  },
+  {
+   "name": "The Lookout",
+   "kind": "viewpoint",
+   "lon": 18.43293,
+   "lat": -34.11722
+  },
+  {
+   "name": "The Mine",
+   "kind": "cliff",
+   "lon": 18.44027,
+   "lat": -34.0904
+  },
+  {
+   "name": "The People's Trail Hut",
+   "kind": "hut",
+   "lon": 18.39976,
+   "lat": -33.97374
+  },
+  {
+   "name": "The Range",
+   "kind": "trailhead",
+   "lon": 18.42103,
+   "lat": -34.0498
+  },
+  {
+   "name": "The Sentinel",
+   "kind": "peak",
+   "lon": 18.33783,
+   "lat": -34.05949,
+   "ele": 330.8
+  },
+  {
+   "name": "Thomas T. Tucker",
+   "kind": "history",
+   "lon": 18.38085,
+   "lat": -34.27349
+  },
+  {
+   "name": "Tokai View",
+   "kind": "viewpoint",
+   "lon": 18.40783,
+   "lat": -34.07555
+  },
+  {
+   "name": "Trappies Kop",
+   "kind": "peak",
+   "lon": 18.44021,
+   "lat": -34.1278,
+   "ele": 240
+  },
+  {
+   "name": "Tunnel Cave",
+   "kind": "cave",
+   "lon": 18.40609,
+   "lat": -34.11762
+  },
+  {
+   "name": "Turret Gully",
+   "kind": "kloof",
+   "lon": 18.39884,
+   "lat": -34.00356
+  },
+  {
+   "name": "Union Cave",
+   "kind": "cave",
+   "lon": 18.41014,
+   "lat": -33.95605
+  },
+  {
+   "name": "Upper Disa River",
+   "kind": "river",
+   "lon": 18.41233,
+   "lat": -33.97294
+  },
+  {
+   "name": "Vaalkatkloof",
+   "kind": "kloof",
+   "lon": 18.4185,
+   "lat": -33.98815
+  },
+  {
+   "name": "Vaalkatkloof Waterfall",
+   "kind": "waterfall",
+   "lon": 18.42147,
+   "lat": -33.98814
+  },
+  {
+   "name": "Valken Cave",
+   "kind": "cave",
+   "lon": 18.39245,
+   "lat": -33.96809
+  },
+  {
+   "name": "Valken Ravine",
+   "kind": "kloof",
+   "lon": 18.38981,
+   "lat": -33.96822
+  },
+  {
+   "name": "Valley of Isolation",
+   "kind": "kloof",
+   "lon": 18.40176,
+   "lat": -33.97208
+  },
+  {
+   "name": "Vanguard Peak",
+   "kind": "peak",
+   "lon": 18.39305,
+   "lat": -34.08224,
+   "ele": 557
+  },
+  {
+   "name": "Varingkloof",
+   "kind": "kloof",
+   "lon": 18.36203,
+   "lat": -34.17952
+  },
+  {
+   "name": "Varingkop",
+   "kind": "peak",
+   "lon": 18.37311,
+   "lat": -34.17945
+  },
+  {
+   "name": "Vasco Dagamapiek",
+   "kind": "peak",
+   "lon": 18.47489,
+   "lat": -34.34567,
+   "ele": 266
+  },
+  {
+   "name": "Venerable Lookout",
+   "kind": "viewpoint",
+   "lon": 18.47198,
+   "lat": -34.08908
+  },
+  {
+   "name": "View over lowland and Atlantic ocean",
+   "kind": "viewpoint",
+   "lon": 18.44974,
+   "lat": -34.28513
+  },
+  {
+   "name": "Viewpoint Muizenberg",
+   "kind": "viewpoint",
+   "lon": 18.46541,
+   "lat": -34.10927
+  },
+  {
+   "name": "Vlakkenberg",
+   "kind": "peak",
+   "lon": 18.39853,
+   "lat": -34.0275,
+   "ele": 579
+  },
+  {
+   "name": "Vlooiberg",
+   "kind": "peak",
+   "lon": 18.36858,
+   "lat": -34.17528,
+   "ele": 377
+  },
+  {
+   "name": "Voor River",
+   "kind": "stream",
+   "lon": 18.37204,
+   "lat": -34.11363
+  },
+  {
+   "name": "Waaikoppie",
+   "kind": "peak",
+   "lon": 18.41745,
+   "lat": -33.97135,
+   "ele": 933
+  },
+  {
+   "name": "Wally's Cave",
+   "kind": "cave",
+   "lon": 18.38969,
+   "lat": -33.93761
+  },
+  {
+   "name": "Watervalletjie Picnic Site",
+   "kind": "picnic",
+   "lon": 18.37091,
+   "lat": -34.06681
+  },
+  {
+   "name": "West Fort",
+   "kind": "history",
+   "lon": 18.34784,
+   "lat": -34.05561
+  },
+  {
+   "name": "Westlake River",
+   "kind": "river",
+   "lon": 18.45751,
+   "lat": -34.08258
+  },
+  {
+   "name": "Westlake River",
+   "kind": "stream",
+   "lon": 18.44132,
+   "lat": -34.07362
+  },
+  {
+   "name": "Wetland Parking",
+   "kind": "trailhead",
+   "lon": 18.43711,
+   "lat": -34.1313
+  },
+  {
+   "name": "Whale Watch",
+   "kind": "viewpoint",
+   "lon": 18.43546,
+   "lat": -34.15653
+  },
+  {
+   "name": "White Dome Grotto",
+   "kind": "cave",
+   "lon": 18.4395,
+   "lat": -34.11985
+  },
+  {
+   "name": "Window Gorge",
+   "kind": "kloof",
+   "lon": 18.43007,
+   "lat": -33.98239
+  },
+  {
+   "name": "Wolf Cave",
+   "kind": "cave",
+   "lon": 18.4419,
+   "lat": -34.11622
+  },
+  {
+   "name": "Wolfkop",
+   "kind": "peak",
+   "lon": 18.4264,
+   "lat": -34.09281,
+   "ele": 446
+  },
+  {
+   "name": "Woodhead Reservoir outlet pipe",
+   "kind": "river",
+   "lon": 18.40132,
+   "lat": -33.97739
+  },
+  {
+   "name": "Woodhead Tunnel",
+   "kind": "history",
+   "lon": 18.38983,
+   "lat": -33.98234
+  },
+  {
+   "name": "Woodstock Cave",
+   "kind": "cave",
+   "lon": 18.44166,
+   "lat": -33.94957
+  },
+  {
+   "name": "Woody Ravine",
+   "kind": "kloof",
+   "lon": 18.38478,
+   "lat": -33.97417
+  },
+  {
+   "name": "Woutersen-Wessels Vault",
+   "kind": "history",
+   "lon": 18.41258,
+   "lat": -33.91209
+  },
+  {
+   "name": "WPMC Ash Valley Hut",
+   "kind": "hut",
+   "lon": 18.41073,
+   "lat": -33.98359
+  },
+  {
+   "name": "WW 2 Lookout Bunker",
+   "kind": "history",
+   "lon": 18.49386,
+   "lat": -34.35532
+  },
+  {
+   "name": "WW2 Lookout Bunker",
+   "kind": "history",
+   "lon": 18.49247,
+   "lat": -34.35457
+  },
+  {
+   "name": "WW2 Radar Station",
+   "kind": "history",
+   "lon": 18.47523,
+   "lat": -34.34566
+  },
+  {
+   "name": "WWII Forward Observation Post",
+   "kind": "history",
+   "lon": 18.36366,
+   "lat": -34.05505
+  },
+  {
+   "name": "Yellowwood",
+   "kind": "cliff",
+   "lon": 18.37306,
+   "lat": -33.99109
+  },
+  {
+   "name": "Ystervark Cave",
+   "kind": "cave",
+   "lon": 18.42695,
+   "lat": -34.10901
+  },
+  {
+   "name": "Zandvlei Caravan Park",
+   "kind": "camp",
+   "lon": 18.47253,
+   "lat": -34.09657
+  },
+  {
+   "name": "ZVYC Parking",
+   "kind": "trailhead",
+   "lon": 18.50807,
+   "lat": -34.06501
+  }
+ ]
+}

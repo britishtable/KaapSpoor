@@ -1,5 +1,5 @@
 /**
- * One search over everything with a name the app can go to: routes, described places, areas
+ * One search over everything with a name the app can go to: routes, places (described or only named on the map), areas
  * and regions, in every region. Pure: the caller gathers the lists (search-sources.ts) and
  * acts on a pick. See docs/superpowers/specs/2026-12-15-search-design.md.
  */
@@ -7,13 +7,14 @@
 export type SearchResult =
   | { kind: 'area'; id: string; name: string; regionId: string; detail: string }
   | { kind: 'route'; id: string; name: string; regionId: string; detail: string }
-  | { kind: 'place'; name: string; regionId: string; detail: string; lon: number; lat: number; placeKind: string }
+  | { kind: 'place'; name: string; regionId: string; detail: string; lon: number; lat: number; placeKind: string; ele?: number }
   | { kind: 'region'; id: string; name: string; regionId: string; detail: string };
 
 export interface SearchSources {
   routes: { id: string; title: string; aliases?: string[]; regionId: string; detail: string }[];
   areas: { id: string; name: string; regionId: string; detail: string }[];
-  places: { name: string; kind: string; kindLabel: string; lon: number; lat: number; regionId: string }[];
+  /** Described landmarks and the names on the map; `ele` is a height in metres where the map has one. */
+  places: { name: string; kind: string; kindLabel: string; lon: number; lat: number; regionId: string; ele?: number }[];
   regions: { id: string; label: string }[];
 }
 
@@ -73,7 +74,11 @@ export function search(query: string, sources: SearchSources, openRegionId: stri
     .filter((p) => matches(query, `${p.name} ${p.kindLabel}`))
     .map((p) => ({
       starts: starts(p.name),
-      result: { kind: 'place', name: p.name, regionId: p.regionId, detail: elsewhere(p.kindLabel.toLowerCase(), p.regionId), lon: p.lon, lat: p.lat, placeKind: p.kind }
+      result: {
+        kind: 'place', name: p.name, regionId: p.regionId, lon: p.lon, lat: p.lat, placeKind: p.kind,
+        detail: elsewhere(p.ele ? `${p.kindLabel.toLowerCase()} · ${Math.round(p.ele).toLocaleString('en-US')} m` : p.kindLabel.toLowerCase(), p.regionId),
+        ...(p.ele ? { ele: p.ele } : {})
+      }
     }));
   const regions: Hit[] = sources.regions
     .filter((r) => matches(query, r.label))

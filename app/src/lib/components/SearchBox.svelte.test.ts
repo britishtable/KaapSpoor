@@ -99,6 +99,17 @@ describe('SearchBox', () => {
     await waitFor(() => expect(screen.queryByRole('combobox')).toBeNull());
   });
 
+  it('lists two places of one name on one spot, whatever they are', async () => {
+    const twice = [
+      { name: 'Gully Nek', kind: 'pass', kindLabel: 'Pass', lon: 18.4, lat: -34, regionId: 'cape-town' },
+      { name: 'Gully Nek', kind: 'pass', kindLabel: 'Pass', lon: 18.4, lat: -34, regionId: 'cape-town' }
+    ];
+    render(SearchBox, { props: { sources, openRegionId: 'cape-town', onpick: vi.fn(), loadPlaces: async () => twice } });
+    await open();
+    await type('gully nek');
+    await waitFor(() => expect(screen.getAllByRole('option', { name: /Gully Nek/ })).toHaveLength(2));
+  });
+
   it('tells a screen reader the truth about the list', async () => {
     mount();
     await open();

@@ -49,10 +49,6 @@
     })
   );
   let options = $derived(groups.flatMap((g) => g.rows));
-  const keyOf = (row: Row) =>
-    'moreOf' in row
-      ? `more-${row.moreOf}`
-      : row.result.kind + ('id' in row.result ? row.result.id : `${row.result.name}@${row.result.lon},${row.result.lat}`);
   let asked = $derived(text.trim() !== '');
 
   async function show() {
@@ -186,7 +182,8 @@
           <div id="search-results" role="listbox" aria-label="Search results">
             {#each groups as group (group.kind)}
               <div class="head" role="presentation">{HEADING[group.kind]}</div>
-              {#each group.rows as row (keyOf(row))}
+              <!-- Not keyed: two places can share a name and a spot, and a key they shared would stop the list. -->
+              {#each group.rows as row}
                 {@const i = options.indexOf(row)}
                 <!-- svelte-ignore a11y_click_events_have_key_events (the field's arrow keys and Enter drive the list) -->
                 <div

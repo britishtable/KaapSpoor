@@ -636,6 +636,9 @@
     return map.queryRenderedFeatures([[p.x - 10, p.y - 10], [p.x + 10, p.y + 10]], { layers })[0] ?? null;
   }
 
+  /** The card's line for a place with no write-up: said, so an empty card is not read as a fault. */
+  const NOTHING_PUBLISHED = { text: 'Nothing published about this place was found when the map was made.', tone: 'muted' } as const;
+
   function showLandmark(f: NonNullable<ReturnType<typeof landmarkAt>>): void {
     const [lon, lat] = (f.geometry as GeoJSON.Point).coordinates;
     const props = f.properties ?? {};
@@ -644,7 +647,7 @@
     const pop = landmarkPopup(entry, { name: props.name, ele: props.ele, kind, subtype: props.subtype });
     open({
       title: pop.title, sub: pop.sub, text: pop.text,
-      lines: pop.text ? [] : [{ text: 'Nothing published about this place was found when the map was made.', tone: 'muted' }],
+      lines: pop.text ? [] : [NOTHING_PUBLISHED],
       sources: pop.sources, at: [lon, lat],
       actions: [{ label: 'Navigate here', tone: 'primary', run: () => navigateTo(pop.title, lon, lat) }]
     });
@@ -662,9 +665,9 @@
       // Going to the place is the whole action: the next GPS fix must not take the map back.
       following = false;
       map!.jumpTo({ center: [req.lon, req.lat], zoom: Math.max(map!.getZoom(), 15) });
-      const pop = landmarkPopup(landmarkFor(list.list, req), { name: req.name, kind: req.kind });
+      const pop = landmarkPopup(landmarkFor(list.list, req), { name: req.name, kind: req.kind, ele: req.ele });
       open({
-        title: pop.title, sub: pop.sub, text: pop.text, lines: [], sources: pop.sources, at: [req.lon, req.lat],
+        title: pop.title, sub: pop.sub, text: pop.text, lines: pop.text ? [] : [NOTHING_PUBLISHED], sources: pop.sources, at: [req.lon, req.lat],
         actions: [{ label: 'Navigate here', tone: 'primary', run: () => navigateTo(pop.title, req.lon, req.lat) }]
       });
     });

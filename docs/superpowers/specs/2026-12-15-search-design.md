@@ -16,6 +16,7 @@ The home panel always shows a "Search routes…" box and two dropdowns that both
 ## Non-goals
 
 - Peak, kloof and path names. They live only inside the map tiles; searching them needs a name index built with the tiles. A follow-up, not this work. (Builder's call, see "Calls made for the user".)
+  - **Done 2026-12-15, as the follow-up:** `npm run names` (app/scripts/map-names.ts) reads each region's tiles into `data/map-names-<region>.json`: peaks, kloofs, ridges, streams, crags and the landmarks nothing is written about. They search as Places. Path, road and town names stay out, as do cafes, trig beacons and information boards.
 - Typo tolerance ("Kastelspoort"). Later, if it is missed.
 - Searching route descriptions, trail notes or the hike log.
 - Any online lookup of addresses or places.

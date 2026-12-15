@@ -120,7 +120,7 @@
       if (get(areaState).areaId === result.id) return;
       void goto(areaHref(base, result.id), { noScroll: true, keepFocus: true, state: { areaFrom: get(areaState).areaId } });
     } else if (result.kind === 'place') {
-      placeRequest.set({ name: result.name, kind: result.placeKind, lon: result.lon, lat: result.lat, regionId: result.regionId });
+      placeRequest.set({ name: result.name, kind: result.placeKind, lon: result.lon, lat: result.lat, ele: result.ele, regionId: result.regionId });
     }
   }
 </script>

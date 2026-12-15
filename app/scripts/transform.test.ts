@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FeatureCollection, Polygon } from 'geojson';
 import {
-  transform, statValue, validateAreas, readNetwork, readRegionData, readLandmarks, readTrailNotes,
+  transform, statValue, validateAreas, readNetwork, readRegionData, readLandmarks, readMapNames, readTrailNotes,
   type RawDataset, type RouteLines
 } from './transform';
 import type { AreasFile } from '../src/lib/data/area-map';
@@ -497,6 +497,15 @@ describe('readRegionData', () => {
     writeFileSync(join(dir, 'trip-hex-river.geojson'), '{"type":"FeatureCollection","features":[{"x":1}]}');
     expect(readRegionData(dir, 'trip', 'hex-river').features).toHaveLength(1);
     expect(readRegionData(dir, 'trip', 'cape-town')).toEqual({ type: 'FeatureCollection', features: [] });
+  });
+});
+
+describe('readMapNames', () => {
+  it("reads a region's map names, and is empty for a region with none", () => {
+    const dir = mkdtempSync(join(tmpdir(), 'names-'));
+    writeFileSync(join(dir, 'map-names-hex-river.json'), JSON.stringify({ names: [{ name: 'Tierkop', kind: 'peak', lon: 19.3, lat: -33.5 }] }));
+    expect(readMapNames(dir, 'hex-river').names).toHaveLength(1);
+    expect(readMapNames(dir, 'cape-town')).toEqual({ names: [] });
   });
 });
 

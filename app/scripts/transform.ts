@@ -237,6 +237,12 @@ export function readTrailNotes(dataDir: string, regionId: string): { trails: unk
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : { trails: [] };
 }
 
+/** The names on a region's map (scripts/map-names.ts); none for a region not yet read. */
+export function readMapNames(dataDir: string, regionId: string): { names: unknown[] } {
+  const path = resolve(dataDir, `map-names-${regionId}.json`);
+  return existsSync(path) ? { names: JSON.parse(readFileSync(path, 'utf-8')).names ?? [] } : { names: [] };
+}
+
 export function readLandmarks(dataDir: string, regionId: string): { landmarks: unknown[] } {
   const path = resolve(dataDir, `landmarks-${regionId}.json`);
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : { landmarks: [] };
@@ -323,6 +329,7 @@ async function main() {
   // Every region gets a network file, empty or not, so the map's source never 404s.
   for (const id of regionIds) {
     await writeFile(resolve(out, `landmarks-${id}.json`), JSON.stringify(readLandmarks(resolve(here, '../../data'), id)));
+    await writeFile(resolve(out, `map-names-${id}.json`), JSON.stringify(readMapNames(resolve(here, '../../data'), id)));
     await writeFile(resolve(out, `trail-notes-${id}.json`), JSON.stringify(readTrailNotes(resolve(here, '../../data'), id)));
     const exitsPath = resolve(here, '../../data', `exits-${id}.json`);
     await writeFile(resolve(out, `exits-${id}.json`), existsSync(exitsPath) ? readFileSync(exitsPath, 'utf-8') : '{"exits":[],"shelters":[]}');

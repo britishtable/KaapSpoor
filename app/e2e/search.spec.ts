@@ -271,3 +271,33 @@ test.describe('small things the reviews left', () => {
     await expect(page).not.toHaveURL(/area=/);
   });
 });
+
+test.describe('names on the map', () => {
+  test('a peak nothing is written about is found with its height, and picking it goes there', async ({ page }) => {
+    await ready(page);
+    await searchFor(page, 'blinkwater peak');
+    await expect(option(page, /^Blinkwater Peak/)).toContainText('peak · 989 m');
+    await option(page, /^Blinkwater Peak/).click();
+    const card = page.getByRole('dialog', { name: /Blinkwater Peak/ });
+    await expect(card).toBeVisible({ timeout: 30_000 });
+    await expect(card).toContainText('Peak · 989 m');
+    await expect(card).toContainText('Nothing published about this place');
+    const c = await centre(page);
+    expect(Math.max(Math.abs(c.lng - 18.40313), Math.abs(c.lat - -33.96723))).toBeLessThan(0.01);
+  });
+
+  test('a kloof is found by name', async ({ page }) => {
+    await ready(page);
+    await searchFor(page, 'disa gorge');
+    await page.getByRole('option', { name: 'Disa Gorge kloof', exact: true }).click();
+    const card = page.getByRole('dialog', { name: /Disa Gorge/ });
+    await expect(card).toBeVisible({ timeout: 30_000 });
+    await expect(card).toContainText('Kloof');
+  });
+
+  test('a written-up peak is listed once, and still opens its write-up', async ({ page }) => {
+    await ready(page);
+    await searchFor(page, 'devils peak');
+    await expect(page.getByRole('option').filter({ hasText: /^Devil's Peak\s*peak/ })).toHaveCount(1);
+  });
+});

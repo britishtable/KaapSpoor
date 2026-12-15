@@ -69,6 +69,12 @@ Every old-rule hut or water point the rules no longer draw as one is listed in
 `$WORK/work/pois-<region>-drops.txt`. Read it after a rebuild: a real mountain hut in that
 list needs a rule.
 
+### Names for the search
+
+The search finds peaks, kloofs, streams, crags and landmarks by the names in the tiles. After
+rebuilding a region's trails archive, run `npm run names` in `app/` and commit the changed
+`data/map-names-<region>.json`: the app searches that list, not the tiles.
+
 ### Adding a region
 
 Adding a region is a data change, not a code change: add an entry to `regions.json` (id,

@@ -13,6 +13,7 @@
     "dev": "npm run copy:maplibre && npm run build:data && vite dev",
     "draw": "node scripts/draw.mjs",
     "areas:shapes": "tsx scripts/area-shapes.ts",
+    "names": "tsx scripts/map-names.ts",
     "make:dem-fixture": "node scripts/make-dem-fixture.mjs",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc --noEmit -p tsconfig.scripts.json",

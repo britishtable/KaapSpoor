@@ -66,7 +66,8 @@ const KIND: Record<string, string> = {
   peak: 'Peak', hut: 'Hut', pass: 'Pass', saddle: 'Saddle', cave: 'Cave', river: 'River',
   place: 'Place', cliff: 'Cliff', viewpoint: 'Viewpoint', water: 'Water', camp: 'Campsite', range: 'Mountain range',
   waterfall: 'Waterfall', gate: 'Gate', trailhead: 'Trailhead', toilets: 'Toilets', beacon: 'Trig beacon',
-  history: 'Historic site', picnic: 'Picnic spot', food: 'Café or restaurant', info: 'Information board', shelter: 'Shelter'
+  history: 'Historic site', picnic: 'Picnic spot', food: 'Café or restaurant', info: 'Information board', shelter: 'Shelter',
+  kloof: 'Kloof', ridge: 'Ridge', stream: 'Stream'
 };
 
 /** What a kind of place is called: "Hut", "Trig beacon"; "Landmark" for a kind with no name of its own. */

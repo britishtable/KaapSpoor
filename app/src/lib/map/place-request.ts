@@ -1,7 +1,7 @@
 import { writable } from 'svelte/store';
 
 /**
- * A place the map has been asked to show: the search's pick of a described place. MapView goes
+ * A place the map has been asked to show: the search's pick of a landmark or a name on the map. MapView goes
  * there and opens the place's card once the map for that region is up, then clears the request.
  */
 export interface PlaceRequest {
@@ -9,6 +9,8 @@ export interface PlaceRequest {
   kind: string;
   lon: number;
   lat: number;
+  /** Height in metres, where the map has one. */
+  ele?: number;
   regionId: string;
 }
 

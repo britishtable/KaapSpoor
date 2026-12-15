@@ -44,18 +44,53 @@ export function routeAndAreaSources(entries: RouteIndexEntry[], areas: AreaDef[]
   return { routes, areas: areaSources, regions: REGIONS.map((r) => ({ id: r.id, label: r.label })) };
 }
 
-/** Every region's described places. A file that cannot be read is skipped: the rest still search. */
+type Place = SearchSources['places'][number];
+
+/** A named place the map shows is the written-up one when it has its name and stands this close. */
+const SAME_PLACE_M = 400;
+/**
+ * Under another name it is the written-up place only on the very spot (the write-up's position
+ * is the map's): "Thomas Hut - MCSA" is Thomas Hut, while two caves 8 m apart are two caves.
+ */
+const SAME_SPOT_M = 5;
+const sameName = (a: string, b: string) => a.toLowerCase().replace(/[^a-z0-9]/g, '') === b.toLowerCase().replace(/[^a-z0-9]/g, '');
+const apart = (a: Place, b: Place) =>
+  Math.hypot((b.lon - a.lon) * Math.cos((a.lat * Math.PI) / 180), b.lat - a.lat) * 111_320;
+
+/**
+ * Every region's places: the described landmarks, then the names on its map (peaks, kloofs,
+ * streams, crags and landmarks with nothing written about them). A file that cannot be read
+ * is skipped: the rest still search.
+ */
 export async function loadPlaces(fetchFn: typeof fetch, base: string): Promise<SearchSources['places']> {
+  const read = async (url: string, key: 'landmarks' | 'names'): Promise<{ name: string; kind: string; lon: number; lat: number; ele?: number }[]> => {
+    try {
+      const res = await fetchFn(url);
+      return res.ok ? ((await res.json())[key] ?? []) : [];
+    } catch {
+      return [];
+    }
+  };
   const perRegion = await Promise.all(
     REGIONS.map(async (region) => {
-      try {
-        const res = await fetchFn(`${base}/data/landmarks-${region.id}.json`);
-        if (!res.ok) return [];
-        const list = ((await res.json()).landmarks ?? []) as { name: string; kind: string; lon: number; lat: number }[];
-        return list.map((l) => ({ name: l.name, kind: l.kind, kindLabel: kindLabel(l.kind), lon: l.lon, lat: l.lat, regionId: region.id }));
-      } catch {
-        return [];
-      }
+      const [described, named] = await Promise.all([
+        read(`${base}/data/landmarks-${region.id}.json`, 'landmarks'),
+        read(`${base}/data/map-names-${region.id}.json`, 'names')
+      ]);
+      const place = (l: { name: string; kind: string; lon: number; lat: number; ele?: number }): Place => ({
+        name: l.name, kind: l.kind, kindLabel: kindLabel(l.kind), lon: l.lon, lat: l.lat, regionId: region.id
+      });
+      const written = described.map(place);
+      const onMap = named
+        .map((n) => ({ ...place(n), ...(n.ele ? { ele: n.ele } : {}) }))
+        .filter(
+          (n) =>
+            !written.some((w) => {
+              const d = apart(w, n);
+              return (sameName(w.name, n.name) && d <= SAME_PLACE_M) || (w.kind === n.kind && d <= SAME_SPOT_M);
+            })
+        );
+      return [...written, ...onMap];
     })
   );
   return perRegion.flat();

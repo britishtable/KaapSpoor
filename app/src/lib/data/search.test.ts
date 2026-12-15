@@ -46,6 +46,11 @@ describe('search', () => {
     expect(got[0].results[0].detail).toBe('hut');
   });
 
+  it('says how high a peak is', () => {
+    const s = sources({ places: [{ name: 'Tierkop', kind: 'peak', kindLabel: 'Peak', lon: 19.3, lat: -33.5, regionId: 'cape-town', ele: 1500 }] });
+    expect(search('tierkop', s, 'cape-town')[0].results[0]).toMatchObject({ kind: 'place', detail: 'peak · 1,500 m', ele: 1500 });
+  });
+
   it('finds a place by its name and what it is together', () => {
     const s = sources({ places: [{ name: 'Kasteelspoort', kind: 'cave', kindLabel: 'Cave', lon: 18, lat: -33, regionId: 'cape-town' }, { name: 'Kasteelspoort', kind: 'hut', kindLabel: 'Hut', lon: 18.1, lat: -33, regionId: 'cape-town' }] });
     const got = search('kasteelspoort cave', s, 'cape-town');

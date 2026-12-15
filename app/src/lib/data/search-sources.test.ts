@@ -54,7 +54,57 @@ describe('loadPlaces', () => {
   it('asks under the base path', async () => {
     const asked: string[] = [];
     await loadPlaces((async (url: string) => { asked.push(url); return file('x'); }) as unknown as typeof fetch, '/KaapSpoor');
-    expect(asked.sort()).toEqual(['/KaapSpoor/data/landmarks-cape-town.json', '/KaapSpoor/data/landmarks-hex-river.json']);
+    expect(asked.sort()).toEqual([
+      '/KaapSpoor/data/landmarks-cape-town.json', '/KaapSpoor/data/landmarks-hex-river.json',
+      '/KaapSpoor/data/map-names-cape-town.json', '/KaapSpoor/data/map-names-hex-river.json'
+    ]);
+  });
+
+  describe('with the names on the map', () => {
+    const names = (list: unknown[]) => ({ ok: true, json: async () => ({ names: list }) });
+    const from = (mapNames: unknown[], landmarks: unknown[] = []) =>
+      (async (url: string) =>
+        !url.includes('hex-river') ? { ok: false, status: 404 }
+        : url.includes('map-names') ? names(mapNames)
+        : { ok: true, json: async () => ({ landmarks }) }) as unknown as typeof fetch;
+
+    it('adds peaks and kloofs, with a height where the map has one', async () => {
+      const got = await loadPlaces(from([{ name: 'Tierkop', kind: 'peak', lon: 19.3, lat: -33.5, ele: 1500 }, { name: 'Boskloof', kind: 'kloof', lon: 19.31, lat: -33.5 }]), '');
+      expect(got).toEqual([
+        { name: 'Tierkop', kind: 'peak', kindLabel: 'Peak', lon: 19.3, lat: -33.5, regionId: 'hex-river', ele: 1500 },
+        { name: 'Boskloof', kind: 'kloof', kindLabel: 'Kloof', lon: 19.31, lat: -33.5, regionId: 'hex-river' }
+      ]);
+    });
+
+    it('lists a place once when it is both written up and on the map', async () => {
+      const got = await loadPlaces(
+        from(
+          [{ name: 'Thomas Hut', kind: 'hut', lon: 19.4054, lat: -33.5495 }, { name: 'Thomas Hut', kind: 'hut', lon: 19.2, lat: -33.3 }],
+          [{ name: 'Thomas Hut', kind: 'hut', lon: 19.40529, lat: -33.54942, text: 't', sources: [] }]
+        ),
+        ''
+      );
+      // The written-up hut once, and the other hut of that name far away.
+      expect(got.map((p) => [p.name, p.lon])).toEqual([['Thomas Hut', 19.40529], ['Thomas Hut', 19.2]]);
+    });
+
+    it('lists a written-up place once when the map calls it something else', async () => {
+      const got = await loadPlaces(
+        from(
+          [{ name: 'Thomas Hut - MCSA', kind: 'hut', lon: 19.4053, lat: -33.5494 }, { name: 'Thomas Spring', kind: 'water', lon: 19.4053, lat: -33.5494 }],
+          [{ name: 'Thomas Hut', kind: 'hut', lon: 19.40529, lat: -33.54942, text: 't', sources: [] }]
+        ),
+        ''
+      );
+      // The hut once, under its written-up name; the spring beside it is another thing.
+      expect(got.map((p) => p.name)).toEqual(['Thomas Hut', 'Thomas Spring']);
+    });
+
+    it('still gives the written-up places when the names file is missing', async () => {
+      const fetchFn = (async (url: string) =>
+        url.includes('map-names') ? { ok: false, status: 404 } : file('MCSA Hut')) as unknown as typeof fetch;
+      expect((await loadPlaces(fetchFn, '')).map((p) => p.name)).toEqual(['MCSA Hut', 'MCSA Hut']);
+    });
   });
   it('skips a file that is not there, and keeps the rest', async () => {
     const fetchFn = (async (url: string) => (url.includes('hex-river') ? { ok: false, status: 404 } : file('MCSA Hut'))) as unknown as typeof fetch;
