@@ -6,6 +6,7 @@
  * entry and gains the network's facts instead.
  * See docs/superpowers/specs/2026-12-14-one-route-list-design.md.
  */
+import { inRing, ringArea } from '../src/lib/map/area-at';
 import type { FeatureCollection, Polygon } from 'geojson';
 import type { RouteContent, RouteIndexEntry, TrailExtra } from '../src/lib/data/types';
 import { areaIdOf } from '../src/lib/data/area-map';
@@ -38,21 +39,6 @@ export interface TrailsResult {
   /** Per region: a network feature's `route` → the route id it opens. */
   routeOf: Map<string, Map<string, string>>;
 }
-
-function inRing(p: number[], ring: number[][]): boolean {
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i];
-    const [xj, yj] = ring[j];
-    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
-const ringArea = (ring: number[][]) =>
-  Math.abs(ring.reduce((a, [x, y], i) => {
-    const [x2, y2] = ring[(i + 1) % ring.length];
-    return a + x * y2 - x2 * y;
-  }, 0)) / 2;
 
 /** The coordinate halfway along the pieces, walked in order. */
 function midpoint(pieces: number[][][]): number[] {
