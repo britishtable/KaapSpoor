@@ -24,6 +24,19 @@ describe('MapToolbar', () => {
     expect(screen.getByRole('menuitem', { name: 'Account' })).toBeTruthy();
   });
 
+  it('has one Search button, and gives search the bar while it is open', async () => {
+    render(MapToolbar);
+    expect(screen.queryByRole('combobox', { name: 'Search' })).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    expect(screen.getByRole('combobox', { name: 'Search' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Region:/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: '3D' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Layers' })).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Close search' }));
+    expect(screen.getByRole('button', { name: /Region: Cape Town/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Layers' })).toBeTruthy();
+  });
+
   it('has 3D and Layers as buttons', () => {
     render(MapToolbar);
     expect(screen.getByRole('button', { name: '3D' })).toBeTruthy();

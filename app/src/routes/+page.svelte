@@ -17,6 +17,7 @@
   import AreaPanel from '$lib/components/AreaPanel.svelte';
   import RouteRow from '$lib/components/RouteRow.svelte';
   import FilterControl from '$lib/components/FilterControl.svelte';
+  import { searchCatalog } from '$lib/data/search-sources';
   import MapView from '$lib/components/MapView.svelte';
   import BottomSheet from '$lib/components/BottomSheet.svelte';
   import RoutePreview from '$lib/components/RoutePreview.svelte';
@@ -44,6 +45,10 @@
   // ---- Areas -------------------------------------------------------------
 
   let areas = $derived(data.areas);
+  // The toolbar's search looks through every region's routes and areas, not only this one's.
+  $effect(() => {
+    searchCatalog.set({ entries: data.entries, areas: data.areas });
+  });
   let byId = $derived(new Map(areas.map((a) => [a.id, a])));
   let known = $derived(new Set(areas.map((a) => a.id)));
   let areaColors = $derived(Object.fromEntries(areas.map((a) => [a.id, a.color])));

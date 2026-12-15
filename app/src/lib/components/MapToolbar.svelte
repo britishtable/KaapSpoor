@@ -9,6 +9,9 @@
   import { REGIONS, currentRegion } from '$lib/map/region';
   import TerrainToggle from './TerrainToggle.svelte';
   import LayersSheet from './LayersSheet.svelte';
+  import SearchBox from './SearchBox.svelte';
+  import { routeAndAreaSources, searchCatalog } from '$lib/data/search-sources';
+  import type { SearchResult } from '$lib/data/search';
   import { emergencyOpen } from '$lib/map/emergency';
   import { batterySaver, batteryBaseline, drainPerHour } from '$lib/map/power';
   import { sunset, hhmm } from '$lib/map/sun';
@@ -85,10 +88,18 @@
 
   let menu = $state(false);
   let regions = $state(false);
+
+  // Search takes the bar while it is open: one thing to look at.
+  let searching = $state(false);
+  let sources = $derived(routeAndAreaSources($searchCatalog.entries, $searchCatalog.areas));
+  function pick(result: SearchResult) {
+    void result;
+  }
 </script>
 
 <div class="bar">
-  <div class="left">
+  <div class="left" class:searching>
+    {#if !searching}
     <div class="wrap">
       <button type="button" class="round" aria-label="Menu" aria-expanded={menu} onclick={() => { menu = !menu; regions = false; }}>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
@@ -136,11 +147,16 @@
         </div>
       {/if}
     </div>
+    {/if}
+    <SearchBox {sources} openRegionId={$currentRegion.id} onpick={pick}
+      onopenchange={(open) => { searching = open; menu = false; regions = false; }} />
   </div>
+  {#if !searching}
   <div class="right">
     <TerrainToggle />
     <LayersSheet />
   </div>
+  {/if}
 </div>
 
 <style>
@@ -149,6 +165,7 @@
     display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none;
   }
   .left, .right { display: flex; gap: 8px; align-items: flex-start; pointer-events: auto; }
+  .left.searching { flex: 1; min-width: 0; }
   .wrap { position: relative; }
   .round, .chip {
     height: 40px; border: 0; background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c);

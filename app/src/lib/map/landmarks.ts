@@ -69,6 +69,9 @@ const KIND: Record<string, string> = {
   history: 'Historic site', picnic: 'Picnic spot', food: 'Café or restaurant', info: 'Information board', shelter: 'Shelter'
 };
 
+/** What a kind of place is called: "Hut", "Trig beacon"; "Landmark" for a kind with no name of its own. */
+export const kindLabel = (kind: string): string => KIND[kind] ?? 'Landmark';
+
 /** What a historic site is, from OSM's historic=* value. */
 const HISTORIC: Record<string, string> = {
   ruins: 'Ruin', fort: 'Fort', cannon: 'Cannon', memorial: 'Memorial', monument: 'Monument', wreck: 'Wreck',
