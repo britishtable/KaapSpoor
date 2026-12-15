@@ -7,7 +7,7 @@
   import { page } from '$app/state';
   import { filterEntries, type FilterOptions } from '$lib/data/filter';
   import {
-    areaIdOf, areasWithRoutes, faintRouteIds, isPastWashes, isFiltering, levelFor, offeredArea, pinEntries, routesLabel, routesInArea, trailColors, trailRouteIds, washIds,
+    areaIdOf, areasWithRoutes, isLoneRoute, faintRouteIds, isPastWashes, isFiltering, levelFor, offeredArea, pinEntries, routesLabel, routesInArea, trailColors, trailRouteIds, washIds,
     type AreaDef
   } from '$lib/data/area-map';
   import { doneRouteIds } from '$lib/journal/store';
@@ -100,8 +100,9 @@
   );
   let offered = $derived(offeredId === null ? null : (byId.get(offeredId) ?? null));
   let insideArea = $derived(level.kind === 'inside' ? (byId.get(level.areaId) ?? null) : null);
-  // Routes outside every area, filed under the region itself (scripts/trails.ts).
-  let lone = $derived(shown.filter((e) => areaIdOf(e) === $currentRegion.id));
+  // Routes outside every area: filed under the region itself, or in a guide area that has no wash.
+  let definedAreas = $derived(new Set(areas.map((a) => a.id)));
+  let lone = $derived(shown.filter((e) => isLoneRoute(e, $currentRegion.id, definedAreas)));
   let sides = $derived(areas.filter((a) => a.parent === 'table-mountain'));
   let tableMountain = $derived(byId.get('table-mountain') ?? null);
   // Table Mountain's routes that belong to no side (the Back Table).

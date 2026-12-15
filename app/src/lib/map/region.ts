@@ -41,13 +41,22 @@ export const REGIONS: Region[] = [
     // About 25 deg W, as the emergency sheet tells hikers with a baseplate compass.
     declination: -25
   },
-  // The Stellenbosch, Franschhoek and Du Toits Kloof mountains: Helderberg and Jonkershoek to Bainskloof.
+  // The Stellenbosch, Franschhoek and Du Toits Kloof mountains: Steenbras and Jonkershoek to Bainskloof.
   {
     id: 'cape-winelands', label: 'Cape Winelands',
-    bbox: { west: 18.78, south: -34.2, east: 19.3, north: -33.5 },
-    // Every hiking area's wash, Helderberg to Bainskloof, without the empty farmland at the edges.
-    focus: { west: 18.82, south: -34.1, east: 19.26, north: -33.55 },
+    bbox: { west: 18.78, south: -34.27, east: 19.3, north: -33.5 },
+    // Every hiking area's wash, Steenbras to Bainskloof, without the empty farmland at the edges.
+    focus: { west: 18.8, south: -34.24, east: 19.26, north: -33.55 },
     // About 25 deg W, as for Cape Town 40 km to the west.
+    declination: -25
+  },
+  // The Cederberg from Pakhuis Pass to south of Kromrivier, Algeria to Matjiesrivier.
+  {
+    id: 'cederberg', label: 'Cederberg',
+    bbox: { west: 18.93, south: -32.72, east: 19.45, north: -32.1 },
+    // Algeria to Sanddrif and Kromrivier: the central range, where the huts and best-known walks are.
+    focus: { west: 19.0, south: -32.6, east: 19.36, north: -32.3 },
+    // About 24.5 deg W (WMM-2025 for Clanwilliam), rounded as the other regions are.
     declination: -25
   }
 ];

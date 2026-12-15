@@ -293,6 +293,13 @@
    "lat": -33.97952
   },
   {
+   "name": "Blousteenberg",
+   "kind": "peak",
+   "lon": 18.86476,
+   "lat": -34.26966,
+   "ele": 859.9
+  },
+  {
    "name": "Bobbejaankloof",
    "kind": "kloof",
    "lon": 19.10394,
@@ -366,6 +373,13 @@
    "lat": -33.68
   },
   {
+   "name": "Boskloofpiek",
+   "kind": "peak",
+   "lon": 18.83959,
+   "lat": -34.20435,
+   "ele": 665
+  },
+  {
    "name": "Bosmannkloof Huts",
    "kind": "hut",
    "lon": 19.10853,
@@ -380,8 +394,8 @@
   {
    "name": "Bot River",
    "kind": "river",
-   "lon": 19.23011,
-   "lat": -34.1659
+   "lon": 19.22402,
+   "lat": -34.18496
   },
   {
    "name": "Bot River",
@@ -505,6 +519,12 @@
    "lat": -34.11144
   },
   {
+   "name": "Crack",
+   "kind": "cave",
+   "lon": 18.87965,
+   "lat": -34.22456
+  },
+  {
    "name": "Dalrivier",
    "kind": "river",
    "lon": 19.00895,
@@ -515,6 +535,12 @@
    "kind": "camp",
    "lon": 19.25348,
    "lat": -33.90428
+  },
+  {
+   "name": "Dappat Se Gat",
+   "kind": "cave",
+   "lon": 18.83958,
+   "lat": -34.22521
   },
   {
    "name": "Dasbosrivier",
@@ -805,6 +831,12 @@
    "lat": -33.92098
   },
   {
+   "name": "Dwars River",
+   "kind": "stream",
+   "lon": 18.91011,
+   "lat": -34.26168
+  },
+  {
    "name": "Dwarsberg",
    "kind": "peak",
    "lon": 19.02572,
@@ -1063,6 +1095,13 @@
    "lat": -33.76342
   },
   {
+   "name": "Groenrug",
+   "kind": "peak",
+   "lon": 19.29131,
+   "lat": -34.23873,
+   "ele": 273
+  },
+  {
    "name": "Groot Waboomkop",
    "kind": "peak",
    "lon": 18.91441,
@@ -1243,11 +1282,24 @@
    "lat": -33.92101
   },
   {
+   "name": "Houwhoek Pass",
+   "kind": "pass",
+   "lon": 19.17273,
+   "lat": -34.21727,
+   "ele": 340
+  },
+  {
    "name": "Houwhoek Peak",
    "kind": "peak",
    "lon": 19.18135,
    "lat": -34.19281,
    "ele": 896.5
+  },
+  {
+   "name": "Houwhoek River",
+   "kind": "stream",
+   "lon": 19.19608,
+   "lat": -34.21416
   },
   {
    "name": "Hugenootkop",
@@ -1287,6 +1339,12 @@
    "lon": 18.99469,
    "lat": -33.91443,
    "ele": 1324.1
+  },
+  {
+   "name": "Jakkals River",
+   "kind": "stream",
+   "lon": 19.15908,
+   "lat": -34.20661
   },
   {
    "name": "Jakkalsvlei",
@@ -1439,6 +1497,12 @@
    "ele": 1047
   },
   {
+   "name": "Klein-Palmietrivier",
+   "kind": "river",
+   "lon": 18.97425,
+   "lat": -34.24596
+  },
+  {
    "name": "Klein-Sneeukop",
    "kind": "peak",
    "lon": 19.29502,
@@ -1507,6 +1571,26 @@
    "kind": "stream",
    "lon": 19.20635,
    "lat": -33.67342
+  },
+  {
+   "name": "Koeëlberg",
+   "kind": "peak",
+   "lon": 18.88649,
+   "lat": -34.25383,
+   "ele": 722
+  },
+  {
+   "name": "Kogel Bay Resort",
+   "kind": "camp",
+   "lon": 18.85178,
+   "lat": -34.23645
+  },
+  {
+   "name": "Kogelberg",
+   "kind": "peak",
+   "lon": 18.88737,
+   "lat": -34.23268,
+   "ele": 1261
   },
   {
    "name": "Kommissiekraalrivier",
@@ -1665,6 +1749,12 @@
    "kind": "stream",
    "lon": 19.17928,
    "lat": -33.63943
+  },
+  {
+   "name": "Langhoogte",
+   "kind": "pass",
+   "lon": 19.27278,
+   "lat": -34.22917
   },
   {
    "name": "Langklippiek",
@@ -2077,6 +2167,12 @@
    "lat": -34.15417
   },
   {
+   "name": "Palmiet River",
+   "kind": "river",
+   "lon": 19.0331,
+   "lat": -34.24664
+  },
+  {
    "name": "Papegaaiberg",
    "kind": "peak",
    "lon": 18.84428,
@@ -2197,6 +2293,12 @@
    "lat": -33.80561
   },
   {
+   "name": "Pippins Country Guest House",
+   "kind": "camp",
+   "lon": 19.03022,
+   "lat": -34.20319
+  },
+  {
    "name": "Pisgah",
    "kind": "peak",
    "lon": 18.9705,
@@ -2307,6 +2409,13 @@
    "kind": "history",
    "lon": 18.97209,
    "lat": -33.92234
+  },
+  {
+   "name": "Sanctuary Peak",
+   "kind": "peak",
+   "lon": 18.8783,
+   "lat": -34.2617,
+   "ele": 1051
   },
   {
    "name": "Sanddrif River",
@@ -2541,6 +2650,13 @@
    "lat": -33.54168
   },
   {
+   "name": "Steenbras peak",
+   "kind": "peak",
+   "lon": 18.84673,
+   "lat": -34.20153,
+   "ele": 770.7
+  },
+  {
    "name": "Steenbras River",
    "kind": "river",
    "lon": 18.83606,
@@ -2635,6 +2751,18 @@
    "kind": "kloof",
    "lon": 18.96275,
    "lat": -34.00022
+  },
+  {
+   "name": "Swartrivier",
+   "kind": "river",
+   "lon": 19.22482,
+   "lat": -34.25962
+  },
+  {
+   "name": "Swartrivier",
+   "kind": "river",
+   "lon": 19.29668,
+   "lat": -34.25606
   },
   {
    "name": "The Cossacks",

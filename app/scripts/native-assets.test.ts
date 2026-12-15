@@ -26,6 +26,10 @@ function complete() {
   put('tiles/contours-cape-winelands.pmtiles', 5000001);
   put('tiles/hillshade-cape-winelands.pmtiles', 6000001);
   put('tiles/terrain-cape-winelands.pmtiles', 3000001);
+  put('tiles/trails-cederberg.pmtiles', 1500001);
+  put('tiles/contours-cederberg.pmtiles', 5000001);
+  put('tiles/hillshade-cederberg.pmtiles', 5000001);
+  put('tiles/terrain-cederberg.pmtiles', 3000001);
   for (let i = 0; i < 101; i++) put(`fonts/Open Sans Regular/${i}.pbf`);
   put('data/routes-index.json');
   put('data/route-lines.geojson');

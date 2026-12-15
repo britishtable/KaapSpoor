@@ -261,10 +261,13 @@ export function validateAreas(
   const routeIds = new Set(index.map((e) => e.id));
   // A one-segment id other than table-mountain is a lone route filed above any
   // area (Cape Point sits directly under 'peninsula'); it has no area to show.
-  const areaIds = new Set(REGIONS.flatMap((r) => entriesInRegion(index, r)).map(areaIdOf));
-  for (const id of areaIds) {
-    if (!id.includes('--') && id !== 'table-mountain') continue;
-    if (!defined.has(id)) problems.push(`in-region area ${id} has no entry in areas.json`);
+  // A one-segment id other than table-mountain is a lone route filed above any
+  // area (Cape Point sits directly under 'peninsula'); it has no area to show.
+  // A region with a single guide area and no definition for it lists its routes flat (the Cederberg).
+  for (const region of REGIONS) {
+    const ids = [...new Set(entriesInRegion(index, region).map(areaIdOf))].filter((id) => id.includes('--') || id === 'table-mountain');
+    if (ids.length === 1 && ids[0] !== 'table-mountain' && !defined.has(ids[0])) continue;
+    for (const id of ids) if (!defined.has(id)) problems.push(`in-region area ${id} has no entry in areas.json`);
   }
   for (const a of file.areas) {
     if (!shaped.has(a.id)) problems.push(`area ${a.id} has no shape in areas.geojson`);

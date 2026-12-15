@@ -540,6 +540,14 @@ describe('validateAreas', () => {
   it('passes a consistent set', () => {
     expect(validateAreas(idx, good, shapes('table-mountain'))).toEqual([]);
   });
+  it('accepts a region with one undefined guide area: it lists its routes flat', () => {
+    const cederberg = entry(['cape-country', 'cederberg'], 'c', { lat: -32.4, lon: 19.2 });
+    expect(validateAreas([...idx, cederberg], good, shapes('table-mountain'))).toEqual([]);
+  });
+  it('still reports an undefined area in a region that has defined ones', () => {
+    const silvermine = entry(['peninsula', 'silvermine'], 's');
+    expect(validateAreas([...idx, silvermine], good, shapes('table-mountain')).join('\n')).toMatch(/peninsula--silvermine has no entry/);
+  });
   it('reports an in-region area with no entry', () => {
     expect(validateAreas(idx, { areas: [] }, shapes()).join('\n')).toMatch(/table-mountain.*no entry/);
   });

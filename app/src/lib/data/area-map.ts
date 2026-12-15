@@ -79,6 +79,16 @@ export function levelFor(areaId: string | null, areas: AreaDef[]): AreaLevel {
   return { kind: 'inside', areaId };
 }
 
+/**
+ * Is this route listed on its own, outside every area? One filed under the region itself
+ * (scripts/trails.ts), or one whose guide area has no definition: a region with a single guide
+ * area (the Cederberg) has no washes and lists its routes flat.
+ */
+export function isLoneRoute(entry: Pick<RouteIndexEntry, 'area'>, regionId: string, defined: Set<string>): boolean {
+  const id = areaIdOf(entry);
+  return id === regionId || (id.includes('--') && !defined.has(id));
+}
+
 /** The areas that hold at least one of these routes: a region shows no wash for a neighbour's area. */
 export function areasWithRoutes(areas: AreaDef[], entries: RouteIndexEntry[]): AreaDef[] {
   return areas.filter((a) => routesInArea(entries, a.id).length > 0);

@@ -43,3 +43,24 @@ test("a neighbouring region's wash is not drawn where two maps overlap", async (
   });
   expect(drawn).toBe(0);
 });
+
+test('Steenbras is on the Winelands map, with its routes', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('kaapspoor.region', 'cape-winelands'));
+  await page.goto('');
+  await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({ timeout: 30_000 });
+  await page.getByRole('button', { name: /^Steenbras/ }).click();
+  await expect(page.getByTestId('route-link').filter({ hasText: 'Crystal Pools at Steenbras' })).toBeVisible();
+});
+
+// A region with a single guide area has no washes: its routes are listed flat.
+test('the Cederberg lists its routes without areas, and search finds its peaks', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('kaapspoor.region', 'cederberg'));
+  await page.goto('');
+  await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({ timeout: 30_000 });
+  await expect(page.getByRole('heading', { name: 'Routes', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hiking areas' })).toHaveCount(0);
+  await expect(page.getByTestId('route-link').filter({ hasText: 'Wolfberg Cracks' })).toBeVisible();
+  await page.getByRole('button', { name: 'Search' }).click();
+  await page.getByRole('combobox', { name: 'Search' }).fill('tafelberg');
+  await expect(page.getByRole('option', { name: /Tafelberg.*peak/i }).first()).toBeVisible();
+});

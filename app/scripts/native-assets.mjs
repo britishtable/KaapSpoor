@@ -20,7 +20,11 @@ const tiles = [
   ['trails-cape-winelands.pmtiles', 7000000],
   ['contours-cape-winelands.pmtiles', 5000000],
   ['hillshade-cape-winelands.pmtiles', 6000000],
-  ['terrain-cape-winelands.pmtiles', 3000000]
+  ['terrain-cape-winelands.pmtiles', 3000000],
+  ['trails-cederberg.pmtiles', 1500000],
+  ['contours-cederberg.pmtiles', 5000000],
+  ['hillshade-cederberg.pmtiles', 5000000],
+  ['terrain-cederberg.pmtiles', 3000000]
 ];
 const MIN_FONT_GLYPHS = 100;
 

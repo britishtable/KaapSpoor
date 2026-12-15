@@ -31,7 +31,7 @@
       "label": "Cape Winelands",
       "bbox": {
         "west": 18.78,
-        "south": -34.2,
+        "south": -34.27,
         "east": 19.3,
         "north": -33.5
       },
@@ -41,6 +41,19 @@
         "cape-country/Winelands/franschoek-wemmershoek",
         "cape-country/Winelands/du-toits-kloof--klein-drakenstein",
         "cape-country/groot-drakenstein"
+      ]
+    },
+    {
+      "id": "cederberg",
+      "label": "Cederberg",
+      "bbox": {
+        "west": 18.93,
+        "south": -32.72,
+        "east": 19.45,
+        "north": -32.1
+      },
+      "areas": [
+        "cape-country/cederberg"
       ]
     }
   ]

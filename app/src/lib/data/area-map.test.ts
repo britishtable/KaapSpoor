@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  areaIdOf, areaPathOf, areasWithRoutes, routesInArea, areaSummary, levelFor, washIds, pinEntries, trailRouteIds, isFiltering, isPastWashes, faintRouteIds, trailColors,
+  areaIdOf, areaPathOf, areasWithRoutes, isLoneRoute, routesInArea, areaSummary, levelFor, washIds, pinEntries, trailRouteIds, isFiltering, isPastWashes, faintRouteIds, trailColors,
   type AreaDef, offeredArea, routesLabel } from './area-map';
 import type { RouteIndexEntry } from './types';
 
@@ -202,5 +202,20 @@ describe('areasWithRoutes', () => {
     expect(areasWithRoutes(areas, hex)).toEqual([]);
     const capeTown = [e(['Table-Mountain', 'lions-head']), e(['peninsula', 'silvermine'])];
     expect(areasWithRoutes(areas, capeTown).map((a) => a.id)).toEqual(['table-mountain', 'table-mountain--lions-head', 'peninsula--silvermine']);
+  });
+});
+
+describe('isLoneRoute', () => {
+  const defined = new Set(['peninsula--silvermine']);
+  const e = (area: string[]) => ({ area }) as RouteIndexEntry;
+  it('is a route filed under its region and no area', () => {
+    expect(isLoneRoute(e(['hex-river']), 'hex-river', defined)).toBe(true);
+  });
+  it('is a route whose guide area has no wash, as in a region with a single area', () => {
+    expect(isLoneRoute(e(['cape-country', 'cederberg']), 'cederberg', defined)).toBe(true);
+  });
+  it('is not a route in a defined area, nor one filed directly under a chapter', () => {
+    expect(isLoneRoute(e(['peninsula', 'silvermine']), 'cape-town', defined)).toBe(false);
+    expect(isLoneRoute(e(['peninsula']), 'cape-town', defined)).toBe(false);
   });
 });
