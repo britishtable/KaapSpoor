@@ -235,6 +235,21 @@
     });
   });
 
+  // The phone's sheet starts folded, so the map has the screen; a wide screen never folds
+  // (BottomSheet's CSS). It opens itself for what was just asked for: a route, an area's
+  // card, an area entered.
+  let sheetFolded = $state(true);
+  $effect(() => {
+    if (selectedId !== null || sheetCard !== null || areaId !== null) sheetFolded = false;
+  });
+  let sheetLabel = $derived(
+    selectedId ? titleOf(selectedId)
+    : sheetCard ? sheetCard.name
+    : insideArea ? insideArea.name
+    : level.kind === 'sides' ? 'Table Mountain'
+    : topAreas.length ? 'Hiking areas' : 'Routes'
+  );
+
   let hoveredArea = $derived(canHover ? $areaState.hoveredAreaId : ($areaState.cardAreaId ?? $areaState.hoveredAreaId));
 </script>
 
@@ -281,7 +296,7 @@
   </div>
   <!-- A region with no routes at all gives the whole screen to the map. -->
   {#if regional.length}
-  <BottomSheet>
+  <BottomSheet bind:collapsed={sheetFolded} label={sheetLabel}>
     <!-- Selecting a route turns the panel into that route, filters and all:
          leaving the filter up would let it drop the very route being
          read out of the list underneath it. The filter state itself survives in

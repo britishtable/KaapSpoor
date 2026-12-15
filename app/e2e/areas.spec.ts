@@ -620,6 +620,8 @@ test.describe('on a phone', () => {
 
   test('tapping the Silvermine row shows its card with Explore, and Explore goes in', async ({ page }) => {
     await ready(page);
+    // The phone's list starts folded to one bar.
+    await page.getByRole('button', { name: 'Show Hiking areas' }).tap();
     await page.getByRole('button', { name: /^Silvermine/ }).tap();
     const explore = page.getByRole('button', { name: 'Explore Silvermine' });
     await expect(explore).toBeVisible();
@@ -638,6 +640,8 @@ test.describe('on a phone', () => {
 
   test('a tap on empty map clears the card', async ({ page }) => {
     await ready(page);
+    // The phone's list starts folded to one bar.
+    await page.getByRole('button', { name: 'Show Hiking areas' }).tap();
     await page.getByRole('button', { name: /^Silvermine/ }).tap();
     await expect(page.getByRole('button', { name: 'Explore Silvermine' })).toBeVisible();
     const blank = await onMap(page, (map) => {

@@ -238,7 +238,8 @@
   }
   .results {
     position: absolute; top: 48px; left: 0; right: 0; max-height: min(60vh, 28rem); overflow-y: auto;
-    padding: 0.35rem; background: var(--ks-surface, #fffdf9); border-radius: 14px;
+    /* Its own ink: the list stays light in a dark scheme, so inherited text would vanish on it. */
+    padding: 0.35rem; background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c); border-radius: 14px;
     box-shadow: 0 8px 28px rgb(20 16 8 / 0.24);
   }
   .head {
