@@ -4,9 +4,13 @@
    * header on the map, so the map keeps the screen.
    */
   import { base } from '$app/paths';
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { get } from 'svelte/store';
-  import { REGIONS, currentRegion } from '$lib/map/region';
+  import { REGIONS, currentRegion, regionById } from '$lib/map/region';
+  import { goto } from '$app/navigation';
+  import { areaHref, areaState } from '$lib/map/area-state';
+  import { setSelected, clearSelection } from '$lib/map/selection';
+  import { placeRequest } from '$lib/map/place-request';
   import TerrainToggle from './TerrainToggle.svelte';
   import LayersSheet from './LayersSheet.svelte';
   import SearchBox from './SearchBox.svelte';
@@ -92,8 +96,22 @@
   // Search takes the bar while it is open: one thing to look at.
   let searching = $state(false);
   let sources = $derived(routeAndAreaSources($searchCatalog.entries, $searchCatalog.areas));
-  function pick(result: SearchResult) {
-    void result;
+  // A pick goes there, in whichever region it is: the same actions the chip, a route row,
+  // an area row and a tap on a landmark take.
+  async function pick(result: SearchResult) {
+    if (result.regionId !== get(currentRegion).id) {
+      currentRegion.set(regionById(result.regionId));
+      // The map drops the old region's selection as it switches; pick after it has.
+      await tick();
+    }
+    if (result.kind === 'route') {
+      setSelected(result.id);
+    } else if (result.kind === 'area') {
+      clearSelection();
+      void goto(areaHref(base, result.id), { noScroll: true, keepFocus: true, state: { areaFrom: get(areaState).areaId } });
+    } else if (result.kind === 'place') {
+      placeRequest.set({ name: result.name, kind: result.placeKind, lon: result.lon, lat: result.lat, regionId: result.regionId });
+    }
   }
 </script>
 
@@ -148,7 +166,7 @@
       {/if}
     </div>
     {/if}
-    <SearchBox {sources} openRegionId={$currentRegion.id} onpick={pick}
+    <SearchBox {sources} openRegionId={$currentRegion.id} onpick={(r) => void pick(r)}
       onopenchange={(open) => { searching = open; menu = false; regions = false; }} />
   </div>
   {#if !searching}

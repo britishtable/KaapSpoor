@@ -49,6 +49,7 @@
   import { NATIVE } from '$lib/native/flag';
   import { noteFor, type TrailNote } from '$lib/map/trail-notes';
   import { landmarkFor, landmarkPopup, type Landmark } from '$lib/map/landmarks';
+  import { placeRequest } from '$lib/map/place-request';
   import { featureInfo } from '$lib/map/feature-info';
   import InfoCard from './InfoCard.svelte';
   import GuideStrip from './GuideStrip.svelte';
@@ -648,6 +649,24 @@
       actions: [{ label: 'Navigate here', tone: 'primary', run: () => navigateTo(pop.title, lon, lat) }]
     });
   }
+
+  // A place picked in the search: go there and open its card, as a tap on it would. It waits
+  // for that region's landmarks, which load after its map does, so a pick in another region
+  // lands once the switch has finished.
+  $effect(() => {
+    const req = $placeRequest;
+    const list = landmarks;
+    if (!req || !map || !loaded || list.id !== req.regionId) return;
+    untrack(() => {
+      placeRequest.set(null);
+      map!.jumpTo({ center: [req.lon, req.lat], zoom: Math.max(map!.getZoom(), 15) });
+      const pop = landmarkPopup(landmarkFor(list.list, req), { name: req.name, kind: req.kind });
+      open({
+        title: pop.title, sub: pop.sub, text: pop.text, lines: [], sources: pop.sources, at: [req.lon, req.lat],
+        actions: [{ label: 'Navigate here', tone: 'primary', run: () => navigateTo(pop.title, req.lon, req.lat) }]
+      });
+    });
+  });
 
   function showInfo(info: { title: string; lines: string[] }, at: { lng: number; lat: number }): void {
     open({ title: info.title, lines: info.lines.map((text) => ({ text })), at: [at.lng, at.lat] });

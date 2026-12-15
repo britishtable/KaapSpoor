@@ -333,11 +333,12 @@ test.describe('going in', () => {
     expect(other).toBe(false);
   });
 
-  test('typing "Skeleton" inside Atlantic (West) finds Skeleton Gorge, and choosing it previews it', async ({ page }) => {
+  test('searching "Skeleton" inside Atlantic (West) finds Skeleton Gorge, and choosing it previews it', async ({ page }) => {
     await ready(page, `?area=${ATLANTIC}`);
-    await page.getByLabel('Search routes').fill('Skeleton');
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Search' }).fill('Skeleton');
     // OSM's own Skeleton Gorge route matches too, a different route; the guide's is the one wanted.
-    const hit = page.getByTestId('route-link').filter({ hasText: 'Nursery Ravine and Skeleton Gorge' });
+    const hit = page.getByRole('option', { name: /Nursery Ravine and Skeleton Gorge/ });
     await expect(hit).toHaveCount(1);
     await hit.click();
     await expect(page.locator('.preview').getByRole('heading', { name: 'Nursery Ravine and Skeleton Gorge' })).toBeVisible();
@@ -586,7 +587,10 @@ test.describe('filters at the opening level', () => {
     const before = await tmRow.getAttribute('aria-label');
     expect(await drawn(page)).toEqual({ pins: [], clusters: 0 });
 
+    await page.getByRole('button', { name: 'Filter', exact: true }).click();
     await page.getByLabel('Done status').selectOption('done');
+    // Closed or open, the control says what is filtered.
+    await expect(page.getByRole('button', { name: 'Filter: Done' })).toBeVisible();
     await expect.poll(() => drawn(page), { timeout: 30_000 }).toEqual({ pins: [KASTEELSPOORT_ID], clusters: 0 });
     // The rows are facts about the areas, not about the filter.
     expect(await tmRow.getAttribute('aria-label')).toBe(before);
@@ -605,6 +609,7 @@ test.describe('filters at the opening level', () => {
     // "Unmapped" routes have no coordinates, so they never pin; "Mapped" is
     // the location filter that shows on the map.
     await ready(page);
+    await page.getByRole('button', { name: 'Filter', exact: true }).click();
     await page.getByLabel('Location', { exact: true }).selectOption('mapped');
     await expect.poll(async () => { const d = await drawn(page); return d.pins.length + d.clusters; }, { timeout: 30_000 }).toBeGreaterThan(0);
   });
@@ -714,8 +719,9 @@ test.describe('the quiet map', () => {
 
   test('a route picked among the washes still shows its own line, and no others', async ({ page }) => {
     await ready(page);
-    await page.getByLabel('Search routes').fill('Kasteelspoort path');
-    await page.getByTestId('route-link').filter({ hasText: KASTEELSPOORT_TITLE }).first().click();
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Search' }).fill('Kasteelspoort path');
+    await page.getByRole('option', { name: KASTEELSPOORT_TITLE }).first().click();
     await expect(page.getByLabel('Route preview')).toBeVisible();
     await expect.poll(() => drawnOn(page, ['route-line']), { timeout: 30_000 }).toBeGreaterThan(0);
   });

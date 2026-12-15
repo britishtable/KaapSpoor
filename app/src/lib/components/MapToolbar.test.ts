@@ -104,3 +104,28 @@ describe('MapToolbar', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('MapToolbar search picks', () => {
+  it('a route picked in another region is still selected once the region has switched', async () => {
+    const { searchCatalog } = await import('$lib/data/search-sources');
+    const { selection, clearSelection } = await import('$lib/map/selection');
+    const hex = { id: 'hex-1', title: 'Pells Hut to Waaihoek', area: ['hex-river'], coords: { lat: -33.4, lon: 19.6, zoom: 14 },
+      coordsSource: 'line', coordsAccuracyM: null, coordsOsm: null, mentionedPaths: [], hasLine: true, grade: null, gradeSource: null,
+      graded: false, time: null, heightGain: null, isFullEntry: true, source: 'kaapspoor', difficulty: null };
+    searchCatalog.set({ entries: [hex as never], areas: [] });
+    // What the map does on a region switch: it drops the old region's selection.
+    const stop = currentRegion.subscribe(() => clearSelection());
+    try {
+      render(MapToolbar);
+      await fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+      await fireEvent.input(screen.getByRole('combobox', { name: 'Search' }), { target: { value: 'waaihoek' } });
+      await fireEvent.click(screen.getByRole('option', { name: /Pells Hut to Waaihoek/ }));
+      await vi.waitFor(() => expect(get(selection).selectedId).toBe('hex-1'));
+      expect(get(currentRegion).id).toBe('hex-river');
+    } finally {
+      stop();
+      clearSelection();
+      searchCatalog.set({ entries: [], areas: [] });
+    }
+  });
+});

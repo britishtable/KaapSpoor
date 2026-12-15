@@ -254,7 +254,8 @@ test.describe('map', () => {
     //
     // Inside an area, where the pins are its routes without a line (the
     // opening map has none to filter). Filtering narrows the area's list and
-    // its map together, so the search is for one of its unlined routes.
+    // its map together: nothing is done here, so "Done" leaves no pin, and
+    // clearing the filter brings them back.
     await page.goto(`?area=${ATLANTIC}`);
     await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({
       timeout: 15_000
@@ -276,9 +277,12 @@ test.describe('map', () => {
     const before = await pinCount();
     expect(before).toBeGreaterThan(1);
 
-    await page.getByLabel('Search routes').fill(APPROX_TITLE);
-    await expect.poll(pinCount).toBeLessThan(before);
-    expect(await pinCount()).toBeGreaterThanOrEqual(1);
+    await page.getByRole('button', { name: 'Filter', exact: true }).click();
+    await page.getByLabel('Done status').selectOption('done');
+    await expect(page.getByRole('button', { name: 'Filter: Done' })).toBeVisible();
+    await expect.poll(pinCount).toBe(0);
+    await page.getByRole('button', { name: 'Clear filter' }).click();
+    await expect.poll(pinCount).toBe(before);
   });
 
   test('fills the viewport instead of stretching to the sidebar content height', async ({
@@ -610,7 +614,7 @@ test.describe('selection and uncertainty', () => {
   test('selecting an approximate route draws its uncertainty circle when its pin is clustered', async ({
     page
   }) => {
-    // The case the circle's own unclustered source exists for. A broad search
+    // The case the circle's own unclustered source exists for. A broad filter
     // at the opening level leaves many routes on the map, clustered; the
     // selection frames at z11-12, below clusterMaxZoom, so the selected point
     // sits inside a cluster. A filter that left one pin could never cluster,
@@ -619,11 +623,15 @@ test.describe('selection and uncertainty', () => {
     await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({
       timeout: 15_000
     });
-    await page.getByLabel('Search routes').fill('Ravine');
+    await page.getByRole('button', { name: 'Filter', exact: true }).click();
+    await page.getByLabel('Location').selectOption('mapped');
     await expect.poll(() => renderedCount(page, 'pins-cluster'), { timeout: 15_000 }).toBeGreaterThan(0);
     expect(await renderedCount(page, 'uncertainty')).toBe(0);
 
-    await selectFromPanel(page, APPROX_TITLE);
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Search' }).fill(APPROX_TITLE);
+    await page.getByRole('option', { name: APPROX_TITLE }).first().click();
+    await expect(page.getByTestId('preview-body')).toBeVisible();
     // Still clustered where the camera landed: the point is inside a cluster.
     expect(await renderedCount(page, 'pins-cluster')).toBeGreaterThan(0);
     expect(await renderedCount(page, 'uncertainty')).toBeGreaterThan(0);

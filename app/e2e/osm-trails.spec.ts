@@ -82,8 +82,9 @@ test('an OSM-only route opens its own route page, notes and all', async ({ page 
 
 test('search finds an OSM route and previews it', async ({ page }) => {
   await page.goto('./');
-  await page.getByLabel('Search routes').fill('Pipe Track');
-  await page.getByRole('link', { name: /Pipe Track/ }).click();
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Search' }).fill('Pipe Track');
+  await page.getByRole('option', { name: /^Pipe Track/ }).first().click();
   const preview = page.getByLabel('Route preview');
   await expect(preview.getByText('From a named route in OpenStreetMap.')).toBeVisible();
   await expect(preview.getByText(/Kloof Nek/).first()).toBeVisible();
