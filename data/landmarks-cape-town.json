@@ -1,6 +1,6 @@
 {
  "region": "cape-town",
- "checked": "2026-12-14",
+ "checked": "2026-12-15",
  "comment": "Each text is written only from the listed pages, read in full on the 'checked' date. A landmark with nothing published about it has no entry.",
  "landmarks": [
   {
@@ -714,6 +714,241 @@
     {
      "title": "Invasion of the Cape Colony - Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Battle_of_Muizenberg"
+    }
+   ]
+  },
+  {
+   "name": "Queen's Blockhouse",
+   "kind": "history",
+   "lon": 18.44203,
+   "lat": -33.94453,
+   "text": "One of three blockhouses built up the slopes of Devil's Peak after the first British occupation of the Cape in 1795, to carry the older Dutch defensive line, the French Lines, up the mountain: this one on the Zonnebloem estate, the Prince of Wales above present-day De Waal Drive, and the King's further up the mountainside. It was first called the York Blockhouse. The King's was kept in use as a signal station; this one has fallen into disrepair.",
+   "sources": [
+    {
+     "title": "King's Blockhouse, Devil's Peak, Cape Town - South African History Online",
+     "url": "https://www.sahistory.org.za/place/kings-blockhouse-devils-peak-cape-town"
+    },
+    {
+     "title": "Fortifications of the Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Fortifications_of_the_Cape_Peninsula"
+    }
+   ]
+  },
+  {
+   "name": "West Fort",
+   "kind": "history",
+   "lon": 18.34784,
+   "lat": -34.05561,
+   "text": "A battery at the western entrance to Hout Bay, first called the Gilquin Battery. In May 1781, weeks after news reached the Cape that the Netherlands and Britain were at war, the Political Council decided, at the urging of Governor J. van Plettenberg, to build a twenty-gun battery here. Major Gilquin and the engineer Pieter Cloete built it with slaves and fortification workers, as a zig-zag battery with fixed gun positions, and the French Pondicherry Regiment completed it. That July four loaded East Indiamen sheltered in the bay from a British fleet; a frigate came within range, studied the defences and left, and the fleet sailed on without a shot fired. On 15 September 1795 the sloop HMS Echo entered the bay, drew fire from both forts and withdrew. Four cannon still point out to sea.",
+   "sources": [
+    {
+     "title": "Hout Bay's Historical Batteries - Turtle SA",
+     "url": "https://www.turtlesa.com/houtbay-batteries.html"
+    },
+    {
+     "title": "East Fort Hout Bay - The Heritage Portal",
+     "url": "https://www.theheritageportal.co.za/thread/east-fort-hout-bay"
+    },
+    {
+     "title": "Fortifications of the Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Fortifications_of_the_Cape_Peninsula"
+    }
+   ]
+  },
+  {
+   "name": "Nolloth",
+   "kind": "history",
+   "lon": 18.3872,
+   "lat": -34.27582,
+   "text": "Wrecked in 1965 with a full load of liquor, which has long since been removed. It lies beyond the Thomas T. Tucker on the shipwreck trail from the Olifantsbos parking area and makes a resting point before turning back. The walk out and back along the beach is given as an easy 3 km, about an hour and a half; returning by the inland ridge makes it 5 km.",
+   "sources": [
+    {
+     "title": "Cape Point's shipwreck trails - Cape Point",
+     "url": "https://capepoint.co.za/cape-points-shipwreck-trails/"
+    }
+   ]
+  },
+  {
+   "name": "Antipolis",
+   "kind": "history",
+   "lon": 18.35626,
+   "lat": -33.98373,
+   "text": "A Greek tanker built in 1959. In July 1977 the Japanese tug Kiyo Maru No 2 was towing her and a second tanker, the Romelia, from Greece to be scrapped in Taiwan when a north-westerly gale caught them off Table Bay. The tow cables fouled and parted and both ships were blown ashore: the Antipolis here at Oudekraal, the Romelia on Sunset Rocks at Llandudno, where she broke in two. The Antipolis sat steady on the rocks close to the road and was later cut down to the waterline; what was left became a popular shore dive, showing at low tide. In January 2022 an exceptional summer storm threw part of the wreck back onto the rocks.",
+   "sources": [
+    {
+     "title": "Antipolis and Romelia Shipwrecks, Cape Town - South African History Online",
+     "url": "https://www.sahistory.org.za/place/antipolis-and-romelia-shipwrecks-cape-town"
+    },
+    {
+     "title": "The Antipolis wreck: Ship's memories resurface from the deep during exceptional summer storm - Daily Maverick",
+     "url": "https://www.dailymaverick.co.za/article/2022-01-31-the-antipolis-wreck-ships-memories-resurface-from-the-deep-during-exceptional-summer-storm/"
+    }
+   ]
+  },
+  {
+   "name": "SS Clan Stuart",
+   "kind": "history",
+   "lon": 18.43072,
+   "lat": -34.17167,
+   "text": "A British turret-deck steamer of 3,594 tons, built by William Doxford and Sons in Sunderland in 1900 for the Clan Line of Glasgow. In November 1914, carrying coal, she dragged her anchor in a south-easterly gale and ran aground near Glencairn. She was got off but refused entry to the Simon's Town dry dock until repaired, so she was beached here at Mackerel Bay, about 100 m from the sand. The repairs failed, and when she was refloated the engine room flooded. Part of her engine still stands above the water at most states of the tide and can be seen from the road. The wreck is protected, inside the marine protected area.",
+   "sources": [
+    {
+     "title": "SS Clan Stuart - South African History Online",
+     "url": "https://www.sahistory.org.za/article/ss-clan-stuart"
+    },
+    {
+     "title": "Diving the Cape Peninsula and False Bay/SS Clan Stuart - Wikivoyage",
+     "url": "https://en.wikivoyage.org/wiki/Diving_the_Cape_Peninsula_and_False_Bay/SS_Clan_Stuart"
+    }
+   ]
+  },
+  {
+   "name": "Kramat Sheikh Noorul Mubeen",
+   "kind": "history",
+   "lon": 18.36729,
+   "lat": -33.97862,
+   "text": "The kramat (tomb) of Sheikh Noorul Mubeen, said to have been banished to the Cape in 1716 and held on Robben Island. Several stories are told of his escape: that he walked across the sea, or swam with the help of fishermen to this spot, where he taught them Islam and became their imam. He is also said to have taught slaves here, mostly at night. The grave is reached by 99 steps up from Victoria Road. It is one of more than 20 recognised kramats on the Peninsula, which tradition holds form a protective circle around Cape Town.",
+   "sources": [
+    {
+     "title": "Sheikh Noorul Mubeen - Cape Mazaar Society",
+     "url": "https://capemazaarsociety.com/Sheikh-Noorul-Mubeen.php"
+    },
+    {
+     "title": "Circle of Kramat's, Cape Town - South African History Online",
+     "url": "https://www.sahistory.org.za/place/circle-kramats-cape-town"
+    }
+   ]
+  },
+  {
+   "name": "Kramat Of Sheikh Abdurahman Matebe Shah",
+   "kind": "history",
+   "lon": 18.4156,
+   "lat": -34.03827,
+   "text": "The grave of Sheikh Abdurahman Matebe Shah, at the gateway to Klein Constantia. He came to the Cape in 1667 and is described as the last of the Malaccan Sultans. His grave and that of Sayed Mahmud, also in Constantia, are probably the oldest known graves of Muslim holy men at the Cape. It is one of the kramats that tradition holds form a circle around Cape Town.",
+   "sources": [
+    {
+     "title": "Circle of Kramat's, Cape Town - South African History Online",
+     "url": "https://www.sahistory.org.za/place/circle-kramats-cape-town"
+    }
+   ]
+  },
+  {
+   "name": "Old Newlands Spring",
+   "kind": "water",
+   "lon": 18.46498,
+   "lat": -33.97435,
+   "text": "The Kildare Road spring, one of the Newlands springs that Capetonians have long collected water from; one account puts it at over a century, with families returning who remembered Newlands Village before the forced removals of the 1960s. In the drought of 2018 thousands came each day, and a local man built a pipe with 26 outlets so that many could fill up at once. On 23 May 2018 the City of Cape Town closed the spring, covered it with concrete and opened a collection point beside the Newlands swimming pool. It gave as reasons an altercation between collectors, the difficulty of regulating the site, and complaints about noise and traffic.",
+   "sources": [
+    {
+     "title": "The Kildare Road Spring: A place buried under concrete - Daily Maverick",
+     "url": "https://www.dailymaverick.co.za/article/2018-06-04-the-kildare-road-spring-a-place-buried-under-concrete/"
+    },
+    {
+     "title": "Newlands, Cape Town - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Newlands,_Cape_Town"
+    }
+   ]
+  },
+  {
+   "name": "Old Lighthouse",
+   "kind": "viewpoint",
+   "lon": 18.49033,
+   "lat": -34.35388,
+   "text": "The first Cape Point lighthouse, in use from 1860 to 1919, 262 m above the sea on the higher peak. It stood too high: fog often hid it, and ships rounding the point could see it too early and came in too close. After the Portuguese liner Lusitania was wrecked on Bellows Rock, just south of the point, on 18 April 1911, a new lighthouse was built 700 m away and 87 m above the sea, low enough to stay in view. The new light is the most powerful on the South African coast, with a range of 63 km. The Flying Dutchman funicular runs from the car park to just below the old lighthouse.",
+   "sources": [
+    {
+     "title": "Cape Point - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Point"
+    }
+   ]
+  },
+  {
+   "name": "Karbonkelberg",
+   "kind": "peak",
+   "lon": 18.32433,
+   "lat": -34.04002,
+   "text": "A 653 m peak above Hout Bay harbour, part of Table Mountain National Park, bounded by the Atlantic, Little Lion's Head, Kapteins Peak and The Sentinel. Wind has blown sand up its slopes into a dune, which local people have surfed down on boards. The cliff on its southern side is a well-known climbing spot, and the peak is popular for short walks and mountain biking.",
+   "sources": [
+    {
+     "title": "Karbonkelberg - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Karbonkelberg"
+    }
+   ]
+  },
+  {
+   "name": "Het Posthuys",
+   "kind": "history",
+   "lon": 18.46698,
+   "lat": -34.11038,
+   "text": "A small stone and thatch house built as a Dutch East India Company lookout over False Bay, one of the earliest buildings on this coast. Its age is disputed: it was long dated to 1673, and later research suggests 1730 to 1740. It also served as a toll-house, taxing farmers who sold produce to ships in Simon's Bay, and later as a police station, stables, an ale house and a private home. In the Battle of Muizenberg in 1795 it took a direct hit on its stoep. The barracks beside it were demolished in 1919, leaving it the only survivor of the early military post. The Anglo American Corporation restored it around 1980, and volunteers of the Muizenberg Historical Conservation Society run it as a small museum, open intermittently.",
+   "sources": [
+    {
+     "title": "Posthuys - South African History Online",
+     "url": "https://www.sahistory.org.za/place/posthuys"
+    },
+    {
+     "title": "A Short History of one of the oldest houses in South Africa - The Heritage Portal",
+     "url": "https://www.theheritageportal.co.za/article/short-history-one-oldest-houses-south-africa"
+    },
+    {
+     "title": "The Historical Muizenberg / St. James Walk - The Heritage Portal",
+     "url": "https://www.theheritageportal.co.za/article/historical-muizenberg-st-james-walk"
+    }
+   ]
+  },
+  {
+   "name": "Casa Labia",
+   "kind": "history",
+   "lon": 18.46633,
+   "lat": -34.11114,
+   "text": "The Muizenberg residence of Count Natale Labia, Italy's first Minister Plenipotentiary to South Africa, designed in 1929 by Fred Glennie. It was furnished to reflect 18th-century Venice and the family's ancestral home, the Palazzo Labia; the Venetian designer Angelo Zaniol oversaw the interior, with ceiling panels, chandeliers and wall coverings by Italian craftsmen. It stands beside the site of the Battle of Muizenberg and was also known as The Fort. It was declared a national monument on 10 September 1982, and after a two-year restoration by the family it opened to the public on 5 May 2010 as a cultural centre.",
+   "sources": [
+    {
+     "title": "Casa Labia, 198 Main Road, Muizenberg - South African History Online",
+     "url": "https://www.sahistory.org.za/place/casa-labia198-main-road-muizenberg"
+    },
+    {
+     "title": "The Historical Muizenberg / St. James Walk - The Heritage Portal",
+     "url": "https://www.theheritageportal.co.za/article/historical-muizenberg-st-james-walk"
+    }
+   ]
+  },
+  {
+   "name": "Rust-en-Vrede",
+   "kind": "history",
+   "lon": 18.46449,
+   "lat": -34.11391,
+   "text": "Herbert Baker sketched a summer house here for Cecil Rhodes, who never built it: the South African War intervened and he was saving for his Oxford scholarships. The site and the plans, worked up by Baker's partner Masey, were taken over by Sir Abe Bailey. The plastered house, completed in 1905, is H-shaped with Flemish-looking gables. Bailey's grave lies high above the house, reached by a long stone staircase from Boyes Drive.",
+   "sources": [
+    {
+     "title": "The Historical Muizenberg / St. James Walk - The Heritage Portal",
+     "url": "https://www.theheritageportal.co.za/article/historical-muizenberg-st-james-walk"
+    }
+   ]
+  },
+  {
+   "name": "Admiralty House",
+   "kind": "history",
+   "lon": 18.4265,
+   "lat": -34.18987,
+   "text": "A house dating from the mid-18th century, transferred to the Admiralty in 1814. Rear-Admiral Jahleel Brenton was the first naval commander to live in it. It was extensively altered in 1853 and declared a national monument on 20 October 1972.",
+   "sources": [
+    {
+     "title": "Admiralty House, Simonstown - South African History Online",
+     "url": "https://www.sahistory.org.za/place/admiralty-house-simonstown"
+    }
+   ]
+  },
+  {
+   "name": "Old Muizenberg Post Office",
+   "kind": "history",
+   "lon": 18.46682,
+   "lat": -34.11057,
+   "text": "The first post office in South Africa to receive airmail. On 27 December 1911 Evelyn \"Bok\" Driver took off from Kenilworth racecourse in a Bleriot monoplane and landed seven and a half minutes later at Oldham's Field, near today's False Bay station. When the post office moved in 1934 the building became a police station, and it sat at times as a magistrate's court.",
+   "sources": [
+    {
+     "title": "The Historical Muizenberg / St. James Walk - The Heritage Portal",
+     "url": "https://www.theheritageportal.co.za/article/historical-muizenberg-st-james-walk"
     }
    ]
   }
