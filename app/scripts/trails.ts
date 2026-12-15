@@ -34,6 +34,8 @@ export interface TrailsResult {
   lines: TrailLine[];
   /** Guide id → what the network adds to it. */
   merged: Map<string, TrailExtra>;
+  /** Guide id → the network's name for the same route, where it differs from the guide's title: search finds the route by either. */
+  aliases: Map<string, string[]>;
   /** Guide id → the OSM line's numbers, for a merged guide route that has no drawn line. */
   mergedStats: Map<string, { distanceM: number; ascentM: number | null }>;
   /** Per region: a network feature's `route` → the route id it opens. */
@@ -71,7 +73,7 @@ export function trailRoutes(args: {
   const byRelation = new Map<number, string>();
   for (const [gid, rel] of Object.entries(sameAs)) byRelation.set(rel, gid);
 
-  const result: TrailsResult = { entries: [], content: [], lines: [], merged: new Map(), mergedStats: new Map(), routeOf: new Map() };
+  const result: TrailsResult = { entries: [], content: [], lines: [], merged: new Map(), aliases: new Map(), mergedStats: new Map(), routeOf: new Map() };
   for (const { regionId, features } of networks) {
     const routeOf = new Map<string, string>();
     result.routeOf.set(regionId, routeOf);
@@ -126,6 +128,7 @@ export function trailRoutes(args: {
       const guideEntry = guideId ? guides.find((g) => g.id === guideId) : undefined;
       if (guideEntry) {
         result.merged.set(guideId!, { ...extra, lineFromOsm: !guideEntry.hasLine });
+        if (name.trim().toLowerCase() !== guideEntry.title.trim().toLowerCase()) result.aliases.set(guideId!, [name]);
         if (!guideEntry.hasLine) {
           result.lines.push(...linesOf(guideId!, stretches, basis));
           result.mergedStats.set(guideId!, statsOf(main, measure(totalAscentM)));
@@ -217,7 +220,9 @@ export function withTrails(args: {
   });
   const index = args.guide.index.map((e) => {
     const extra = t.merged.get(e.id);
-    return extra ? { ...e, difficulty: extra.difficulty, hasLine: e.hasLine || t.mergedStats.has(e.id) } : e;
+    if (!extra) return e;
+    const aliases = t.aliases.get(e.id);
+    return { ...e, difficulty: extra.difficulty, hasLine: e.hasLine || t.mergedStats.has(e.id), ...(aliases ? { aliases } : {}) };
   });
   const content = args.guide.content.map((c) => {
     const extra = t.merged.get(c.id);

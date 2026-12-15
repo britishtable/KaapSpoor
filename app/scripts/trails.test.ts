@@ -57,6 +57,15 @@ const run = () => trailRoutes({ networks: [cape, hex], shapes, guides, sameAs, n
 const entry = (id: string) => run().entries.find((e) => e.id === id);
 
 describe('trailRoutes', () => {
+  it("gives a merged guide route the network's name as another name, when it differs", () => {
+    expect(run().aliases.get('peninsula--hout-bay--twelve-apostles-path')).toEqual(['Apostles Path']);
+  });
+  it('gives no other name when the titles are the same, or the route is not merged', () => {
+    expect(run().aliases.has('table-mountain--atlantic-west--diagonal-route')).toBe(false);
+    expect(run().aliases.has('table-mountain--lions-head--x')).toBe(false);
+    expect(run().aliases.has('osm-1')).toBe(false);
+  });
+
   it('marks a route with an approximate leg as approximate on every line it draws', () => {
     const lines = run().lines.filter((l) => l.properties.routeId === 'hex-river--pells-perry');
     expect(lines.length).toBeGreaterThan(0);

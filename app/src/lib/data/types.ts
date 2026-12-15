@@ -68,6 +68,8 @@ export interface RouteIndexEntry {
    * docs/superpowers/specs/2026-08-17-drawn-route-lines-design.md.
    */
   hasLine: boolean;
+  /** Other names this route is known by (the OpenStreetMap name of a merged guide route). Absent when none. */
+  aliases?: string[];
   grade: string | null;
   gradeSource: 'label' | 'prose' | null;
   /** True when `grade` yields a level (`summariseGrade`), so difficulty reviews are relative to it. */
