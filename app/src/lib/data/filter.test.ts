@@ -10,11 +10,11 @@ function e(id: string, title: string, located: boolean): RouteIndexEntry {
     grade: null, gradeSource: null, graded: false, time: null, heightGain: null, isFullEntry: true, source: 'mountain-meanders', difficulty: null };
 }
 const entries = [e('a', 'Blind Gully', true), e('b', 'Kasteelspoort', false)];
-const base: FilterOptions = { query: '', status: 'all', located: 'all' };
+const base: FilterOptions = { status: 'all', located: 'all' };
 
 describe('filterEntries', () => {
-  it('matches the search query against the title, case-insensitively', () => {
-    expect(filterEntries(entries, { ...base, query: 'kastee' }, new Set()).map((r) => r.id)).toEqual(['b']);
+  it('keeps every route when nothing is chosen: finding by name is the search, not the filter', () => {
+    expect(filterEntries(entries, base, new Set()).map((r) => r.id)).toEqual(['a', 'b']);
   });
   it('filters by done status', () => {
     expect(filterEntries(entries, { ...base, status: 'done' }, new Set(['a'])).map((r) => r.id)).toEqual(['a']);

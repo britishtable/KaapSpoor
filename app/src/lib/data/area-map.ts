@@ -77,9 +77,9 @@ export function washIds(level: AreaLevel, areas: AreaDef[]): string[] {
   return [];
 }
 
-/** Reading or filtering the list: a query, or a status or location filter. */
+/** Filtering the list: a status or location filter is chosen. */
 export function isSearching(opts: FilterOptions): boolean {
-  return opts.query.trim() !== '' || opts.status !== 'all' || opts.located !== 'all';
+  return opts.status !== 'all' || opts.located !== 'all';
 }
 
 /**

@@ -5,7 +5,6 @@
   import { base } from '$app/paths';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import { buildAreaTree } from '$lib/data/areas';
   import { filterEntries, type FilterOptions } from '$lib/data/filter';
   import {
     areaIdOf, faintRouteIds, isPastWashes, isSearching, levelFor, pinEntries, routesInArea, trailColors, trailRouteIds, washIds,
@@ -13,12 +12,11 @@
   } from '$lib/data/area-map';
   import { doneRouteIds } from '$lib/journal/store';
   import { layerVisibility } from '$lib/map/layer-groups';
-  import AreaTree from '$lib/components/AreaTree.svelte';
   import AreaList from '$lib/components/AreaList.svelte';
   import AreaCard from '$lib/components/AreaCard.svelte';
   import AreaPanel from '$lib/components/AreaPanel.svelte';
   import RouteRow from '$lib/components/RouteRow.svelte';
-  import Filters from '$lib/components/Filters.svelte';
+  import FilterControl from '$lib/components/FilterControl.svelte';
   import MapView from '$lib/components/MapView.svelte';
   import BottomSheet from '$lib/components/BottomSheet.svelte';
   import RoutePreview from '$lib/components/RoutePreview.svelte';
@@ -31,14 +29,13 @@
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
-  let opts = $state<FilterOptions>({ query: '', status: 'all', located: 'all' });
+  let opts = $state<FilterOptions>({ status: 'all', located: 'all' });
   let doneIds = $derived($doneRouteIds);
   // Only what this build can actually show. The camera is clamped to the region
   // and there is no basemap beyond it, so the other areas offered routes that
   // could never be reached — 51 of them, pinned over blank background.
   let regional = $derived(entriesInRegion(data.entries, $currentRegion));
   let shown = $derived(filterEntries(regional, opts, doneIds));
-  let tree = $derived(buildAreaTree(shown));
   // The union of every in-region route's named paths. Derived from `regional`,
   // NOT `shown`: searching the list must not un-label the mountain underneath
   // it. See the MapView effect that consumes this.
@@ -72,7 +69,6 @@
   let selectedId = $derived($selection.selectedId);
   let level = $derived(levelFor(areaId, areas));
   let zoom = $state(0);
-  let query = $derived(opts.query.trim() !== '');
   // The level's wash threshold: one value for the washes' zoom range and fade
   // (MapView) and for browsing below, so pins never show under full washes.
   let washZoom = $derived(washMaxZoom(level));
@@ -267,7 +263,7 @@
   {#if regional.length}
   <BottomSheet>
     <!-- Selecting a route turns the panel into that route, filters and all:
-         leaving the search box up would let a filter drop the very route being
+         leaving the filter up would let it drop the very route being
          read out of the list underneath it. The filter state itself survives in
          `opts`, so closing the preview restores the list exactly as it was. -->
     {#if selectedId}
@@ -278,9 +274,9 @@
       </button>
       <AreaCard area={sheetCard} entries={regional} {titleOf} explore onexplore={() => enter(sheetCard.id)} />
     {:else}
-      <!-- One Filters for every level, mounted once, so the search box keeps
-           its focus when typing switches the panel to matches. -->
-      <Filters bind:value={opts} />
+      <!-- The two filters, behind one word at every level. Finding by name is
+           the map's search (the toolbar), so the panel has no search box. -->
+      <FilterControl bind:value={opts} />
       <!-- Zoomed in by hand: the area being looked at, offered in one row. The
            list below never follows the camera. -->
       {#if offered}
@@ -288,9 +284,7 @@
           {offered.name} · {routesInArea(regional, offered.id).length} routes ›
         </button>
       {/if}
-      {#if query}
-        <AreaTree nodes={tree} {doneIds} />
-      {:else if level.kind === 'top'}
+      {#if level.kind === 'top'}
         {#if topAreas.length}
           <h2 class="list-head">Hiking areas</h2>
           <AreaList areas={topAreas} entries={regional} onhover={onRowHover} onchoose={choose} />

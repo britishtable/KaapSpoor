@@ -88,14 +88,10 @@ const shown = [lined, unlined, linedB, unlinedB];
 const top = { kind: 'top' } as const;
 const insideA = { kind: 'inside', areaId: 'a--b' } as const;
 const ids = (es: RouteIndexEntry[]) => es.map((e) => e.id);
-const none = { query: '', status: 'all', located: 'all' } as const;
+const none = { status: 'all', located: 'all' } as const;
 
 describe('isSearching', () => {
   it('is false with nothing asked for', () => expect(isSearching(none)).toBe(false));
-  it('is true for a query, but not for spaces', () => {
-    expect(isSearching({ ...none, query: 'gorge' })).toBe(true);
-    expect(isSearching({ ...none, query: '   ' })).toBe(false);
-  });
   it('is true for a status or location filter', () => {
     expect(isSearching({ ...none, status: 'done' })).toBe(true);
     expect(isSearching({ ...none, located: 'unmapped' })).toBe(true);
