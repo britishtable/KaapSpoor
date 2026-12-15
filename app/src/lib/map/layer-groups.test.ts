@@ -7,13 +7,14 @@ describe('LAYER_GROUPS', () => {
   it.each(REGIONS.map((r) => [r.id, r] as const))('names only layers that exist in the %s style', (_, region) => {
     const ids = new Set(buildStyle('selfhosted', '', region).layers.map((l) => l.id));
     for (const [group, layers] of Object.entries(LAYER_GROUPS)) {
-      expect(layers.length, group).toBeGreaterThan(0);
+      if (group !== 'allRoutes') expect(layers.length, group).toBeGreaterThan(0);
       for (const id of layers) expect(ids.has(id), `${group}: ${id}`).toBe(true);
     }
   });
 
-  it('puts the route network in its own group', () => {
-    expect(LAYER_GROUPS.network).toEqual(['network-line', 'network-approx', 'network-label']);
+  it('has no network group and an allRoutes group that owns no style layers', () => {
+    expect('network' in LAYER_GROUPS).toBe(false);
+    expect(LAYER_GROUPS.allRoutes).toEqual([]);
   });
 
   it('has a toggle for my trip', () => {
@@ -87,7 +88,7 @@ describe('applyVisibility', () => {
 
 describe('readStoredVisibility', () => {
   it('starts with the essentials on and the extras off', () => {
-    const off = ['picnic', 'food', 'info', 'shelters', 'gates'];
+    const off = ['picnic', 'food', 'info', 'shelters', 'gates', 'allRoutes'];
     for (const [g, on] of Object.entries(DEFAULT_VISIBILITY)) expect(on, g).toBe(!off.includes(g));
     expect(readStoredVisibility(null)).toEqual(DEFAULT_VISIBILITY);
   });
@@ -114,6 +115,16 @@ describe('readStoredVisibility', () => {
   it('keeps the extras a user turned on after that', () => {
     expect(readStoredVisibility(`{"v":${VISIBILITY_VERSION},"gates":true,"history":true}`)).toMatchObject({ gates: true, history: true });
   });
+  it('starts with all routes off', () => expect(DEFAULT_VISIBILITY.allRoutes).toBe(false));
+  it('reads a version 3 record that turned the network off without switching faint routes on', () => {
+    const v = readStoredVisibility(JSON.stringify({ v: 3, network: false, peaks: false }));
+    expect(v.allRoutes).toBe(false);
+    expect(v.peaks).toBe(false);
+    expect('network' in v).toBe(false);
+  });
+  it('keeps a version 4 choice to show all routes', () =>
+    expect(readStoredVisibility(JSON.stringify({ v: 4, allRoutes: true })).allRoutes).toBe(true));
+  it('is at version 4', () => expect(VISIBILITY_VERSION).toBe(4));
   it('survives garbage', () => {
     expect(readStoredVisibility('{nope')).toEqual(DEFAULT_VISIBILITY);
   });

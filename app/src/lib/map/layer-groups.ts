@@ -3,7 +3,7 @@ import { writable } from 'svelte/store';
 export type GroupId =
   | 'peaks' | 'huts' | 'passes' | 'viewpoints' | 'water' | 'waterfalls' | 'caves' | 'camps' | 'gates'
   | 'trailheads' | 'toilets' | 'beacons' | 'history' | 'picnic' | 'food' | 'info' | 'shelters'
-  | 'places' | 'trip' | 'network' | 'rivers' | 'cliffs' | 'terrainNames' | 'contours' | 'hillshade';
+  | 'places' | 'trip' | 'allRoutes' | 'rivers' | 'cliffs' | 'terrainNames' | 'contours' | 'hillshade';
 
 const poi = (kind: string) => [`pois-${kind}-dot`, `pois-${kind}`];
 
@@ -28,7 +28,8 @@ export const LAYER_GROUPS: Record<GroupId, string[]> = {
   shelters: poi('shelter'),
   places: ['landmark-places'],
   trip: ['trip-line', 'trip-badge', 'trip-label'],
-  network: ['network-line', 'network-approx', 'network-label'],
+  // No style layers of its own: the page turns this toggle into the list of routes drawn faintly.
+  allRoutes: [],
   rivers: ['waterways', 'waterways-label'],
   cliffs: ['cliffs', 'cliffs-teeth'],
   terrainNames: ['terrain-names', 'terrain-names-point'],
@@ -62,7 +63,7 @@ export const GROUP_INFO: Record<GroupId, { label: string; section: Section; help
   shelters: { label: 'Other shelters', section: 'More landmarks', help: 'Picnic shelters, gazebos and shelters of unknown kind; not huts.', swatch: 'icon:shelter' },
   places: { label: 'Named places', section: 'Landmarks', help: 'Described places with no map point of their own, such as Milner Vlakte.', swatch: 'text:#5a5040' },
   trip: { label: 'My trip', section: 'Lines', help: 'Your planned days, with distance and climb. Tap a day for its notes.', swatch: 'band:#f28c28' },
-  network: { label: 'Route network', section: 'Lines', help: 'Solid: follows mapped paths. Dashed purple: approximate, placed from route descriptions and the terrain.', swatch: 'lines:#b3261e:#6a4c93' },
+  allRoutes: { label: 'All routes, faintly', section: 'Lines', help: 'Every route with a line, drawn faintly at any zoom. Solid: follows mapped paths. Dashed: approximate, placed from route descriptions and the terrain.', swatch: 'lines:#7a6e62:#7a6e62' },
   rivers: { label: 'Rivers and streams', section: 'Lines', help: 'Dashed where a stream is seasonal and may be dry.', swatch: 'line:#4a90c8' },
   cliffs: { label: 'Cliffs', section: 'Ground', help: 'Cliff lines. The teeth point downhill, down the face.', swatch: 'line:#5c4f42' },
   terrainNames: { label: 'Kloof and ridge names', section: 'Ground', help: 'Names of kloofs, gorges, valleys and ridges.', swatch: 'text:#8a6a4a' },
@@ -80,7 +81,7 @@ export const ALL_ON: Visibility = Object.fromEntries(
 ) as Visibility;
 
 /** The extras a hiker turns on: off until then. */
-const OFF_BY_DEFAULT: GroupId[] = ['picnic', 'food', 'info', 'shelters', 'gates'];
+const OFF_BY_DEFAULT: GroupId[] = ['picnic', 'food', 'info', 'shelters', 'gates', 'allRoutes'];
 
 export const DEFAULT_VISIBILITY: Visibility = Object.fromEntries(
   Object.keys(LAYER_GROUPS).map((g) => [g, !OFF_BY_DEFAULT.includes(g as GroupId)])
@@ -88,10 +89,12 @@ export const DEFAULT_VISIBILITY: Visibility = Object.fromEntries(
 
 /**
  * The settings version that last changed each group's default. A record saved before it takes the
- * new default once: version 2 turned the extras off, version 3 turned history on.
+ * new default once: version 2 turned the extras off, version 3 turned history on. Version 4 replaced
+ * the route network toggle with "All routes, faintly", which nobody is switched to: a stored `network`
+ * choice is simply not read.
  */
 const DEFAULT_SINCE: Partial<Record<GroupId, number>> = { picnic: 2, food: 2, info: 2, shelters: 2, gates: 2, history: 3 };
-export const VISIBILITY_VERSION = 3;
+export const VISIBILITY_VERSION = 4;
 
 const KEY = 'kaapspoor.layers';
 
