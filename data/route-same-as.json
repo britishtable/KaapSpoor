@@ -1,9 +1,12 @@
 {
-  "comment": "Guide routes that are the same route as a named OSM route under a different title, confirmed by the user on 2026-12-14. Exact title matches need no entry. Never fuzzy.",
+  "comment": "Guide routes that are the same route as a named OSM route under a different title, confirmed by the user on 2026-12-14 (first four) and 2026-12-15 (India Venster, Wood Ravine, Lion's Head, after measuring line overlap). Exact title matches need no entry. Never fuzzy.",
   "sameAs": {
     "table-mountain--front-face-north--platteklip-gorge": 2934380,
     "table-mountain--atlantic-west--kasteelspoort": 7057855,
     "table-mountain--devils-peak--devils-peak-via-the-saddle": 6334390,
-    "peninsula--hout-bay--twelve-apostles-path": 6457140
+    "peninsula--hout-bay--twelve-apostles-path": 6457140,
+    "table-mountain--front-face-north--india-venster-path-b": 6693845,
+    "table-mountain--atlantic-west--wood-ravine": 6682368,
+    "table-mountain--lions-head--lions-head-360-route": 14144595
   }
 }
