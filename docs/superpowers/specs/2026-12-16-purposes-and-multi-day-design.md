@@ -116,6 +116,13 @@ While a purpose is on:
 - the purpose is in the page address (`?for=multi-day`), so Back leaves it and a link shares it;
 - it is not remembered across visits: opening the app is always the open map.
 
+**The panel under a purpose is a flat list for the open region**, not the area list: the purpose's
+rows in the order the table below gives. This is new; today's Filter leaves the area list in place.
+Areas still narrow it: tapping an area's wash, or having `?area=` in the address with `?for=`, shows
+that area's rows only, under the area's name with a way back to the whole region. A purpose whose
+things do not sit in areas (multi-day hikes, most landmarks) simply lists whatever falls inside the
+area's shape. The mockups show both states. (Builder's call after the design check.)
+
 One purpose at a time. The existing Filter (done / to do, on the map / not) still applies on top.
 Search is unchanged and ignores the purpose: it finds everything, and picking a result that the
 purpose would hide turns the purpose off.
@@ -225,11 +232,14 @@ lines. Both generated files are committed, as the network files are.
   reasonable for non-experts.
 - No descriptive prose is written for it. It carries its measured numbers, its days, the existing
   sourced write-ups of its huts, and the user's waypoints and warnings. The user can add words later.
-- **The walked line also corrects the map.** Checked against today's dashed Hex lines, the walked
-  line matches at best 62% of one leg (Perry to Pulpit) and far less of the others, so the guesses
-  were well off. The four network legs it replaces (`fairy-glen-thomas`, `pulpit-thomas`,
-  `perry-pulpit`, `pells-perry`) become walked legs (basis `track`, drawn solid) following this line,
-  changed in place without rebuilding the rest of the Hex network.
+- **The walked line also corrects the map, but only its guesses.** Five network features lie under
+  the traverse. Two are mapped OSM paths and already agree with the walked line
+  (`fairy-glen-thomas`, 77% within 50 m; `pells-perry-1`, 91%): they stay as they are, since the OSM
+  ways are finer than the 728-point walked line, and `fairy-glen-thomas` also runs 2 km below the car
+  park where the walk began. Three are approximate and were well off (`pells-perry-2` 26%,
+  `perry-pulpit` 61%, `pulpit-thomas` 32%): those three become walked legs (basis `track`, drawn
+  solid) following this line between their own end points, changed in place without rebuilding the
+  rest of the Hex network. (Builder's call after the design check.)
 
 ### Which other hikes
 
@@ -266,7 +276,8 @@ Each is the builder's, to be corrected:
 - The Hex traverse says "walked December 2026", not the dates.
 - The user's waypoint notes are published as written, the two warnings marked as warnings.
 - The cleaned GPX is committed under `data/multi-day/`.
-- The four dashed legs under the traverse are replaced by the walked line.
+- The three approximate legs under the traverse are replaced by the walked line; the two mapped ones stay.
+- Under a purpose the panel is a flat list for the region, narrowed by an area when one is entered.
 - Arangieskop ships as the second multi-day hike.
 - The build order above.
 
