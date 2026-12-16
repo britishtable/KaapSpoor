@@ -131,6 +131,13 @@ purpose would hide turns the purpose off.
 decide visual questions that way). The first task of the build is mockups of the picker and of each
 tuned map, on a phone and a desktop, for approval. The sketches above fix behaviour, not appearance.
 
+**Chosen from the mockups (user, 2026-12-16): the pill, and the chip at the left.** The purpose
+control is a pill beside Filter that fills when a purpose is on; the chip sits under the toolbar at
+the left, in line with the region button. Shown in the same mockups and not objected to: the list
+heading ("Scrambles in Cape Town - 110") in bold sentence case, not the small uppercase of the other
+list headings; and the picker opening inline in the panel, like Filter's choices. The mockups are in
+`.superpowers/brainstorm/purposes/` (git-ignored).
+
 ### What each purpose does
 
 | | List | Map plays up | Map quiets | Own control |
