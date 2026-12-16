@@ -98,6 +98,14 @@
   }
   header button:hover, header button:active { background: color-mix(in srgb, currentColor 16%, transparent); }
   @media (pointer: coarse) { header button { width: 44px; height: 44px; } }
+  /* In the phone's sheet the bar above is the title: the heading stays for a screen reader,
+     unseen, and the close button sits over the bar's right end (the sheet is its positioned
+     ancestor, so nothing between here and there may be positioned). */
+  @media (max-width: 48rem) {
+    :global(aside.sheet) header { padding: 0; }
+    :global(aside.sheet) h2 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    :global(aside.sheet) header button { position: absolute; top: 8px; right: 0.75rem; z-index: 1; width: 44px; height: 44px; }
+  }
   .body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--ks-inset, 0.5rem) 0.75rem; }
   .crumb { margin: 0 0 0.75rem; font-size: 0.85em; opacity: 0.7; }
   h3 { margin: 1rem 0 0.25rem; font-size: 0.95rem; }

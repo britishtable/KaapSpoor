@@ -66,6 +66,15 @@
   .swatch { width: 0.9rem; height: 0.9rem; border-radius: 4px; background: var(--area); flex: none; }
   .summary { margin: 0 0 0.5rem; font-size: 0.85rem; opacity: 0.75; font-variant-numeric: tabular-nums; }
   .overview { margin: 0 0 0.75rem; line-height: 1.45; font-size: 0.92rem; }
+  /* In the phone's sheet the bar above is the title: the heading stays for a screen reader,
+     unseen, and the area's colour moves to the line under it. */
+  @media (max-width: 48rem) {
+    :global(aside.sheet) h2 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    :global(aside.sheet) .summary::before {
+      content: ''; display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.45rem;
+      border-radius: 3px; background: var(--area); vertical-align: -0.06rem;
+    }
+  }
   h3 {
     margin: 0.75rem 0 0.25rem;
     font-size: 0.7rem;

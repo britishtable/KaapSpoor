@@ -2,6 +2,8 @@
   /**
    * The list beside the map. On a wide screen an ordinary sidebar; on a phone a sheet over
    * the map that folds to one bar, so the map has the screen until the list is asked for.
+   * On a phone the bar is also the title of what the sheet holds (a route, an area), so the
+   * body does not show it again, and a route's preview lays its close button over the bar.
    */
   import type { Snippet } from 'svelte';
   let {
@@ -42,6 +44,8 @@
   /* Narrow screens: a sheet over the map. CSS only — nothing measures anything. */
   @media (max-width: 48rem) {
     .sheet {
+      /* What the sheet holds may lay a control over the bar (a route preview's close button). */
+      position: relative;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -61,9 +65,9 @@
       justify-content: space-between;
       gap: 0.5rem;
       width: 100%;
-      min-height: 48px;
+      min-height: 56px;
       /* The label on the list's own left edge (the sheet's padding plus the inset). */
-      padding: 0.5rem 1.25rem 0.2rem;
+      padding: 0.9rem 1.25rem 0.4rem;
       border: 0;
       background: none;
       color: inherit;
@@ -75,7 +79,11 @@
       position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px;
       border-radius: 2px; background: color-mix(in srgb, currentColor 28%, transparent);
     }
-    .what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* The sheet's title: one line while folded, the whole name once open. */
+    .what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
+    .sheet:not(.collapsed) .what { white-space: normal; overflow-wrap: anywhere; }
+    /* Room for that close button, which is there only while the sheet is open. */
+    .sheet:not(.collapsed):has(:global(.preview)) .bar { padding-right: calc(0.75rem + 44px + 0.5rem); }
     .bar svg { flex: none; transition: transform 0.15s; }
     .bar:active { background: color-mix(in srgb, currentColor 6%, transparent); }
     .bar:focus-visible { outline-offset: -3px; border-radius: var(--ks-radius-card); }
