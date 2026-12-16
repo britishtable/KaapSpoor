@@ -52,11 +52,11 @@
 {/if}
 
 <style>
-  .note { margin: 0; font-size: 0.85em; opacity: 0.7; }
+  .note { margin: 0; max-width: 68ch; font-size: 0.85em; line-height: 1.4; opacity: 0.7; }
   /* Subdued warning, not the flat grey the other four sources get: this one is
      telling the user not to trust the pin too literally. */
   .note.approx {
     opacity: 1;
-    color: color-mix(in srgb, darkorange 70%, currentColor);
+    color: var(--ks-caveat);
   }
 </style>

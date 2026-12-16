@@ -60,11 +60,13 @@
 </a>
 
 <style>
-  .row { display: flex; gap: 0.5rem; align-items: center; padding: 0.35rem 0.5rem;
-    text-decoration: none; color: inherit; border-radius: 4px; }
+  .row { display: flex; gap: 0.5rem; align-items: center; padding: 0.35rem var(--ks-inset, 0.5rem);
+    text-decoration: none; color: inherit; border-radius: 8px; line-height: 1.3; }
+  .row:focus-visible { outline-offset: -2px; }
   .row:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
   /* Transient: follows the pointer. */
   .row.hovered { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .row:active { background: color-mix(in srgb, currentColor 14%, transparent); }
   /* Persistent: this is the current route, and it wins the stronger treatment. */
   .row.selected {
     background: color-mix(in srgb, currentColor 16%, transparent);

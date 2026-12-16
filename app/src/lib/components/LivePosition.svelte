@@ -65,7 +65,7 @@
   .live { display: grid; gap: 0.25rem; margin: 0 0 1rem; }
   button {
     min-height: 48px; width: 100%; padding: 0 1rem; font: inherit; cursor: pointer;
-    border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 0.4rem;
+    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
     background: transparent; color: inherit;
   }
   button[aria-pressed='true'] { border: 2px solid var(--ks-here); }

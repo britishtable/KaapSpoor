@@ -281,7 +281,7 @@
   .muted { opacity: 0.75; }
   .lead { font-weight: 600; }
   .yours { display: grid; gap: 0.5rem; padding: 0.6rem 0.75rem; border-radius: 0.4rem;
-    border: 1px dashed color-mix(in srgb, currentColor 35%, transparent); }
+    border: 1px dashed var(--ks-page-outline); }
   .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
   /* The stripe is the pin's colour: a report reads the same in the list and on the map. */
   .list li { padding: 0.25rem 0.6rem; border-left: 4px solid var(--pin); display: grid; gap: 0.25rem;
@@ -295,7 +295,7 @@
   }
   .cat { font-weight: 600; display: flex; align-items: center; gap: 0.45rem; }
   .dot { flex: none; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--pin);
-    box-shadow: 0 0 0 2px #fff, 0 0 0 3px color-mix(in srgb, currentColor 30%, transparent); }
+    box-shadow: 0 0 0 2px var(--ks-page), 0 0 0 3px var(--ks-page-outline); }
   .age { font-size: 0.9em; opacity: 0.8; font-variant-numeric: tabular-nums; }
   .who { overflow-wrap: anywhere; }
   .text { overflow-wrap: anywhere; white-space: pre-wrap; max-width: 65ch; }
@@ -307,7 +307,7 @@
   .answers button { flex: 1 1 0; }
   button {
     min-height: 48px; padding: 0 0.75rem; font: inherit; cursor: pointer; box-sizing: border-box;
-    border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 0.4rem;
+    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
     background: transparent; color: inherit;
   }
   button[aria-pressed='true'] { background: #c2410c; border-color: #c2410c; color: #fff; font-weight: 600; }
@@ -315,7 +315,7 @@
   .btn {
     min-height: 48px; padding: 0 1rem; box-sizing: border-box; display: inline-flex; align-items: center;
     justify-content: center; text-decoration: none; color: inherit; border-radius: 0.4rem;
-    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    border: 1px solid var(--ks-page-outline);
   }
   .btn:focus-visible { outline: 3px solid #c2410c; outline-offset: 2px; }
   .slim { padding: 0 1rem; }

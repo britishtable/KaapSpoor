@@ -475,11 +475,15 @@
     position: absolute;
     z-index: 2;
     pointer-events: none;
-    padding: 0.75rem 0.9rem 0.85rem;
-    background: Canvas;
-    color: CanvasText;
-    border-radius: 6px;
-    box-shadow: 0 4px 18px rgb(0 0 0 / 0.22);
+    padding: 0.85rem 1rem 0.95rem;
+    /* Map chrome: it floats over the light map in either scheme, so it stays light, as the
+       toolbar and the landmark card do. */
+    background: var(--ks-surface);
+    color: var(--ks-ink);
+    border-radius: var(--ks-radius-pop);
+    box-shadow: var(--ks-shadow-pop);
+    /* Its own padding is the inset; the card inside adds none. */
+    --ks-inset: 0rem;
   }
 
   /* The purpose and the filter on one line; the purpose's open menu pushes the filter below it. */
@@ -498,10 +502,11 @@
     align-items: center;
     width: 100%;
     min-height: 48px;
-    padding: 0 0.75rem;
+    padding: 0 var(--ks-inset, 0.5rem);
     margin: 0 0 0.5rem;
-    border: 1px solid var(--line, #d8d0c4);
+    border: 0;
     border-radius: 8px;
+    box-shadow: inset 0 0 0 1px var(--ks-page-outline);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -509,24 +514,28 @@
     text-align: left;
     cursor: pointer;
   }
+  .view-area:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .view-area:active { background: color-mix(in srgb, currentColor 14%, transparent); }
 
   .back {
     display: inline-flex;
     align-items: center;
     min-height: 48px;
-    padding: 0 0.5rem;
-    margin: 0 0 0.25rem -0.5rem;
+    padding: 0 var(--ks-inset, 0.5rem);
+    margin: 0 0 0.25rem;
     border: none;
-    border-radius: 6px;
+    border-radius: 8px;
     background: transparent;
     color: inherit;
     font: inherit;
     cursor: pointer;
   }
   .back:hover, .back:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .back:active { background: color-mix(in srgb, currentColor 14%, transparent); }
 
   .list-head {
     margin: 0.75rem 0 0.25rem;
+    padding-inline: var(--ks-inset, 0.5rem);
     font-size: 0.7rem;
     font-weight: 600;
     text-transform: uppercase;

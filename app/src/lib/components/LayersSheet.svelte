@@ -42,7 +42,7 @@
 </script>
 
 <div class="layers">
-  <button type="button" class="open" aria-label="Layers" title="Layers and map style" aria-expanded={open} onclick={() => (open = !open)}>
+  <button type="button" class="open ks-control ks-hit" aria-label="Layers" title="Layers and map style" aria-expanded={open} onclick={() => (open = !open)}>
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
       <path d="M12 4 3 9l9 5 9-5z M3 14l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
     </svg>
@@ -141,9 +141,7 @@
 <style>
   .layers { position: relative; }
   .open {
-    width: 40px; height: 40px; border: 0; border-radius: 50%; display: grid; place-items: center;
-    background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c);
-    box-shadow: 0 2px 10px rgb(20 16 8 / 0.16);
+    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
   }
   .detail { display: grid; gap: 0.3rem; padding: 0.3rem 0 0.4rem; }
   .detail input { width: 100%; accent-color: var(--ks-ink, #22201c); }
@@ -152,18 +150,19 @@
     position: absolute; right: 0; top: 48px;
     width: min(22rem, calc(100vw - 20px));
     max-height: min(65vh, 34rem); overflow-y: auto; overscroll-behavior: contain;
-    background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c); border-radius: 16px;
-    padding: 0.3rem 0.9rem 0.7rem; box-shadow: 0 8px 28px rgb(20 16 8 / 0.24);
+    background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c); border-radius: var(--ks-radius-card);
+    padding: 0.3rem 0.9rem 0.9rem; box-shadow: var(--ks-shadow-pop);
   }
   h2 {
     margin: 0.7rem 0 0.2rem; font-size: 0.72rem; font-weight: 600;
-    text-transform: uppercase; letter-spacing: 0.08em; color: #777;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--ks-muted, #6b655c);
   }
   label { display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.35rem 0; }
-  input { width: 20px; height: 20px; margin: 0.1rem 0 0; flex: none; }
+  /* The ink, as the slider: the browser's blue is the one colour here that is nobody's. */
+  input { width: 20px; height: 20px; margin: 0.1rem 0 0; flex: none; accent-color: var(--ks-ink, #22201c); }
   .txt { display: flex; flex-direction: column; }
   .name { font-size: 0.9rem; }
-  .help { font-size: 0.74rem; color: #666; line-height: 1.3; }
+  .help { font-size: 0.74rem; color: var(--ks-muted, #6b655c); line-height: 1.35; }
   .sw { flex: none; width: 26px; height: 20px; position: relative; margin-top: 0.05rem; }
   svg.sw { width: 20px; height: 20px; margin: 0.05rem 3px 0; }
   .sw.dot::after {
@@ -181,16 +180,16 @@
   .radio { display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.35rem 0; }
   .radio .name { font-size: 0.9rem; }
   .get {
-    align-self: flex-start; margin-top: 0.3rem; min-height: 36px; padding: 0 0.8rem; border: 0;
-    border-radius: 6px; background: #2f3b45; color: #fff; font: inherit; font-size: 0.8rem;
+    align-self: flex-start; margin-top: 0.3rem; min-height: 40px; padding: 0 0.95rem; border: 0;
+    border-radius: 999px; background: var(--ks-ink, #22201c); color: #fff; font: inherit; font-size: 0.82rem; font-weight: 600;
   }
-  .link { align-self: flex-start; border: 0; background: none; padding: 0.3rem 0; color: #2f6f9f; font: inherit; font-size: 0.78rem; text-decoration: underline; }
+  .link { align-self: flex-start; border: 0; background: none; padding: 0.3rem 0; min-height: 40px; color: var(--ks-link, #2f6f9f); font: inherit; font-size: 0.78rem; text-decoration: underline; }
   .err { color: #b3261e; }
-  .ask { background: #fff6e5; border-radius: 6px; padding: 0.5rem 0.6rem; margin: 0.2rem 0 0.4rem; }
+  .ask { background: #fff6e5; border-radius: var(--ks-radius-row); padding: 0.5rem 0.6rem; margin: 0.2rem 0 0.4rem; }
   .ask p { margin: 0 0 0.3rem; font-size: 0.8rem; }
   .ask .link { margin-left: 0.6rem; }
   .done {
-    width: 100%; margin-top: 0.6rem; min-height: 44px; border: 0; border-radius: 6px;
-    background: #2f3b45; color: #fff; font: inherit; font-size: 0.9rem;
+    width: 100%; margin-top: 0.6rem; min-height: 44px; border: 0; border-radius: 999px;
+    background: var(--ks-ink, #22201c); color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600;
   }
 </style>

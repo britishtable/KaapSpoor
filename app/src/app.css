@@ -12,17 +12,55 @@
   --ks-muted: #6b655c;
   --ks-chip: #f1ece3;
   --ks-accent: #c1663f;
+  /* The rest of the chrome's vocabulary, so every button, popover and card over the map is cut
+     from the same cloth: a hairline, a pressed chip, two warm shadows (a control, a popover),
+     three corner sizes (a row inside a popover, a popover, a card) and one focus ring. */
+  --ks-line: #e6dfd3;
+  --ks-chip-strong: #e6dfd2;
+  --ks-shadow-control: 0 2px 10px rgb(20 16 8 / 0.16);
+  --ks-shadow-pop: 0 8px 28px rgb(20 16 8 / 0.24);
+  --ks-radius-row: 10px;
+  --ks-radius-pop: 14px;
+  --ks-radius-card: 16px;
+  /* Visible (>= 3:1) on the light chrome, on the map and on the dark canvas alike. */
+  --ks-focus: #c2410c;
+  /* The accent, deep enough for white text on it (5:1), and the chrome's link colour. */
+  --ks-accent-fill: #aa5a37;
+  --ks-link: #2f6f9f;
+  /* The panel beside the map and the pages follow the scheme: muted text and a hairline that
+     keep their contrast on either canvas. */
+  --ks-page-muted: #6b655c;
+  --ks-page-line: color-mix(in srgb, currentColor 15%, transparent);
+  /* The canvas itself: the list beside the map and every page wear the chrome's warm paper and
+     ink by day and a warm dark by night, so the app is one material, not a warm map bar beside
+     a system-white or system-black panel. Ink on paper is 16:1 by day, 13.6:1 by night. */
+  --ks-page: #fffdf9;
+  --ks-page-ink: #22201c;
+  /* The edge of a control on the canvas (a button, a field, a choice): 3.2:1 by day, 4.5:1 by
+     night. The hairline above is for dividers, which need no such contrast. */
+  --ks-page-outline: color-mix(in srgb, currentColor 50%, transparent);
+  /* "Approximate", wherever the app says it (5.7:1 by day, 7.9:1 by night), and the brown of a
+     path the map names (8.8:1, 7.4:1). */
+  --ks-caveat: #96560a;
+  --ks-path-name: #6b3f24;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --ks-error: #f87171;
     --ks-accent-text: #fb923c;
     --ks-here: #93c5fd;
+    --ks-page-muted: #b3ab9f;
+    --ks-page: #24211c;
+    --ks-page-ink: #f1ece3;
+    --ks-caveat: #f0a654;
+    --ks-path-name: #d9a583;
   }
 }
 body {
   font-family: system-ui, sans-serif;
   margin: 0;
+  background: var(--ks-page);
+  color: var(--ks-page-ink);
   display: flex;
   flex-direction: column;
   /* A definite height, not min-height: main below is `flex: 1; min-height: 0`,
@@ -43,4 +81,66 @@ body {
     var(--safe-area-inset-right, env(safe-area-inset-right, 0px))
     var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
     var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+}
+
+/* One focus ring everywhere, for the keyboard only. A component may restate its offset where
+   the ring would be clipped, never its colour. */
+:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
+button:not(:disabled), select, summary, label:has(input:not(:disabled)) { cursor: pointer; }
+/* Pressed states are drawn by the controls themselves; Android's blue flash would be a second one. */
+button, a, select, label, [role='option'] { -webkit-tap-highlight-color: transparent; }
+
+/* A button that floats over the map: the toolbar's, the search button, Layers, 3D, locate, record.
+   One surface, one shadow, and the same answer to a pointer and to a press. A control's own
+   "on" state (its component draws it) outranks these. */
+.ks-control {
+  position: relative;
+  border: 0;
+  background: var(--ks-surface);
+  color: var(--ks-ink);
+  box-shadow: var(--ks-shadow-control);
+  font: inherit;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+@media (hover: hover) { .ks-control:hover { background: var(--ks-chip); } }
+.ks-control:active { background: var(--ks-chip-strong); }
+/* 40 px to look at, 48 px to hit: the bar's buttons sit 8 px apart, so each takes half the gap. */
+.ks-hit::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; }
+/* A row inside a popover or a card on the chrome: the menu's, a region, a search result. */
+@media (hover: hover) { .ks-row:hover { background: var(--ks-chip); } }
+.ks-row:active { background: var(--ks-chip-strong); }
+@media (prefers-reduced-motion: reduce) { .ks-control { transition: none; } }
+
+/* MapLibre's own controls, dressed as the rest of the map's chrome: the warm surface, the control
+   shadow and round corners, in place of the library's white squares. */
+.maplibregl-map .maplibregl-ctrl-group {
+  background: var(--ks-surface);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.maplibregl-map .maplibregl-ctrl-group:not(:empty) { box-shadow: var(--ks-shadow-control); }
+/* Alone (the phone's compass), it is one of the round buttons. */
+.maplibregl-map .maplibregl-ctrl-group:has(> button:only-child) { border-radius: 50%; }
+.maplibregl-map .maplibregl-ctrl-group button { width: 36px; height: 36px; }
+.maplibregl-map .maplibregl-ctrl-group button + button { border-top: 1px solid var(--ks-line); }
+.maplibregl-map .maplibregl-ctrl-group button:not(:disabled):hover { background-color: var(--ks-chip); }
+/* The library's blue glow gives way to the app's one ring (its own rules are this specific). */
+.maplibregl-map .maplibregl-ctrl-group button:focus:focus-visible,
+.maplibregl-map .maplibregl-ctrl-attrib-button:focus:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--ks-focus);
+  outline-offset: -2px;
+  border-radius: inherit;
+}
+.maplibregl-map .maplibregl-ctrl-group button:focus:not(:focus-visible),
+.maplibregl-map .maplibregl-ctrl-attrib-button:focus:not(:focus-visible) { box-shadow: none; }
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  background: var(--ks-surface);
+  color: var(--ks-ink);
+  box-shadow: var(--ks-shadow-control);
+}
+.maplibregl-map .maplibregl-ctrl-attrib a { color: inherit; }
+/* A thumb-sized compass on a phone. */
+@media (pointer: coarse) {
+  .maplibregl-map .maplibregl-ctrl-group button { width: 44px; height: 44px; }
 }

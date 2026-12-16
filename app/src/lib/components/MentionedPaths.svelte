@@ -37,9 +37,9 @@
   li {
     font-size: 0.85em;
     padding: 0.1rem 0.45rem;
-    border: 1px solid color-mix(in srgb, #6b3f24 35%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ks-path-name) 45%, transparent);
     border-radius: 999px;
-    color: color-mix(in srgb, #6b3f24 85%, currentColor);
+    color: var(--ks-path-name);
   }
-  .none { margin: 0.75rem 0; font-size: 0.85em; opacity: 0.55; }
+  .none { margin: 0.75rem 0; font-size: 0.85em; color: var(--ks-page-muted); }
 </style>

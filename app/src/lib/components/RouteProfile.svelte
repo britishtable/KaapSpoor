@@ -184,7 +184,7 @@
   }
   /* Recessive guide, hairline, one step off the surface. */
   .guide {
-    stroke: #3f2d1d;
+    stroke: currentColor;
     stroke-width: 1;
     opacity: 0.35;
   }
@@ -192,7 +192,7 @@
      colour so it stays legible where it sits on the line. */
   .marker {
     fill: #c2410c;
-    stroke: #f7f3ec;
+    stroke: var(--ks-page);
     stroke-width: 2;
   }
   .here-line { stroke: var(--ks-here); stroke-width: 2; }
@@ -201,7 +201,7 @@
   .tick {
     font-size: 10px;
     fill: currentColor;
-    opacity: 0.6;
+    opacity: 0.7;
   }
   figcaption {
     font-size: 0.82em;

@@ -46,12 +46,33 @@
 <style>
   .filter { margin-bottom: 0.5rem; }
   .line { display: flex; align-items: center; gap: 0.25rem; }
+  /* Muted on either canvas: the panel is dark in a dark scheme, where a fixed brown vanished. */
   .toggle, .clear {
-    background: none; border: 0; padding: 0.35rem 0.25rem; font: inherit; font-size: 0.85rem;
-    color: #6b6258; cursor: pointer;
+    background: none; border: 0; border-radius: 8px; min-height: 36px; padding: 0 var(--ks-inset, 0.5rem);
+    font: inherit; font-size: 0.85rem; color: var(--ks-page-muted); cursor: pointer;
   }
-  .toggle { text-decoration: underline; text-underline-offset: 0.15em; }
-  .toggle[aria-expanded='true'], .toggle:hover, .clear:hover { color: #2b2620; }
-  .clear { min-width: 2rem; font-size: 1.1rem; line-height: 1; }
-  .choices { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.25rem; }
+  .toggle { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  .toggle[aria-expanded='true'], .toggle:hover, .clear:hover { color: inherit; }
+  .clear { min-width: 36px; font-size: 1.15rem; line-height: 1; }
+  .clear:hover, .clear:active { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .choices { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.25rem 0 0.5rem; padding-inline: var(--ks-inset, 0.5rem); }
+  /* The two choices as the rest of the panel is drawn, not as the browser's stock boxes. */
+  select {
+    appearance: none; min-height: 36px; padding: 0 2rem 0 0.8rem;
+    border: 0; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--ks-page-outline);
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%238a8378' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 0.65rem center / 0.9rem;
+    color: inherit; font: inherit; font-size: 0.85rem;
+  }
+  select:hover { background-color: color-mix(in srgb, currentColor 6%, transparent); }
+  /* In the phone's sheet, closed, the filter sits at the right of the line the way back is on,
+     not on a line of its own. Open, it takes its own lines again, as its choices need them. */
+  @media (max-width: 48rem) {
+    :global(aside.sheet) .filter:not(:has(.toggle[aria-expanded='true'])):has(+ :global(.back)),
+    :global(aside.sheet) .filter:not(:has(.toggle[aria-expanded='true'])):has(+ :global(.panel)) { float: right; margin: 0; }
+    :global(aside.sheet) .filter .line { min-height: 48px; }
+  }
+  @media (pointer: coarse) {
+    .toggle, .clear, select { min-height: 44px; }
+    .clear { min-width: 44px; }
+  }
 </style>

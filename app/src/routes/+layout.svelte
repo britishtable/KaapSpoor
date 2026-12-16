@@ -32,8 +32,11 @@
 <main>{@render children()}</main>
 
 <style>
-  header { padding: 0.75rem 1rem; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
-  header a { color: inherit; }
+  /* The pages' bar: the name first and firm, the two places after it quiet until pointed at. */
+  header { padding: 0.75rem 1rem; border-bottom: 1px solid var(--ks-page-line); font-size: 0.92rem; color: var(--ks-page-muted); }
+  header a { display: inline-block; padding: 0.35rem 0.15rem; color: var(--ks-page-ink); text-decoration: none; border-radius: 4px; }
+  header a:first-child { font-weight: 700; letter-spacing: 0.01em; }
+  header a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   /* body now has a definite height (see app.css), so main's flex-basis
      resolves to a real pixel height rather than content size. That makes
      .split's `height: 100%` on the home page resolve against the viewport
