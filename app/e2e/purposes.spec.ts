@@ -1,0 +1,246 @@
+import { test, expect, type Page } from '@playwright/test';
+
+// Purposes (Scrambles): the control, the grade range, the chip, the flat list, and what the
+// address, Back, search and the filter do with them. Selected by role and copy, not class, so the
+// look can change under it. Every navigation is relative, so the spec runs under both configs.
+
+test.describe.configure({ timeout: 90_000 });
+
+type MapHandle = import('maplibre-gl').Map;
+
+// Real data, read from the committed index: a grade-2 guide route to log as done, and a trail that
+// only OpenStreetMap knows (no guide grade) to search for.
+const GRADE_2_ID = 'table-mountain--atlantic-west--diagonal-route';
+const LIONS_HEAD = 'table-mountain--lions-head';
+const OSM_ONLY_TITLE = 'Pipe Track';
+
+async function ready(page: Page, path = '', region: 'cape-town' | 'hex-river' = 'cape-town'): Promise<void> {
+  await page.addInitScript((r) => {
+    if (!sessionStorage.getItem('purposes-spec')) {
+      localStorage.setItem('kaapspoor.region', r);
+      sessionStorage.setItem('purposes-spec', '1');
+    }
+  }, region);
+  await page.goto(path);
+  await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({ timeout: 30_000 });
+}
+
+/** Waits for the map to settle (idle, or loaded and still on two looks), then runs `fn` against it. */
+async function onMap<T, A>(page: Page, fn: (map: MapHandle, arg: A) => T | Promise<T>, arg?: A): Promise<T> {
+  return page.evaluate(
+    async ({ src, a }) => {
+      const map = (document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap: MapHandle })
+        .__maplibreMap;
+      if (!map.loaded() || map.isMoving()) {
+        await new Promise<void>((resolve) => {
+          let still = 0;
+          const look = setInterval(() => {
+            still = map.loaded() && !map.isMoving() ? still + 1 : 0;
+            if (still >= 2) done();
+          }, 250);
+          const done = () => {
+            clearInterval(look);
+            resolve();
+          };
+          map.once('idle', done);
+        });
+      }
+      // eslint-disable-next-line no-new-func
+      return new Function('map', 'arg', `return (${src})(map, arg);`)(map, a);
+    },
+    { src: fn.toString(), a: arg }
+  );
+}
+
+const renderedCount = (page: Page, layer: string) =>
+  onMap(page, (map, id: string) => (map.getLayer(id) ? map.queryRenderedFeatures(undefined, { layers: [id] }).length : -1), layer);
+
+/** Logs a past hike with no date on a route, which is what makes it done. */
+async function markDone(page: Page, routeId: string): Promise<void> {
+  await page.goto(`route/${routeId}`);
+  await expect(async () => {
+    const noDate = page.getByLabel("I don't remember the date");
+    if (!(await noDate.isVisible())) await page.getByRole('button', { name: 'Log a past hike' }).click();
+    await noDate.check({ timeout: 2_000 });
+    await page.getByRole('button', { name: 'Save hike' }).click();
+    await expect(page.getByText('Date not recorded')).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
+}
+
+// ---- the page's pieces, by role and copy ---------------------------------------------------
+const control = (page: Page) => page.getByRole('button', { name: /^(Everything|Scrambles)$/ });
+const chipButton = (page: Page) => page.getByRole('button', { name: 'Leave Scrambles, show everything' });
+const areasHeading = (page: Page) => page.getByRole('heading', { name: 'Hiking areas' });
+const rows = (page: Page) => page.getByTestId('route-link');
+const grade = (page: Page, n: number) => page.getByRole('group', { name: 'Grade' }).getByRole('button', { name: String(n), exact: true });
+const listHeading = (page: Page) => page.getByRole('heading', { name: /^Scrambles in / });
+
+async function pickScrambles(page: Page): Promise<void> {
+  await control(page).click();
+  await page.getByRole('menuitemradio', { name: /^Scrambles/ }).click();
+  await expect(page).toHaveURL(/for=scrambles/);
+}
+
+/** Each row's leading text: the grade cell, then the title. */
+const leads = (page: Page) => rows(page).evaluateAll((els) => els.map((e) => (e.querySelector('span')?.textContent ?? '').trim()));
+
+/** The control sets grades by replacing the entry, so wait on the address, not a timer. */
+async function setRange45(page: Page): Promise<void> {
+  await grade(page, 4).click();
+  await grade(page, 5).click();
+  await expect(page).toHaveURL(/grades=4-5/);
+}
+
+test('Everything is the default: no chip, the control says so, the areas are listed', async ({ page }) => {
+  await ready(page);
+  await expect(control(page)).toHaveText('Everything');
+  await expect(chipButton(page)).toHaveCount(0);
+  await expect(areasHeading(page)).toBeVisible();
+  expect(new URL(page.url()).searchParams.get('for')).toBeNull();
+});
+
+test('picking Scrambles sets the address, shows the chip and the grade-ordered list, and pins the matches', async ({ page }) => {
+  await ready(page);
+  await pickScrambles(page);
+  expect(new URL(page.url()).searchParams.get('for')).toBe('scrambles');
+  await expect(chipButton(page)).toBeVisible();
+  await expect(listHeading(page)).toHaveText(/^Scrambles in Cape Town/);
+  await expect(areasHeading(page)).toHaveCount(0);
+  await expect(rows(page).first()).toBeVisible();
+  expect((await leads(page))[0]).toMatch(/^1/);
+  // Pins, singly or as clusters, at the opening zoom.
+  await expect
+    .poll(async () => (await renderedCount(page, 'pins')) + (await renderedCount(page, 'pins-cluster')), { timeout: 30_000 })
+    .toBeGreaterThan(0);
+});
+
+test('the grade range narrows the list, and its heading counts the rows', async ({ page }) => {
+  await ready(page, '?for=scrambles');
+  await expect(rows(page).first()).toBeVisible();
+  const before = await rows(page).count();
+  await setRange45(page);
+  await expect(rows(page).first()).toBeVisible();
+  const all = await leads(page);
+  expect(all.length).toBeGreaterThan(0);
+  expect(all.length).toBeLessThan(before);
+  for (const lead of all) {
+    // 4, 5, 4/5 and 4-5 lead with a 4 or 5; a range reaching down (3-4) leads with a 3 and runs into 4.
+    expect(lead, `lead "${lead}"`).toMatch(/^([45]|3[-/]4)/);
+  }
+  const heading = (await listHeading(page).textContent())!;
+  expect(Number(heading.match(/·\s*(\d+)\s*$/)![1])).toBe(all.length);
+});
+
+test('Back leaves the purpose in one step, however many grades were toggled', async ({ page }) => {
+  await ready(page);
+  await pickScrambles(page);
+  await setRange45(page);
+  await page.goBack();
+  await expect(page).not.toHaveURL(/for=/);
+  await expect(areasHeading(page)).toBeVisible();
+  await expect(chipButton(page)).toHaveCount(0);
+});
+
+test("the chip's button leaves the purpose", async ({ page }) => {
+  await ready(page, '?for=scrambles');
+  await chipButton(page).click();
+  await expect(page).not.toHaveURL(/for=/);
+  await expect(areasHeading(page)).toBeVisible();
+  await expect(chipButton(page)).toHaveCount(0);
+});
+
+test('a purpose is not remembered: opening the app afresh is Everything', async ({ page }) => {
+  await ready(page, '?for=scrambles');
+  await expect(chipButton(page)).toBeVisible();
+  await page.goto('');
+  await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({ timeout: 30_000 });
+  await expect(control(page)).toHaveText('Everything');
+  await expect(chipButton(page)).toHaveCount(0);
+});
+
+test("an entered area narrows the purpose to its routes, and the back link keeps the purpose", async ({ page }) => {
+  await ready(page, `?area=${LIONS_HEAD}&for=scrambles`);
+  await expect(listHeading(page)).toHaveText(/^Scrambles in Lion's Head/);
+  await expect(rows(page).first()).toBeVisible();
+  const ids = await page.evaluate(async (area) => {
+    const routes = (await (await fetch('data/routes-index.json')).json()) as { id: string; area: string[] }[];
+    return routes.filter((r) => r.area.slice(0, 2).join('--').toLowerCase() === area).map((r) => r.id);
+  }, LIONS_HEAD);
+  const hrefs = await rows(page).evaluateAll((els) => els.map((e) => e.getAttribute('href') ?? ''));
+  expect(hrefs.length).toBeGreaterThan(0);
+  for (const href of hrefs) {
+    expect(ids.some((id) => href.endsWith(`/route/${id}`)), href).toBe(true);
+  }
+  await page.getByRole('button', { name: '← All of Cape Town' }).click();
+  await expect(page).not.toHaveURL(/area=/);
+  const url = new URL(page.url());
+  expect(url.searchParams.get('for')).toBe('scrambles');
+  await expect(listHeading(page)).toHaveText(/^Scrambles in Cape Town/);
+});
+
+test('a hand-edited address does not break the page', async ({ page }) => {
+  await ready(page, '?for=nonsense');
+  await expect(control(page)).toHaveText('Everything');
+  await expect(chipButton(page)).toHaveCount(0);
+  await expect(areasHeading(page)).toBeVisible();
+
+  await page.goto('?for=scrambles&grades=9-1');
+  await expect(chipButton(page)).toBeVisible();
+  for (const n of [1, 2, 3, 4, 5]) await expect(grade(page, n)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a purpose with nothing in the region says so and points to the region that has some', async ({ page }) => {
+  await ready(page, '', 'hex-river');
+  await expect(page.getByRole('button', { name: 'Region: Hex River' })).toBeVisible();
+  await control(page).click();
+  await expect(page.getByText('Scrambles - none in Hex River yet')).toBeVisible();
+  const elsewhere = page.getByRole('button', { name: /^\d+ in Cape Town/ });
+  await expect(elsewhere).toBeVisible();
+  await elsewhere.click();
+  await expect(page).toHaveURL(/for=scrambles/);
+  await expect(page.getByRole('button', { name: /^Region: Cape Town/ })).toBeVisible();
+  await expect(chipButton(page)).toBeVisible();
+  await expect(listHeading(page)).toHaveText(/^Scrambles in Cape Town/);
+});
+
+test('search wins over the purpose: picking a trail leaves it and opens the route', async ({ page }) => {
+  await ready(page, '?for=scrambles');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Search' }).fill(OSM_ONLY_TITLE);
+  await page.getByRole('option', { name: new RegExp(`^${OSM_ONLY_TITLE}`) }).first().click();
+  await expect(page.getByLabel('Route preview')).toBeVisible();
+  await expect(page).not.toHaveURL(/for=/);
+  await expect(chipButton(page)).toHaveCount(0);
+});
+
+test('a step up: after a grade-2 hike, one press leaves only grade 3', async ({ page }) => {
+  await markDone(page, GRADE_2_ID);
+  await ready(page, '?for=scrambles');
+  const step = page.getByRole('button', { name: 'A step up' });
+  await expect(step).toBeVisible({ timeout: 20_000 });
+  await step.click();
+  for (const n of [1, 2, 4, 5]) await expect(grade(page, n)).toHaveAttribute('aria-pressed', 'false');
+  await expect(grade(page, 3)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/grades=3-3|grades=3$/);
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test('folded, the chip is on the map and tappable, and the bar names the purpose', async ({ page }) => {
+    await ready(page, '?for=scrambles');
+    await expect(page.getByRole('button', { name: /^Show Scrambles · \d+/ })).toBeVisible();
+    await expect(page.getByText(/^Scrambles ·/)).toBeVisible();
+    await expect(chipButton(page)).toBeVisible();
+    await chipButton(page).tap();
+    await expect(page).not.toHaveURL(/for=/);
+    await expect(chipButton(page)).toHaveCount(0);
+  });
+});
+
+test('the Filter still applies under a purpose: nothing done, so nothing listed', async ({ page }) => {
+  await ready(page, '?for=scrambles');
+  await page.getByRole('button', { name: 'Filter', exact: true }).click();
+  await page.getByLabel('Done status').selectOption('done');
+  await expect(page.getByText('No scrambles at this grade in Cape Town.')).toBeVisible();
+});
