@@ -543,7 +543,7 @@
     const [a, b] = [lineStart(geom), lineEnd(geom)];
     const props = (f.properties ?? {}) as Record<string, string>;
     const coords = geom.type === 'LineString' ? (geom.coordinates as Point3[]) : [];
-    const note = trailNotes.id === shownRegion.id ? noteFor(trailNotes.list, props.osmRelation) : null;
+    const note = trailNotes.id === shownRegion.id ? noteFor(trailNotes.list, props) : null;
     const noteSources = (note?.sources ?? []).map((x) => ({ ...x, host: new URL(x.url).hostname.replace(/^www\./, '') }));
     open({
       title: s.title, sub: s.climb ? `${s.distance} · ${s.climb}` : s.distance, lines, at,

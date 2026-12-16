@@ -13,7 +13,7 @@ import { areaIdOf, areaPathOf } from '../src/lib/data/area-map';
 import { REGIONS } from '../src/lib/map/region';
 import { linksOf, sameRouteName, SAC } from '../src/lib/map/network';
 import { isPoint3, totalAscentM, totalDescentM, totalDistanceM, type Point3 } from '../src/lib/map/profile';
-import type { TrailNote } from '../src/lib/map/trail-notes';
+import { noteFor, type TrailNote } from '../src/lib/map/trail-notes';
 
 type NetFeature = {
   properties: Record<string, unknown>;
@@ -110,7 +110,7 @@ export function trailRoutes(args: {
         const v = heights ? fn(main.filter(isPoint3)) : null;
         return v == null ? null : Math.round(v);
       };
-      const note = rel == null ? null : (notes[regionId] ?? []).find((n) => n.osmRelation === rel);
+      const note = noteFor(notes[regionId] ?? [], { osmRelation: rel, osmWay: way });
       const approxLegs = group.map((f) => f.properties.basis === 'approximate');
       // Any guessed leg makes the whole drawn line dashed: a guess is never shown as a mapped path.
       const basis: Basis = approxLegs.some(Boolean) ? 'approximate' : 'mapped';

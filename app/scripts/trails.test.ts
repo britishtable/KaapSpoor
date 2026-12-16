@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { trailRoutes, type NetworkInput } from './trails';
 import type { RouteIndexEntry } from '../src/lib/data/types';
+import type { TrailNote } from '../src/lib/map/trail-notes';
 
 const square = (id: string, w: number, s: number, e: number, n: number) => ({
   type: 'Feature' as const,
@@ -179,6 +180,15 @@ describe('trailRoutes: a named OSM path', () => {
     expect(c.sourceUrl).toBe('https://www.openstreetmap.org/way/9');
     expect([c.trail!.osmWay, c.trail!.osmRelation, c.trail!.legs, c.trail!.sourceText]).toEqual([9, null, [], null]);
     expect(c.trail!.links).toEqual([{ title: 'On OpenStreetMap', host: 'OpenStreetMap', url: 'https://www.openstreetmap.org/way/9' }]);
+  });
+
+  it('carries the sourced note written for its way, and never a relation note of the same number', () => {
+    const sources = [{ title: 'A page', url: 'https://a.example/x' }];
+    const f = path(9, 'Kloof Path', [[18.385, -33.94], [18.386, -33.94]]);
+    const withNotes = (list: TrailNote[]) =>
+      trailRoutes({ networks: [net('cape-town', [f])], shapes, guides, sameAs: {}, notes: { 'cape-town': list } }).content.find((x) => x.id === 'osm-way-9')!.trail!.notes;
+    expect(withNotes([{ osmWay: 9, name: 'Kloof Path', text: 'A note about the path.', sources }])).toEqual([{ text: 'A note about the path.', sources }]);
+    expect(withNotes([{ osmRelation: 9, name: 'Another', text: 'A note about a relation.', sources }])).toEqual([]);
   });
 
   it('is not merged into a guide route of the same title in another region', () => {
