@@ -1,0 +1,775 @@
+{
+  "region": "cape-winelands",
+  "checked": "2026-12-16",
+  "comment": "Notes on the region's named OpenStreetMap routes (data/network-cape-winelands.geojson), keyed by OSM relation or, for a route drawn from a single named way, by OSM way. Each text is written only from the listed pages, read in full on the 'checked' date; points the pages disagree on are left out. A route with nothing published about it has no entry.",
+  "trails": [
+    {
+      "osmRelation": 7144288,
+      "name": "Panorama Trail",
+      "text": "The Panorama Circuit is the long round of the upper Jonkershoek valley, in CapeNature's Jonkershoek Nature Reserve about 9 km from Stellenbosch: a 17 km circular route that the reserve rates strenuous. It starts at the bridge on the hairpin bend of the circular drive (Witbrug) with a steep climb to a contour path just below Third Ridge and the Banhoek peaks, and follows that contour to Bergriviernek, which looks into Assegaaiboskloof. From there it crosses the Dwarsberg plateau, marshy and cut by streams where disas grow, to Kurktrekkernek, where a short detour leads to the summit of Guardian Peak (1,227 m), and then drops past the Second and First waterfalls back to the start. Some hikers come down Swartboskloof instead. A guide who leads it warns that parts of the route are not clearly marked or easy to follow. The path is slippery when wet, and the weather high up can differ from the valley and turn dangerous quickly. Nobody may start after 10:00, at most 100 people a day are allowed, and everyone must be out by 18:00, when the gates close. Permits are needed for every trail in the reserve and are sold on the MTO website or at the MTO gate on the day; a Wild Card is accepted if you show the card or its confirmation letter. No pets, no fires.",
+      "sources": [
+        {
+          "title": "Jonkershoek Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/jonkershoek-nature-reserve"
+        },
+        {
+          "title": "Jonkershoek Nature Reserve brochure 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Reserves/CapeNature-Jonkershoek-2025.pdf"
+        },
+        {
+          "title": "Info Sheet, Day Visitors, Jonkershoek 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Info-Sheet-Day-Visitors-Jonkershoek-2025.pdf"
+        },
+        {
+          "title": "Panorama Route, Jonkershoek - Mountain Meanders",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/Winelands/jonkershoek/panorama-route"
+        },
+        {
+          "title": "Hiking Sosyskloof, Jonkershoek - Wesgro",
+          "url": "https://wesgro.co.za/travel/blog/hiking-sosyskloof-jonkershoek"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmRelation": 10601177,
+      "name": "Yellowwood Walk",
+      "text": "This walk is in the Assegaaibosch Nature Reserve, the small CapeNature reserve beside the Eerste River in the Jonkershoek valley, about 9 km from Stellenbosch, which runs up the north-eastern slope of Stellenbosch Mountain. CapeNature describes two easy circular routes from the Assegaaibosch picnic area, both with river crossings and views over the reserve and valley: a short one of 3 km, about an hour, and one of 5.5 km, about two hours, that follows a paved road before taking a single track through the mountain into Jonkershoek and back. Its 2025 information sheet says the trails are closed for maintenance, so ask the reserve office whether they have reopened before you go. When they are open a permit is needed, sold at the gate only, and the gates are open from 08:00 to 16:30. No pets are allowed.",
+      "sources": [
+        {
+          "title": "Assegaaibosch Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/assegaaibosch-nature-reserve"
+        },
+        {
+          "title": "Info Sheet, Day Visitors, Assegaaibosch 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Info-Sheet-Day-Visitors-Assegaaibosch-2025.pdf"
+        },
+        {
+          "title": "Jonkershoek Nature Reserve brochure 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Reserves/CapeNature-Jonkershoek-2025.pdf"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmRelation": 10601178,
+      "name": "Sosyskloof",
+      "text": "The Swartboskloof to Sosyskloof circuit is the shortest of the four trails in CapeNature's Jonkershoek Nature Reserve, and is rated easy. The trailhead is signposted opposite a dirt parking area about 5 km up the valley from the entrance gate. The path zig-zags up the western slopes of Swartboskloof for about 2 km, the only real climb, through a patch of indigenous forest, then follows a contour to Sosyskloof, passing waterfalls in shady forested recesses, before a slightly rocky descent beside a stream brings it back to the start. It is 5.3 km round, or 6.9 km if you take the longer way to the lookout point; an exit path part-way round gives the shorter version. The path is slippery when wet. Nobody may start after 12:00, and at most 100 people a day are allowed. Permits are needed for every trail in the reserve and are sold on the MTO website or at the MTO gate on the day; a Wild Card is accepted if you show the card or its confirmation letter. No pets, no fires.",
+      "sources": [
+        {
+          "title": "Jonkershoek Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/jonkershoek-nature-reserve"
+        },
+        {
+          "title": "Jonkershoek Nature Reserve brochure 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Reserves/CapeNature-Jonkershoek-2025.pdf"
+        },
+        {
+          "title": "Info Sheet, Day Visitors, Jonkershoek 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Info-Sheet-Day-Visitors-Jonkershoek-2025.pdf"
+        },
+        {
+          "title": "Hiking Sosyskloof, Jonkershoek - Wesgro",
+          "url": "https://wesgro.co.za/travel/blog/hiking-sosyskloof-jonkershoek"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmRelation": 18301576,
+      "name": "Koloniesland Trail",
+      "text": "A walk along the Eerste River in Stellenbosch, on a small strip of land set aside for recreation such as walking, mountain biking and picnicking, between Eersterivier Park and the Danie Craven memorial. A local hiking group that walks it describes entering by crossing the Mill Stream at the end of Jannasch Street, and notes that some of the trees along the way carry name labels. The same group extends the walk past the Danie Craven Stadium to the Ertjieskloof and Welgevallen dams, passing the Maties Equestrian Club.",
+      "sources": [
+        {
+          "title": "Koloniesland hiking trail, day hike, Stellenbosch - Boland Adventures (Meetup)",
+          "url": "https://www.meetup.com/boland-adventures/events/309268319"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 139733186,
+      "name": "Swartboskloof Route",
+      "text": "The climb up Swartboskloof in CapeNature's Jonkershoek Nature Reserve, the first leg of the reserve's 18 km Swartboskloof circuit, which is rated strenuous. The path goes up the steep kloof, gaining more than 900 m in the first 4.5 km, with wide views as it rises, and then crosses fairly level ground to the top of Kurktrekkernek. From the nek the circuit continues down a steep 2.5 km descent to the waterfall path and so back to the valley. Weather on the high ground can be quite different from the valley floor and can change fast. Nobody may start after 10:00, at most 100 people a day are allowed, and the reserve gates close at 18:00. Permits are needed for every trail in the reserve and are sold on the MTO website or at the MTO gate on the day; a Wild Card is accepted if you show the card or its confirmation letter. No pets, no fires.",
+      "sources": [
+        {
+          "title": "Jonkershoek Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/jonkershoek-nature-reserve"
+        },
+        {
+          "title": "Jonkershoek Nature Reserve brochure 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Reserves/CapeNature-Jonkershoek-2025.pdf"
+        },
+        {
+          "title": "Info Sheet, Day Visitors, Jonkershoek 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Info-Sheet-Day-Visitors-Jonkershoek-2025.pdf"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 175842350,
+      "name": "Kurktrekker / Panorama Trail",
+      "text": "The steep path between the waterfall path and Kurktrekkernek in CapeNature's Jonkershoek Nature Reserve. Both of the reserve's long circuits, Panorama and Swartboskloof, come down it from the nek, and it is also used as a way up. A Mountain Club party climbing it found that above the waterfalls the trail pitches sharply upward and the good path gives way to scree, hard going as far as a lookout point about three quarters of the way up. At the nek a short detour leads to the summit of Guardian Peak (1,227 m). The path is slippery when wet. Nobody may set out on the Panorama or Swartboskloof circuits after 10:00. Permits are needed for every trail in the reserve and are sold on the MTO website or at the MTO gate on the day; a Wild Card is accepted if you show the card or its confirmation letter. No pets, no fires.",
+      "sources": [
+        {
+          "title": "Jonkershoek Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/jonkershoek-nature-reserve"
+        },
+        {
+          "title": "Jonkershoek Nature Reserve brochure 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Reserves/CapeNature-Jonkershoek-2025.pdf"
+        },
+        {
+          "title": "Victoria Peak trip report - Mountain Club of South Africa, Cape Town Section",
+          "url": "https://www.mcsacapetown.co.za/?p=23189"
+        },
+        {
+          "title": "Panorama Route, Jonkershoek - Mountain Meanders",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/Winelands/jonkershoek/panorama-route"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 449397897,
+      "name": "1st & 2nd Waterfall Path / Panorama Trail",
+      "text": "The Tweede Waterval walk in CapeNature's Jonkershoek Nature Reserve: 6.4 km out and back, about two hours, rated easy. It begins as a level ramble along the Eerste River to Eerste Waterval, the first waterfall, which sits just inside a small kloof with pools to swim in. Beyond it the path climbs steeply along a gorge to the foot of Tweede Waterval, the second waterfall; there are sheer drops on this last stretch, part of it with a handrail, so keep children close. The dangerous ascent above the foot of the second waterfall is closed. The path is slippery when wet. The Panorama and Swartboskloof circuits come down this way from Kurktrekkernek. Nobody may start after 14:00, and at most 240 people a day are allowed. Permits are needed for every trail in the reserve and are sold on the MTO website or at the MTO gate on the day; a Wild Card is accepted if you show the card or its confirmation letter. No pets, no fires.",
+      "sources": [
+        {
+          "title": "Jonkershoek Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/jonkershoek-nature-reserve"
+        },
+        {
+          "title": "Jonkershoek Nature Reserve brochure 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Reserves/CapeNature-Jonkershoek-2025.pdf"
+        },
+        {
+          "title": "Info Sheet, Day Visitors, Jonkershoek 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Info-Sheet-Day-Visitors-Jonkershoek-2025.pdf"
+        },
+        {
+          "title": "Hiking Jonkershoek Tweede Waterval - SA-Venues",
+          "url": "https://blog.sa-venues.com/provinces/western-cape/hiking-jonkershoek-tweede-waterval/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 375921550,
+      "name": "Victoria Peak Trail",
+      "text": "The side path to Victoria Peak, which leaves the Panorama route in the Jonkershoek Nature Reserve about halfway between Bergriviernek and Kurktrekkernek and crosses the Dwarsberg plateau to the foot of the peak. It is an untechnical walk on a clear, well-marked path, but the plateau is marshy: a Mountain Club party squelched across it for a few kilometres and had boots soaked by streams and pools hidden in the reeds. The final ascent of some 300 m is steep. Whichever way you reach the junction this makes a long and strenuous day; that party took seven and a half hours over a 20 km round from Witbrug, going up Kurktrekker and back by Bergriviernek. Cloud can close in on the plateau and cut visibility, as it did on that party. A Jonkershoek permit is needed, and nobody may start the Panorama circuit after 10:00.",
+      "sources": [
+        {
+          "title": "Victoria Peak - Mountain Meanders",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/Winelands/jonkershoek/victoria-peak"
+        },
+        {
+          "title": "Victoria Peak trip report - Mountain Club of South Africa, Cape Town Section",
+          "url": "https://www.mcsacapetown.co.za/?p=23189"
+        },
+        {
+          "title": "Climbing Victoria Peak - Ralph Pina",
+          "url": "https://ralphpina.com/2009/09/climbing-victoria-peak/"
+        },
+        {
+          "title": "Jonkershoek Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/jonkershoek-nature-reserve"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 192975205,
+      "name": "Haelkop",
+      "text": "An unofficial mountain route over Haelkop, one of the higher peaks on the rim of the Jonkershoek valley; it is not one of the four trails CapeNature lists for the reserve. A Mountain Club party that climbed it in October 2024 walked up towards Sosyskloof, went about a kilometre further along the contour path past the Sosyskloof waterfall, and turned right up a steep path to the saddle below Haelkop. From the saddle the route follows the ridgeline to the summit, with continuous scrambling and views all round. They went down by continuing on the path towards Stellenbosch Mountain, a section they found well marked with cairns. The party took six and a quarter hours to reach the top and nine hours in all, so allow a full day.",
+      "sources": [
+        {
+          "title": "Haelkop trip report, October 2024 - Mountain Club of South Africa, Cape Town Section",
+          "url": "https://www.mcsacapetown.co.za/2024/10/haelkop/"
+        },
+        {
+          "title": "Climbing Haelkop, Jonkershoek - Ralph Pina",
+          "url": "https://ralphpina.com/2010/05/climbing-haelkop-jonkershoek/"
+        },
+        {
+          "title": "Jonkershoek Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/jonkershoek-nature-reserve"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 948420702,
+      "name": "Swartboskam",
+      "text": "Not a path but a route up the long, exposed ridge that runs parallel to Swartboskloof in the Jonkershoek Nature Reserve, described by Mountain Meanders. It is cross-country all the way, though the ridge is mostly clear of bush. It starts from the Swartboskloof parking: follow the Swartboskloof path for about 300 m, cross over near the weir and climb a steep, bushy bank onto the ridge. The line then keeps to the ridge, passing right of the first rock step and higher up traversing beneath a rock wall to a small nek before regaining the crest. From the top it drops onto the Klipspringer Vlakte, a valley of pinnacles and pools.",
+      "sources": [
+        {
+          "title": "Swartboskam - Mountain Meanders",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/Winelands/jonkershoek/swartboskam"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 442034391,
+      "name": "Slab Route",
+      "text": "A scrambling route, not a walking trail, from the Jonkershoek contour path up to the col between the First Ridge and Second Ridge peaks. Mountain Meanders calls it relatively easy but among the steepest hiking routes in the Cape. It leaves the contour path beneath an orange cliff, a short way past the Jakkalsvlei watercourse, and climbs a grassy slope where a vague path appears. Scrambles up a rock band lead to grassy ledges and then into the main ravine, which is extremely steep but not technical, and that is followed to the col. It is often used as a way down after harder climbs, but the top is difficult to find from above and close to impossible in mist, so descend it only if you have already been up it or carry a GPS track.",
+      "sources": [
+        {
+          "title": "Slab Route, 1st and 2nd Ridge - Mountain Meanders",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/Winelands/jonkershoek/slab-route-1st-2nd-ridge"
+        },
+        {
+          "title": "Diagonal Route on 3rd Ridge - Mountain Meanders",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/Winelands/jonkershoek/diagonal-route-on-3rd-ridge"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 950003283,
+      "name": "Diagonal Route",
+      "text": "A scrambling route in the Jonkershoek Nature Reserve that takes a diagonal line across the face of Third Ridge, described by Mountain Meanders from Ernst Lotz's guide as one of the shortest ways to the top of a Jonkershoek peak. It is reached from Witbrug by the Panorama path towards Bergriviernek, leaving it where that path meets the upper contour path. The line climbs to a small nek between a low pinnacle and the cliff, goes up easy rock steps and grass, and then follows a ledge that narrows, with slight exposure, and ends in a careful downclimb tight under the cliff. Higher up it joins the cairned route from Bergriviernek for an ascending traverse round the south side to the top. The quickest way down is the same way; the easiest is by Bergriviernek.",
+      "sources": [
+        {
+          "title": "Diagonal Route on 3rd Ridge - Mountain Meanders",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/Winelands/jonkershoek/diagonal-route-on-3rd-ridge"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 311779181,
+      "name": "Suicide Gorge Kloof",
+      "text": "The kloofing section of CapeNature's Suicide Gorge route in the Hottentots Holland Nature Reserve: about 1.3 km of steep descent down a river gorge, some 80% of it swimming, with jumps of up to 14 m into pools. Some jumps cannot be avoided, and once in the gorge the only way out is down, so it is for fit, experienced kloofers who are not afraid of heights. It is reached from Nuweberg, the reserve entrance in Viljoen's Pass between Grabouw and Villiersdorp, by a hike of about two hours, and is followed by a long walk out. At the major river junction at the bottom do not carry on downstream: turn right and follow the Riviersonderend upstream for about 200 m to the exit trail on the left. The route is open only from 1 November to 30 April and can be closed at any time for weather. It must be booked with CapeNature and needs a special kloofing permit; no more than 30 people a day are allowed, none under 12, and parties must set out by 09:00 with someone who has done the route before, whose details are taken at booking. Wear a wetsuit and carry food and warm clothing in a dry bag. There is no cellphone reception in the kloof. Test every pool before jumping, as the dark water hides rocks and branches that floods move about, land feet first and never dive. If it rains, beware of flash floods.",
+      "sources": [
+        {
+          "title": "Hottentots Holland Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/hottentots-holland-nature-reserve"
+        },
+        {
+          "title": "Kloofing Routes, Hottentots Holland Nature Reserve (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Kloofing-routes-2021.pdf"
+        },
+        {
+          "title": "Hottentots Holland Nature Reserve brochure 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Reserves/CapeNature-Hottentots-Holland-2025.pdf"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 449690121,
+      "name": "Stokoe's Pass",
+      "text": "An old route in the Hottentots Holland Nature Reserve leading away from the Landdroskop huts, named after TP Stokoe, the amateur botanist who came to Cape Town in 1911 and spent the next forty years on collecting trips, these mountains among them. It is not among the trails CapeNature lists for the reserve. A hiker who came down it from the Landdroskop huts in November 2020 reported that it had plainly not been walked in a long time: the trail was at times barely discernible, the vegetation thick, tangled and high in places, and young pines were spreading up the valley from the plantations above the Eikenhof dam. A later comment on his account says volunteers have since cut pines and cleared much of the path. Treat it as a route for experienced parties, and ask the reserve office at Nuweberg about access before planning to use it.",
+      "sources": [
+        {
+          "title": "Deep into Hottentots Holland Nature Reserve - Ralph Pina",
+          "url": "https://ralphpina.com/2020/11/deep-into-hottentots-holland-nature-reserve/"
+        },
+        {
+          "title": "Hottentots Holland Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/hottentots-holland-nature-reserve"
+        },
+        {
+          "title": "Hottentots Holland Nature Reserve brochure 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Reserves/CapeNature-Hottentots-Holland-2025.pdf"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 136968700,
+      "name": "Gantouwpas",
+      "text": "The old wagon road over the Hottentots Holland Mountains, a couple of kilometres north of the Sir Lowry's Pass viewpoint. Long before wagons it was a migration path of eland, used by the Khoi, who called it Gantouw, the eland's path. The first recorded crossing was in 1664, and by 1821 some 4,500 ox-wagons a year were being dragged over it, about a fifth of them damaged on the way. The ruts their locked rear wheels gouged into the sandstone are still plain to see and were declared a national monument in 1958. Sir Lowry's Pass, opened in 1830 about 2 km to the south, replaced it. From the viewpoint at the top of Sir Lowry's Pass it is an easy walk, but crossing the N2 there is hazardous. Baboons are often about, and it is wise not to walk alone. The Boland Hiking Trail once started along here, but that section was closed after hikers died.",
+      "sources": [
+        {
+          "title": "Gantouw Pass - Ralph Pina",
+          "url": "https://ralphpina.com/2019/05/gantouw-pass/"
+        },
+        {
+          "title": "Sir Lowry's Pass - Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Sir_Lowry%27s_Pass"
+        },
+        {
+          "title": "History of the Old and New Grabouw Passes - The Heritage Portal",
+          "url": "https://www.theheritageportal.co.za/article/history-old-and-new-grabouw-passes"
+        },
+        {
+          "title": "Wagon Trail, Sir Lowry's Pass - SA-Venues",
+          "url": "https://www.sa-venues.com/things-to-do/westerncape/wagon-trail/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 449103060,
+      "name": "Leopard Loop",
+      "text": "Part of the Leopard Loop, the red route in the Helderberg Nature Reserve at Somerset West; only a section of the loop is drawn here. The whole trail is a circular walk of 8.2 km on slightly rocky ground, for which the reserve allows three hours plus breaks. It is graded 2B: moderate walking on a path that is often rocky and now and then needs a hand for balance, with some exposure to heights. Wear proper footwear, carry water and warm clothing, as the weather changes quickly higher up, and do not walk alone. The reserve charges an entry fee at the gate and is open from 07:30, closing at 17:30 from April to October, 19:00 in March and November, and 20:00 from December to February. No fires.",
+      "sources": [
+        {
+          "title": "Walking Trails - Helderberg Nature Reserve",
+          "url": "https://helderbergnaturereserve.co.za/the-reserve/walking-trails/"
+        },
+        {
+          "title": "Day Visitors - Helderberg Nature Reserve",
+          "url": "https://helderbergnaturereserve.co.za/the-reserve/day-visitors/"
+        },
+        {
+          "title": "Exploring the hiking trails of Helderberg Nature Reserve - Cape Town Etc",
+          "url": "https://www.capetownetc.com/things-to-do-cape-town/exploring-the-hiking-trails-of-helderberg-nature-reserve/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 449103932,
+      "name": "Woodie's Walk",
+      "text": "The green route above the Helderberg Nature Reserve at Somerset West, reached through the reserve but lying outside its boundary. It runs west along the foot of the main rock band, and Mountain Meanders gives it as the approach to Helderberg's West Peak. The reserve grades it 2B, moderate walking on an often rocky path with occasional use of hands and some exposure to heights, and allows five hours plus breaks. Boots are recommended for the longer trails; carry water and warm clothing, since the weather changes quickly at height, and do not walk alone. The reserve gate opens at 07:30 and closes at 17:30 from April to October, 19:00 in March and November, and 20:00 from December to February, and an entry fee is charged.",
+      "sources": [
+        {
+          "title": "Walking Trails - Helderberg Nature Reserve",
+          "url": "https://helderbergnaturereserve.co.za/the-reserve/walking-trails/"
+        },
+        {
+          "title": "Day Visitors - Helderberg Nature Reserve",
+          "url": "https://helderbergnaturereserve.co.za/the-reserve/day-visitors/"
+        },
+        {
+          "title": "Helderberg West Peak - Mountain Meanders",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/Winelands/hottents-holland/helderberg-west-peak"
+        },
+        {
+          "title": "Exploring the hiking trails of Helderberg Nature Reserve - Cape Town Etc",
+          "url": "https://www.capetownetc.com/things-to-do-cape-town/exploring-the-hiking-trails-of-helderberg-nature-reserve/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 449161537,
+      "name": "West Peak Trail",
+      "text": "Part of the pink route from the Helderberg Nature Reserve at Somerset West to Helderberg's West Peak. The summit is outside the reserve, and the reserve says the route is for experienced hikers only. It grades it 3C, its hardest: strenuous, on or off a path, with frequent scrambling or steep, loose descents, and moderate exposure to heights, and it allows seven hours plus breaks. Mountain Meanders describes going up by the Protea Trail to the foot of the main rock band, west along the band on Woodie's Walk, and up the ridge at the western end to the top, then either returning the same way or dropping to the nek between West Peak and the Central Peaks and coming down the ravine to the junction of the Protea Trail and Woodie's Walk. Wear boots, carry water and warm clothing, and do not go alone. The reserve gate opens at 07:30 and closes at 17:30 from April to October, 19:00 in March and November, and 20:00 from December to February.",
+      "sources": [
+        {
+          "title": "Walking Trails - Helderberg Nature Reserve",
+          "url": "https://helderbergnaturereserve.co.za/the-reserve/walking-trails/"
+        },
+        {
+          "title": "Day Visitors - Helderberg Nature Reserve",
+          "url": "https://helderbergnaturereserve.co.za/the-reserve/day-visitors/"
+        },
+        {
+          "title": "Helderberg West Peak - Mountain Meanders",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/Winelands/hottents-holland/helderberg-west-peak"
+        },
+        {
+          "title": "Exploring the hiking trails of Helderberg Nature Reserve - Cape Town Etc",
+          "url": "https://www.capetownetc.com/things-to-do-cape-town/exploring-the-hiking-trails-of-helderberg-nature-reserve/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 449161920,
+      "name": "Helderberg Dome",
+      "text": "The upper part of the pink route to the Dome, the top of the Helderberg, from the Helderberg Nature Reserve at Somerset West. The summit lies outside the reserve and the reserve says the route is for experienced hikers only. It is graded 3C, the reserve's hardest: strenuous, with frequent scrambling or steep, loose ground, and moderate exposure to heights. The reserve allows eight hours plus breaks, and there is very little shade. Mountain Meanders describes the line: up the Protea Trail to the foot of the main rock band, north along the band into the ravine, up the ravine to the nek, then a contour on the west side of the Central Peaks and up the ridge to the summit. Wear boots, carry plenty of water and warm clothing, and do not go alone. The reserve gate opens at 07:30 and closes at 17:30 from April to October, 19:00 in March and November, and 20:00 from December to February.",
+      "sources": [
+        {
+          "title": "Walking Trails - Helderberg Nature Reserve",
+          "url": "https://helderbergnaturereserve.co.za/the-reserve/walking-trails/"
+        },
+        {
+          "title": "Day Visitors - Helderberg Nature Reserve",
+          "url": "https://helderbergnaturereserve.co.za/the-reserve/day-visitors/"
+        },
+        {
+          "title": "Helderberg Dome - Mountain Meanders",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/Winelands/hottents-holland/helderberg-dome"
+        },
+        {
+          "title": "Exploring the hiking trails of Helderberg Nature Reserve - Cape Town Etc",
+          "url": "https://www.capetownetc.com/things-to-do-cape-town/exploring-the-hiking-trails-of-helderberg-nature-reserve/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 355237216,
+      "name": "Caracal Trail",
+      "text": "Part of the Caracal trail, the black route in the Helderberg Nature Reserve at Somerset West; only a short section is drawn here. The reserve lists the whole trail at 4.4 km, about an hour plus breaks, graded 1B: easy walking on an established, fairly smooth path, with some exposure to heights. It is reached by way of the Protea Trail, which adds to the time. A bench on the trail is where the reserve's guided sunset walks stop, after a gradual climb. An entry fee is charged at the gate, which opens at 07:30 and closes at 17:30 from April to October, 19:00 in March and November, and 20:00 from December to February.",
+      "sources": [
+        {
+          "title": "Walking Trails - Helderberg Nature Reserve",
+          "url": "https://helderbergnaturereserve.co.za/the-reserve/walking-trails/"
+        },
+        {
+          "title": "Walks, Hikes & Talks - Helderberg Nature Reserve",
+          "url": "https://helderbergnaturereserve.co.za/events/walks-hikes/"
+        },
+        {
+          "title": "Day Visitors - Helderberg Nature Reserve",
+          "url": "https://helderbergnaturereserve.co.za/the-reserve/day-visitors/"
+        },
+        {
+          "title": "Exploring the hiking trails of Helderberg Nature Reserve - Cape Town Etc",
+          "url": "https://www.capetownetc.com/things-to-do-cape-town/exploring-the-hiking-trails-of-helderberg-nature-reserve/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 1097696498,
+      "name": "Waboom Trail",
+      "text": "Part of the Waboom Trail, the purple route in the Helderberg Nature Reserve at Somerset West, which the reserve describes as a pleasant trail running from low on the Watsonia route to Disa Gorge. It lists the whole trail at 7 km, four and a half hours plus breaks, graded 2B: moderate walking on a path that is often rocky, with occasional use of hands and some exposure to heights. Wear proper footwear, carry water and warm clothing, and do not walk alone. An entry fee is charged at the gate, which opens at 07:30 and closes at 17:30 from April to October, 19:00 in March and November, and 20:00 from December to February.",
+      "sources": [
+        {
+          "title": "Walking Trails - Helderberg Nature Reserve",
+          "url": "https://helderbergnaturereserve.co.za/the-reserve/walking-trails/"
+        },
+        {
+          "title": "Day Visitors - Helderberg Nature Reserve",
+          "url": "https://helderbergnaturereserve.co.za/the-reserve/day-visitors/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 318512545,
+      "name": "Crystal Pool Hiking Trail",
+      "text": "The path up the Steenbras River gorge to the Crystal Pools, in the City of Cape Town's Steenbras Nature Reserve just outside Gordon's Bay. It starts on the R44 just after the bridge over the mouth of the Steenbras River, where permits are checked, and is marked with yellow footprints. The walk begins gently and gets harder as it climbs, with loose stones and some steeper, rockier sections. The first pool is about 45 minutes from the start; the second, the largest, with a waterfall, is ten to fifteen minutes further; a third lies above a steep rocky stretch. The trail is open only from 1 November to 30 April. A permit must be booked and paid for in advance by email with the Steenbras Nature Reserve, at least two working days ahead, and cannot be bought at the gate; print it and carry it. No more than 50 people a day are admitted, in groups of at most ten. Diving into the pools is not allowed, and jumping from the rocks is dangerous without someone who knows the pools. Baboons live in the gorge, so keep food packed away. Take plenty of water and carry all rubbish out; no fires or pets.",
+      "sources": [
+        {
+          "title": "Crystal Pools - Secret Cape Town",
+          "url": "https://secretcapetown.co.za/crystal-pools/"
+        },
+        {
+          "title": "Hiking around Gordon's Bay - The Saunter",
+          "url": "https://www.thesaunter.co.za/listing/hiking-around-gordons-bay/"
+        },
+        {
+          "title": "Crystal Pools Hike - SA-Venues",
+          "url": "https://blog.sa-venues.com/provinces/western-cape/crystal-pools-hike/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 590387359,
+      "name": "Danie Miller Hiking Trail",
+      "text": "A contour walk of about 2.9 km above Gordon's Bay, following the mountainside above the highest row of houses and just below the town's painted-stone anchor. It starts at Aurora Drive, where the entrance is beside a vacant plot on the mountain side of the road, and ends near the end of Suikerbossie Drive. It is an easy walk meant for young and old, with views over Gordon's Bay, the harbour, False Bay and the Helderberg. Proteas line it, among them a white pincushion found only on this mountain, and klipspringer, dassies and baboons may be seen. The trail is named after Danie Miller, a former mayor of Gordon's Bay who built it with his two daughters in the late 1980s and called it the Mayor's Walk. It is now looked after by the City of Cape Town's biodiversity management.",
+      "sources": [
+        {
+          "title": "How to hike: Danie Miller Hiking Trail - Getaway",
+          "url": "https://getaway.co.za/?p=15452253"
+        },
+        {
+          "title": "Hiking around Gordon's Bay - The Saunter",
+          "url": "https://www.thesaunter.co.za/listing/hiking-around-gordons-bay/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 189202059,
+      "name": "Bobbejaansrivier",
+      "text": "CapeNature's Bobbejaans River trail in the Limietberg Nature Reserve, an out-and-back walk from the Eerste Tol parking area near De Nek, in Bainskloof Pass, to a three-tiered waterfall. A stile near the parking leads to a path down into the kloof to cross the Witte River, by boulder-hopping, after which a short climb gains a contour high above the Bobbejaans River, a tributary of the Witte. From there the walking is easy. About 3.5 km in, a turn-off drops to swimming pools in the river, and the last 750 m or so climbs steeply along the right-hand slope of the kloof to the waterfall. Disas and giant proteas flower along it in summer. The Witte River is difficult and can be dangerous to cross in winter after heavy rain, and the trail may then be closed. A permit is required and this trail has to be booked with CapeNature at least 48 hours ahead, because the booking office issues the gate code you need to get in. There is no cellphone reception.",
+      "sources": [
+        {
+          "title": "Limietberg Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/limietberg-nature-reserve"
+        },
+        {
+          "title": "Info Sheet, Day Visitors, Limietberg 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Info-Sheet-Day-Visitors-Limietberg-2025.pdf"
+        },
+        {
+          "title": "Limietberg Nature Reserve Hiking Trails map (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/new-Limietberg-Hiking-Trails-Map-10-08-2022.pdf"
+        },
+        {
+          "title": "Bobbejaanskloof - Mountain Meanders",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/Winelands/du-toits-kloof--klein-drakenstein/bobbejaanskloof"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 591523426,
+      "name": "Happy Valley Trail",
+      "text": "The first stretch of CapeNature's Happy Valley trail in the Limietberg Nature Reserve, which starts at Eerste Tol in Bainskloof Pass. From the parking area a gravel road leads about 150 m to a wooden stile over a fence, and the route then follows a jeep track parallel to the Witte River, past a monument to four people who drowned in the river in 1895 and the ruins of an old house. The full trail is an easy there-and-back walk, on stony path for much of the way with few rises, to Junction Pool, where two rivers meet, with rock pools along the way; it follows a section of the Limietberg Trail. Rivers may be full in winter, and the return can be very hot in late summer. A permit is required and must be booked with CapeNature, whose booking office gives the gate code needed to enter.",
+      "sources": [
+        {
+          "title": "Limietberg Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/limietberg-nature-reserve"
+        },
+        {
+          "title": "Info Sheet, Day Visitors, Limietberg 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Info-Sheet-Day-Visitors-Limietberg-2025.pdf"
+        },
+        {
+          "title": "Limietberg Nature Reserve Hiking Trails map (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/new-Limietberg-Hiking-Trails-Map-10-08-2022.pdf"
+        },
+        {
+          "title": "Happy Valley Trail, Limietberg - SA-Venues",
+          "url": "https://www.sa-venues.com/things-to-do/westerncape/happy-valley-trail/"
+        },
+        {
+          "title": "Happy Valley Trail in the Limietberg - SA-Venues",
+          "url": "https://blog.sa-venues.com/provinces/western-cape/happy-valley-trail-in-the-limietberg/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 554969000,
+      "name": "Happy Valley",
+      "text": "The far end of CapeNature's Happy Valley trail in the Limietberg Nature Reserve, running up the Witte River valley to Junction Pool, where two rivers meet and the trail stops. The trail starts at Eerste Tol in Bainskloof Pass and is an easy there-and-back walk, stony underfoot for much of the way but with few rises, following a section of the Limietberg Trail. On the way a suspended wooden bridge, signed 'Raymond se brug', crosses a clear stream with small pools just above it. Junction Pool is reached by a rough path down to the left where the two valleys meet and is not always easy to find; one party found the path beyond that point overgrown and hard going. Return the same way. Rivers may be full in winter, and the walk back can be very hot in late summer, so carry plenty of water. A permit is required and must be booked with CapeNature, whose booking office gives the gate code needed to enter at Eerste Tol.",
+      "sources": [
+        {
+          "title": "Limietberg Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/limietberg-nature-reserve"
+        },
+        {
+          "title": "Info Sheet, Day Visitors, Limietberg 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Info-Sheet-Day-Visitors-Limietberg-2025.pdf"
+        },
+        {
+          "title": "Limietberg Nature Reserve Hiking Trails map (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/new-Limietberg-Hiking-Trails-Map-10-08-2022.pdf"
+        },
+        {
+          "title": "Happy Valley Trail, Limietberg - SA-Venues",
+          "url": "https://www.sa-venues.com/things-to-do/westerncape/happy-valley-trail/"
+        },
+        {
+          "title": "Happy Valley Trail in the Limietberg - SA-Venues",
+          "url": "https://blog.sa-venues.com/provinces/western-cape/happy-valley-trail-in-the-limietberg/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 1049902944,
+      "name": "Limitberg Trail (Day 1)",
+      "text": "The line between Tweede Tol and Eerste Tol in the Limietberg Nature Reserve, the first day of the Limietberg Hiking Trail as ShowMe describes it. That account says the trail was once a one-way route through the mountains between Du Toitskloof and Bainskloof passes but became a circuit from the reserve's Tweede Tol office, the first day heading south, climbing the slopes of Limietkop for wide mountain views and then descending steeply to Eerste Tol, where the old hut no longer exists. It adds that summer water sources are unreliable, so water must be carried, that an early start avoids the midday heat, and that no fires are allowed. CapeNature's current trail pages and 2025 information sheet for Limietberg list only day walks and do not include this trail, although its map still refers to the Limietberg Trail, so ask the reserve whether it can be booked before planning on it.",
+      "sources": [
+        {
+          "title": "Limietberg Overnight Hiking Trail, Wellington - ShowMe",
+          "url": "https://showmesa.co.za/limietberg-overnight-hiking-trail-wellington/"
+        },
+        {
+          "title": "Limietberg Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/limietberg-nature-reserve"
+        },
+        {
+          "title": "Info Sheet, Day Visitors, Limietberg 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Info-Sheet-Day-Visitors-Limietberg-2025.pdf"
+        },
+        {
+          "title": "Limietberg Nature Reserve Hiking Trails map (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/new-Limietberg-Hiking-Trails-Map-10-08-2022.pdf"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 405145729,
+      "name": "Kromriver Trail",
+      "text": "CapeNature's Krom River trail in the Limietberg Nature Reserve, a popular walk of about 7 km there and back, some five hours, up the Krom River kloof in Du Toitskloof to two waterfalls. Permit holders park in a fenced area about 700 m beyond the Worcester exit of the Huguenot Tunnel; leave no valuables in the car. The trail heads back towards the tunnel and passes beneath the two road bridges, where a sign points the way, crosses the Molenaars River and follows white painted boot marks up the right-hand side of the Krom River kloof. It runs above the river and then beside it, past pools, and the last stretch to the first waterfall is through indigenous riverine forest. The walk to the first waterfall is easy. Getting on to the second waterfall and its large plunge pool means exposed scrambling over sloping rock that can be slippery; chains are fixed there, and CapeNature advises carrying a rope and taking extreme care. After heavy winter rain the river is difficult and dangerous to cross and the trail may be closed, so enquire first. A permit is required and must be booked before arrival.",
+      "sources": [
+        {
+          "title": "Limietberg Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/limietberg-nature-reserve"
+        },
+        {
+          "title": "Info Sheet, Day Visitors, Limietberg 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Info-Sheet-Day-Visitors-Limietberg-2025.pdf"
+        },
+        {
+          "title": "Limietberg Nature Reserve Hiking Trails map (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/new-Limietberg-Hiking-Trails-Map-10-08-2022.pdf"
+        },
+        {
+          "title": "Krom River, Du Toits - Mountain Meanders",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/Winelands/du-toits-kloof--klein-drakenstein/krom-river-du-toits"
+        },
+        {
+          "title": "Krom River Hiking Trail - SA-Venues",
+          "url": "https://www.sa-venues.com/things-to-do/westerncape/krom-river-hiking-trail/"
+        },
+        {
+          "title": "The Krom River Hike: Hiking up Du Toitskloof in the Limietberg Nature Reserve - SA-Venues",
+          "url": "https://blog.sa-venues.com/provinces/western-cape/hiking-up-du-toitskloof/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 385087159,
+      "name": "Elandsrivier Trail",
+      "text": "CapeNature's Elands River trail in the Limietberg Nature Reserve, an easy-to-moderate walk up the Elandspad valley in Du Toitskloof that the reserve recommends as a winter day hike. Permit holders park in a fenced area about 700 m beyond the Worcester exit of the Huguenot Tunnel. The trail heads back towards the tunnel to the road bridges, where a signpost shows the way, and then follows the river upstream. The start is the hard part, on a path cut into a very steep slope high above the water; after that it eases, with some high stretches giving views down the valley. After about 3 km the path turns sharply downhill to the river near Fisherman's Cave, an overhang in dense vegetation with a pool; ignore the track going uphill there, which leads to private property. From the cave it is about another half kilometre up the river to the boundary of the conservation area, roughly 3.5 km and two hours from the bridges, where the route ends against steep cliffs. Do not go further: beyond is private land. A CapeNature permit is required and has to be arranged in advance, as none are sold at the start. Angling needs its own freshwater permit.",
+      "sources": [
+        {
+          "title": "Limietberg Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/limietberg-nature-reserve"
+        },
+        {
+          "title": "Info Sheet, Day Visitors, Limietberg 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Info-Sheet-Day-Visitors-Limietberg-2025.pdf"
+        },
+        {
+          "title": "Limietberg Nature Reserve Hiking Trails map (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/new-Limietberg-Hiking-Trails-Map-10-08-2022.pdf"
+        },
+        {
+          "title": "Elandspad at Du Toits - Mountain Meanders",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/Winelands/du-toits-kloof--klein-drakenstein/elandspad-at-du-toits"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 452698590,
+      "name": "Miaspoort Trail",
+      "text": "CapeNature's Miaspoort trail in the Limietberg Nature Reserve, which starts on the old Du Toitskloof Pass road above the eastern entrance of the Huguenot Tunnel and climbs to the cross on Huguenot Kop, 1,318 m. It is 8 km there and back, for which CapeNature allows six hours and which it rates strenuous. The first two hours are a steep climb up a gully to the top of the ridge at the poort; an easier, clear path then leads along the ridge before a last steep rise to the cross. The cross stands a little below and west of the summit, overlooking the Paarl valley: Italian prisoners of war who built the pass put up the first, wooden one in February 1945, and the present stainless steel cross dates from 1984. The view takes in the Boland ranges and the Paarl valley. One hiker measured about 860 m of climbing. It is hot in midsummer, so start early. A permit is required and must be booked with CapeNature before arrival.",
+      "sources": [
+        {
+          "title": "Info Sheet, Day Visitors, Limietberg 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Info-Sheet-Day-Visitors-Limietberg-2025.pdf"
+        },
+        {
+          "title": "Limietberg Nature Reserve Hiking Trails map (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/new-Limietberg-Hiking-Trails-Map-10-08-2022.pdf"
+        },
+        {
+          "title": "Miaspoort Trail to Huguenot Peak - Ralph Pina",
+          "url": "https://ralphpina.com/2023/01/miaspoort-trail-to-huguenot-peak/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 610631542,
+      "name": "Krom River Hut Path",
+      "text": "The last part of the walk in to the Krom River Hut, a Mountain Club of South Africa hut in the Limietberg Nature Reserve, in the mountains north of Du Toitskloof Pass. The Paarl/Wellington Section of the club built the hut in 1953 and manages it; CapeNature manages the reserve around it. The club gives the walk-in as 35 to 40 minutes. A club party's trip report describes the final sharp descent to the hut as badly eroded, loose and stony. The hut stands close to a river with rock pools and sleeps 12, on bunks downstairs and mattresses in a loft; camping is not allowed. Anyone hiking away from the hut must have a CapeNature permit.",
+      "sources": [
+        {
+          "title": "Krom River Hut (Paarl/Wellington Section) - Mountain Club of South Africa, Cape Town Section",
+          "url": "https://www.mcsacapetown.co.za/krom-river-hut/"
+        },
+        {
+          "title": "Krom River Peak and hut trip report - Mountain Club of South Africa, Cape Town Section",
+          "url": "https://www.mcsacapetown.co.za/?p=66928"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 951710858,
+      "name": "Du Toit's Peak Pinnacle Route",
+      "text": "The long ridge route to Du Toit's Peak, at 1,996 m the highest point in the Limietberg Nature Reserve. Mountain Meanders calls it a long, arduous climb of 15 hours or more, commonly spread over two days with a camp at the base of the Pinnacle, about two hours up the ridge, especially in winter when the days are short. From the Pinnacle the route traverses about 50 m to the right and then scrambles for nearly 1,000 m of height through many rock bands; the top and back takes eight to ten hours from the camp. The way is fairly obvious going up, but finding the cracks, chimneys and faces again on the descent is tricky, over bare rock with few cairns, so note the line as you climb and consider recording a GPS track. A hiker's report also describes a ledge two to three metres wide before the final approach, said to be dangerous when iced. There may be no water anywhere on the route. Winter can bring anything from no snow to heavy snow. The usual start is the Mountain Club of South Africa's Du Toit's Kloof hut, where parking and access are for club members, or, with permission, the nek on the Agtertafelberg road; a CapeNature permit is needed for walking in the area.",
+      "sources": [
+        {
+          "title": "Du Toit's Peak - Mountain Meanders",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/Winelands/du-toits-kloof--klein-drakenstein/du-toits-peak"
+        },
+        {
+          "title": "Dutoitspiek, South Africa: trip reports - Peakery",
+          "url": "https://peakery.com/dutoitspiek-south-africa"
+        },
+        {
+          "title": "Du Toit's Kloof Hut - Mountain Club of South Africa, Cape Town Section",
+          "url": "https://www.mcsacapetown.co.za/access-properties/du-toits-kloof-hut/"
+        },
+        {
+          "title": "Limietberg Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/limietberg-nature-reserve"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 750776082,
+      "name": "Johnson Hut Path",
+      "text": "The path to Johnson Hut, a Mountain Club of South Africa hut on the Vergelegen estate at the foot of the Hottentots Holland Mountains near Somerset West, belonging to the club's Hottentots Holland Section. The club's page for the hut states that there is currently no access to it until further notice. In normal times access across the estate is permitted but strictly controlled through a security gate, and the walk in takes about 15 minutes. The hut was completed in 1964 and is used as a base for walking and traditional rock climbing in the surrounding kloofs and peaks.",
+      "sources": [
+        {
+          "title": "Johnson Hut (Hottentots Holland Section) - Mountain Club of South Africa, Cape Town Section",
+          "url": "https://www.mcsacapetown.co.za/johnson-hut/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 303371342,
+      "name": "Lower Cats Path",
+      "text": "The lower half of the Cats' Path trail of the Mont Rochelle Nature Reserve, following the 1819 wagon track from Franschhoek up to the top of Franschhoek Pass. At the time of checking the reserve had closed the Cats' Path until further notice because of roadworks on the pass, where rocks being cleared from the slopes could roll onto the trail, so confirm that it has reopened before setting out. It starts at the upper end of Reservoir Street, at the gate into the Fransche Hoek Estate, which may be entered only with a Mont Rochelle hiking permit; signs lead across the estate for about 820 m to the old track. The trail is 2.7 km one way and rises about 415 m, which a moderately fit walker does in under two hours. Near the top there are steep steps, a crossing of the pass road (R45) and a short vertical metal ladder, and the last 285 m to the Cats' Path monument is quite steep. Arrange a lift from the lay-by on the pass if you do not want to walk back down. Permits are sold through Webtickets or at the reserve's entrance gate at the top of the pass, by card or Zapper but not cash.",
+      "sources": [
+        {
+          "title": "Cats' Path Trail - Mont Rochelle Nature Reserve",
+          "url": "https://montrochellehiking.co.za/2020/11/11/cats-path-trail/"
+        },
+        {
+          "title": "Mont Rochelle Nature Reserve trail pamphlet and map 2026 (PDF)",
+          "url": "https://montrochellehiking.co.za/wp-content/uploads/2026/07/map2026.pdf"
+        },
+        {
+          "title": "Temporary closure of Winelands and Cats' Path trails - Mont Rochelle Nature Reserve",
+          "url": "https://montrochellehiking.co.za/2026/04/09/temporary-closure-of-winelands-and-cats-path-trails/"
+        },
+        {
+          "title": "Mont Rochelle Nature Reserve",
+          "url": "https://montrochellehiking.co.za/"
+        },
+        {
+          "title": "Permits & pricing - Mont Rochelle Nature Reserve",
+          "url": "https://montrochellehiking.co.za/permits-pricing/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 548733005,
+      "name": "Manganese Trail",
+      "text": "A 1.5 km link high in the Mont Rochelle Nature Reserve above Franschhoek, joining the Uitkyk Trail to the DuToitskop Trail so that the two make a circular route of about 8.6 km. It is named after the abandoned black manganese ore diggings near its turn-off, which is at the same place as the turn-off for the Perdekop Trail: go left there instead of right. The trail climbs about 300 m to the trig beacon on DuToitskop and can be walked in either direction. The first part looks out over the Wemmershoek valley and dam; the upper part crosses a windswept, almost alpine landscape where sparse vegetation can make the path hard to see, so watch for small cairns and stones laid along its edge. There is no water on the trail. The reserve is open from sunrise to sunset every day, and a day permit is needed, bought through Webtickets or at the entrance gate, by card or Zapper but not cash.",
+      "sources": [
+        {
+          "title": "Manganese Trail - Mont Rochelle Nature Reserve",
+          "url": "https://montrochellehiking.co.za/2020/11/11/manganese-trail/"
+        },
+        {
+          "title": "Mont Rochelle Nature Reserve trail pamphlet and map 2026 (PDF)",
+          "url": "https://montrochellehiking.co.za/wp-content/uploads/2026/07/map2026.pdf"
+        },
+        {
+          "title": "Permits & pricing - Mont Rochelle Nature Reserve",
+          "url": "https://montrochellehiking.co.za/permits-pricing/"
+        },
+        {
+          "title": "Plan your visit - Mont Rochelle Nature Reserve",
+          "url": "https://montrochellehiking.co.za/plan-your-visit/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 520414961,
+      "name": "Simonsberg",
+      "text": "The usual route up the Simonsberg, climbed from the Tokara wine estate on the Stellenbosch side, starting across the estate's land. Hikers report signing in, free of charge, at the Tokara security gate, and advise phoning the gate the day before; one was told nobody is let up when cloud or bad weather threatens. Estate roads climb steeply through the vineyards, about 20 minutes on foot, to a sunken concrete reservoir and a Simonsberg Conservancy sign where the footpath begins. From there the path is steep and unrelenting all the way, overgrown in places but marked with cairns wherever it is doubtful, with a few spots that need hands. Near the top it runs up a wide gully full of loose stones. Those who describe it found no serious scrambling or exposure, but it demands fitness, and the upper ridge is very exposed to wind. There is no water on the route, so carry two to three litres. Go down the same way, with care on the steep, loose ground.",
+      "sources": [
+        {
+          "title": "Simonsberg, South Africa: trip reports - Peakery",
+          "url": "https://www.peakery.com/simonsberg-south-africa"
+        },
+        {
+          "title": "Simonsberg guided hike - Cape Mountain Guides",
+          "url": "https://capemountainguides.activitar.com/services/20397"
+        }
+      ],
+      "checked": "2026-12-16"
+    }
+  ]
+}
