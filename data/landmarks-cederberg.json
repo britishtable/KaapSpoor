@@ -1,0 +1,1284 @@
+{
+ "region": "cederberg",
+ "checked": "2026-12-16",
+ "comment": "Each text is written only from the listed pages, read in full on the 'checked' date. A landmark with nothing published about it has no entry.",
+ "landmarks": [
+  {
+   "name": "Middelberg Hut",
+   "kind": "hut",
+   "lon": 19.08455,
+   "lat": -32.35436,
+   "text": "A wilderness hiking hut above Algeria, reached by the path that also serves the Middelberg waterfall. CapeNature's management plan says the first trail from Garskraal (now Algeria) to Middelberg was made in 1899, and that the huts at Middelberg and Crystal Pool were built by George Bath, forest ranger at Algeria from 1905 until his death in 1919. A guide's note written after a fire in late 2020 describes the main hut as barely intact, with its roof no longer complete in January 2025. CapeNature says the wilderness huts have no beds and are shelters for bad weather only.",
+   "sources": [
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    },
+    {
+     "title": "Middelberg Waterfall Walk - SA-Venues",
+     "url": "https://www.sa-venues.com/things-to-do/westerncape/middelberg-waterfall-walk"
+    },
+    {
+     "title": "Wandering the Widdringtonia wallichii - Cape Trekking",
+     "url": "https://capetrekking.co.za/information-notes/widdringtonia-wallichii-forest/"
+    },
+    {
+     "title": "Hiking and Walking, Cederberg Wilderness Area - CapeNature",
+     "url": "https://www.capenature.co.za/activities/hiking-and-walking-cederberg-wilderness-area-1"
+    }
+   ]
+  },
+  {
+   "name": "Crystal Pool Hut",
+   "kind": "shelter",
+   "lon": 19.13486,
+   "lat": -32.34801,
+   "text": "A hikers' shelter at Crystal Pool. CapeNature's management plan says the huts here and at Middelberg were built by George Bath, forest ranger at Algeria from 1905 to 1919. The Cederberg Conservancy gives the walk as 15 km from Algeria, 14 km from Boontjieskloof hut and 8 km on to Sleeppad; a Scout party overnighted here in 1969 on its way from Heuningvlei to Algeria. CapeNature says the wilderness huts have no beds and are shelters for bad weather only.",
+   "sources": [
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    },
+    {
+     "title": "Overnight Hikes - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/activities/overnight-hikes"
+    },
+    {
+     "title": "1969 Cedarberg Ho! (Scout hike report) - Cederberg Adventure",
+     "url": "https://www.cederbergadventure.co.za/abcxyz/docs/timeline/1969/1969-Cederberg-ho_by-ASM.pdf"
+    },
+    {
+     "title": "Hiking and Walking, Cederberg Wilderness Area - CapeNature",
+     "url": "https://www.capenature.co.za/activities/hiking-and-walking-cederberg-wilderness-area-1"
+    }
+   ]
+  },
+  {
+   "name": "Crystal Pools",
+   "kind": "camp",
+   "lon": 19.13267,
+   "lat": -32.35076,
+   "text": "The pools beside the Crystal Pool hut, a popular overnight spot 15 km from Algeria. One hiker's account describes the walk in from Algeria past Middelberg Hut, over Grootlandsvlakte and up a steep zigzag in the ravine at Wildehoutdrif, and notes that thick vegetation on the west side hides the pools from the path until you are almost on them. CapeNature allows no fires or gas cookers in the wilderness.",
+   "sources": [
+    {
+     "title": "Cederberg Crystal Pools Hike - Cape Hikes",
+     "url": "https://capehikes.blogspot.com/2010/07/cederberg-crystal-pools-hike.html"
+    },
+    {
+     "title": "Overnight Hikes - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/activities/overnight-hikes"
+    },
+    {
+     "title": "Hiking and Walking, Cederberg Wilderness Area - CapeNature",
+     "url": "https://www.capenature.co.za/activities/hiking-and-walking-cederberg-wilderness-area-1"
+    }
+   ]
+  },
+  {
+   "name": "Sleeppad Hut",
+   "kind": "shelter",
+   "lon": 19.14589,
+   "lat": -32.37766,
+   "text": "A basic hikers' hut, listed as 8 km from Crystal Pool. Hikers who climbed Engelsmanskloof from Crystal Pools approached it along a jeep track known as Die Trap, round the base of Sneeukop. CapeNature says the wilderness huts have no beds and are shelters for bad weather only.",
+   "sources": [
+    {
+     "title": "Overnight Hikes - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/activities/overnight-hikes"
+    },
+    {
+     "title": "Pakhuis to Sanddrif: 5 days of Cederberg solitude - The Table Mountain Fund",
+     "url": "https://www.thetablemountainfund.org.za/pakhuis-to-sanddrif-5-days-of-cederberg-solitude/"
+    },
+    {
+     "title": "Hiking and Walking, Cederberg Wilderness Area - CapeNature",
+     "url": "https://www.capenature.co.za/activities/hiking-and-walking-cederberg-wilderness-area-1"
+    }
+   ]
+  },
+  {
+   "name": "Sneeukop Hut",
+   "kind": "hut",
+   "lon": 19.17037,
+   "lat": -32.34792,
+   "text": "One of the Cederberg Wilderness hiking huts. CapeNature's management plan says a jeep track runs from Sanddrif to this hut; it is kept for management work such as firefighting, maintenance and rescue, and hikers use it as a trail. CapeNature says the wilderness huts have no beds and are shelters for bad weather only.",
+   "sources": [
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    },
+    {
+     "title": "Hiking and Walking, Cederberg Wilderness Area - CapeNature",
+     "url": "https://www.capenature.co.za/activities/hiking-and-walking-cederberg-wilderness-area-1"
+    }
+   ]
+  },
+  {
+   "name": "Sneeuberg Hut",
+   "kind": "hut",
+   "lon": 19.15217,
+   "lat": -32.4869,
+   "text": "The hut below Sneeuberg, the usual overnight stop before climbing the peak. Hikers reach it up Sederhoutkloof, a walk of about 7 km, or from Eikeboom; CapeNature's plan notes a jeep track from Eikeboom to the hut, kept for management access. It can also be reached from Uitkyk Pass by the Duiwelsgat trail. A Scout party slept here in 1969, and one hiker writes that the old huts were first used to stable the mules that hauled out cedar timber. CapeNature says the wilderness huts have no beds and are shelters for bad weather only.",
+   "sources": [
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    },
+    {
+     "title": "Summiting Sneeuberg - Ralph Pina",
+     "url": "https://ralphpina.com/2016/10/summiting-sneeuberg/"
+    },
+    {
+     "title": "An icy Sneeuberg summit - The Table Mountain Fund",
+     "url": "https://www.thetablemountainfund.org.za/an-icy-sneeuberg-summit-conquering-the-cederbergs-highest-peak/"
+    },
+    {
+     "title": "1969 Cedarberg Ho! (Scout hike report) - Cederberg Adventure",
+     "url": "https://www.cederbergadventure.co.za/abcxyz/docs/timeline/1969/1969-Cederberg-ho_by-ASM.pdf"
+    },
+    {
+     "title": "Hiking and Walking, Cederberg Wilderness Area - CapeNature",
+     "url": "https://www.capenature.co.za/activities/hiking-and-walking-cederberg-wilderness-area-1"
+    }
+   ]
+  },
+  {
+   "name": "Boontjieskloof Hut",
+   "kind": "hut",
+   "lon": 19.1316,
+   "lat": -32.27705,
+   "text": "A wilderness hiking hut between Heuningvlei (12 km) and Crystal Pool (14 km). Hikers who walked the 25 km from Pakhuis Pass in 2016 found it with a newly refurbished roof and windows and called it one of the best hiking huts they had seen; they warn that the turn-off from the jeep track onto the hut's trail is easy to miss. Scouts were already overnighting here in 1969. CapeNature says the wilderness huts have no beds and are shelters for bad weather only.",
+   "sources": [
+    {
+     "title": "Overnight Hikes - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/activities/overnight-hikes"
+    },
+    {
+     "title": "Pakhuis to Sanddrif: 5 days of Cederberg solitude - The Table Mountain Fund",
+     "url": "https://www.thetablemountainfund.org.za/pakhuis-to-sanddrif-5-days-of-cederberg-solitude/"
+    },
+    {
+     "title": "1969 Cedarberg Ho! (Scout hike report) - Cederberg Adventure",
+     "url": "https://www.cederbergadventure.co.za/abcxyz/docs/timeline/1969/1969-Cederberg-ho_by-ASM.pdf"
+    },
+    {
+     "title": "Hiking and Walking, Cederberg Wilderness Area - CapeNature",
+     "url": "https://www.capenature.co.za/activities/hiking-and-walking-cederberg-wilderness-area-1"
+    }
+   ]
+  },
+  {
+   "name": "Heuningvlei Hut",
+   "kind": "hut",
+   "lon": 19.08971,
+   "lat": -32.21522,
+   "text": "A hut at the base of Groot Krakadouw, beside a stream, used by parties climbing the Krakadouw peaks. Walkers from Pakhuis Pass can reach it without going through Heuningvlei village. A Mountain Club party in 2022 called it the old, abandoned Heuningvlei hut and fetched water from the stream nearby; another club party made it its base in 2023.",
+   "sources": [
+    {
+     "title": "Pakhuis to Sanddrif: 5 days of Cederberg solitude - The Table Mountain Fund",
+     "url": "https://www.thetablemountainfund.org.za/pakhuis-to-sanddrif-5-days-of-cederberg-solitude/"
+    },
+    {
+     "title": "Groot Krakadouw, North Cederberg, April 2022 - MCSA South Cape",
+     "url": "https://southcape.mcsa.org.za/2022/05/04/groot-krakadouw-north-cederberg-23-28-april-2022/"
+    },
+    {
+     "title": "Northern Cederberg (meet report, 2023) - MCSA Cape Town",
+     "url": "https://www.mcsacapetown.co.za/?p=60976"
+    }
+   ]
+  },
+  {
+   "name": "C. Louis Leipoldt's Grave",
+   "kind": "history",
+   "lon": 18.99045,
+   "lat": -32.13522,
+   "text": "The grave of C. Louis Leipoldt (1880 to 1947), Afrikaans poet, dramatist, doctor and cookery writer, the son of a Clanwilliam minister and grandson of a founder of the Wupperthal mission. He died in Cape Town, and his ashes were laid here on the Pakhuis Pass, about 15 km from Clanwilliam, at the foot of a cave-like opening in the rock face; faint San paintings are on the sandstone directly above the stone. The original brass nameplate of 1947 has been stolen, and Clanwilliam Tourism said it would replace it. The grave is protected under the National Heritage Resources Act and there is parking for visitors.",
+   "sources": [
+    {
+     "title": "C. Louis Leipoldt - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/C._Louis_Leipoldt"
+    },
+    {
+     "title": "Pakhuis Pass - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Pakhuis_Pass"
+    },
+    {
+     "title": "Poet Louis Leipoldt's gravesite desecrated - Cape Times (IOL)",
+     "url": "https://www.iol.co.za/capetimes/news/poet-louis-leipoldts-gravesite-desecrated-75f48b84-77ef-464b-a094-e7c1fe47abb7"
+    },
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Boer War Blockhouse",
+   "kind": "history",
+   "lon": 19.02307,
+   "lat": -32.22092,
+   "text": "A blockhouse at the foot of the Krakadouw Pass. A Mountain Club party that camped beneath it in 2022 explored the blockhouse and an overhang nearby. CapeNature's management plan says a number of blockhouses were built in the Cederberg during the Anglo-Boer War (1899 to 1902), when Boer commandos were active in the area, and that these structures have collapsed over the years.",
+   "sources": [
+    {
+     "title": "Groot Krakadouw, North Cederberg, April 2022 - MCSA South Cape",
+     "url": "https://southcape.mcsa.org.za/2022/05/04/groot-krakadouw-north-cederberg-23-28-april-2022/"
+    },
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Stadsaal Elephant Paintings",
+   "kind": "history",
+   "lon": 19.31288,
+   "lat": -32.5136,
+   "text": "A San rock art panel in an overhang a short distance from the Stadsaal Caves, showing a herd of elephants and three groups of people. CapeNature estimates it to be at least 1,000 years old and explains that the figures look headless because the black paint used for their heads has faded, while the ochre has lasted. A steel barrier protects the site. A CapeNature permit is needed, sold at its Algeria and Matjiesrivier offices and at tourism offices in the Cederberg Conservancy. Its flood notice of May 2026 listed the site as closed, so check the current access notice first.",
+   "sources": [
+    {
+     "title": "Matjiesrivier Nature Reserve - CapeNature",
+     "url": "https://www.capenature.co.za/reserves/matjiesrivier-nature-reserve"
+    },
+    {
+     "title": "Stadsaal Caves - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Stadsaal_Caves"
+    },
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    },
+    {
+     "title": "Cederberg post fire and flood updates, May 2026 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/Cederberg_Post-Flood-Access-Updates_May-2026.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Die Rif",
+   "kind": "history",
+   "lon": 19.23119,
+   "lat": -32.44154,
+   "text": "The site of an abandoned mountain farm at about 1,160 m. A University of Cape Town thesis records that the Visser family, tenant farmers ('bywoners'), lived here; they sowed wheat and cut it with sickles, threshed it on clay floors, kept pigs, goats, sheep and cattle, ploughed with donkeys and grew peaches, quinces and pears along the edges of the lands. They left in 1947, moving down to Welbedacht so that the children could go to school, and the farmstead has since been demolished. CapeNature's management plan lists De Rif among the properties the Department of Forestry bought for the Cederberg state forest, and as the site of one of the old Clanwilliam cedar plantations.",
+   "sources": [
+    {
+     "title": "An environmental history of the Cederberg (D. V. Bonora, MPhil thesis, 2009) - University of Cape Town",
+     "url": "https://open.uct.ac.za/bitstreams/e19b273b-0feb-4142-9d52-e0e4e4cd0a62/download"
+    },
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Hoogvertoon",
+   "kind": "history",
+   "lon": 19.15361,
+   "lat": -32.4712,
+   "text": "The site of a former mountain farm. A local farmer interviewed for a University of Cape Town thesis recalled that the Burger family lived at Hoogvertoon, settling where there was water and planting oaks, as mountain settlers usually did. CapeNature's management plan lists the property among those the Department of Forestry bought for the Cederberg state forest. According to the same interview, people had to break down their buildings in the mountains after the wilderness was declared in 1973, and the oaks were removed.",
+   "sources": [
+    {
+     "title": "An environmental history of the Cederberg (D. V. Bonora, MPhil thesis, 2009) - University of Cape Town",
+     "url": "https://open.uct.ac.za/bitstreams/e19b273b-0feb-4142-9d52-e0e4e4cd0a62/download"
+    },
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Stadsaal Caves",
+   "kind": "cave",
+   "lon": 19.31773,
+   "lat": -32.52373,
+   "text": "Stadsaal means 'town hall': a large domed cavern, with many smaller openings, worn out of thick-bedded sandstone in Matjiesrivier Nature Reserve. Visitors have written their names on the walls since the late 19th century; they include J.F. Butler, the first forest ranger of the Cederberg, and D.F. Malan, later Prime Minister. Wikipedia says local farmers held yearly gatherings here from 1918 to raise funds for Malan's National Party, and CapeNature says the party's leaders met in the cave shortly before coming to power in 1948. A trail of about 30 minutes circles the formation from the parking area. A CapeNature permit is required.",
+   "sources": [
+    {
+     "title": "Matjiesrivier Nature Reserve - CapeNature",
+     "url": "https://www.capenature.co.za/reserves/matjiesrivier-nature-reserve"
+    },
+    {
+     "title": "Stadsaal Caves - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Stadsaal_Caves"
+    },
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Stadsaal Caves parking",
+   "kind": "trailhead",
+   "lon": 19.3171,
+   "lat": -32.52204,
+   "text": "The parking area for the Stadsaal Caves, where the walk of about 30 minutes round the rock formation starts and ends. The San elephant paintings are a short distance away. Tracks4Africa describes the hard-packed sand road to the caves as passable in any vehicle, and says the permit comes with a key for the gate. CapeNature lists Algeria, Driehoek, Sanddrif, Kromrivier, Nuwerus and Oasis as places that sell day permits. Its flood notice of May 2026 listed Stadsaal as closed, so check the current access notice before driving out.",
+   "sources": [
+    {
+     "title": "Matjiesrivier Nature Reserve - CapeNature",
+     "url": "https://www.capenature.co.za/reserves/matjiesrivier-nature-reserve"
+    },
+    {
+     "title": "Exploring rock art in the Cederberg - Tracks4Africa Blog",
+     "url": "https://blog.tracks4africa.co.za/exploring-rock-art-in-the-cederberg/"
+    },
+    {
+     "title": "Hiking and Walking, Cederberg Wilderness Area - CapeNature",
+     "url": "https://www.capenature.co.za/activities/hiking-and-walking-cederberg-wilderness-area-1"
+    },
+    {
+     "title": "Cederberg post fire and flood updates, May 2026 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/Cederberg_Post-Flood-Access-Updates_May-2026.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Welbedacht Cave",
+   "kind": "cave",
+   "lon": 19.18229,
+   "lat": -32.40876,
+   "text": "A cave used as an overnight stop on the Welbedacht Kloof route up Tafelberg; the Cederberg Conservancy lists it as a two-to-three-hour day hike from Driehoek. About an hour up the zigzag path in the kloof, a cairn marks the steep track to the cave. Mountain Meanders warns that the cave is overused: walk round to the area behind and above it for the toilet, so that the water supply is not fouled. A Scout party slept here in 1969 before climbing Tafelberg. It is in the CapeNature wilderness, so a permit is needed.",
+   "sources": [
+    {
+     "title": "Tafelberg and Spout Cave Trail - SA-Venues",
+     "url": "https://www.sa-venues.com/things-to-do/westerncape/tafelberg-and-spout-cave-trail"
+    },
+    {
+     "title": "Tafelberg Gully Route - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/cederberg/tafelberg-gully-route"
+    },
+    {
+     "title": "Day Hikes - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/activities/day-hikes"
+    },
+    {
+     "title": "1969 Cedarberg Ho! (Scout hike report) - Cederberg Adventure",
+     "url": "https://www.cederbergadventure.co.za/abcxyz/docs/timeline/1969/1969-Cederberg-ho_by-ASM.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Spout Cave",
+   "kind": "cave",
+   "lon": 19.20728,
+   "lat": -32.41499,
+   "text": "A cave just below the nek between Tafelberg and the Spout, used as an overnight shelter by parties climbing Tafelberg. The trail to it leaves the jeep track above Welbedacht Kloof. SA-Venues calls this the most popular route up the mountain and warns that in peak season the cave may have to be shared with other hikers. Water is often a problem here, so carry enough or know where to find it.",
+   "sources": [
+    {
+     "title": "Tafelberg and Spout Cave Trail - SA-Venues",
+     "url": "https://www.sa-venues.com/things-to-do/westerncape/tafelberg-and-spout-cave-trail"
+    },
+    {
+     "title": "Tafelberg Gully Route - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/cederberg/tafelberg-gully-route"
+    }
+   ]
+  },
+  {
+   "name": "Panorama Cave",
+   "kind": "cave",
+   "lon": 19.18234,
+   "lat": -32.41624,
+   "text": "One of the three caves, with Welbedacht and Spout, that Mountain Meanders names as overnight shelters for the Tafelberg climb. Driehoek Guest Farm lists it among the landmarks walked to from the farm.",
+   "sources": [
+    {
+     "title": "Tafelberg Gully Route - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/cederberg/tafelberg-gully-route"
+    },
+    {
+     "title": "Activities - Driehoek Guest Farm",
+     "url": "https://cederberg-accommodation.co.za/activities/"
+    }
+   ]
+  },
+  {
+   "name": "Kromrivier Cave",
+   "kind": "cave",
+   "lon": 19.22646,
+   "lat": -32.53782,
+   "text": "A cave reached by a hike from Kromrivier farm. The farm says a Mountain Club of South Africa journal of 1928 describes the cave as the base camp from which members explored uncharted ground and mapped new routes. It gives the walk as two hours return, with mild exposure to heights; permits come from the farm's reception, where hikers also sign an indemnity form.",
+   "sources": [
+    {
+     "title": "About Cederberg Park, Kromrivier",
+     "url": "https://cederbergpark.com/about-cederberg-park-kromrivier/"
+    },
+    {
+     "title": "Hiking - Cederberg Park, Kromrivier",
+     "url": "https://cederbergpark.com/activities/hiking/"
+    }
+   ]
+  },
+  {
+   "name": "Disa Pool",
+   "kind": "waterfall",
+   "lon": 19.20259,
+   "lat": -32.53477,
+   "text": "A waterfall and pool up the Krom River valley, a swimming and picnic spot reached by a well-used path from Kromrivier in three to four hours return. Disas flower here from December to February. Scouts on a 1969 hike spent a morning diving and swimming in its clear green water. Permits come from Kromrivier's reception: the farm says they are free for its overnight guests, while day visitors pay.",
+   "sources": [
+    {
+     "title": "Hiking - Cederberg Park, Kromrivier",
+     "url": "https://cederbergpark.com/activities/hiking/"
+    },
+    {
+     "title": "Cederberg Wilderness Hike, October 2021 - MCSA South Cape",
+     "url": "https://southcape.mcsa.org.za/2021/11/08/cederberg-wilderness-hike-25-29-october-2021/"
+    },
+    {
+     "title": "1969 Cedarberg Ho! (Scout hike report) - Cederberg Adventure",
+     "url": "https://www.cederbergadventure.co.za/abcxyz/docs/timeline/1969/1969-Cederberg-ho_by-ASM.pdf"
+    },
+    {
+     "title": "Day Hikes - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/activities/day-hikes"
+    }
+   ]
+  },
+  {
+   "name": "Pakhuis Pass",
+   "kind": "pass",
+   "lon": 19.02814,
+   "lat": -32.14912,
+   "text": "The pass on the R364 from Clanwilliam towards Calvinia, reaching about 905 m. Thomas Bain built it; Wikipedia and South African History Online date the work to 1875 to 1877, and it was tarred in 2009. The name means 'packing shed', which the Daily Maverick puts down to sandstone blocks piled like crates. Leipoldt's grave, the Rocklands bouldering area and the Kliphuis campsite lie along it, and a turn-off leads to the Biedouw Valley and Wupperthal. The locked jeep track to Heuningvlei starts at the top; CapeNature says the Heuningvlei community uses it only in emergencies.",
+   "sources": [
+    {
+     "title": "Pakhuis Pass - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Pakhuis_Pass"
+    },
+    {
+     "title": "Pakhuispas - Wikipedia (Afrikaans)",
+     "url": "https://af.wikipedia.org/wiki/Pakhuispas"
+    },
+    {
+     "title": "Pakhuis Pass - South African History Online",
+     "url": "https://sahistory.org.za/place/pakhuis-pass"
+    },
+    {
+     "title": "Above the world on the Pakhuis Pass - Daily Maverick",
+     "url": "https://www.dailymaverick.co.za/article/2022-10-30-above-the-world-on-the-pakhuis-pass/"
+    },
+    {
+     "title": "Pakhuis Pass (R364) - Mountain Passes South Africa",
+     "url": "https://www.mountainpassessouthafrica.co.za/find-a-pass/western-cape/item/52-pakhuis-pass,-cederberg.html"
+    },
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Uitkyk Pass",
+   "kind": "pass",
+   "lon": 19.10801,
+   "lat": -32.40696,
+   "text": "The 4.7 km pass that climbs out of the Algeria valley and joins the northern and southern parts of the Cederberg Wilderness; the name means 'look out'. Mountain Passes South Africa says the once-gravel road was tarred in late 2019, and that older maps call it the Cederberg Pass. CapeNature's notice of May 2026 listed the pass as closed after severe flood damage, with Stadsaal, the Maltese Cross and the Wolfberg Arch to be reached only by the Ceres and Op-die-Berg roads, so check its current access notice before travelling.",
+   "sources": [
+    {
+     "title": "Uitkyk Pass (P1487) Cederberg - Mountain Passes South Africa",
+     "url": "https://mountainpassessouthafrica.co.za/find-a-pass/western-cape/29-uitkyk-pass"
+    },
+    {
+     "title": "Cederberg post fire and flood updates, May 2026 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/Cederberg_Post-Flood-Access-Updates_May-2026.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Cederbergpas",
+   "kind": "pass",
+   "lon": 19.09306,
+   "lat": -32.40278,
+   "text": "An older map name for the Uitkyk Pass above Algeria. Mountain Passes South Africa notes that some maps give the same name to Nieuwoudts Pass, the road in from the N7, so it is worth checking which pass a map or guide means.",
+   "sources": [
+    {
+     "title": "Uitkyk Pass (P1487) Cederberg - Mountain Passes South Africa",
+     "url": "https://mountainpassessouthafrica.co.za/find-a-pass/western-cape/29-uitkyk-pass"
+    },
+    {
+     "title": "Nieuwoudts Pass, Cederberg - Mountain Passes South Africa",
+     "url": "https://www.mountainpassessouthafrica.co.za/find-a-pass/western-cape/30-nieuwoudts-pass,-cederberg.html"
+    }
+   ]
+  },
+  {
+   "name": "Ou-uitkykpas (Old Uitkyk Pass)",
+   "kind": "pass",
+   "lon": 19.10222,
+   "lat": -32.40083,
+   "text": "The old line of the Uitkyk Pass. Mountain Passes South Africa says the earlier pass ran up the eastern side of the ravine and is shown on older maps as the Old Uitkyk Pass; the present road replaced it.",
+   "sources": [
+    {
+     "title": "Uitkyk Pass (P1487) Cederberg - Mountain Passes South Africa",
+     "url": "https://mountainpassessouthafrica.co.za/find-a-pass/western-cape/29-uitkyk-pass"
+    }
+   ]
+  },
+  {
+   "name": "Nieuwoudts Pass",
+   "kind": "pass",
+   "lon": 19.01314,
+   "lat": -32.34735,
+   "text": "The 15.7 km gravel pass from the N7, between Citrusdal and Clanwilliam, over to the Algeria valley; it begins at the crossing of the Olifants River. Mountain Passes South Africa describes patches of poor, corrugated surface and some dangerous corners with unprotected drop-offs, though gradients are seldom worse than 1:10. In winter the Olifants can flood the low-water bridge. CapeNature's notice of May 2026 restricted the pass to residents because of flood damage; check its current access notice.",
+   "sources": [
+    {
+     "title": "Nieuwoudts Pass, Cederberg - Mountain Passes South Africa",
+     "url": "https://www.mountainpassessouthafrica.co.za/find-a-pass/western-cape/30-nieuwoudts-pass,-cederberg.html"
+    },
+    {
+     "title": "Nieuwoudt Pass - SA-Venues",
+     "url": "https://www.sa-venues.com/attractionswc/nieuwoudt-pass.php"
+    },
+    {
+     "title": "Cederberg post fire and flood updates, May 2026 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/Cederberg_Post-Flood-Access-Updates_May-2026.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Piekenierskloof Pass",
+   "kind": "pass",
+   "lon": 18.94755,
+   "lat": -32.64293,
+   "text": "The pass on the N7 over the mountains west of the Olifants River, just south of Citrusdal, reaching 519 m. The first known crossing was in 1660 by Jan Dankaert, who was shown the way by Khoi. The name goes back to pikemen ('piekeniers') of the Dutch East India Company, posted here to protect farmers from Khoikhoi raids. Thomas Bain began the first road in 1857 with convict labour; it opened in November 1858 as Grey's Pass, after the Cape governor Sir George Grey. The present road was completed in 1958, when the old name returned.",
+   "sources": [
+    {
+     "title": "Piekenierskloof Pass - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Piekenierskloof_Pass"
+    },
+    {
+     "title": "Piekenierskloofpas - Wikipedia (Afrikaans)",
+     "url": "https://af.wikipedia.org/wiki/Piekenierskloofpas"
+    },
+    {
+     "title": "Piekenierskloof Pass N7 - Mountain Passes South Africa",
+     "url": "https://www.mountainpassessouthafrica.co.za/find-a-pass/western-cape/441-piekenierskloof-pass.html"
+    }
+   ]
+  },
+  {
+   "name": "Grootrivierhoogte",
+   "kind": "pass",
+   "lon": 19.36754,
+   "lat": -32.61064,
+   "text": "A 10.7 km gravel pass on the road through the southern Cederberg, between the Breekkrans River near Nuwerus and the low-level bridge over the Groot River at Mount Ceder. Mountain Passes South Africa gives gradients of up to 1:5 on the last 1.5 km below the summit, where light front-wheel-drive cars can struggle in the wet, and a first 2 km of descent steep enough for low gear. Sources put the summit between 975 m and 996 m. From the summit a two-spoor track, for hikers only, climbs to the Hondverbrand ridge.",
+   "sources": [
+    {
+     "title": "Grootrivierhoogte (P1482) - Mountain Passes South Africa",
+     "url": "https://www.mountainpassessouthafrica.co.za/find-a-pass/western-cape/49-grootrivier-pass,-cederberg.html"
+    },
+    {
+     "title": "Grootrivierhoogte - Wikipedia (Afrikaans)",
+     "url": "https://af.wikipedia.org/wiki/Grootrivierhoogte"
+    }
+   ]
+  },
+  {
+   "name": "Blinkberg Pass",
+   "kind": "pass",
+   "lon": 19.41647,
+   "lat": -32.69975,
+   "text": "A gravel pass of about 11.8 km that climbs south from the Groot River bridge at Mount Ceder to a summit of about 966 m, on the road to Op-die-Berg and Ceres; the name means 'shining mountain'. It has two false summits, each with a short tarred section where the gradient reaches 1:5. Mountain Passes South Africa warns of a sharp, reverse-banked bend 2.9 km from the bridge where cars and motorbikes have come to grief.",
+   "sources": [
+    {
+     "title": "Blinkberg Pass (P1482) - Mountain Passes South Africa",
+     "url": "https://www.mountainpassessouthafrica.co.za/find-a-pass/western-cape/60-blinkberg-pass.html"
+    },
+    {
+     "title": "Blinkbergpas - Wikipedia (Afrikaans)",
+     "url": "https://af.wikipedia.org/wiki/Blinkbergpas"
+    }
+   ]
+  },
+  {
+   "name": "Krakadouw Pass",
+   "kind": "pass",
+   "lon": 19.06042,
+   "lat": -32.20627,
+   "text": "The foot pass from the Boskloof side up to Krakadouw Neck, and on down to Heuningvlei: about 12 km in all. Walkers on the guided Groot Krakadouw Trail climb some 900 m on it, mostly at a gradual angle, with the Dwarsrivier stream alongside for water. A Mountain Club party in 2022 took three hours over the ascent from its camp by the old blockhouse at the foot of the pass.",
+   "sources": [
+    {
+     "title": "Groot Krakadouw Trail - SA-Venues",
+     "url": "https://www.sa-venues.com/things-to-do/westerncape/groot-krakadouw-trail"
+    },
+    {
+     "title": "The Groot Krakadouw Trail and the donkey whisperer of Heuningvlei - Daily Maverick",
+     "url": "https://www.dailymaverick.co.za/article/2020-10-29-the-groot-krakadouw-trail-and-the-donkey-whisperer-of-heuningvlei/"
+    },
+    {
+     "title": "Groot Krakadouw, North Cederberg, April 2022 - MCSA South Cape",
+     "url": "https://southcape.mcsa.org.za/2022/05/04/groot-krakadouw-north-cederberg-23-28-april-2022/"
+    },
+    {
+     "title": "Overnight Hikes - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/activities/overnight-hikes"
+    }
+   ]
+  },
+  {
+   "name": "Gabriël's Pass",
+   "kind": "pass",
+   "lon": 19.23805,
+   "lat": -32.43861,
+   "text": "The foot pass between Driehoek and the Moravian village of Langkloof, a walk of about 12 km and roughly seven hours on the guided Gabriël Trail that is named after it. The Wolfberg Arch is a detour from the top of the pass; the Cederberg Conservancy lists the Arch by this route, avoiding the Wolfberg Cracks, as an eight-hour day hike from Driehoek.",
+   "sources": [
+    {
+     "title": "Gabriël Trail - SA-Venues",
+     "url": "https://sa-venues.com/things-to-do/westerncape/gabriel-trail"
+    },
+    {
+     "title": "Day Hikes - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/activities/day-hikes"
+    }
+   ]
+  },
+  {
+   "name": "Sneeuberg",
+   "kind": "peak",
+   "lon": 19.15321,
+   "lat": -32.50751,
+   "text": "The highest peak in the Cederberg, at about 2,027 m. Parties climb it from the Sneeuberg hut or in a long day past the Maltese Cross, which took one Mountain Club group nine to ten hours. Steep switchbacks lead to a saddle on the eastern flank; the last 200 m is about an hour of scrambling along ledges, through tunnels and up awkward chimneys, not technical but exposed. The rare snow protea, which grows only on the highest Cederberg peaks, is found here, and on a clear day one hiker could see Table Mountain, some 170 km away.",
+   "sources": [
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    },
+    {
+     "title": "An icy Sneeuberg summit - The Table Mountain Fund",
+     "url": "https://www.thetablemountainfund.org.za/an-icy-sneeuberg-summit-conquering-the-cederbergs-highest-peak/"
+    },
+    {
+     "title": "Peaks of snow and Luna landings (2024) - MCSA South Cape",
+     "url": "https://southcape.mcsa.org.za/2024/11/13/cederberg-27-october-to-1-november/"
+    },
+    {
+     "title": "Summiting Sneeuberg - Ralph Pina",
+     "url": "https://ralphpina.com/2016/10/summiting-sneeuberg/"
+    },
+    {
+     "title": "Cederberg Weekend, April 2025 - MCSA Cape Town",
+     "url": "https://www.mcsacapetown.co.za/2025/04/cederberg-weekend/"
+    },
+    {
+     "title": "Cederberg Complex brochure 2025 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/CapeNature-Cederberg-2025.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Tafelberg",
+   "kind": "peak",
+   "lon": 19.20497,
+   "lat": -32.41199,
+   "text": "The flat-topped second-highest peak of the Cederberg, about 1,969 m. It was first climbed in 1896 by Gother Mann and a local man named Viljoen, by the gully behind the Spout and a water-worn chimney. That gully is still the easiest way up, graded B, with an exposed step and a chain on the strenuous, slippery finish; Mountain Meanders says the descent is trickier and the route is best done with an experienced leader. The usual approach is from the Welbedacht parking area with a CapeNature permit, overnighting in a cave. It is also called Ketelberg, after its spout.",
+   "sources": [
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    },
+    {
+     "title": "Cederberg a Climbers Paradise - SouthAfrica.co.za",
+     "url": "https://southafrica.co.za/cederberg-climbers-paradise.html"
+    },
+    {
+     "title": "Tafelberg Gully Route - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/cederberg/tafelberg-gully-route"
+    },
+    {
+     "title": "Pakhuis to Sanddrif: 5 days of Cederberg solitude - The Table Mountain Fund",
+     "url": "https://www.thetablemountainfund.org.za/pakhuis-to-sanddrif-5-days-of-cederberg-solitude/"
+    }
+   ]
+  },
+  {
+   "name": "The Spout",
+   "kind": "peak",
+   "lon": 19.20891,
+   "lat": -32.41597,
+   "text": "The smaller peak beside Tafelberg, the spout-like extension that gives Tafelberg its other name, Ketelberg. Frank Berrisford's ascent of the smooth Spout in 1924 is credited with opening the way for serious rock climbing in the Cederberg. Harder routes followed in 1962, by Mamacos and Baillie, and in 1963, when Jan Goedknegt and Binkie Kohler climbed 'Thunder Crag' in a storm.",
+   "sources": [
+    {
+     "title": "Cederberg a Climbers Paradise - SouthAfrica.co.za",
+     "url": "https://southafrica.co.za/cederberg-climbers-paradise.html"
+    },
+    {
+     "title": "Pakhuis to Sanddrif: 5 days of Cederberg solitude - The Table Mountain Fund",
+     "url": "https://www.thetablemountainfund.org.za/pakhuis-to-sanddrif-5-days-of-cederberg-solitude/"
+    }
+   ]
+  },
+  {
+   "name": "Sneeukop",
+   "kind": "peak",
+   "lon": 19.16061,
+   "lat": -32.35439,
+   "text": "At about 1,930 m, one of the highest peaks in the Cederberg. In 1843 the Astronomer Royal Thomas Maclear and his party set up a survey station on the summit, one of several on Cape peaks used to measure the arc of the meridian. The climbers Gother Mann, George Amphlett and Arthur Stark found the beacon there in 1896, the day after the first ascent of Tafelberg. A jeep track known as Die Trap runs round its base towards Sleeppad Hut.",
+   "sources": [
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    },
+    {
+     "title": "Cederberg a Climbers Paradise - SouthAfrica.co.za",
+     "url": "https://southafrica.co.za/cederberg-climbers-paradise.html"
+    },
+    {
+     "title": "Pakhuis to Sanddrif: 5 days of Cederberg solitude - The Table Mountain Fund",
+     "url": "https://www.thetablemountainfund.org.za/pakhuis-to-sanddrif-5-days-of-cederberg-solitude/"
+    }
+   ]
+  },
+  {
+   "name": "Groot Krakadouw",
+   "kind": "peak",
+   "lon": 19.06304,
+   "lat": -32.23885,
+   "text": "The highest peak of the northern Cederberg, at 1,744 m. Its top is a maze of rock alleys with three beacons; a Mountain Club party found that the most southerly marks the true summit, and that water is scarce up there. From Heuningvlei the climb is a strenuous 12 km outing with about 900 m of ascent. Krakadouw is one of the range's traditional climbing areas; J.M. Marcus led a frontal route up the peak in 1936.",
+   "sources": [
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    },
+    {
+     "title": "Groot Krakadouw, North Cederberg, April 2022 - MCSA South Cape",
+     "url": "https://southcape.mcsa.org.za/2022/05/04/groot-krakadouw-north-cederberg-23-28-april-2022/"
+    },
+    {
+     "title": "Northern Cederberg (meet report, 2023) - MCSA Cape Town",
+     "url": "https://www.mcsacapetown.co.za/?p=60976"
+    },
+    {
+     "title": "Groot Krakadouw Trail - SA-Venues",
+     "url": "https://www.sa-venues.com/things-to-do/westerncape/groot-krakadouw-trail"
+    },
+    {
+     "title": "Cederberg a Climbers Paradise - SouthAfrica.co.za",
+     "url": "https://southafrica.co.za/cederberg-climbers-paradise.html"
+    },
+    {
+     "title": "Rock Climbing - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/activities/rock-climbing"
+    }
+   ]
+  },
+  {
+   "name": "Middel-Krakadouw",
+   "kind": "peak",
+   "lon": 19.06111,
+   "lat": -32.22611,
+   "text": "The middle of the three Krakadouw peaks. A Mountain Club party climbing it from Heuningvlei hut in 2023 reported fine views over Boskloof from the nek between Groot and Middel Krakadouw, then challenging scrambles and a final C-grade pitch onto the summit block.",
+   "sources": [
+    {
+     "title": "Northern Cederberg (meet report, 2023) - MCSA Cape Town",
+     "url": "https://www.mcsacapetown.co.za/?p=60976"
+    }
+   ]
+  },
+  {
+   "name": "Klein-Krakadouw",
+   "kind": "peak",
+   "lon": 19.05639,
+   "lat": -32.21945,
+   "text": "The smallest of the three Krakadouw peaks, with two summits and many tunnels and cracks to explore. A Mountain Club party that climbed both tops in 2023 found the descent rough and bushy.",
+   "sources": [
+    {
+     "title": "Northern Cederberg (meet report, 2023) - MCSA Cape Town",
+     "url": "https://www.mcsacapetown.co.za/?p=60976"
+    }
+   ]
+  },
+  {
+   "name": "Cedar Peak",
+   "kind": "peak",
+   "lon": 19.08204,
+   "lat": -32.24394,
+   "text": "A peak near Groot Krakadouw with no path to it. A Mountain Club party in 2023 left a jeep track, followed a shallow kloof to its base and met rough ground with loose boulders; they describe the summit as a playground of tunnels and scrambles.",
+   "sources": [
+    {
+     "title": "Northern Cederberg (meet report, 2023) - MCSA Cape Town",
+     "url": "https://www.mcsacapetown.co.za/?p=60976"
+    }
+   ]
+  },
+  {
+   "name": "Pakhuis Peak",
+   "kind": "peak",
+   "lon": 19.00994,
+   "lat": -32.12228,
+   "text": "A 1,077 m peak above the Pakhuis Pass. In December 1946 a South African Air Force Junkers Ju 86, flight SAAF 647, flew into it in mist while carrying plywood from Pretoria to Cape Town; everyone on board was killed.",
+   "sources": [
+    {
+     "title": "Pakhuis Pass - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Pakhuis_Pass"
+    },
+    {
+     "title": "Pakhuispas - Wikipedia (Afrikaans)",
+     "url": "https://af.wikipedia.org/wiki/Pakhuispas"
+    }
+   ]
+  },
+  {
+   "name": "Hoogvertoon Peak",
+   "kind": "peak",
+   "lon": 19.12735,
+   "lat": -32.45397,
+   "text": "A peak climbed from Eikeboom. A Mountain Club party in April 2025 went up a very steep first pitch onto a series of stepped plateaus, where deep dry potholes lie hidden in the grass, and afterwards descended to camp near Noordpoort.",
+   "sources": [
+    {
+     "title": "Cederberg Weekend, April 2025 - MCSA Cape Town",
+     "url": "https://www.mcsacapetown.co.za/2025/04/cederberg-weekend/"
+    }
+   ]
+  },
+  {
+   "name": "Luna Peak",
+   "kind": "peak",
+   "lon": 19.20677,
+   "lat": -32.54856,
+   "text": "A peak climbed from Kromrivier, whose top is a moon-like landscape of rock and pools. A Mountain Club party in 2024 started from the Disa Pool car park, traversed the valley towards the pools and then climbed steeply in full sun; some returned along the ridge to Winterbach Peak, others by way of the Kromrivier Cave, in a day of eight to ten hours. Kromrivier lists it among the hikes from the farm.",
+   "sources": [
+    {
+     "title": "Peaks of snow and Luna landings (2024) - MCSA South Cape",
+     "url": "https://southcape.mcsa.org.za/2024/11/13/cederberg-27-october-to-1-november/"
+    },
+    {
+     "title": "Hiking - Cederberg Park, Kromrivier",
+     "url": "https://cederbergpark.com/activities/hiking/"
+    }
+   ]
+  },
+  {
+   "name": "Wolfberg",
+   "kind": "peak",
+   "lon": 19.25633,
+   "lat": -32.44908,
+   "text": "The mountain above Sanddrif that holds the Wolfberg Cracks and, about 4 km across its flat summit plateau, the Wolfberg Arch. CapeNature gives eight hours for the return walk to the Arch through the Cracks and says it is not for beginners or the unfit; there is no water on top. Day permits are sold at Sanddrif, Driehoek and Keurbosfontein, and camping at the Arch is not allowed. Wolfberg is also one of the Cederberg's traditional climbing areas.",
+   "sources": [
+    {
+     "title": "Hiking and Walking, Cederberg Wilderness Area - CapeNature",
+     "url": "https://www.capenature.co.za/activities/hiking-and-walking-cederberg-wilderness-area-1"
+    },
+    {
+     "title": "Peaks of snow and Luna landings (2024) - MCSA South Cape",
+     "url": "https://southcape.mcsa.org.za/2024/11/13/cederberg-27-october-to-1-november/"
+    },
+    {
+     "title": "Cederberg Wilderness Area - South African History Online",
+     "url": "https://sahistory.org.za/place/cederberg-wilderness-area"
+    },
+    {
+     "title": "Hiking, Trail Running, Climbing or Overnighting in the Cederberg - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/Hiking-and-Overnight-In-the-Cederberg_2026-11-25-082127_vlux.pdf"
+    },
+    {
+     "title": "Rock Climbing - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/activities/rock-climbing"
+    }
+   ]
+  },
+  {
+   "name": "Hondverbrand",
+   "kind": "peak",
+   "lon": 19.2908,
+   "lat": -32.61,
+   "text": "A ridge west of the Grootrivierhoogte pass. A two-spoor track leaves the summit of the pass and ends on top of the ridge; Mountain Passes South Africa stresses that it is for hikers only, not 4x4s. The Cederberg Conservancy lists Hondverbrand as a walk of an hour and a half from Mount Ceder.",
+   "sources": [
+    {
+     "title": "Grootrivierhoogte (P1482) - Mountain Passes South Africa",
+     "url": "https://www.mountainpassessouthafrica.co.za/find-a-pass/western-cape/49-grootrivier-pass,-cederberg.html"
+    },
+    {
+     "title": "Day Hikes - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/activities/day-hikes"
+    }
+   ]
+  },
+  {
+   "name": "Algeria",
+   "kind": "camp",
+   "lon": 19.06179,
+   "lat": -32.37417,
+   "text": "CapeNature's main base in the Cederberg, on the Rondegat River: the reserve office, cottages and a campsite of 48 sites. The forest station here was first called Garskraal; it was renamed in the early 1900s. The name is thought to go back to a visit in 1882 by the Cape's superintendent of forests, Count de Vasselot de Regné, whom the mountains reminded of the Atlas range in Algeria. The office sells hiking permits and maps. CapeNature closed the campsite for rebuilding after floods in 2023 and 2024, and its May 2026 flood notice listed the cottages as closed too; its website still carried the campsite closure on the date above.",
+   "sources": [
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    },
+    {
+     "title": "Cederberg Wilderness Algeria - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/accommodation/cederberg-wilderness"
+    },
+    {
+     "title": "Cederberg Complex brochure 2025 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/CapeNature-Cederberg-2025.pdf"
+    },
+    {
+     "title": "Algeria Campsite Closure FAQs - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/FAQs-for-Algeria-Campsite-Closure_0924.pdf"
+    },
+    {
+     "title": "Cederberg post fire and flood updates, May 2026 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/Cederberg_Post-Flood-Access-Updates_May-2026.pdf"
+    },
+    {
+     "title": "Cederberg Wilderness Area - CapeNature",
+     "url": "https://www.capenature.co.za/reserves/cederberg-wilderness-area"
+    }
+   ]
+  },
+  {
+   "name": "Kliphuis (CapeNature)",
+   "kind": "camp",
+   "lon": 19.00387,
+   "lat": -32.13604,
+   "text": "CapeNature's campsite on the Pakhuis Pass, about 17 km from Clanwilliam on the R364: 14 basic sites along the Kliphuis River and three self-catering cottages, converted from staff houses built in 1950. It sits against the Rocklands bouldering area, and permits for bouldering, climbing and hiking on Pakhuisberg are sold at the office. There is no shop, no power at the campsites and no cellphone reception.",
+   "sources": [
+    {
+     "title": "Kliphuis Info Sheet - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/Cederberg-Kliphuis-Info-Sheet-15.07.2026.pdf"
+    },
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    },
+    {
+     "title": "Cederberg Wilderness Area - CapeNature",
+     "url": "https://www.capenature.co.za/reserves/cederberg-wilderness-area"
+    }
+   ]
+  },
+  {
+   "name": "Kliphuis campsite (Sanddrif)",
+   "kind": "camp",
+   "lon": 19.22216,
+   "lat": -32.46988,
+   "text": "A separate small campsite belonging to Sanddrif Holiday Resort, not to be confused with CapeNature's Kliphuis on the Pakhuis Pass. Sanddrif's map places it beside the river, 5 km from the office and 6.5 km from the main resort, with a swimming spot. The sites are on lawn under trees, with braai places and power points, and each has its own ablutions. Booking is through Sanddrif.",
+   "sources": [
+    {
+     "title": "Sanddrif Private Holiday Resort",
+     "url": "https://www.sanddrif.com/"
+    },
+    {
+     "title": "Kliphuis Campsite map - Sanddrif",
+     "url": "https://www.sanddrif.com/wp-content/uploads/2026/06/Kliphuis-map.jpeg"
+    }
+   ]
+  },
+  {
+   "name": "Sanddrif",
+   "kind": "camp",
+   "lon": 19.26938,
+   "lat": -32.48805,
+   "text": "The holiday resort on Dwarsrivier, the farm the Nieuwoudt family has worked since 1893 and the home of Cederberg Wines. The family began by renovating farm dwellings as basic overnight shelter for hikers and climbers; there are now self-catering cottages and campsites along the Matjies River. Reception is at Dwarsrivier, 3 km from the resort, and sells permits for hikes from the farm; CapeNature names Sanddrif as the place to get permits for the Maltese Cross and the Wolfberg Arch. There is no cellphone reception at the resort.",
+   "sources": [
+    {
+     "title": "Sanddrif Private Holiday Resort",
+     "url": "https://www.sanddrif.com/"
+    },
+    {
+     "title": "Sanddrif Holiday Resort - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/accommodation/sanddrif"
+    },
+    {
+     "title": "Unearthed History - Cederberg Wines",
+     "url": "https://www.cederbergwine.com/our-history/"
+    },
+    {
+     "title": "Cederberg: North to South - Wesgro",
+     "url": "https://wesgro.co.za/travel/blog/cederberg-north-to-south"
+    },
+    {
+     "title": "Hiking and Walking, Cederberg Wilderness Area - CapeNature",
+     "url": "https://www.capenature.co.za/activities/hiking-and-walking-cederberg-wilderness-area-1"
+    }
+   ]
+  },
+  {
+   "name": "Driehoek",
+   "kind": "camp",
+   "lon": 19.18716,
+   "lat": -32.44072,
+   "text": "A working farm and guest farm in a well-watered valley at the foot of Tafelberg, 20 km from Algeria, with riverside camping and cabins. Short walks on the farm lead to a waterfall (1.2 km), an old stone leopard cage (1.7 km) and rock paintings (2.3 km). It is a base for Tafelberg, the Welbedacht and Panorama caves, Sneeuberg and the Wolfberg Arch, and CapeNature lists it as one of the places selling day permits for the Arch. The farm has worked to rid its stretch of the Driehoeks River of alien bass.",
+   "sources": [
+    {
+     "title": "Activities - Driehoek Guest Farm",
+     "url": "https://cederberg-accommodation.co.za/activities/"
+    },
+    {
+     "title": "Hiking Maps - Driehoek Guest Farm",
+     "url": "https://cederberg-accommodation.co.za/maps/"
+    },
+    {
+     "title": "Hiking and Walking, Cederberg Wilderness Area - CapeNature",
+     "url": "https://www.capenature.co.za/activities/hiking-and-walking-cederberg-wilderness-area-1"
+    },
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Kromrivier",
+   "kind": "camp",
+   "lon": 19.28737,
+   "lat": -32.53764,
+   "text": "Kromrivier is a working farm and resort, now Cederberg Park, with chalets, a tented camp and campsites on the Krom River. Gerrit Nieuwoudt of Vogelfontein bought the land in 1856 for grazing; his son Ernst made it a working farm, and the old farmhouse was finished by 1868. Under 'Wit' Andries Nieuwoudt in the early 1900s it became a base for mountaineers, who set out with porters and pack donkeys, and the campsite and first cottages followed in the 1960s. Reception issues permits for Disa Pool, the Kromrivier Cave and other hikes, and hikers sign an indemnity form.",
+   "sources": [
+    {
+     "title": "About Cederberg Park, Kromrivier",
+     "url": "https://cederbergpark.com/about-cederberg-park-kromrivier/"
+    },
+    {
+     "title": "Hiking - Cederberg Park, Kromrivier",
+     "url": "https://cederbergpark.com/activities/hiking/"
+    },
+    {
+     "title": "Cederberg Park Kromrivier - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/accommodation/kromrivier-cederberg-park"
+    }
+   ]
+  },
+  {
+   "name": "Kromrivier",
+   "kind": "camp",
+   "lon": 19.28237,
+   "lat": -32.54075,
+   "text": "Kromrivier is a working farm and resort, now Cederberg Park, with chalets, a tented camp and campsites on the Krom River. Gerrit Nieuwoudt of Vogelfontein bought the land in 1856 for grazing; his son Ernst made it a working farm, and the old farmhouse was finished by 1868. Under 'Wit' Andries Nieuwoudt in the early 1900s it became a base for mountaineers, who set out with porters and pack donkeys, and the campsite and first cottages followed in the 1960s. Reception issues permits for Disa Pool, the Kromrivier Cave and other hikes, and hikers sign an indemnity form.",
+   "sources": [
+    {
+     "title": "About Cederberg Park, Kromrivier",
+     "url": "https://cederbergpark.com/about-cederberg-park-kromrivier/"
+    },
+    {
+     "title": "Hiking - Cederberg Park, Kromrivier",
+     "url": "https://cederbergpark.com/activities/hiking/"
+    },
+    {
+     "title": "Cederberg Park Kromrivier - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/accommodation/kromrivier-cederberg-park"
+    }
+   ]
+  },
+  {
+   "name": "Mount Ceder",
+   "kind": "camp",
+   "lon": 19.41619,
+   "lat": -32.6434,
+   "text": "A guest farm in the valley of the Groot River at the southern entrance to the Cederberg Conservancy, where the Grootrivierhoogte and Blinkberg passes meet at a low-level bridge. It offers camping, cottages, a restaurant and a small shop. A path from the Blinkberg Pass to a waterfall of about 10 m and its pool is on the farm and is for paying guests only; others should ask at the office.",
+   "sources": [
+    {
+     "title": "Mount Ceder - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/accommodation/mount-ceder"
+    },
+    {
+     "title": "Grootrivierhoogte (P1482) - Mountain Passes South Africa",
+     "url": "https://www.mountainpassessouthafrica.co.za/find-a-pass/western-cape/49-grootrivier-pass,-cederberg.html"
+    },
+    {
+     "title": "Blinkberg Pass (P1482) - Mountain Passes South Africa",
+     "url": "https://www.mountainpassessouthafrica.co.za/find-a-pass/western-cape/60-blinkberg-pass.html"
+    }
+   ]
+  },
+  {
+   "name": "Engelsmanskloof",
+   "kind": "kloof",
+   "lon": 19.12561,
+   "lat": -32.33513,
+   "text": "The kloof climbed by the path from Crystal Pools to the jeep track below Sneeukop. The name, 'Englishman's ravine', comes from the Second Boer War: the story is that a lone Englishman confronted a Boer commando here, ordered it to surrender, refused to back down and was shot dead.",
+   "sources": [
+    {
+     "title": "Cederberg - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cederberg"
+    },
+    {
+     "title": "Pakhuis to Sanddrif: 5 days of Cederberg solitude - The Table Mountain Fund",
+     "url": "https://www.thetablemountainfund.org.za/pakhuis-to-sanddrif-5-days-of-cederberg-solitude/"
+    }
+   ]
+  },
+  {
+   "name": "Wolfberg Cracks",
+   "kind": "kloof",
+   "lon": 19.2762,
+   "lat": -32.47215,
+   "text": "Deep clefts in the cliffs of Wolfberg above Sanddrif, reached by a steep, strenuous climb; the Cederberg Conservancy allows three to four hours for the return walk. The narrow cracks, to the right, involve a ledge, a dark chamber where a torch helps, tight squeezes and hauling packs on a rope; the wide crack to the left is easier, and one club party chose it for the descent. Beyond them a walk of about 4 km across the plateau leads to the Wolfberg Arch. A permit from Sanddrif is needed. CapeNature's flood notice of May 2026 listed the Wolfberg Arch route as closed, so check the current access notice.",
+   "sources": [
+    {
+     "title": "Hiking and Walking, Cederberg Wilderness Area - CapeNature",
+     "url": "https://www.capenature.co.za/activities/hiking-and-walking-cederberg-wilderness-area-1"
+    },
+    {
+     "title": "Day Hikes - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/activities/day-hikes"
+    },
+    {
+     "title": "Peaks of snow and Luna landings (2024) - MCSA South Cape",
+     "url": "https://southcape.mcsa.org.za/2024/11/13/cederberg-27-october-to-1-november/"
+    },
+    {
+     "title": "Cederberg Wilderness Area - South African History Online",
+     "url": "https://sahistory.org.za/place/cederberg-wilderness-area"
+    },
+    {
+     "title": "An Adventure at the Wolfberg Cracks - CapeNature",
+     "url": "https://www.capenature.co.za/news/2021/an-adventure-at-the-woolfberg-cracks"
+    },
+    {
+     "title": "Cederberg post fire and flood updates, May 2026 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/Cederberg_Post-Flood-Access-Updates_May-2026.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Welbedacht Kloof",
+   "kind": "kloof",
+   "lon": 19.17321,
+   "lat": -32.41596,
+   "text": "The shortest way up to Tafelberg: a zigzag path climbs the kloof, crossing and recrossing a stream to the plateau of the shale band. Parking is at Welbedacht, off the road to Driehoek. CapeNature's management plan records that a vehicle track was once built from Grootlandsvlakte down to Welbedacht to carry out felled cedar timber.",
+   "sources": [
+    {
+     "title": "Tafelberg and Spout Cave Trail - SA-Venues",
+     "url": "https://www.sa-venues.com/things-to-do/westerncape/tafelberg-and-spout-cave-trail"
+    },
+    {
+     "title": "Tafelberg Gully Route - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/cederberg/tafelberg-gully-route"
+    },
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Cederhoutkloof (Sederhoutkloof)",
+   "kind": "kloof",
+   "lon": 19.1642,
+   "lat": -32.47344,
+   "text": "The kloof followed by the path up to Sneeuberg hut; a Scout party walked it from the Welbedacht forest station in 1969. The name means 'cedar wood kloof' and recalls the Clanwilliam cedar forests that were all but logged out.",
+   "sources": [
+    {
+     "title": "Summiting Sneeuberg - Ralph Pina",
+     "url": "https://ralphpina.com/2016/10/summiting-sneeuberg/"
+    },
+    {
+     "title": "1969 Cedarberg Ho! (Scout hike report) - Cederberg Adventure",
+     "url": "https://www.cederbergadventure.co.za/abcxyz/docs/timeline/1969/1969-Cederberg-ho_by-ASM.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Duiwelsgatkloof",
+   "kind": "kloof",
+   "lon": 19.1175,
+   "lat": -32.47083,
+   "text": "The kloof on the Duiwelsgat trail between Uitkyk Pass and the Sneeuberg hut; the Cederberg Conservancy lists Duiwelsgat, from Eikeboom to Uitkyk Pass, as an eight-hour day hike. From the pass the path climbs a valley of proteas beside the Uitkykrivier to the crest of the kloof, then contours through a forested section before rising to a grassy plateau. A Mountain Club party walking out this way in 2025 found clear, cold pools to swim in.",
+   "sources": [
+    {
+     "title": "An icy Sneeuberg summit - The Table Mountain Fund",
+     "url": "https://www.thetablemountainfund.org.za/an-icy-sneeuberg-summit-conquering-the-cederbergs-highest-peak/"
+    },
+    {
+     "title": "Cederberg Weekend, April 2025 - MCSA Cape Town",
+     "url": "https://www.mcsacapetown.co.za/2025/04/cederberg-weekend/"
+    },
+    {
+     "title": "Day Hikes - Cederberg Conservancy",
+     "url": "https://www.cederberg.co.za/activities/day-hikes"
+    }
+   ]
+  },
+  {
+   "name": "Olifants River",
+   "kind": "river",
+   "lon": 18.97431,
+   "lat": -32.49559,
+   "text": "The main river of the region. It rises in the Winterhoek Mountains north of Ceres and flows north-west through a deep, narrow valley past Citrusdal to the Clanwilliam Dam, reaching the Atlantic after about 285 km. Its Cederberg tributaries include the Boskloof, Rondegat, Heks and Jan Dissels rivers. CapeNature says the Olifants-Doring system has more endemic fish species than any other river system in South Africa.",
+   "sources": [
+    {
+     "title": "Olifants River (Western Cape) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Olifants_River_(Western_Cape)"
+    },
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Doring River",
+   "kind": "river",
+   "lon": 19.44179,
+   "lat": -32.38545,
+   "text": "The main tributary of the Olifants. It rises north-east of Ceres and flows north, forming the eastern boundary of Matjiesrivier Nature Reserve, with the Tankwa Karoo beyond. The Clanwilliam yellowfish, a species found only in this river system, lives here.",
+   "sources": [
+    {
+     "title": "Doring River - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Doring_River"
+    },
+    {
+     "title": "Olifants River (Western Cape) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Olifants_River_(Western_Cape)"
+    },
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Driehoeks River",
+   "kind": "river",
+   "lon": 19.17289,
+   "lat": -32.44335,
+   "text": "The river of the Driehoek valley. CapeNature says its upper reaches form the largest vlei system in the Cederberg Complex, a wetland running south-east from Uitkyk Pass down to Perdekloof. The Doring fiery redfin, a critically endangered fish, was common in the Driehoeks and Matjies rivers in the 1970s until alien largemouth bass almost wiped it out; landowners have been removing bass, which seem to have gone from the river above the Driehoek campsite, and redfin numbers are slowly rising.",
+   "sources": [
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Breekkrans River",
+   "kind": "river",
+   "lon": 19.22562,
+   "lat": -32.56341,
+   "text": "A perennial river that crosses the Mountain Club's Breekkrants property, flowing south-east between the Kromrivier ridge to the north and the Breekkrants ridge to the south. The Grootrivierhoogte pass road begins shortly after crossing it, near the Nuwerus turn-off.",
+   "sources": [
+    {
+     "title": "Breekkrants - MCSA Cape Town",
+     "url": "https://www.mcsacapetown.co.za/breekkrants/"
+    },
+    {
+     "title": "Grootrivierhoogte (P1482) - Mountain Passes South Africa",
+     "url": "https://www.mountainpassessouthafrica.co.za/find-a-pass/western-cape/49-grootrivier-pass,-cederberg.html"
+    }
+   ]
+  },
+  {
+   "name": "Matjies River",
+   "kind": "river",
+   "lon": 19.33559,
+   "lat": -32.50249,
+   "text": "One of the two perennial rivers, with the Krom, that cross Matjiesrivier Nature Reserve; Sanddrif's cottages and campsites lie along it. The low-level crossing on the main Cederberg road at Matjiesrivier is wide and deep in flood, and Mountain Passes South Africa records a vehicle washed away, with a drowning, in the winter of 2012. When it is flooded the way round is over the Kromrivier Pass, across the bridge on Kromrivier farm and along the Truitjieskraal road.",
+   "sources": [
+    {
+     "title": "Cederberg Complex Protected Area Management Plan 2019-2029 - CapeNature",
+     "url": "https://www.capenature.co.za/uploads/files/protected-area-management-plans/Cederberg-Complex_PAMP_board-approved.pdf"
+    },
+    {
+     "title": "Cederberg: North to South - Wesgro",
+     "url": "https://wesgro.co.za/travel/blog/cederberg-north-to-south"
+    },
+    {
+     "title": "Grootrivierhoogte (P1482) - Mountain Passes South Africa",
+     "url": "https://www.mountainpassessouthafrica.co.za/find-a-pass/western-cape/49-grootrivier-pass,-cederberg.html"
+    }
+   ]
+  }
+ ]
+}
