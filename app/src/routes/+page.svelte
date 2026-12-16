@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, tick, untrack } from 'svelte';
+  import { onDestroy, onMount, tick, untrack } from 'svelte';
   import { get } from 'svelte/store';
   import { browser } from '$app/environment';
   import { base } from '$app/paths';
@@ -23,9 +23,9 @@
   import RoutePreview from '$lib/components/RoutePreview.svelte';
   import { selection, clearSelection } from '$lib/map/selection';
   import { areaState, enterArea, hoverArea, showCard, areaFromUrl } from '$lib/map/area-state';
-  import { purposeState, setPurposeState } from '$lib/map/purpose-state';
+  import { purposeState, resetPurposeState, setPurposeState } from '$lib/map/purpose-state';
   import {
-    FULL_RANGE, PURPOSES, homeHref, purposeCount, purposeFromUrl, purposeRows, stepUp,
+    FULL_RANGE, PURPOSES, homeHref, purposeCount, purposeElsewhere, purposeFromUrl, purposeRows, stepUp,
     type PurposeId, type PurposeState
   } from '$lib/data/purposes';
   import type { GradeRange } from '$lib/data/grade';
@@ -79,6 +79,9 @@
     if (id !== get(areaState).areaId) enterArea(id);
     setPurposeState(purposeFromUrl(page.url));
   });
+  // The store outlives this page; the purpose must not. Leaving home (a route's page, say) and
+  // coming back renders from the address again, never from what was on before.
+  onDestroy(resetPurposeState);
   let purpose = $derived($purposeState);
   let purposeDef = $derived(PURPOSES.find((p) => p.id === purpose.id) ?? null);
   // The purpose's matches, in its order: what the map pins and draws while it is on. The
@@ -223,15 +226,19 @@
     void go({ area: areaId, purpose: { id, grades: FULL_RANGE } });
   }
   // A grade change takes the current entry's place: Back leaves the purpose in one step, not once per toggle.
+  // It keeps the entry's state as well: a replace without it drops `areaFrom`, and the back link in an
+  // entered area would then push the region instead of stepping back out to it.
   function setGrades(grades: GradeRange) {
-    void go({ area: areaId, purpose: { id: purpose.id, grades } }, { replaceState: true });
+    void go({ area: areaId, purpose: { id: purpose.id, grades } }, { replaceState: true, state: page.state });
   }
   /** The purpose's line for another region: switch to it, as the toolbar's region chip does, keeping the purpose. */
   async function purposeRegion(regionId: string, id: PurposeId) {
     const want = { id, grades: purpose.id === id ? purpose.grades : FULL_RANGE };
-    // Out of this region's area first, so the region-change effect has nothing left to leave.
+    // Out of this region's area first, so the region-change effect has nothing left to leave. Leaving
+    // an area for another region takes its entry's place, as the toolbar's region change does: Back
+    // would otherwise go into an area of a region no longer on the map.
     if (areaId !== null || purpose.id !== id) {
-      await go({ area: null, purpose: want });
+      await go({ area: null, purpose: want }, { replaceState: areaId !== null });
       await tick();
     }
     currentRegion.set(regionById(regionId));
@@ -239,15 +246,9 @@
 
   let counts = $derived({ scrambles: purposeCount(regional, 'scrambles') });
   // For a purpose with none here: the other region with the most.
-  let elsewhere = $derived.by(() => {
-    let best: { regionId: string; regionName: string; count: number } | null = null;
-    for (const r of REGIONS) {
-      if (r.id === $currentRegion.id) continue;
-      const count = purposeCount(entriesInRegion(data.entries, r), 'scrambles');
-      if (count > 0 && (best === null || count > best.count)) best = { regionId: r.id, regionName: r.label, count };
-    }
-    return best ? { scrambles: best } : {};
-  });
+  let elsewhere = $derived(
+    purposeElsewhere(REGIONS.map((r) => ({ id: r.id, label: r.label, entries: entriesInRegion(data.entries, r) })), $currentRegion.id)
+  );
   let stepUpRange = $derived(stepUp(regional.filter((e) => doneIds.has(e.id))));
   // Under a purpose an entered area narrows the list to its routes; Table Mountain (its sides
   // level) included, which `insideArea` leaves out.

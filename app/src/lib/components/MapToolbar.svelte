@@ -125,6 +125,8 @@
     if (result.kind === 'route') {
       if (!addressed) {
         const areaId = get(areaState).areaId;
+        // Pushes, with `areaFrom`: leaving the purpose for this route is a step Back undoes, and the
+        // area's back link still steps back out of the area rather than pushing.
         await goto(homeHref(base, { area: areaId, purpose: next }), { noScroll: true, keepFocus: true, state: { areaFrom: areaId } });
       }
       setSelected(result.id);

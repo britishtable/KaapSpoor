@@ -6,6 +6,7 @@ import {
   homeHref,
   isScramble,
   purposeCount,
+  purposeElsewhere,
   purposeFromUrl,
   purposeRows,
   stepUp,
@@ -87,6 +88,23 @@ describe('toggleGrade', () => {
     expect(toggleGrade({ lo: 1, hi: 5 }, 3)).toEqual({ lo: 3, hi: 3 }));
   it('the only grade left cannot be turned off', () =>
     expect(toggleGrade({ lo: 3, hi: 3 }, 3)).toEqual({ lo: 3, hi: 3 }));
+  it.each([0, 6, -1, 2.5, NaN])('ignores %s, which is no grade', (g) =>
+    expect(toggleGrade({ lo: 2, hi: 3 }, g)).toEqual({ lo: 2, hi: 3 }));
+});
+
+describe('purposeElsewhere', () => {
+  const region = (id: string, entries: RouteIndexEntry[]) => ({ id, label: id.toUpperCase(), entries });
+  it('offers nothing when no other region has a match', () =>
+    expect(purposeElsewhere([region('here', []), region('there', [r('a', null)])], 'here')).toEqual({}));
+  it('offers the one other region with matches, and how many', () =>
+    expect(purposeElsewhere([region('here', []), region('there', [r('a', '2'), r('b', '3'), r('c', null)])], 'here'))
+      .toEqual({ scrambles: { regionId: 'there', regionName: 'THERE', count: 2 } }));
+  it('never offers the open region, even with the most', () =>
+    expect(purposeElsewhere([region('here', [r('a', '1'), r('b', '2'), r('c', '3')]), region('there', [r('d', '4')])], 'here'))
+      .toEqual({ scrambles: { regionId: 'there', regionName: 'THERE', count: 1 } }));
+  it('of several, offers the one with the most', () =>
+    expect(purposeElsewhere([region('here', []), region('a', [r('x', '1')]), region('b', [r('y', '1'), r('z', '2')])], 'here').scrambles?.regionId)
+      .toBe('b'));
 });
 
 describe('stepUp', () => {

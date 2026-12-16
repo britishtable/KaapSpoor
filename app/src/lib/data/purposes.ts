@@ -66,7 +66,35 @@ export function purposeCount(entries: RouteIndexEntry[], id: PurposeId): number 
   return purposeRows(entries, { id, grades: FULL_RANGE }).length;
 }
 
+export interface Elsewhere {
+  regionId: string;
+  regionName: string;
+  count: number;
+}
+
+/**
+ * For each purpose, the other region with the most matches, to offer when the open region has
+ * none. The open region is never offered, and a purpose with no matches anywhere else is left out.
+ */
+export function purposeElsewhere(
+  regions: { id: string; label: string; entries: RouteIndexEntry[] }[],
+  openRegionId: string
+): Partial<Record<PurposeId, Elsewhere>> {
+  const out: Partial<Record<PurposeId, Elsewhere>> = {};
+  for (const p of PURPOSES) {
+    for (const r of regions) {
+      if (r.id === openRegionId) continue;
+      const count = purposeCount(r.entries, p.id);
+      const best = out[p.id];
+      if (count > 0 && (best === undefined || count > best.count)) out[p.id] = { regionId: r.id, regionName: r.label, count };
+    }
+  }
+  return out;
+}
+
 export function toggleGrade(range: GradeRange, g: number): GradeRange {
+  // Only the five grades there are: anything else leaves the range as it was.
+  if (!Number.isInteger(g) || g < FULL_RANGE.lo || g > FULL_RANGE.hi) return range;
   if (g < range.lo) return { lo: g, hi: range.hi };
   if (g > range.hi) return { lo: range.lo, hi: g };
   if (range.lo === range.hi) return range;

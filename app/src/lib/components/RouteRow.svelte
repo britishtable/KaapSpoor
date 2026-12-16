@@ -5,9 +5,12 @@
   import { selection, setHovered, setSelected } from '../map/selection';
   // `lead: 'grade'` puts the grade first, in a fixed-width cell, for a list sorted by grade.
   let { route, done, lead }: { route: RouteIndexEntry; done: boolean; lead?: 'grade' } = $props();
-  let leading = $derived.by(() => {
-    const g = summariseGrade(route.grade);
-    return g.level ? (g.stars ? `${g.level} ${g.stars}` : g.level) : '';
+  let leading = $derived(summariseGrade(route.grade));
+  // Read aloud as words: "3 ***" is "3, three stars", not three asterisks.
+  const STAR_WORDS = ['one', 'two', 'three', 'four', 'five'];
+  let starsSpoken = $derived.by(() => {
+    const n = leading.stars?.length ?? 0;
+    return n === 0 ? '' : `${STAR_WORDS[n - 1] ?? n} ${n === 1 ? 'star' : 'stars'}`;
   });
   // Hover and selection mean different things and look different: hover is a
   // transient "you are pointing at this", selection is a persistent "this is the
@@ -43,10 +46,15 @@
   onmouseleave={() => setHovered(null)}
   onclick={onclick}
 >
-  {#if lead === 'grade'}<span class="lead">{leading}</span>{/if}
+  {#if lead === 'grade'}
+    <span class="lead" data-testid="row-grade">{leading.level ?? ''}{#if leading.stars}{' '}<span aria-hidden="true">{leading.stars}</span><span class="visually-hidden">, {starsSpoken}</span>{/if}</span>
+  {/if}
   <span class="title">{route.title}</span>
-  {#if lead === 'grade'}{:else if route.grade}<span class="grade">{route.grade.split(' ')[0]}</span>
-  {:else if route.difficulty}<span class="grade" title={route.difficulty}>{route.difficulty.match(/T\d/)?.[0] ?? route.difficulty}</span>{/if}
+  <!-- The grade at the end, unless it already leads the row. -->
+  {#if lead !== 'grade'}
+    {#if route.grade}<span class="grade">{route.grade.split(' ')[0]}</span>
+    {:else if route.difficulty}<span class="grade" title={route.difficulty}>{route.difficulty.match(/T\d/)?.[0] ?? route.difficulty}</span>{/if}
+  {/if}
   <!-- Three distinct states. Approximate is not absent: the route has a
        position, it is just an area centroid good to a few kilometres. Before
        the gate came off, such a route had no coords at all and so wore the
@@ -76,10 +84,17 @@
      the way to its routes on a phone, so its rows must be easy to hit. */
   @media (pointer: coarse) { .row { min-height: 48px; } }
   .title { flex: 1; }
-  .lead { flex: none; width: 3.5rem; font-variant-numeric: tabular-nums; opacity: 0.7; font-size: 0.85em; }
+  .lead {
+    position: relative; flex: none; width: 3.8rem; white-space: nowrap; font-variant-numeric: tabular-nums;
+    font-size: 0.9em; font-weight: 600; color: color-mix(in srgb, currentColor 85%, transparent);
+  }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
   .grade { font-variant-numeric: tabular-nums; opacity: 0.7; font-size: 0.85em; }
   .glyph { opacity: 0.75; }
   /* Matches ProvenanceNote's caveat treatment, so "approximate" looks the same
      wherever the app says it. */
-  .glyph.approx { opacity: 1; color: color-mix(in srgb, darkorange 70%, currentColor); }
+  .glyph.approx { opacity: 1; color: var(--ks-caveat); }
 </style>

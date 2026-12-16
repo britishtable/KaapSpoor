@@ -11,3 +11,8 @@ export const purposeState: Readable<PurposeState> = { subscribe: state.subscribe
 export function setPurposeState(p: PurposeState): void {
   state.update((s) => (s.id === p.id && s.grades.lo === p.grades.lo && s.grades.hi === p.grades.hi ? s : p));
 }
+
+/** Back to Everything: the home page calls this as it goes, so no purpose waits in the store for its next render. */
+export function resetPurposeState(): void {
+  state.set({ id: null, grades: FULL_RANGE });
+}

@@ -81,8 +81,9 @@ async function pickScrambles(page: Page): Promise<void> {
   await expect(page).toHaveURL(/for=scrambles/);
 }
 
-/** Each row's leading text: the grade cell, then the title. */
-const leads = (page: Page) => rows(page).evaluateAll((els) => els.map((e) => (e.querySelector('span')?.textContent ?? '').trim()));
+/** Each row's grade cell, by its test id. */
+const leads = (page: Page) =>
+  rows(page).evaluateAll((els) => els.map((e) => (e.querySelector('[data-testid="row-grade"]')?.textContent ?? '').trim()));
 
 /** The control sets grades by replacing the entry, so wait on the address, not a timer. */
 async function setRange45(page: Page): Promise<void> {
