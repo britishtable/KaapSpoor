@@ -9,15 +9,25 @@
 </span>
 
 <style>
+  /* Map chrome, so it ignores the page's scheme as the toolbar does. Filled with the chrome's
+     ink, as the toolbar's own buttons are while pressed: a mode is on. */
   .chip {
-    display: inline-flex; align-items: center; gap: 0.15rem; padding: 0 0.25rem 0 0.6rem;
-    border-radius: 999px; font-size: 0.85rem; color: CanvasText;
-    background: Canvas; box-shadow: 0 1px 4px color-mix(in srgb, currentColor 30%, transparent);
+    display: inline-flex; align-items: center; gap: 2px; height: 36px; box-sizing: border-box;
+    padding: 0 2px 0 14px; border-radius: 999px;
+    background: var(--ks-ink); color: var(--ks-surface); box-shadow: var(--ks-shadow-control);
+    font-size: 0.88rem; font-weight: 600; white-space: nowrap;
   }
   .clear {
-    background: none; border: 0; padding: 0.3rem 0.4rem; font: inherit; font-size: 1.1rem; line-height: 1;
-    color: color-mix(in srgb, CanvasText 70%, transparent); cursor: pointer;
+    position: relative; display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+    border: 0; border-radius: 50%; background: transparent; color: inherit;
+    font: inherit; font-size: 1.15rem; font-weight: 400; line-height: 1;
+    transition: background-color 120ms ease;
   }
-  .clear:hover { opacity: 0.7; }
-  @media (pointer: coarse) { .clear { min-width: 44px; min-height: 44px; } }
+  @media (hover: hover) { .clear:hover { background: color-mix(in srgb, var(--ks-surface) 16%, transparent); } }
+  .clear:active { background: color-mix(in srgb, var(--ks-surface) 24%, transparent); }
+  /* The ring inside the button, on the ink (3.1:1), not outside it over whatever map is there. */
+  .clear:focus-visible { outline-offset: -3px; }
+  /* 32 px to look at, 44 px to hit. */
+  @media (pointer: coarse) { .clear::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; } }
+  @media (prefers-reduced-motion: reduce) { .clear { transition: none; } }
 </style>

@@ -87,6 +87,29 @@ describe('PurposeControl', () => {
     expect(screen.queryByRole('menuitemradio')).toBeNull();
   });
 
+  it('a choice hands focus back to the control', async () => {
+    mount();
+    await open();
+    await fireEvent.click(screen.getByRole('menuitemradio', { name: /Scrambles/ }));
+    expect(document.activeElement).toBe(toggle());
+  });
+
+  it('Escape hands focus back to the control', async () => {
+    mount();
+    await open();
+    const item = screen.getByRole('menuitemradio', { name: /Scrambles/ });
+    item.focus();
+    await fireEvent.keyDown(item, { key: 'Escape' });
+    expect(document.activeElement).toBe(toggle());
+  });
+
+  it('the region line hands focus back to the control too', async () => {
+    mount({ counts: { scrambles: 0 }, elsewhere: { scrambles: { regionId: 'cape-town', regionName: 'Cape Town', count: 97 } } });
+    await open();
+    await fireEvent.click(screen.getByRole('button', { name: '97 in Cape Town' }));
+    expect(document.activeElement).toBe(toggle());
+  });
+
   it('clicking the open control closes it', async () => {
     mount();
     await open();

@@ -21,7 +21,7 @@
   <button type="button" class="back" onclick={onback}>← All of {regionName}</button>
 {/if}
 {#if rows.length > 0}
-  <h2 class="list-head">{label} in {where} · {rows.length}</h2>
+  <h2 class="list-head">{label} in {where} <span class="n">· {rows.length}</span></h2>
   {#each rows as route (route.id)}
     <RouteRow {route} done={doneIds.has(route.id)} lead="grade" />
   {/each}
@@ -34,20 +34,32 @@
 
 <style>
   .back {
-    display: inline-flex; align-items: center; padding: 0 0.5rem; margin: 0 0 0.25rem -0.5rem;
-    min-height: 2rem; border: none; border-radius: 6px; background: transparent;
-    color: inherit; font: inherit; cursor: pointer;
+    display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--ks-inset, 0.5rem);
+    margin: 0 0 0.25rem; border: none; border-radius: 8px; background: transparent;
+    color: inherit; font: inherit;
   }
   .back:hover, .back:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .back:active { background: color-mix(in srgb, currentColor 14%, transparent); }
+  /* A title in sentence case, not the small capitals of the other lists' headings: this list is
+     the whole of what the reader asked for. */
   .list-head {
-    margin: 0.75rem 0 0.25rem; font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
-    letter-spacing: 0.1em; opacity: 0.7;
+    margin: 6px 0 4px; padding-inline: var(--ks-inset, 0.5rem);
+    font-size: 0.95rem; font-weight: 700; line-height: 1.3;
   }
-  .empty { margin: 0.75rem 0 0.25rem; opacity: 0.8; }
+  .n { font-weight: 400; color: var(--ks-page-muted); font-variant-numeric: tabular-nums; }
+  /* In the phone's sheet the bar above is this title already: kept for a screen reader, unseen. */
+  @media (max-width: 48rem) {
+    :global(aside.sheet) .list-head {
+      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap;
+    }
+  }
+  .empty { margin: 0.5rem 0 0.75rem; padding-inline: var(--ks-inset, 0.5rem); }
   .clear {
-    background: none; border: 0; padding: 0.35rem 0.25rem; font: inherit; font-size: 0.85rem;
-    color: #6b6258; cursor: pointer; text-decoration: underline; text-underline-offset: 0.15em;
+    display: inline-flex; align-items: center; min-height: 48px; margin-left: var(--ks-inset, 0.5rem); padding: 0 1rem;
+    border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--ks-page-outline);
+    background: transparent; color: inherit; font: inherit; font-weight: 600;
   }
-  .clear:hover { color: #2b2620; }
-  @media (pointer: coarse) { .back, .clear { min-height: 48px; } }
+  .clear:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .clear:active { background: color-mix(in srgb, currentColor 14%, transparent); }
 </style>

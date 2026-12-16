@@ -312,7 +312,9 @@
   let sheetLabel = $derived(
     selectedId ? titleOf(selectedId)
     : sheetCard ? sheetCard.name
-    : purposeDef ? `${purposeDef.label} · ${purposeList.length}`
+    // Under a purpose the bar is the list's title (PurposeList hides its own heading in the sheet),
+    // so an entered area is named in it; the region is the toolbar's chip just above.
+    : purposeDef ? `${purposeDef.label}${purposeArea ? ` in ${purposeArea.name}` : ''} · ${purposeList.length}`
     : insideArea ? insideArea.name
     : level.kind === 'sides' ? 'Table Mountain'
     : topAreas.length ? 'Hiking areas' : 'Routes'
@@ -486,8 +488,9 @@
     --ks-inset: 0rem;
   }
 
-  /* The purpose and the filter on one line; the purpose's open menu pushes the filter below it. */
-  .controls { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 0.75rem; }
+  /* The purpose pill and Filter on one line. The pill's open list is ordered after Filter and
+     takes the whole width, so it opens under the row and never pushes Filter off it. */
+  .controls { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 0.5rem; }
 
   /* Under the toolbar's row of 40 px buttons, at the left. Below the toolbar's menus (z 3). */
   .purpose-chip {

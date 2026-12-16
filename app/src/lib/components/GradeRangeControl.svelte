@@ -14,6 +14,8 @@
 </script>
 
 <div class="range">
+  <!-- The group's name is its aria-label; this is the same word, for the eye. -->
+  <span class="lab" aria-hidden="true">Grade</span>
   <div class="grades" role="group" aria-label="Grade">
     {#each GRADES as n (n)}
       <button type="button" class="grade" aria-pressed={n >= value.lo && n <= value.hi} onclick={() => onchange(toggleGrade(value, n))}>{n}</button>
@@ -25,16 +27,31 @@
 </div>
 
 <style>
-  .range { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.5rem; }
-  .grades { display: flex; gap: 0.25rem; }
-  .grade, .step {
-    background: none; border: 0; padding: 0.35rem 0.5rem; font: inherit; font-size: 0.85rem;
-    color: #6b6258; cursor: pointer; border-radius: 4px; min-width: 2rem;
+  .range {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;
+    margin: 2px 0 8px; padding-inline: var(--ks-inset, 0.5rem);
   }
-  .grade { font-variant-numeric: tabular-nums; }
-  /* CanvasText, not a fixed dark ink: a pressed grade must read in dark mode too. */
-  .grade[aria-pressed='true'] { color: CanvasText; background: color-mix(in srgb, currentColor 14%, transparent); }
-  .grade:hover, .step:hover { color: CanvasText; }
-  .step { text-decoration: underline; text-underline-offset: 0.15em; }
-  @media (pointer: coarse) { .grade, .step { min-height: 44px; min-width: 44px; } }
+  .lab { font-size: 0.85rem; color: var(--ks-page-muted); }
+  .grades { display: flex; gap: 4px; }
+  /* Outlined on the page; pressed, filled with its ink, as the purpose pill is when on. */
+  .grade {
+    display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
+    border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--ks-page-outline);
+    background: transparent; color: var(--ks-page-muted);
+    font: inherit; font-size: 0.9rem; font-weight: 600; font-variant-numeric: tabular-nums;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  @media (hover: hover) { .grade[aria-pressed='false']:hover { color: var(--ks-page-ink); background: color-mix(in srgb, currentColor 8%, transparent); } }
+  .grade[aria-pressed='true'] { background: var(--ks-page-ink); color: var(--ks-page); box-shadow: none; }
+  .step {
+    display: inline-flex; align-items: center; min-height: 34px; padding: 0;
+    border: 0; background: none; font: inherit; font-size: 0.85rem; font-weight: 600;
+    color: var(--ks-accent-text); text-decoration: underline; text-underline-offset: 0.15em;
+  }
+  @media (hover: hover) { .step:hover { text-decoration-thickness: 2px; } }
+  @media (pointer: coarse) {
+    .grade { width: 44px; height: 44px; }
+    .step { min-height: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .grade { transition: none; } }
 </style>
