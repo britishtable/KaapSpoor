@@ -99,15 +99,33 @@
 
 <style>
   .plan { margin: 0.75rem 0; }
-  header { display: flex; gap: 0.75rem; align-items: baseline; flex-wrap: wrap; }
-  .total { font-weight: 600; }
+  header { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+  .total { font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* The page's own controls (as the hike log's), not the browser's stock ones. */
+  button, select {
+    min-height: 40px; box-sizing: border-box; font: inherit; font-size: 0.9rem; color: inherit;
+    border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 0.4rem;
+  }
+  button { padding: 0 0.8rem; background: transparent; }
+  button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+  button:active { background: color-mix(in srgb, currentColor 14%, transparent); }
+  select {
+    appearance: none; width: 100%; min-width: 0; padding: 0 2rem 0 0.6rem; text-overflow: ellipsis;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%238a8378' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 0.6rem center / 0.9rem;
+  }
+  @media (pointer: coarse) { button, select { min-height: 48px; } }
   ul { margin: 0.4rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; }
   li {
-    display: grid; grid-template-columns: 5rem 1fr auto; gap: 0.4rem; align-items: baseline;
-    padding: 0.25rem 0.45rem; border-left: 3px solid #c2410c;
+    display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; gap: 0.4rem 0.6rem; align-items: center;
+    padding: 0.25rem 0.6rem; border-left: 3px solid #c2410c;
   }
   .role { font-size: 0.8em; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.04em; }
   .name { font-weight: 600; }
-  .figures { font-size: 0.85em; opacity: 0.8; white-space: nowrap; }
-  .note { grid-column: 2 / -1; font-size: 0.82em; opacity: 0.75; }
+  .figures { font-size: 0.85em; opacity: 0.8; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .note { grid-column: 2 / -1; font-size: 0.85em; line-height: 1.4; opacity: 0.75; }
+  /* On a phone the figures take their own line, so the choice keeps its full name. */
+  @media (max-width: 34rem) {
+    li { grid-template-columns: 4.5rem minmax(0, 1fr); }
+    .figures { grid-column: 2; }
+  }
 </style>

@@ -58,6 +58,7 @@
 </div>
 
 <style>
+  .trail { max-width: 68ch; }
   .trail p { margin: 0.4rem 0; }
   .label { font-size: 0.75em; text-transform: uppercase; opacity: 0.6; margin-right: 0.35rem; }
   .legs { margin: 0.4rem 0; padding-left: 1.25rem; }

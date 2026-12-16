@@ -243,8 +243,15 @@
 </div>
 
 <style>
-  .page { padding: 1rem; max-width: 60rem; margin: 0 auto; }
+  .page { padding: 1rem 1rem 3rem; max-width: 60rem; margin: 0 auto; }
   .crumb { opacity: 0.7; font-size: 0.9em; }
   .crumb a { color: inherit; }
+  h1 { margin: 0.5rem 0 0.9rem; font-size: clamp(1.55rem, 1.25rem + 1.4vw, 2rem); line-height: 1.15; letter-spacing: -0.01em; }
+  h2 { margin: 1.75rem 0 0.4rem; font-size: 1.2rem; line-height: 1.25; }
+  /* Prose keeps a reading measure: the page is as wide as its map and profile, but a line of
+     text that wide ran to 150 characters. */
+  .page > p, .page > ul { max-width: 68ch; }
+  .page > p { margin: 0.6rem 0; line-height: 1.55; }
+  .page > ul { line-height: 1.6; padding-left: 1.2rem; }
   .src { margin-top: 2rem; font-size: 0.85em; opacity: 0.7; }
 </style>
