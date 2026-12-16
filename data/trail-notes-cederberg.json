@@ -1,0 +1,367 @@
+{
+  "region": "cederberg",
+  "checked": "2026-12-16",
+  "comment": "Notes on the region's named OpenStreetMap routes (data/network-cederberg.geojson), keyed by OSM way. Each text is written only from the listed pages, read in full on the 'checked' date; points the pages disagree on are left out. A route with nothing published about it has no entry.",
+  "trails": [
+    {
+      "osmWay": 222777275,
+      "name": "Middelberg",
+      "text": "The path from CapeNature's Algeria forest station up to the Middelberg waterfall and on to Middelberg hut. It is signposted from the end of the campsite, crosses the Rondegat River and follows it into the kloof behind Algeria. The climb is moderately steep, but the path is well kept and easy to follow. Almost level with the waterfall a wooden sign, 'waterval', points left to the fall, where there is a shallow pool for paddling, rock ledges for a picnic and a view across the valley; the walk there and back is about 6 km. The right fork zigzags steeply on to the top of the mountain and the hut, which overnight hikers use and which has a stream close by. The huts in the wilderness are bare shelters with no beds. The mapped line is about 10 km: it reaches the hut roughly halfway and carries on east into the wilderness. A CapeNature permit is needed, and CapeNature requires at least three adults on any of its Cederberg wilderness trails. It gets very hot in summer, so start early. CapeNature closed the Algeria campsite for two years after flood damage, and asks visitors to check which areas are open before coming.",
+      "sources": [
+        {
+          "title": "Cederberg Wilderness Area - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/cederberg-wilderness-area"
+        },
+        {
+          "title": "Middelberg Waterfall Walk - SA-Venues",
+          "url": "https://www.sa-venues.com/things-to-do/westerncape/middelberg-waterfall-walk"
+        },
+        {
+          "title": "Algeria Forest Station Short Walks - SA-Venues",
+          "url": "https://www.sa-venues.com/things-to-do/westerncape/algeria-short-walks/"
+        },
+        {
+          "title": "Walks & Hikes in the Central Cederberg - Clanwilliam Tourism",
+          "url": "https://clanwilliam.info/walks-hikes-in-the-central-cederberg/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 222770213,
+      "name": "Bokveldskloof",
+      "text": "The path to the Maltese Cross, a sandstone pillar about as tall as a five-storey building. The permit comes from the Sanddrif reception office on Dwarsrivier farm and is free to Wild Card holders; it carries the combination for the locked gate on the rough farm road, which runs for several kilometres to a small parking place. CapeNature's boundary is some way beyond the parking, at a sign that reads 'Bokveldskloof', the name this line carries on the map. The path is clear and well marked. It starts fairly level and then climbs steadily all the way to the Cross, and you come back the same way, about 7 km in all. The mapped line is about 4.6 km, so it carries on past the Cross, towards Sneeuberg. The central Cederberg is fiercely hot in midsummer and can have snow on the peaks in winter: carry plenty of water and sun protection. CapeNature does not allow camping at the Maltese Cross. In May 2026 CapeNature closed the Maltese Cross after flood damage, planning to reopen it that July, and reported the Uitkyk Pass road from Algeria closed by a collapse, so check access before travelling.",
+      "sources": [
+        {
+          "title": "Maltese Cross hike - Mountain Meanders",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/cederberg/maltese-cross-hike"
+        },
+        {
+          "title": "Maltese Cross Walk - SA-Venues",
+          "url": "https://www.sa-venues.com/things-to-do/westerncape/maltese-cross-walk"
+        },
+        {
+          "title": "Walks & Hikes in the Central Cederberg - Clanwilliam Tourism",
+          "url": "https://clanwilliam.info/walks-hikes-in-the-central-cederberg/"
+        },
+        {
+          "title": "Maltese Cross via Bokveldskloof - Gaia GPS",
+          "url": "https://www.gaiagps.com/hike/293480/maltese-cross-via-bokveldskloof/"
+        },
+        {
+          "title": "Sanddrif Holiday Resort",
+          "url": "https://www.sanddrif.com/"
+        },
+        {
+          "title": "Cederberg Wilderness Area - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/cederberg-wilderness-area"
+        },
+        {
+          "title": "Hiking, Trail Running, Climbing or Overnighting in the Cederberg - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Hiking-and-Overnight-In-the-Cederberg_2026-11-25-082127_vlux.pdf"
+        },
+        {
+          "title": "Notice: Post Fire and Flood Updates, May 2026 - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Cederberg_Post-Flood-Access-Updates_May-2026.pdf"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 229976810,
+      "name": "Wide Crack",
+      "text": "The wider of the Wolfberg Cracks, the clefts through the cliffs at the top of the Wolfberg above Sanddrif. Permits are sold at the Sanddrif reception office on Dwarsrivier farm, which allows only a limited number of day visitors and hikers. From the resort a signposted gravel track leads through a gate to a small parking place about 1 km on. The climb from there to the foot of the cliffs is steep, with a scramble over big rocks at the top, and it is hard going in the heat of the day. The wide crack is the easier way through: it still needs some scrambling, but it has a proper path among trees and bushes. The narrow crack involves squeezes, fixed ropes and crawling under boulders, and is a poor choice with a big pack or for anyone who dislikes confined spaces. Beyond the cracks the route to the Wolfberg Arch crosses fairly level ground with little shade and no water; CapeNature allows about 8 hours for the arch and back and calls it unsuitable for beginners or the unfit. Its rules do not allow camping at the arch, and it closed the arch route for a time after the 2026 floods, so check that it is open. The mapped line, about 600 m, is the passage through the crack itself.",
+      "sources": [
+        {
+          "title": "Cederberg Wilderness Area - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/cederberg-wilderness-area"
+        },
+        {
+          "title": "Sanddrif Holiday Resort",
+          "url": "https://www.sanddrif.com/"
+        },
+        {
+          "title": "Walks & Hikes in the Central Cederberg - Clanwilliam Tourism",
+          "url": "https://clanwilliam.info/walks-hikes-in-the-central-cederberg/"
+        },
+        {
+          "title": "Wolfberg Arch Trail - SA-Venues",
+          "url": "https://www.sa-venues.com/things-to-do/westerncape/wolfberg-arch-trail"
+        },
+        {
+          "title": "Hiking Tips for Wolfberg Cracks, Cederberg - Muji",
+          "url": "https://mujahidurrehman.squarespace.com/blog/hiking-tips-for-wolfberg-cracks-cederberg-south-africa"
+        },
+        {
+          "title": "An Adventure at the Wolfberg Cracks - CapeNature",
+          "url": "https://www.capenature.co.za/news/2021/an-adventure-at-the-woolfberg-cracks"
+        },
+        {
+          "title": "Hiking, Trail Running, Climbing or Overnighting in the Cederberg - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Hiking-and-Overnight-In-the-Cederberg_2026-11-25-082127_vlux.pdf"
+        },
+        {
+          "title": "Notice: Post Fire and Flood Updates, May 2026 - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Cederberg_Post-Flood-Access-Updates_May-2026.pdf"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 222859219,
+      "name": "Duiwelsgat",
+      "text": "A long wilderness path between the Uitkyk Pass and the country below Sneeuberg; the mapped line is about 15 km. The Cederberg Conservancy lists Duiwelsgat, between Eikeboom and the Uitkyk Pass, as a day hike of about 8 hours with permits from Algeria. From the trailhead off the pass the path climbs a valley beside the Uitkyk River, among proteas, to the crest of Duiwelsgatkloof. It then contours through a wooded stretch between cliffs and climbs again onto a grassy plateau that leads to Sneeuberg hut. There are pools along the kloof. The hut is a shelter only, without beds, and parties camp around it. From near the hut a path turns off up steep switchbacks to a saddle below Sneeuberg, at 2,027 m the highest peak in the Cederberg; the last part to the summit is a scramble along narrow ledges and up chimneys. CapeNature requires a permit and at least three adults, and forbids fires and gas cookers in the mountains. In May 2026 it reported the Uitkyk Pass closed by a road collapse and parts of the wilderness closed to hiking after fire and floods, so ask the Algeria office what is open.",
+      "sources": [
+        {
+          "title": "Day Hikes - Cederberg Conservancy",
+          "url": "https://www.cederberg.co.za/activities/day-hikes"
+        },
+        {
+          "title": "An icy Sneeuberg summit: Conquering the Cederberg's highest peak - The Table Mountain Fund",
+          "url": "https://www.thetablemountainfund.org.za/an-icy-sneeuberg-summit-conquering-the-cederbergs-highest-peak/"
+        },
+        {
+          "title": "Cederberg Weekend, 4-6 April 2025 - Mountain Club of South Africa, Cape Town Section",
+          "url": "https://www.mcsacapetown.co.za/2025/04/cederberg-weekend/"
+        },
+        {
+          "title": "Cederberg Wilderness Area - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/cederberg-wilderness-area"
+        },
+        {
+          "title": "Notice: Post Fire and Flood Updates, May 2026 - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Cederberg_Post-Flood-Access-Updates_May-2026.pdf"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 223142109,
+      "name": "Krakadouw Pass",
+      "text": "The path over the Krakadouw between the Boskloof valley, near Clanwilliam, and the mission village of Heuningvlei: about 12 km, of which the mapped line covers about 10. From the valley it passes an Anglo-Boer War blockhouse and climbs beside the Dwarsrivier stream to Krakadouw Nek, then drops to Heuningvlei. The climb is some 900 m and makes a strenuous day, though much of it is gradual and most of the path is good. After winter rain the stream runs strongly. At the valley end, leave the car on the road at the entrance to the Krakadouw Cottages farm, keep to the left of the vlei and stay away from the farmhouse, which is private. There is no shop at Heuningvlei. The pass is in the Cederberg Wilderness, so a CapeNature permit is needed; Kliphuis campsite issues them. It is also a stage of the Cederberg Heritage Route's guided slackpacking trails, on which local guides lead the walk, luggage is carried ahead and nights are spent in village guest cottages.",
+      "sources": [
+        {
+          "title": "Pakhuis Trail - SA-Venues",
+          "url": "https://www.sa-venues.com/things-to-do/westerncape/pakhuis-trail"
+        },
+        {
+          "title": "The Groot Krakadouw Trail and the donkey whisperer of Heuningvlei - Daily Maverick",
+          "url": "https://www.dailymaverick.co.za/article/2020-10-29-the-groot-krakadouw-trail-and-the-donkey-whisperer-of-heuningvlei/"
+        },
+        {
+          "title": "Walks & Hikes in the Northern Cederberg - Clanwilliam Tourism",
+          "url": "https://clanwilliam.info/walks-hikes-in-the-northern-cederberg/"
+        },
+        {
+          "title": "Overnight Hikes - Cederberg Conservancy",
+          "url": "https://www.cederberg.co.za/activities/overnight-hikes"
+        },
+        {
+          "title": "Cederberg Wilderness Area - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/cederberg-wilderness-area"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 223140013,
+      "name": "Perdefontein",
+      "text": "A circular route on the high ground above CapeNature's Kliphuis campsite, which lies on the Pakhuis Pass about 17 km from Clanwilliam on the R364. The mapped loop is about 10 km. Clanwilliam's tourism office describes a circular walk from Kliphuis that matches it: park outside the campsite and take the trail that begins behind the old forestry house. It climbs a kloof for about half an hour, the only steep part, and comes out on a broad plateau with Ribbokberg ahead. Most of the walk stays on the plateau with gentle rises and falls; the path is clearly marked in most places, with stone cairns where it crosses open rock. Later it descends beside the Kliphuis River, dry in summer and with waterfalls in winter, rounds the hill and returns up a long gentle slope that can be boggy in winter. Allow three and a half to four hours. A Cederberg Wilderness permit is needed, from the Kliphuis office or CapeNature's website. There is no shop and no cellphone reception at Kliphuis.",
+      "sources": [
+        {
+          "title": "Walks & Hikes in the Northern Cederberg - Clanwilliam Tourism",
+          "url": "https://clanwilliam.info/walks-hikes-in-the-northern-cederberg/"
+        },
+        {
+          "title": "Cederberg Wilderness Area - South African History Online",
+          "url": "https://sahistory.org.za/place/cederberg-wilderness-area"
+        },
+        {
+          "title": "Cederberg Wilderness Area - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/cederberg-wilderness-area"
+        },
+        {
+          "title": "Kliphuis Info Sheet - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Cederberg-Kliphuis-Info-Sheet-15.07.2026.pdf"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 135508578,
+      "name": "Fortress Path",
+      "text": "The last part of the climbers' approach to the Fortress, one of the highest bouldering sectors at Rocklands, which stays relatively cool on warm days. Park at the large parking area at the top of the Pakhuis Pass and follow the sandy road for about 800 m. Turn right at the cairns, follow that path for about 400 m, then take the path to the left and walk uphill past a few boulders, following cairns, for another 500 m to the Fortress Boulder: about 1.8 km and half an hour in all. The mapped line is the final uphill stretch. This is CapeNature land. A permit is required for bouldering, climbing and hiking, from the Kliphuis office or online. No dogs are allowed, and there is no climbing on or near rock paintings. CapeNature asks visitors to keep to the trails to prevent erosion and to stick to established climbing sites.",
+      "sources": [
+        {
+          "title": "Fortress, Rocklands: description and access - TheTopo",
+          "url": "https://thetopo.com/crags/fortress/description"
+        },
+        {
+          "title": "Kliphuis Info Sheet - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Cederberg-Kliphuis-Info-Sheet-15.07.2026.pdf"
+        },
+        {
+          "title": "Cederberg Wilderness Area - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/cederberg-wilderness-area"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 136163615,
+      "name": "Road Crew Path",
+      "text": "The climbers' path to Roadcrew, a bouldering area on the hillside above the track at Rocklands. From the parking at the top of the Pakhuis Pass, walk along the main track for 15 to 20 minutes. About 100 m past the bend in the road, and shortly before a stream that is dry in summer, a path turns off to the right. It is well marked and takes about another 20 minutes: some 750 m past a large pillar of rock, across a field and up a steep hillside, then across to the right to the boulders. The mapped line is this side path. This is CapeNature land. A permit is required for bouldering, climbing and hiking, from the Kliphuis office or online. No dogs are allowed, and there is no climbing on or near rock paintings. CapeNature asks visitors to keep to the trails to prevent erosion and to stick to established climbing sites.",
+      "sources": [
+        {
+          "title": "Roadcrew, Rocklands: access - TheTopo",
+          "url": "https://thetopo.com/crags/roadcrew/access"
+        },
+        {
+          "title": "Road Crew Bouldering - Mountain Project",
+          "url": "https://mountainproject.com/area/111835738/road-crew"
+        },
+        {
+          "title": "Kliphuis Info Sheet - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Cederberg-Kliphuis-Info-Sheet-15.07.2026.pdf"
+        },
+        {
+          "title": "Cederberg Wilderness Area - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/cederberg-wilderness-area"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 1325427388,
+      "name": "Sylvains Trail",
+      "text": "A short, steep trail on De Pakhuys guest farm in the Agter-Pakhuis valley, 26 km from Clanwilliam on the R364 towards Wupperthal. It is marked in red and climbs to Die Plaat, which has wide views over the valley and the mountains around it. The farm allows about 30 minutes, advises good fitness and calls it the more challenging of its walks, beside the blue-marked Waterfall trail that starts at reception. The mapped line is about 700 m. The farm asks walkers to take care of new growth, carry enough drinking water, wear proper walking shoes and be back before dark. Ask at reception about the trails and current conditions.",
+      "sources": [
+        {
+          "title": "Rocklands Hiking & Waterfall Trails - de Pakhuys",
+          "url": "https://www.depakhuys.com/hiking"
+        },
+        {
+          "title": "de Pakhuys Information Brochure",
+          "url": "https://simplebooklet.com/depakhuysinformationbrochure?textonly=1"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 465608652,
+      "name": "Rooiberg Trail",
+      "text": "One of five hiking trails on Jamaka Organic Farm and Resort, a family-owned organic citrus, mango and rooibos farm with chalets and campsites on the Rondegat River. Two of the trails follow the river; the farm describes the Rooiberg and Wolfberg trails as slightly more challenging. The mapped line is about 1.8 km. The farm's website carries a map of its trails.",
+      "sources": [
+        {
+          "title": "Things-to-do - Jamaka Organic Farm & Resort",
+          "url": "https://www.jamaka.co.za/to-dos/"
+        },
+        {
+          "title": "Maps: Hiking Trails - Jamaka Organic Farm & Resort",
+          "url": "https://www.jamaka.co.za/maps/hiking-trails/"
+        },
+        {
+          "title": "About - Jamaka Organic Farm & Resort",
+          "url": "https://www.jamaka.co.za/about/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 465608656,
+      "name": "Wolfberg Trail",
+      "text": "One of five hiking trails on Jamaka Organic Farm and Resort, a family-owned organic citrus, mango and rooibos farm with chalets and campsites on the Rondegat River. Two of the trails follow the river; the farm describes the Wolfberg and Rooiberg trails as slightly more challenging. The mapped line is about 1.9 km. This is the farm's own trail, not the route to the Wolfberg Cracks and Wolfberg Arch, which starts at Sanddrif. The farm's website carries a map of its trails.",
+      "sources": [
+        {
+          "title": "Things-to-do - Jamaka Organic Farm & Resort",
+          "url": "https://www.jamaka.co.za/to-dos/"
+        },
+        {
+          "title": "Maps: Hiking Trails - Jamaka Organic Farm & Resort",
+          "url": "https://www.jamaka.co.za/maps/hiking-trails/"
+        },
+        {
+          "title": "About - Jamaka Organic Farm & Resort",
+          "url": "https://www.jamaka.co.za/about/"
+        },
+        {
+          "title": "Walks & Hikes in the Central Cederberg - Clanwilliam Tourism",
+          "url": "https://clanwilliam.info/walks-hikes-in-the-central-cederberg/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 33288011,
+      "name": "Waterfall Walk",
+      "text": "A short walk on Driehoek guest farm, a working farm in a well-wooded valley at the foot of Tafelberg, 20 km from Algeria. The farm offers shorter walks around its grounds that take in natural pools, a waterfall, an old stone leopard cage, rock paintings and bird-watching points, and its pools hold water all year. The mapped line is in two short pieces close to the farm. Driehoek is reached by turning left at its sign on the gravel road beyond Algeria and driving a further 5 km. When this was checked, the farm's website said all its hiking routes were closed after a recent fire apart from the Wolfberg Cracks and Arch, the Maltese Cross and the short Lot's Wife walk, so ask at the farm office before setting out.",
+      "sources": [
+        {
+          "title": "Activities - Driehoek Guest Farm",
+          "url": "https://cederberg-accommodation.co.za/activities/"
+        },
+        {
+          "title": "Hiking Maps - Driehoek Guest Farm",
+          "url": "https://cederberg-accommodation.co.za/maps/"
+        },
+        {
+          "title": "Driehoek Guest Farm - Cederberg Conservancy",
+          "url": "https://www.cederberg.co.za/accommodation/driehoek-guest-farm"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 1214302083,
+      "name": "Sas se Kloof",
+      "text": "The kloof through which the Cederberg Heritage Route's Wupperthal Trail reaches the mission village of Wupperthal. On its third day the trail comes down the Grasvlei River valley through the villages of Agterstevlei and Grasvlei, then goes through Sas se Kloof, along the Tra-Tra River, to Wupperthal. If the Grasvlei River is running too high, the day may follow another route. The trail is a guided slackpacking hike led by people from the Moravian mission villages, with luggage carried ahead and nights in village guest houses or homestays, and it is booked through the Cederberg Heritage Route. The mapped line is about 2.6 km.",
+      "sources": [
+        {
+          "title": "Wupperthal Trail - SA-Venues",
+          "url": "https://www.sa-venues.com/things-to-do/westerncape/wupperthal-trail"
+        },
+        {
+          "title": "Cederberg Wilderness Area - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/cederberg-wilderness-area"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 749409354,
+      "name": "Ou Kaapse Pad",
+      "text": "The historical Old Cape Road between Kromrivier and Suurvlakte, across the Breekkrants property that the Cape Town Section of the Mountain Club of South Africa bought in 1983. The club describes it as an 18 km hike entirely on its land; the mapped line, about 15 km, runs from near Kromrivier up the Breekkrants valley. It was the wagon route into the southern Cederberg in the late 1700s and early 1800s. Do not expect a made path: a club party in 2021 found the old road of no help higher up, in the Beesgat valley, where the going was rough, and the path down the Breekkrants valley faint and overgrown in places. The Breekkrants River is perennial, and Bakmakersfontein, an abandoned farming settlement, has a perennial spring and room to camp. It can be extremely hot and shade is hard to find. This is private club land. From Kromrivier, members must complete a club permit; from Suurvlakte a permit from the club office is needed, with a fee for the road. The club advises good topographical maps.",
+      "sources": [
+        {
+          "title": "Breekkrants - Mountain Club of South Africa, Cape Town Section",
+          "url": "https://www.mcsacapetown.co.za/breekkrants/"
+        },
+        {
+          "title": "Cederberg Wilderness Hike, 25-29 October 2021 - Mountain Club of South Africa, South Cape",
+          "url": "https://southcape.mcsa.org.za/2021/11/08/cederberg-wilderness-hike-25-29-october-2021/"
+        }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "osmWay": 858289653,
+      "name": "Mountain Club Path",
+      "text": "The path from Kromrivier over the nek in the Kromrivier ridge to Breekkrants, the wilderness property of the Cape Town Section of the Mountain Club of South Africa. At the Kromrivier end the start is marked by a sign reading 'TV Kop', and a club sign stands on the nek. The club allows 1 to 1.5 hours from Kromrivier farm to Bakmakersfontein, an abandoned farming settlement with a perennial spring where camping is still possible. The mapped line is about 2.4 km. Breekkrants is private club land: from Kromrivier, members must complete a club permit. At Kromrivier, hikers get permits and sign an indemnity form at reception. It can be extremely hot and shade is hard to find.",
+      "sources": [
+        {
+          "title": "Kromriver Farm Rensie's TV Mast hike - Mountain Meanders",
+          "url": "https://sites.google.com/site/mountainmeanderswiki/Home/cape-country/cederberg/kromriver-farm-rensie-s-tv-mast-hike"
+        },
+        {
+          "title": "Breekkrants - Mountain Club of South Africa, Cape Town Section",
+          "url": "https://www.mcsacapetown.co.za/breekkrants/"
+        },
+        {
+          "title": "Hiking - Cederberg Park, Kromrivier",
+          "url": "https://cederbergpark.com/activities/hiking/"
+        }
+      ],
+      "checked": "2026-12-16"
+    }
+  ]
+}
