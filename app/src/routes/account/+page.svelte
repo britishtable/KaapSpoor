@@ -130,4 +130,5 @@
   .err { margin: 0; color: var(--ks-error); font-size: 0.9em; }
   .hint { margin: 0; font-size: 0.85em; opacity: 0.75; }
   .status { margin: 0; }
+  a { color: inherit; }
 </style>

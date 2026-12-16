@@ -106,7 +106,16 @@ button, a, select, label, [role='option'] { -webkit-tap-highlight-color: transpa
 .maplibregl-map .maplibregl-ctrl-group button { width: 36px; height: 36px; }
 .maplibregl-map .maplibregl-ctrl-group button + button { border-top: 1px solid var(--ks-line); }
 .maplibregl-map .maplibregl-ctrl-group button:not(:disabled):hover { background-color: var(--ks-chip); }
-.maplibregl-map .maplibregl-ctrl-group button:focus-visible { outline-offset: -2px; box-shadow: none; }
+/* The library's blue glow gives way to the app's one ring (its own rules are this specific). */
+.maplibregl-map .maplibregl-ctrl-group button:focus:focus-visible,
+.maplibregl-map .maplibregl-ctrl-attrib-button:focus:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--ks-focus);
+  outline-offset: -2px;
+  border-radius: inherit;
+}
+.maplibregl-map .maplibregl-ctrl-group button:focus:not(:focus-visible),
+.maplibregl-map .maplibregl-ctrl-attrib-button:focus:not(:focus-visible) { box-shadow: none; }
 .maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact {
   background: var(--ks-surface);
   color: var(--ks-ink);
