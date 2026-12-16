@@ -49,7 +49,9 @@
 <section class="preview" aria-label="Route preview">
   <header>
     <h2>{view.status === 'loaded' ? view.route.title : 'Route'}</h2>
-    <button type="button" aria-label="Close preview" onclick={() => onclose?.()}>×</button>
+    <button type="button" aria-label="Close preview" onclick={() => onclose?.()}>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+    </button>
   </header>
 
   {#if view.status === 'loading'}
@@ -86,15 +88,18 @@
   /* min-height:0 so the body can scroll inside a flex parent (the sidebar on
      desktop, the bottom sheet on mobile) rather than pushing it open. */
   .preview { display: flex; flex-direction: column; min-height: 0; height: 100%; }
-  header { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.5rem; }
-  h2 { flex: 1; margin: 0; font-size: 1.15rem; line-height: 1.3; }
+  header { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.25rem 0 0.25rem var(--ks-inset, 0.5rem); }
+  h2 { flex: 1; margin: 0; padding-top: 0.45rem; font-size: 1.2rem; line-height: 1.25; }
+  /* A round button the size of the landmark card's, not a bare glyph: 40 px to hit. */
   header button {
-    background: none; border: none; color: inherit; cursor: pointer;
-    font-size: 1.4rem; line-height: 1; padding: 0 0.25rem; opacity: 0.7;
+    flex: none; display: grid; place-items: center; width: 40px; height: 40px;
+    border: none; border-radius: 50%; background: color-mix(in srgb, currentColor 8%, transparent);
+    color: inherit; cursor: pointer;
   }
-  header button:hover { opacity: 1; }
-  .body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 0.5rem 0.75rem; }
-  .crumb { margin: 0 0 0.6rem; font-size: 0.85em; opacity: 0.7; }
+  header button:hover, header button:active { background: color-mix(in srgb, currentColor 16%, transparent); }
+  @media (pointer: coarse) { header button { width: 44px; height: 44px; } }
+  .body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--ks-inset, 0.5rem) 0.75rem; }
+  .crumb { margin: 0 0 0.75rem; font-size: 0.85em; opacity: 0.7; }
   h3 { margin: 1rem 0 0.25rem; font-size: 0.95rem; }
   .provenance { margin: 0.75rem 0; }
   /* NOT white-space: pre-line, though the newlines in the source tempt it. They
@@ -102,8 +107,15 @@
      so preserving them renders lines that begin with ": " and ", " (measured on
      Spring Step-Over, whose Location section became three fragments). The route
      page collapses them and reads as prose; this now matches it. */
-  .prose { margin: 0.5rem 0; }
+  .prose { margin: 0.5rem 0; line-height: 1.5; }
   .muted { padding: 0 0.5rem; opacity: 0.6; }
   .failed { padding: 0 0.5rem; color: color-mix(in srgb, crimson 70%, currentColor); }
-  .more { display: inline-block; margin-top: 1rem; color: inherit; }
+  /* The way on from the preview, so it is a button to press, not a line of underlined text. */
+  .more {
+    display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 1.1rem; padding: 0 1rem;
+    border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent);
+    color: inherit; font-weight: 600; font-size: 0.92rem; text-decoration: none;
+  }
+  .more:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .more:active { background: color-mix(in srgb, currentColor 14%, transparent); }
 </style>
