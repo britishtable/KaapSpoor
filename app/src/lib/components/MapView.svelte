@@ -1548,7 +1548,7 @@
   <div class="locate-slot" class:under-card={!!$infoCard}>
     <!-- Recording is the phone's: nobody carries a computer on a hike. -->
     {#if NATIVE}
-      <button type="button" class="mark" aria-label="Mark this spot" title="Mark this spot" onclick={() => void markSpot()}>
+      <button type="button" class="mark ks-control" aria-label="Mark this spot" title="Mark this spot" onclick={() => void markSpot()}>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 21V4h10l-2 4 2 4H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
       </button>
       <TrackButton
@@ -1576,8 +1576,8 @@
   /* Above the compact attribution, where a thumb reaches on a phone. */
   .locate-slot.under-card { visibility: hidden; }
   .mark {
-    width: 44px; height: 44px; border: 0; border-radius: 50%; display: grid; place-items: center;
-    background: var(--ks-surface, #fffdf9); color: #0f766e; box-shadow: 0 2px 10px rgb(20 16 8 / 0.18);
+    width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+    color: #0f766e;
   }
   .locate-slot {
     position: absolute; right: 10px; bottom: 36px; z-index: 2;

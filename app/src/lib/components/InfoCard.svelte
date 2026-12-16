@@ -78,7 +78,7 @@
     max-width: 30rem; margin: 0 auto; max-height: 45%;
     display: flex; flex-direction: column;
     background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c);
-    border-radius: 16px; box-shadow: 0 6px 24px rgb(20 16 8 / 0.22);
+    border-radius: var(--ks-radius-card); box-shadow: var(--ks-shadow-pop);
     animation: rise 160ms ease-out;
   }
   @keyframes rise { from { transform: translateY(12px); opacity: 0; } }
@@ -97,6 +97,7 @@
     flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%;
     background: var(--ks-chip, #f1ece3); color: #4a453d; display: grid; place-items: center;
   }
+  .close:hover, .close:active, .act:not(.primary):hover, .act:not(.primary):active { background: var(--ks-chip-strong); }
   .body { overflow-y: auto; overscroll-behavior: contain; padding: 0.2rem 1rem 0.9rem; }
   .prof { display: block; width: 100%; height: 56px; margin-top: 0.4rem; }
   .range { margin: 0.1rem 0 0; font-size: 0.72rem; color: var(--ks-muted, #6b655c); text-align: right; }
@@ -106,11 +107,11 @@
   .line.muted { color: var(--ks-muted, #6b655c); }
   .line.warn { color: #9a3412; }
   .src { margin: 0.55rem 0 0; font-size: 0.74rem; color: var(--ks-muted, #6b655c); }
-  .src a { color: #2f6f9f; }
+  .src a { color: var(--ks-link, #2f6f9f); }
   .edit { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; align-items: flex-start; }
   .edit textarea {
     width: 100%; box-sizing: border-box; font: inherit; font-size: 0.9rem; padding: 0.5rem 0.6rem;
-    border: 1px solid #ddd5c8; border-radius: 10px; background: #fff; color: inherit; resize: vertical;
+    border: 1px solid #cfc6b8; border-radius: var(--ks-radius-row); background: #fff; color: inherit; resize: vertical;
   }
   .acts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
   .act {
@@ -121,7 +122,8 @@
   .act.danger { color: #9a3412; }
   .go {
     display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px;
-    padding: 0 0.9rem; border-radius: 999px; background: var(--ks-accent, #c1663f); color: #fff;
+    /* The accent a shade deeper: white on --ks-accent itself is 4:1, under AA for text this size. */
+    padding: 0 0.9rem; border-radius: 999px; background: var(--ks-accent-fill, #aa5a37); color: #fff;
     text-decoration: none; font-size: 0.85rem; font-weight: 600;
   }
 </style>

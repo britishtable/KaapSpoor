@@ -129,13 +129,13 @@
   <div class="left" class:searching>
     {#if !searching}
     <div class="wrap">
-      <button type="button" class="round" aria-label="Menu" aria-expanded={menu} onclick={() => { menu = !menu; regions = false; }}>
+      <button type="button" class="round ks-control ks-hit" aria-label="Menu" aria-expanded={menu} onclick={() => { menu = !menu; regions = false; }}>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
       </button>
       {#if menu}
         <div class="pop" role="menu">
-          <button type="button" role="menuitem" class="sos" onclick={() => { emergencyOpen.set(true); menu = false; }}>Emergency</button>
-          <button type="button" role="menuitemcheckbox" aria-checked={$batterySaver} onclick={() => batterySaver.update((v) => !v)}>
+          <button type="button" role="menuitem" class="sos ks-row" onclick={() => { emergencyOpen.set(true); menu = false; }}>Emergency</button>
+          <button type="button" class="ks-row" role="menuitemcheckbox" aria-checked={$batterySaver} onclick={() => batterySaver.update((v) => !v)}>
             <span class="tog" class:on={$batterySaver} aria-hidden="true"></span> Battery saver
           </button>
           {#if battery}
@@ -155,13 +155,13 @@
             {/if}
             <button type="button" class="upd" onclick={() => void refresh()} disabled={updating}>{updating ? 'Updating…' : 'Update forecast'}</button>
           </section>
-          <a role="menuitem" href="{base}/settings">Settings</a>
-          <a role="menuitem" href="{base}/account">Account</a>
+          <a class="ks-row" role="menuitem" href="{base}/settings">Settings</a>
+          <a class="ks-row" role="menuitem" href="{base}/account">Account</a>
         </div>
       {/if}
     </div>
     <div class="wrap">
-      <button type="button" class="chip" aria-label="Region: {$currentRegion.label}" aria-expanded={regions} onclick={() => { regions = !regions; menu = false; }}>
+      <button type="button" class="chip ks-control ks-hit" aria-label="Region: {$currentRegion.label}" aria-expanded={regions} onclick={() => { regions = !regions; menu = false; }}>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M2 19 9 7l4 6 3-4 6 10z" fill="currentColor" opacity="0.85" /></svg>
         <span>{$currentRegion.label}</span>
         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
@@ -169,7 +169,7 @@
       {#if regions}
         <div class="pop" role="menu" aria-label="Region">
           {#each REGIONS as r (r.id)}
-            <button type="button" role="menuitemradio" aria-checked={$currentRegion.id === r.id}
+            <button type="button" class="ks-row" role="menuitemradio" aria-checked={$currentRegion.id === r.id}
               onclick={() => { currentRegion.set(r); regions = false; }}>{r.label}</button>
           {/each}
         </div>
@@ -195,10 +195,7 @@
   .left, .right { display: flex; gap: 8px; align-items: flex-start; pointer-events: auto; }
   .left.searching { flex: 1; min-width: 0; }
   .wrap { position: relative; }
-  .round, .chip {
-    height: 40px; border: 0; background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c);
-    box-shadow: 0 2px 10px rgb(20 16 8 / 0.16); font: inherit;
-  }
+  .round, .chip { height: 40px; }
   .round { width: 40px; border-radius: 50%; display: grid; place-items: center; }
   .round[aria-expanded='true'], .chip[aria-expanded='true'] { background: var(--ks-ink, #22201c); color: #fff; }
   .chip {
@@ -209,21 +206,24 @@
     position: absolute; top: 48px; left: 0; min-width: 11rem; max-width: calc(100vw - 16px); width: max-content; padding: 0.35rem;
     max-height: 75vh; overflow-y: auto;
     display: flex; flex-direction: column; background: var(--ks-surface, #fffdf9);
-    border-radius: 14px; box-shadow: 0 8px 28px rgb(20 16 8 / 0.24);
+    border-radius: var(--ks-radius-pop); box-shadow: var(--ks-shadow-pop);
   }
   .pop a, .pop button {
-    display: flex; align-items: center; min-height: 44px; padding: 0 0.8rem; border: 0; border-radius: 10px;
+    display: flex; align-items: center; min-height: 44px; padding: 0 0.8rem; border: 0; border-radius: var(--ks-radius-row);
     background: none; color: var(--ks-ink, #22201c); font: inherit; font-size: 0.92rem; text-align: left; text-decoration: none;
   }
   .pop .sos { color: #b3261e; font-weight: 700; }
-  .fc { border-top: 1px solid #eee6da; border-bottom: 1px solid #eee6da; margin: 0.3rem 0; padding: 0.3rem 0; }
+  .fc { border-top: 1px solid var(--ks-line); border-bottom: 1px solid var(--ks-line); margin: 0.3rem 0; padding: 0.3rem 0; }
   .fch { margin: 0.2rem 0.8rem 0.1rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ks-muted, #6b655c); }
   .fcd { margin: 0; padding: 0.2rem 0.8rem; font-size: 0.8rem; line-height: 1.35; }
   .dn { font-weight: 650; display: inline-block; min-width: 3.6rem; }
-  .pop .upd { min-height: 36px; margin: 0.2rem 0.5rem 0.3rem; justify-content: center; background: var(--ks-chip, #f1ece3); font-size: 0.82rem; }
+  .pop .upd { min-height: 40px; margin: 0.2rem 0.5rem 0.3rem; padding: 0 1rem; justify-content: center; border-radius: 999px; background: var(--ks-chip, #f1ece3); font-size: 0.82rem; font-weight: 600; }
+  .pop .upd:hover:not(:disabled), .pop .upd:active:not(:disabled) { background: var(--ks-chip-strong); }
+  .pop .upd:disabled { color: var(--ks-muted, #6b655c); }
   .info { margin: 0; padding: 0.35rem 0.8rem; font-size: 0.8rem; color: var(--ks-muted, #6b655c); }
   .tog { width: 30px; height: 18px; border-radius: 999px; background: #d8d1c5; position: relative; margin-right: 0.6rem; flex: none; }
   .tog::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left 150ms; }
+  @media (prefers-reduced-motion: reduce) { .tog::after { transition: none; } }
   .tog.on { background: #2f7d4f; }
   .tog.on::after { left: 14px; }
   .pop [aria-checked='true'] { font-weight: 650; background: var(--ks-chip, #f1ece3); }

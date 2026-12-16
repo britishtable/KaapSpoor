@@ -141,7 +141,7 @@
 />
 
 {#if !open}
-  <button bind:this={opener} type="button" class="round" aria-label="Search" onclick={() => void show()}>
+  <button bind:this={opener} type="button" class="round ks-control ks-hit" aria-label="Search" onclick={() => void show()}>
     <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
       <circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2" />
       <path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -172,7 +172,7 @@
         spellcheck="false"
         enterkeyhint="search"
       />
-      <button type="button" class="close" aria-label="Close search" onclick={() => void close(true)}>
+      <button type="button" class="close ks-hit" aria-label="Close search" onclick={() => void close(true)}>
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
       </button>
     </div>
@@ -216,31 +216,32 @@
 
 <style>
   .round {
-    width: 40px; height: 40px; border: 0; border-radius: 50%; display: grid; place-items: center;
-    background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c);
-    box-shadow: 0 2px 10px rgb(20 16 8 / 0.16); font: inherit;
+    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
   }
   .search { position: relative; flex: 1; min-width: 0; max-width: 30rem; }
   .field {
     display: flex; align-items: center; gap: 0.5rem; height: 40px; padding: 0 0.25rem 0 0.8rem;
     border-radius: 999px; background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c);
-    box-shadow: 0 2px 10px rgb(20 16 8 / 0.16);
+    box-shadow: var(--ks-shadow-control);
   }
   .field svg { flex: none; }
   input {
     flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: inherit;
     font: inherit; font-size: 1rem; outline: none;
   }
-  .field:focus-within { box-shadow: 0 2px 10px rgb(20 16 8 / 0.16), 0 0 0 2px var(--ks-ink, #22201c); }
+  /* The field is the thing in focus: its ring is the whole pill's, in the ink, not the input's own. */
+  .field:focus-within { box-shadow: var(--ks-shadow-control), 0 0 0 2px var(--ks-ink, #22201c); }
   .close {
-    flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: inherit;
+    position: relative; flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: inherit;
     display: grid; place-items: center;
   }
+  .close:hover, .close:active { background: var(--ks-chip, #f1ece3); }
+  .close:focus-visible { outline-offset: -2px; }
   .results {
     position: absolute; top: 48px; left: 0; right: 0; max-height: min(60vh, 28rem); overflow-y: auto;
     /* Its own ink: the list stays light in a dark scheme, so inherited text would vanish on it. */
-    padding: 0.35rem; background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c); border-radius: 14px;
-    box-shadow: 0 8px 28px rgb(20 16 8 / 0.24);
+    padding: 0.35rem; background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c); border-radius: var(--ks-radius-pop);
+    box-shadow: var(--ks-shadow-pop);
   }
   .head {
     margin: 0.45rem 0.7rem 0.15rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
@@ -248,12 +249,13 @@
   }
   [role='option'] {
     display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 0.3rem 0.7rem;
-    border-radius: 10px; cursor: pointer;
+    border-radius: var(--ks-radius-row); cursor: pointer;
   }
-  [role='option'].active { background: #f0e9dd; }
+  [role='option'].active { background: var(--ks-chip, #f1ece3); }
+  [role='option']:active { background: var(--ks-chip-strong); }
   .name { font-size: 0.95rem; font-weight: 600; overflow-wrap: anywhere; }
   .detail { font-size: 0.8rem; color: var(--ks-muted, #6b655c); }
-  [role='option'].more { min-height: 40px; color: var(--ks-muted, #6b655c); font-size: 0.85rem; }
+  [role='option'].more { min-height: 44px; color: var(--ks-muted, #6b655c); font-size: 0.85rem; }
   [role='option'].more:hover, [role='option'].more.active { color: var(--ks-ink, #22201c); }
   .none { margin: 0.6rem 0.7rem; font-size: 0.9rem; color: var(--ks-muted, #6b655c); }
 </style>
