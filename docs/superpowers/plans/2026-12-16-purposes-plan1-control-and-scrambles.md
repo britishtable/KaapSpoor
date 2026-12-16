@@ -152,10 +152,10 @@ describe('the address', () => {
   it('writes only what is not the default, area first', () => {
     const none = { id: null, grades: FULL_RANGE };
     expect(homeHref('', { area: null, purpose: none })).toBe('/');
-    expect(homeHref('/KaapSpoor', { area: 'lions-head', purpose: none })).toBe('/KaapSpoor/?area=lions-head');
+    expect(homeHref('/KaapSpoor', { area: 'table-mountain--lions-head', purpose: none })).toBe('/KaapSpoor/?area=table-mountain--lions-head');
     expect(homeHref('', { area: null, purpose: { id: 'scrambles', grades: FULL_RANGE } })).toBe('/?for=scrambles');
-    expect(homeHref('', { area: 'lions-head', purpose: { id: 'scrambles', grades: { lo: 2, hi: 4 } } }))
-      .toBe('/?area=lions-head&for=scrambles&grades=2-4');
+    expect(homeHref('', { area: 'table-mountain--lions-head', purpose: { id: 'scrambles', grades: { lo: 2, hi: 4 } } }))
+      .toBe('/?area=table-mountain--lions-head&for=scrambles&grades=2-4');
     expect(homeHref('', { area: null, purpose: { id: 'scrambles', grades: { lo: 3, hi: 3 } } })).toBe('/?for=scrambles&grades=3');
   });
   it('round-trips', () => {
@@ -393,7 +393,7 @@ What changes in `MapToolbar.svelte`: a route pick clears the purpose when `purpo
   4. *Back leaves in one step.* After test 3's clicks, one `page.goBack()` returns to no `for=` and the area list.
   5. *The chip leaves.* Click the chip's button: no `for=` in the address, area list back, chip gone.
   6. *It is not remembered.* With Scrambles on, `page.goto('/')`: Everything.
-  7. *An area narrows it.* `/?area=lions-head&for=scrambles`: heading "Scrambles in Lion's Head", every row is a Lion's Head route, "← All of Cape Town" returns to `/?for=scrambles`.
+  7. *An area narrows it.* `/?area=table-mountain--lions-head&for=scrambles`: heading "Scrambles in Lion's Head", every row is a Lion's Head route, "← All of Cape Town" returns to `/?for=scrambles`.
   8. *A hand-edited address.* `/?for=nonsense` shows Everything with no error; `/?for=scrambles&grades=9-1` shows Scrambles with all five grades pressed.
   9. *Nothing to show says so.* Switch to the Hex River: the picker shows "Scrambles - none in Hex River yet" and "N in Cape Town"; clicking the latter lands in Cape Town with Scrambles on. (If the Hex has graded routes by the time this runs, assert the count instead and cover the empty case with `/?area=<an area with none>&for=scrambles&grades=5`.)
   10. *Search wins over the purpose.* With Scrambles on, search for an OSM-only trail ("Pipe Track"), pick it: the chip is gone, the address has no `for=`, the route preview is open.
