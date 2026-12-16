@@ -35,7 +35,7 @@
   let line = $derived([routesText(summary.routes), gradesText(summary)].filter(Boolean).join(' · '));
 </script>
 
-<article class="card" style:--area={area.color}>
+<article class="card" class:bar={!choosable && !explore} style:--area={area.color}>
   <h2><span class="swatch" aria-hidden="true"></span>{area.name}</h2>
   <p class="summary" data-testid="area-summary">{line}</p>
   {#if area.overview}<p class="overview">{area.overview}</p>{/if}
@@ -58,26 +58,29 @@
 </article>
 
 <style>
-  .card { border-top: 4px solid var(--area); padding-top: 0.6rem; }
-  h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.2rem; font-size: 1.15rem; }
-  .swatch { width: 0.9rem; height: 0.9rem; border-radius: 3px; background: var(--area); flex: none; }
+  /* The colour bar belongs to the card that floats over the map, where it ties the card to its
+     wash. In the panel the swatch beside the name says it once, as an entered area's does. */
+  .card.bar { border-top: 4px solid var(--area); padding-top: 0.6rem; }
+  h2, .summary, .overview, h3 { padding-inline: var(--ks-inset, 0.5rem); }
+  h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.2rem; font-size: 1.2rem; line-height: 1.25; }
+  .swatch { width: 0.9rem; height: 0.9rem; border-radius: 4px; background: var(--area); flex: none; }
   .summary { margin: 0 0 0.5rem; font-size: 0.85rem; opacity: 0.75; font-variant-numeric: tabular-nums; }
-  .overview { margin: 0 0 0.6rem; line-height: 1.45; font-size: 0.92rem; }
+  .overview { margin: 0 0 0.75rem; line-height: 1.45; font-size: 0.92rem; }
   h3 {
-    margin: 0 0 0.25rem;
+    margin: 0.75rem 0 0.25rem;
     font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     opacity: 0.7;
   }
-  .popular { margin: 0; padding-left: 1.3rem; font-size: 0.92rem; line-height: 1.5; }
+  .popular { margin: 0; padding-left: calc(var(--ks-inset, 0.5rem) + 1.3rem); font-size: 0.92rem; line-height: 1.5; }
   .explore {
     display: block;
     width: 100%;
     min-height: 48px;
     margin-top: 0.85rem;
     border: none;
-    border-radius: 6px;
+    border-radius: 999px;
     /* The area colour darkened toward black, so white text stays AA on every
        one of the eleven colours. */
     background: color-mix(in srgb, var(--area) 62%, black);
@@ -86,5 +89,5 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .explore:focus-visible { outline: 3px solid var(--area); outline-offset: 2px; }
+  .explore:active { background: color-mix(in srgb, var(--area) 50%, black); }
 </style>

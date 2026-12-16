@@ -50,9 +50,9 @@
     width: 100%;
     /* A thumb-sized target: 48 px, whatever the font size does. */
     min-height: 48px;
-    padding: 0.5rem 0.6rem;
+    padding: 0.5rem var(--ks-inset, 0.5rem);
     border: none;
-    border-radius: 6px;
+    border-radius: 8px;
     background: transparent;
     color: inherit;
     font: inherit;
@@ -60,14 +60,15 @@
     cursor: pointer;
   }
   .row:hover, .row:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); }
-  .row:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  .row:active { background: color-mix(in srgb, currentColor 14%, transparent); }
+  .row:focus-visible { outline-offset: -2px; }
   .swatch {
     flex: none;
-    width: 1.1rem;
-    height: 1.1rem;
-    border-radius: 3px;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 4px;
     box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
   }
   .name { flex: 1; font-weight: 600; }
-  .count { font-variant-numeric: tabular-nums; opacity: 0.7; }
+  .count { font-variant-numeric: tabular-nums; opacity: 0.7; font-size: 0.85em; }
 </style>

@@ -29,10 +29,13 @@
 
 <style>
   /* Desktop: an ordinary sidebar column. */
+  /* One left edge for everything in the list: a row's highlight starts at the padding, and its
+     text, like every heading and paragraph, sits --ks-inset further in. */
   .sheet {
     overflow-y: auto;
-    border-left: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+    border-left: 1px solid var(--ks-page-line);
     padding: 0.75rem;
+    --ks-inset: 0.5rem;
   }
   .bar { display: none; }
 
@@ -45,10 +48,10 @@
       padding: 0;
       border-left: none;
       border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-      border-radius: 12px 12px 0 0;
+      border-radius: var(--ks-radius-card) var(--ks-radius-card) 0 0;
       background: Canvas;
       max-height: 55vh;
-      box-shadow: 0 -4px 16px rgb(0 0 0 / 0.15);
+      box-shadow: 0 -4px 16px rgb(20 16 8 / 0.16);
     }
     .bar {
       flex: none;
@@ -59,7 +62,8 @@
       gap: 0.5rem;
       width: 100%;
       min-height: 48px;
-      padding: 0.5rem 0.9rem 0.2rem;
+      /* The label on the list's own left edge (the sheet's padding plus the inset). */
+      padding: 0.5rem 1.25rem 0.2rem;
       border: 0;
       background: none;
       color: inherit;
@@ -73,6 +77,9 @@
     }
     .what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .bar svg { flex: none; transition: transform 0.15s; }
+    .bar:active { background: color-mix(in srgb, currentColor 6%, transparent); }
+    .bar:focus-visible { outline-offset: -3px; border-radius: var(--ks-radius-card); }
+    @media (prefers-reduced-motion: reduce) { .bar svg { transition: none; } }
     .sheet:not(.collapsed) .bar svg { transform: rotate(180deg); }
     .body { overflow-y: auto; padding: 0 0.75rem 0.75rem; }
     .collapsed .body { display: none; }
