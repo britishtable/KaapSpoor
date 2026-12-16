@@ -127,8 +127,28 @@ test('the grade range narrows the list, and its heading counts the rows', async 
     // 4, 5, 4/5 and 4-5 lead with a 4 or 5; a range reaching down (3-4) leads with a 3 and runs into 4.
     expect(lead, `lead "${lead}"`).toMatch(/^([45]|3[-/]4)/);
   }
+  await expect(listHeading(page)).toHaveText(/·\s*\d+\s*$/);
   const heading = (await listHeading(page).textContent())!;
   expect(Number(heading.match(/·\s*(\d+)\s*$/)![1])).toBe(all.length);
+  // The range 4-5 overlaps a "4/5" route, which must be listed (Cape Town has no 2-4 or wider).
+  await expect(rows(page).filter({ hasText: 'Valken Ravine' }).first()).toContainText(/^4\/5/);
+});
+
+// Ranged grades in Cape Town's data: "3-4" (Woody Left Hand Route), "4/5" (Valken Ravine), "1/2", "1-2",
+// "2/3". A route is listed when its range overlaps the pressed range, at either end of it.
+test('a ranged grade is listed for any range it overlaps, and not for one it does not', async ({ page }) => {
+  const woody = (p: Page) => rows(p).filter({ hasText: 'Woody Left Hand Route' });
+  for (const g of ['3', '4']) {
+    await ready(page, `?for=scrambles&grades=${g}`);
+    await expect(rows(page).first()).toBeVisible();
+    await expect(woody(page).first()).toBeVisible();
+    await expect(woody(page).first()).toContainText(/^3-4/);
+  }
+  for (const g of ['5', '1-2']) {
+    await page.goto(`?for=scrambles&grades=${g}`);
+    await expect(rows(page).first()).toBeVisible();
+    await expect(woody(page)).toHaveCount(0);
+  }
 });
 
 test('Back leaves the purpose in one step, however many grades were toggled', async ({ page }) => {
@@ -179,6 +199,8 @@ test("an entered area narrows the purpose to its routes, and the back link keeps
 });
 
 test('a hand-edited address does not break the page', async ({ page }) => {
+  const errors: Error[] = [];
+  page.on('pageerror', (e) => errors.push(e));
   await ready(page, '?for=nonsense');
   await expect(control(page)).toHaveText('Everything');
   await expect(chipButton(page)).toHaveCount(0);
@@ -187,6 +209,7 @@ test('a hand-edited address does not break the page', async ({ page }) => {
   await page.goto('?for=scrambles&grades=9-1');
   await expect(chipButton(page)).toBeVisible();
   for (const n of [1, 2, 3, 4, 5]) await expect(grade(page, n)).toHaveAttribute('aria-pressed', 'true');
+  expect(errors).toEqual([]);
 });
 
 test('a purpose with nothing in the region says so and points to the region that has some', async ({ page }) => {
@@ -221,7 +244,7 @@ test('a step up: after a grade-2 hike, one press leaves only grade 3', async ({ 
   await step.click();
   for (const n of [1, 2, 4, 5]) await expect(grade(page, n)).toHaveAttribute('aria-pressed', 'false');
   await expect(grade(page, 3)).toHaveAttribute('aria-pressed', 'true');
-  await expect(page).toHaveURL(/grades=3-3|grades=3$/);
+  await expect(page).toHaveURL(/grades=3(&|$)/);
 });
 
 test.describe('on a phone', () => {
