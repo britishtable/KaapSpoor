@@ -31,6 +31,18 @@
      keep their contrast on either canvas. */
   --ks-page-muted: #6b655c;
   --ks-page-line: color-mix(in srgb, currentColor 15%, transparent);
+  /* The canvas itself: the list beside the map and every page wear the chrome's warm paper and
+     ink by day and a warm dark by night, so the app is one material, not a warm map bar beside
+     a system-white or system-black panel. Ink on paper is 16:1 by day, 13.6:1 by night. */
+  --ks-page: #fffdf9;
+  --ks-page-ink: #22201c;
+  /* The edge of a control on the canvas (a button, a field, a choice): 3.2:1 by day, 4.5:1 by
+     night. The hairline above is for dividers, which need no such contrast. */
+  --ks-page-outline: color-mix(in srgb, currentColor 50%, transparent);
+  /* "Approximate", wherever the app says it (5.7:1 by day, 7.9:1 by night), and the brown of a
+     path the map names (8.8:1, 7.4:1). */
+  --ks-caveat: #96560a;
+  --ks-path-name: #6b3f24;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -38,11 +50,17 @@
     --ks-accent-text: #fb923c;
     --ks-here: #93c5fd;
     --ks-page-muted: #b3ab9f;
+    --ks-page: #24211c;
+    --ks-page-ink: #f1ece3;
+    --ks-caveat: #f0a654;
+    --ks-path-name: #d9a583;
   }
 }
 body {
   font-family: system-ui, sans-serif;
   margin: 0;
+  background: var(--ks-page);
+  color: var(--ks-page-ink);
   display: flex;
   flex-direction: column;
   /* A definite height, not min-height: main below is `flex: 1; min-height: 0`,

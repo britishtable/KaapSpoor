@@ -89,7 +89,7 @@
   section { margin: 1.5rem 0; display: grid; gap: 0.75rem; justify-items: start; }
   button {
     min-height: 48px; padding: 0 1rem; font: inherit; box-sizing: border-box;
-    border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 0.4rem;
+    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
     background: transparent; color: inherit;
   }
   button:hover:not(:disabled) { background: color-mix(in srgb, currentColor 8%, transparent); }
@@ -98,7 +98,7 @@
   input[type='file'] { font: inherit; font-size: 0.9rem; max-width: 100%; }
   input[type='file']::file-selector-button {
     min-height: 48px; margin-right: 0.75rem; padding: 0 1rem; font: inherit;
-    border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 0.4rem;
+    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
     background: transparent; color: inherit; cursor: pointer;
   }
   label { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; }

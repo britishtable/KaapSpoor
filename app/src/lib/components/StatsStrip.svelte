@@ -35,7 +35,7 @@
 <style>
   /* A row apart is closer than a column apart: wrapped, the facts still read as one block. */
   .stats { display: flex; gap: 0.6rem 1.5rem; flex-wrap: wrap; margin: 0; }
-  dt { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.65; }
+  dt { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
   dd { margin: 0; }
-  .caveat { opacity: 0.6; cursor: help; }
+  .caveat { opacity: 0.7; cursor: help; }
 </style>

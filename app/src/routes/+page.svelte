@@ -402,7 +402,7 @@
     margin: 0 0 0.5rem;
     border: 0;
     border-radius: 8px;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+    box-shadow: inset 0 0 0 1px var(--ks-page-outline);
     background: transparent;
     color: inherit;
     font: inherit;

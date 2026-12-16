@@ -399,7 +399,7 @@
   h2 { margin: 1rem 0 0; }
   button, .btn {
     min-height: 48px; padding: 0 1rem; font: inherit; cursor: pointer; box-sizing: border-box;
-    border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 0.4rem;
+    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
     background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center;
     text-decoration: none;
   }
@@ -418,7 +418,7 @@
   .field label:not(.check) { font-weight: 600; }
   input[type='date'], select, textarea {
     font: inherit; min-height: 48px; padding: 0.4rem 0.6rem; box-sizing: border-box; width: 100%;
-    border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 0.4rem;
+    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
     background: transparent; color: inherit;
   }
   textarea { min-height: 6rem; }
@@ -433,7 +433,7 @@
   .notes { margin: 0; }
   .review-line { margin: 0; font-weight: 600; }
   .still { display: grid; gap: 0.6rem; padding: 0.75rem; border-radius: 0.4rem;
-    border: 1px solid color-mix(in srgb, currentColor 35%, transparent); }
+    border: 1px solid var(--ks-page-outline); }
   .still h3 { margin: 0; }
   .still-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
   .still-list li { padding: 0.25rem 0.6rem; border-left: 4px solid var(--pin); display: grid; gap: 0.25rem; }

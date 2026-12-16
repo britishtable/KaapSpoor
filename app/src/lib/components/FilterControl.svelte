@@ -59,7 +59,7 @@
   /* The two choices as the rest of the panel is drawn, not as the browser's stock boxes. */
   select {
     appearance: none; min-height: 36px; padding: 0 2rem 0 0.8rem;
-    border: 0; border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 28%, transparent);
+    border: 0; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--ks-page-outline);
     background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%238a8378' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 0.65rem center / 0.9rem;
     color: inherit; font: inherit; font-size: 0.85rem;
   }

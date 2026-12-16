@@ -49,7 +49,7 @@
       border-left: none;
       border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
       border-radius: var(--ks-radius-card) var(--ks-radius-card) 0 0;
-      background: Canvas;
+      background: var(--ks-page);
       max-height: 55vh;
       box-shadow: 0 -4px 16px rgb(20 16 8 / 0.16);
     }

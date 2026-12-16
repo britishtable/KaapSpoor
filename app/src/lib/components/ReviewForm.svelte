@@ -150,14 +150,14 @@
   .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .chip {
     min-height: 48px; min-width: 48px; padding: 0 0.9rem; font: inherit; cursor: pointer; box-sizing: border-box;
-    border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 0.4rem;
+    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
     background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center;
   }
   .chips.compact .chip { flex: 1 1 0; padding: 0; }
   .chip[aria-checked='true'] { background: #c2410c; border-color: #c2410c; color: #fff; font-weight: 600; }
   .plain, .wide {
     min-height: 48px; padding: 0 1rem; font: inherit; cursor: pointer; box-sizing: border-box;
-    border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 0.4rem;
+    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
     background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center;
   }
   .wide { width: 100%; }
@@ -170,7 +170,7 @@
   .field label { font-weight: 600; }
   textarea {
     font: inherit; min-height: 6rem; padding: 0.4rem 0.6rem; box-sizing: border-box; width: 100%;
-    border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 0.4rem;
+    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
     background: transparent; color: inherit;
   }
   .chip:focus-visible, .plain:focus-visible, .wide:focus-visible, textarea:focus-visible {

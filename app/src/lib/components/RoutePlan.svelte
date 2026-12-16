@@ -104,7 +104,7 @@
   /* The page's own controls (as the hike log's), not the browser's stock ones. */
   button, select {
     min-height: 40px; box-sizing: border-box; font: inherit; font-size: 0.9rem; color: inherit;
-    border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 0.4rem;
+    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
   }
   button { padding: 0 0.8rem; background: transparent; }
   button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }

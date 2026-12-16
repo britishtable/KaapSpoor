@@ -60,12 +60,12 @@
 <style>
   .trail { max-width: 68ch; }
   .trail p { margin: 0.4rem 0; }
-  .label { font-size: 0.75em; text-transform: uppercase; opacity: 0.6; margin-right: 0.35rem; }
+  .label { font-size: 0.75em; text-transform: uppercase; opacity: 0.7; margin-right: 0.35rem; }
   .legs { margin: 0.4rem 0; padding-left: 1.25rem; }
   .legs li { margin: 0.25rem 0; }
   .note { font-size: 0.9em; opacity: 0.85; }
   .src, .links { font-size: 0.85em; opacity: 0.8; }
   .prose { line-height: 1.45; }
   /* The same caveat colour as ProvenanceNote's approximate position. */
-  .approx { color: color-mix(in srgb, darkorange 70%, currentColor); }
+  .approx { color: var(--ks-caveat); }
 </style>

@@ -108,12 +108,12 @@
      Spring Step-Over, whose Location section became three fragments). The route
      page collapses them and reads as prose; this now matches it. */
   .prose { margin: 0.5rem 0; line-height: 1.5; }
-  .muted { padding: 0 0.5rem; opacity: 0.6; }
-  .failed { padding: 0 0.5rem; color: color-mix(in srgb, crimson 70%, currentColor); }
+  .muted { padding: 0 0.5rem; color: var(--ks-page-muted); }
+  .failed { padding: 0 0.5rem; color: var(--ks-error); }
   /* The way on from the preview, so it is a button to press, not a line of underlined text. */
   .more {
     display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 1.1rem; padding: 0 1rem;
-    border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: 999px; box-shadow: inset 0 0 0 1px var(--ks-page-outline);
     color: inherit; font-weight: 600; font-size: 0.92rem; text-decoration: none;
   }
   .more:hover { background: color-mix(in srgb, currentColor 8%, transparent); }

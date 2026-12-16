@@ -57,6 +57,6 @@
      telling the user not to trust the pin too literally. */
   .note.approx {
     opacity: 1;
-    color: color-mix(in srgb, darkorange 70%, currentColor);
+    color: var(--ks-caveat);
   }
 </style>
