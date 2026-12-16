@@ -162,6 +162,10 @@
   <h1>{r.title}</h1>
   <StatsStrip route={r} hasPlan={!!plan.choice.main} />
 
+  <!-- Two groups in reading order: what is looked at (map, plan, profile) and what is read.
+       On a wide screen they stand side by side; a route with no map keeps the one column. -->
+  <div class="cols" class:two={!!r.coords || r.hasLine}>
+  <div class="side">
   <!-- Every route states how its position is known, in the same component the
        map's preview panel uses, so the two can never word it differently. -->
   {#if r.coords}
@@ -192,6 +196,8 @@
   {#if r.hasLine}
     <RouteProfile coords={lineCoords} onscrub={(d) => (scrubDistanceM = d)} {positionM} />
   {/if}
+  </div>
+  <div class="read">
   <ProvenanceNote route={r} />
   {#if r.trail}<TrailFacts trail={r.trail} source={r.source} />{/if}
 
@@ -240,6 +246,8 @@
       Line built by KaapSpoor; its sources are listed above.
     {/if}
   </p>
+  </div>
+  </div>
 </div>
 
 <style>
@@ -250,8 +258,18 @@
   h2 { margin: 1.75rem 0 0.4rem; font-size: 1.2rem; line-height: 1.25; }
   /* Prose keeps a reading measure: the page is as wide as its map and profile, but a line of
      text that wide ran to 150 characters. */
-  .page > p, .page > ul { max-width: 68ch; }
-  .page > p { margin: 0.6rem 0; line-height: 1.55; }
-  .page > ul { line-height: 1.6; padding-left: 1.2rem; }
+  .read > p, .read > ul { max-width: 68ch; }
+  .read > p { margin: 0.6rem 0; line-height: 1.55; }
+  .read > ul { line-height: 1.6; padding-left: 1.2rem; }
   .src { margin-top: 2rem; font-size: 0.85em; opacity: 0.7; }
+  /* A wide screen: the map leads, taller, with the plan and the profile under it, and the words
+     run beside them in their reading measure. The markup keeps the phone's order (map, plan,
+     profile, then the words), so the side column is placed second by the grid, not by the source. */
+  @media (min-width: 64rem) {
+    .page:has(.two) { max-width: 78rem; }
+    .two { display: grid; grid-template-columns: minmax(0, 68ch) minmax(0, 1fr); column-gap: 3rem; align-items: start; }
+    .two > .side { grid-column: 2; grid-row: 1; --ks-locator-height: 26rem; }
+    .two > .read { grid-column: 1; grid-row: 1; }
+    .two > .read > :global(:first-child) { margin-top: 1rem; }
+  }
 </style>
