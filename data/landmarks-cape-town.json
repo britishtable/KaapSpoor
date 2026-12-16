@@ -1,6 +1,6 @@
 {
  "region": "cape-town",
- "checked": "2026-12-15",
+ "checked": "2026-12-16",
  "comment": "Each text is written only from the listed pages, read in full on the 'checked' date. A landmark with nothing published about it has no entry.",
  "landmarks": [
   {
@@ -949,6 +949,36 @@
     {
      "title": "The Historical Muizenberg / St. James Walk - The Heritage Portal",
      "url": "https://www.theheritageportal.co.za/article/historical-muizenberg-st-james-walk"
+    }
+   ]
+  },
+  {
+   "name": "Cecilia Waterfall",
+   "kind": "waterfall",
+   "lon": 18.41669,
+   "lat": -33.99549,
+   "text": "A waterfall in Cecilia Ravine, the large gorge above Cecilia where the Diep River rises and indigenous forest is returning. It is at its best after rain. The usual walk, about 4.3 km and two hours, starts at the Cecilia car park on Rhodes Drive opposite the Hohenort Avenue turn-off; the path is easy to follow but slippery when wet, and dogs are allowed. A longer, harder route of about 6.8 km comes from Kirstenbosch, and others come from Constantia Nek and Newlands Ravine. Cecilia, once a commercial plantation, takes its name from Cecil Rhodes, who bought the land in the 1890s.",
+   "sources": [
+    {
+     "title": "A guide to hiking Cecilia Waterfall - Cape Town Magazine",
+     "url": "https://www.capetownmagazine.com/things-to-do-cape-town/a-guide-to-hiking-cecilia-waterfall/15_52_58901"
+    },
+    {
+     "title": "Cecilia, Table Mountain - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cecilia,_Table_Mountain"
+    }
+   ]
+  },
+  {
+   "name": "Admirals Waterfall",
+   "kind": "waterfall",
+   "lon": 18.41968,
+   "lat": -34.19149,
+   "text": "A waterfall and pool hidden at the top of a ravine above Simon's Town. An easy walk of about 3 km up a slight incline reaches it from Barnard Street in Mount Pleasant.",
+   "sources": [
+    {
+     "title": "The Admiral's Waterfall in Simon's Town is a must for nature lovers - Cape {town} Etc",
+     "url": "https://www.capetownetc.com/things-to-do-cape-town/the-admirals-waterfall-in-simons-town-is-a-must-for-nature-lovers/"
     }
    ]
   }
