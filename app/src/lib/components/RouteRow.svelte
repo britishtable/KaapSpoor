@@ -1,8 +1,14 @@
 <script lang="ts">
   import { base } from '$app/paths';
   import type { RouteIndexEntry } from '../data/types';
+  import { summariseGrade } from '../data/grade';
   import { selection, setHovered, setSelected } from '../map/selection';
-  let { route, done }: { route: RouteIndexEntry; done: boolean } = $props();
+  // `lead: 'grade'` puts the grade first, in a fixed-width cell, for a list sorted by grade.
+  let { route, done, lead }: { route: RouteIndexEntry; done: boolean; lead?: 'grade' } = $props();
+  let leading = $derived.by(() => {
+    const g = summariseGrade(route.grade);
+    return g.level ? (g.stars ? `${g.level} ${g.stars}` : g.level) : '';
+  });
   // Hover and selection mean different things and look different: hover is a
   // transient "you are pointing at this", selection is a persistent "this is the
   // current route". Only the selection is aria-current — that attribute marks a
@@ -37,8 +43,9 @@
   onmouseleave={() => setHovered(null)}
   onclick={onclick}
 >
+  {#if lead === 'grade'}<span class="lead">{leading}</span>{/if}
   <span class="title">{route.title}</span>
-  {#if route.grade}<span class="grade">{route.grade.split(' ')[0]}</span>
+  {#if lead === 'grade'}{:else if route.grade}<span class="grade">{route.grade.split(' ')[0]}</span>
   {:else if route.difficulty}<span class="grade" title={route.difficulty}>{route.difficulty.match(/T\d/)?.[0] ?? route.difficulty}</span>{/if}
   <!-- Three distinct states. Approximate is not absent: the route has a
        position, it is just an area centroid good to a few kilometres. Before
@@ -67,6 +74,7 @@
      the way to its routes on a phone, so its rows must be easy to hit. */
   @media (pointer: coarse) { .row { min-height: 48px; } }
   .title { flex: 1; }
+  .lead { flex: none; width: 3.5rem; font-variant-numeric: tabular-nums; opacity: 0.7; font-size: 0.85em; }
   .grade { font-variant-numeric: tabular-nums; opacity: 0.7; font-size: 0.85em; }
   .glyph { opacity: 0.75; }
   /* Matches ProvenanceNote's caveat treatment, so "approximate" looks the same

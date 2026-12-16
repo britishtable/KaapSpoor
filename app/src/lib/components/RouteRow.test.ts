@@ -22,6 +22,16 @@ describe('RouteRow', () => {
     expect(screen.getByText('3')).toBeTruthy();
     expect(screen.queryByText('T2')).toBeNull();
   });
+  it('leads with the grade and stars, and none of the prose, when asked to', () => {
+    render(RouteRow, {
+      route: { ...located, grade: '3 *** Mainly Grade 2 with a few Grade 3 moves' }, done: false, lead: 'grade'
+    });
+    expect(screen.getAllByText('3 ***')).toHaveLength(1);
+    expect(screen.queryByText(/Mainly/)).toBeNull();
+    const row = screen.getByTestId('route-link');
+    expect(row.firstElementChild?.textContent).toBe('3 ***');
+    expect(row.lastElementChild?.textContent).not.toBe('3');
+  });
   it('links to the route page and shows the title', () => {
     render(RouteRow, { route: located, done: false });
     const link = screen.getByRole('link', { name: /Blind Gully/ });
