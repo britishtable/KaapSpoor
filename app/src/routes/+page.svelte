@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import { get } from 'svelte/store';
   import { browser } from '$app/environment';
   import { base } from '$app/paths';
@@ -22,9 +22,19 @@
   import BottomSheet from '$lib/components/BottomSheet.svelte';
   import RoutePreview from '$lib/components/RoutePreview.svelte';
   import { selection, clearSelection } from '$lib/map/selection';
-  import { areaState, enterArea, hoverArea, showCard, areaFromUrl, areaHref } from '$lib/map/area-state';
+  import { areaState, enterArea, hoverArea, showCard, areaFromUrl } from '$lib/map/area-state';
+  import { purposeState, setPurposeState } from '$lib/map/purpose-state';
+  import {
+    FULL_RANGE, PURPOSES, homeHref, purposeCount, purposeFromUrl, purposeRows, stepUp,
+    type PurposeId, type PurposeState
+  } from '$lib/data/purposes';
+  import type { GradeRange } from '$lib/data/grade';
+  import PurposeControl from '$lib/components/PurposeControl.svelte';
+  import GradeRangeControl from '$lib/components/GradeRangeControl.svelte';
+  import PurposeChip from '$lib/components/PurposeChip.svelte';
+  import PurposeList from '$lib/components/PurposeList.svelte';
   import { areaFitMaxZoom, washMaxZoom } from '$lib/map/area-style';
-  import { entriesInRegion, currentRegion } from '$lib/map/region';
+  import { entriesInRegion, currentRegion, REGIONS, regionById } from '$lib/map/region';
   import { cardPlacement } from '$lib/map/card-placement';
   import MapToolbar from '$lib/components/MapToolbar.svelte';
   import type { PageData } from './$types';
@@ -61,11 +71,19 @@
   // level at a time and a shared link opens where it was shared. Browser only:
   // the page is prerendered, and SvelteKit throws if a prerender reads the
   // query string.
+  // The purpose is read from the same address, and only from it: it is never stored, so
+  // opening the app is always the open map.
   $effect(() => {
     if (!browser) return;
     const id = areaFromUrl(page.url, known);
     if (id !== get(areaState).areaId) enterArea(id);
+    setPurposeState(purposeFromUrl(page.url));
   });
+  let purpose = $derived($purposeState);
+  let purposeDef = $derived(PURPOSES.find((p) => p.id === purpose.id) ?? null);
+  // The purpose's matches, in its order: what the map pins and draws while it is on. The
+  // unchanged `shown` when no purpose is on.
+  let purposeShown = $derived(purposeRows(shown, purpose));
 
   // Primitives first, so everything derived below recomputes only when the
   // area or the selection really changes, not on every hover. An array that
@@ -85,14 +103,15 @@
   // map is quiet until the reader zooms past the washes or enters an area:
   // then the routes in view draw as lines, whatever their source, and a pin
   // stands in for a route with no line. See area-map's pinEntries and trailRouteIds.
-  let filtering = $derived(isFiltering(opts));
+  // A purpose pins every match as a filter does.
+  let filtering = $derived(isFiltering(opts) || purpose.id !== null);
   let pastWashes = $derived(isPastWashes({ zoom, washMaxZoom: washZoom, hasAreas: topAreas.length > 0 }));
   // Only this region's areas: two maps can overlap, and a neighbour's wash would be drawn and tappable here.
   let washes = $derived(washIds(level, areasHere));
-  let pins = $derived(pinEntries({ level, shown, all: regional, filtering, pastWashes, selectedId }));
-  let trailIds = $derived(trailRouteIds({ level, shown, pastWashes }));
+  let pins = $derived(pinEntries({ level, shown: purposeShown, all: regional, filtering, pastWashes, selectedId }));
+  let trailIds = $derived(trailRouteIds({ level, shown: purposeShown, pastWashes }));
   // "All routes, faintly" (Layers): every other lined route, at any zoom.
-  let faintIds = $derived(faintRouteIds({ on: $layerVisibility.allRoutes, shown, drawn: trailIds }));
+  let faintIds = $derived(faintRouteIds({ on: $layerVisibility.allRoutes, shown: purposeShown, drawn: trailIds }));
   let routeColors = $derived(trailColors(regional, areaColors));
   // The area under the map's centre (MapView reports it). Zoomed in by hand,
   // the panel offers it in one row; nothing else in the panel follows the camera.
@@ -155,10 +174,15 @@
     cardAt = canHover && id ? (mapView?.areaBox(id) ?? null) : null;
   }
 
+  /** To the home page at an area and a purpose: the address is the source of both. */
+  function go(at: { area: string | null; purpose: PurposeState }, opts: { replaceState?: boolean; state?: App.PageState } = {}) {
+    return goto(homeHref(base, at), { noScroll: true, keepFocus: true, ...opts });
+  }
+
   function enter(id: string | null) {
     // The entry remembers where it came from, so a back link can tell when
     // the level it wants is the one just behind it in history.
-    void goto(areaHref(base, id), { noScroll: true, keepFocus: true, state: { areaFrom: areaId } });
+    void go({ area: id, purpose }, { state: { areaFrom: areaId } });
   }
 
   /**
@@ -174,7 +198,7 @@
     if (from !== undefined && from === parent) history.back();
     // Came in from somewhere else in this visit (a search pick, the row for the area under
     // the map): the parent takes this entry's place, so Back does not go into the area again.
-    else if (from !== undefined) void goto(areaHref(base, parent), { noScroll: true, keepFocus: true, replaceState: true, state: { areaFrom: from } });
+    else if (from !== undefined) void go({ area: parent, purpose }, { replaceState: true, state: { areaFrom: from } });
     else enter(parent);
   }
 
@@ -185,11 +209,50 @@
     const id = $currentRegion.id;
     untrack(() => {
       if (regionWas !== undefined && id !== regionWas && areaId !== null) {
-        void goto(areaHref(base, null), { noScroll: true, keepFocus: true, replaceState: true });
+        void go({ area: null, purpose }, { replaceState: true });
       }
       regionWas = id;
     });
   });
+
+  // ---- The purpose ---------------------------------------------------------
+
+  // Choosing or leaving a purpose is a step Back undoes. It starts no area history of its own
+  // (no `areaFrom`), so a back link afterwards pushes rather than stepping back into the old purpose.
+  function choosePurpose(id: PurposeId | null) {
+    void go({ area: areaId, purpose: { id, grades: FULL_RANGE } });
+  }
+  // A grade change takes the current entry's place: Back leaves the purpose in one step, not once per toggle.
+  function setGrades(grades: GradeRange) {
+    void go({ area: areaId, purpose: { id: purpose.id, grades } }, { replaceState: true });
+  }
+  /** The purpose's line for another region: switch to it, as the toolbar's region chip does, keeping the purpose. */
+  async function purposeRegion(regionId: string, id: PurposeId) {
+    const want = { id, grades: purpose.id === id ? purpose.grades : FULL_RANGE };
+    // Out of this region's area first, so the region-change effect has nothing left to leave.
+    if (areaId !== null || purpose.id !== id) {
+      await go({ area: null, purpose: want });
+      await tick();
+    }
+    currentRegion.set(regionById(regionId));
+  }
+
+  let counts = $derived({ scrambles: purposeCount(regional, 'scrambles') });
+  // For a purpose with none here: the other region with the most.
+  let elsewhere = $derived.by(() => {
+    let best: { regionId: string; regionName: string; count: number } | null = null;
+    for (const r of REGIONS) {
+      if (r.id === $currentRegion.id) continue;
+      const count = purposeCount(entriesInRegion(data.entries, r), 'scrambles');
+      if (count > 0 && (best === null || count > best.count)) best = { regionId: r.id, regionName: r.label, count };
+    }
+    return best ? { scrambles: best } : {};
+  });
+  let stepUpRange = $derived(stepUp(regional.filter((e) => doneIds.has(e.id))));
+  // Under a purpose an entered area narrows the list to its routes; Table Mountain (its sides
+  // level) included, which `insideArea` leaves out.
+  let purposeArea = $derived(level.kind === 'top' || areaId === null ? null : (byId.get(areaId) ?? null));
+  let purposeList = $derived(purposeArea ? routesInArea(purposeShown, purposeArea.id) : purposeShown);
 
   /** A wash clicked or a row chosen: going in on a computer, its card on a phone. */
   function choose(id: string) {
@@ -249,6 +312,7 @@
   let sheetLabel = $derived(
     selectedId ? titleOf(selectedId)
     : sheetCard ? sheetCard.name
+    : purposeDef ? `${purposeDef.label} · ${purposeList.length}`
     : insideArea ? insideArea.name
     : level.kind === 'sides' ? 'Table Mountain'
     : topAreas.length ? 'Hiking areas' : 'Routes'
@@ -289,6 +353,13 @@
       dotColor={insideArea?.color ?? null}
     />
     <MapToolbar />
+    <!-- On the map, not in the panel: the tuned map is never taken for the whole one, even
+         with a route open or the phone's sheet folded. -->
+    {#if purposeDef}
+      <div class="purpose-chip">
+        <PurposeChip label={purposeDef.label} onclear={() => choosePurpose(null)} />
+      </div>
+    {/if}
     {#if floatingCard}
       <!-- Beside the area, never over it (see cardPlacement). pointer-events:
            none as well, so even where it must overlap a neighbour it never takes
@@ -313,17 +384,39 @@
       </button>
       <AreaCard area={sheetCard} entries={regional} {titleOf} explore onexplore={() => enter(sheetCard.id)} />
     {:else}
-      <!-- The two filters, behind one word at every level. Finding by name is
-           the map's search (the toolbar), so the panel has no search box. -->
-      <FilterControl bind:value={opts} />
+      <!-- What the reader came for, and the two filters, each behind one word at every
+           level. Finding by name is the map's search (the toolbar), so the panel has no search box. -->
+      <div class="controls">
+        <PurposeControl
+          value={purpose.id}
+          {counts}
+          {elsewhere}
+          regionName={$currentRegion.label}
+          onchoose={choosePurpose}
+          onregion={(r, id) => void purposeRegion(r, id)}
+        />
+        <FilterControl bind:value={opts} />
+      </div>
       <!-- Zoomed in by hand: the area being looked at, offered in one row. The
-           list below never follows the camera. -->
+           list below never follows the camera. Never under a purpose (offeredArea's `filtering`). -->
       {#if offered}
         <button type="button" class="view-area" onclick={() => enter(offered.id)}>
           {offered.name} · {routesLabel(routesInArea(regional, offered.id).length)} ›
         </button>
       {/if}
-      {#if level.kind === 'top'}
+      {#if purposeDef}
+        <!-- Under a purpose the panel is one flat list, the region's or the area entered. -->
+        <GradeRangeControl value={purpose.grades} stepUp={stepUpRange} onchange={setGrades} />
+        <PurposeList
+          label={purposeDef.label}
+          rows={purposeList}
+          {doneIds}
+          area={purposeArea}
+          regionName={$currentRegion.label}
+          onback={() => leaveTo(null)}
+          onclear={() => choosePurpose(null)}
+        />
+      {:else if level.kind === 'top'}
         {#if topAreas.length}
           <h2 class="list-head">Hiking areas</h2>
           <AreaList areas={topAreas} entries={regional} onhover={onRowHover} onchoose={choose} />
@@ -387,6 +480,17 @@
     color: CanvasText;
     border-radius: 6px;
     box-shadow: 0 4px 18px rgb(0 0 0 / 0.22);
+  }
+
+  /* The purpose and the filter on one line; the purpose's open menu pushes the filter below it. */
+  .controls { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 0.75rem; }
+
+  /* Under the toolbar's row of 40 px buttons, at the left. Below the toolbar's menus (z 3). */
+  .purpose-chip {
+    position: absolute;
+    top: calc(8px + env(safe-area-inset-top, 0px) + 40px + 8px);
+    left: 8px;
+    z-index: 2;
   }
 
   .view-area {

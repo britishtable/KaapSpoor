@@ -32,8 +32,9 @@
     color: #6b6258; cursor: pointer; border-radius: 4px; min-width: 2rem;
   }
   .grade { font-variant-numeric: tabular-nums; }
-  .grade[aria-pressed='true'] { color: #2b2620; background: color-mix(in srgb, currentColor 14%, transparent); }
-  .grade:hover, .step:hover { color: #2b2620; }
+  /* CanvasText, not a fixed dark ink: a pressed grade must read in dark mode too. */
+  .grade[aria-pressed='true'] { color: CanvasText; background: color-mix(in srgb, currentColor 14%, transparent); }
+  .grade:hover, .step:hover { color: CanvasText; }
   .step { text-decoration: underline; text-underline-offset: 0.15em; }
   @media (pointer: coarse) { .grade, .step { min-height: 44px; min-width: 44px; } }
 </style>

@@ -8,7 +8,9 @@
   import { get } from 'svelte/store';
   import { REGIONS, currentRegion, regionById } from '$lib/map/region';
   import { goto } from '$app/navigation';
-  import { areaHref, areaState } from '$lib/map/area-state';
+  import { areaState } from '$lib/map/area-state';
+  import { purposeState } from '$lib/map/purpose-state';
+  import { FULL_RANGE, homeHref, purposeRows, type PurposeState } from '$lib/data/purposes';
   import { setSelected, clearSelection } from '$lib/map/selection';
   import { placeRequest } from '$lib/map/place-request';
   import TerrainToggle from './TerrainToggle.svelte';
@@ -99,12 +101,20 @@
   // A pick goes there, in whichever region it is: the same actions the chip, a route row,
   // an area row and a tap on a landmark take.
   async function pick(result: SearchResult) {
+    // Search ignores the purpose; picking a route the purpose would hide turns it off. An area,
+    // a place or a region keeps it.
+    const purpose = get(purposeState);
+    const entry = result.kind === 'route' ? get(searchCatalog).entries.find((e) => e.id === result.id) : undefined;
+    const next: PurposeState = entry && purposeRows([entry], purpose).length === 0 ? { id: null, grades: FULL_RANGE } : purpose;
+    // Whether the address already carries `next`.
+    let addressed = next === purpose;
     if (result.regionId !== get(currentRegion).id) {
       // Leave this region's area and route first, while its map is still the one shown: an
       // area of the old region left entered would keep its panel, and send the camera back
       // to it over the new region's map when the old preview closes.
       if (get(areaState).areaId !== null) {
-        await goto(areaHref(base, null), { noScroll: true, keepFocus: true, state: { areaFrom: get(areaState).areaId } });
+        await goto(homeHref(base, { area: null, purpose: next }), { noScroll: true, keepFocus: true, state: { areaFrom: get(areaState).areaId } });
+        addressed = true;
       }
       clearSelection();
       await tick();
@@ -113,12 +123,16 @@
       await tick();
     }
     if (result.kind === 'route') {
+      if (!addressed) {
+        const areaId = get(areaState).areaId;
+        await goto(homeHref(base, { area: areaId, purpose: next }), { noScroll: true, keepFocus: true, state: { areaFrom: areaId } });
+      }
       setSelected(result.id);
     } else if (result.kind === 'area') {
       clearSelection();
       // Already there: nothing to go to, and no second Back step to undo it.
       if (get(areaState).areaId === result.id) return;
-      void goto(areaHref(base, result.id), { noScroll: true, keepFocus: true, state: { areaFrom: get(areaState).areaId } });
+      void goto(homeHref(base, { area: result.id, purpose: next }), { noScroll: true, keepFocus: true, state: { areaFrom: get(areaState).areaId } });
     } else if (result.kind === 'place') {
       placeRequest.set({ name: result.name, kind: result.placeKind, lon: result.lon, lat: result.lat, ele: result.ele, regionId: result.regionId });
     }

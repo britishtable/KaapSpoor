@@ -5,6 +5,11 @@ import MapToolbar from './MapToolbar.svelte';
 import { currentRegion, regionById } from '$lib/map/region';
 import { emergencyOpen } from '$lib/map/emergency';
 import { batterySaver } from '$lib/map/power';
+import { setPurposeState } from '$lib/map/purpose-state';
+import { FULL_RANGE } from '$lib/data/purposes';
+import { goto } from '$app/navigation';
+
+vi.mock('$app/navigation', () => ({ goto: vi.fn(async () => {}) }));
 
 beforeEach(() => currentRegion.set(regionById('cape-town')));
 
@@ -102,6 +107,63 @@ describe('MapToolbar', () => {
     expect(await screen.findByText(/No signal: showing the saved one/)).toBeTruthy();
     expect(f.textContent).toContain('7–19°');
     vi.unstubAllGlobals();
+  });
+});
+
+describe('MapToolbar search picks under a purpose', () => {
+  const route = (id: string, title: string, grade: string | null) => ({ id, title, area: ['table-mountain--x'],
+    coords: { lat: -33.96, lon: 18.4, zoom: 14 }, coordsSource: 'line', coordsAccuracyM: null, coordsOsm: null, mentionedPaths: [],
+    hasLine: true, grade, gradeSource: grade ? 'mountain-meanders' : null, graded: grade !== null, time: null, heightGain: null,
+    isFullEntry: true, source: 'mountain-meanders', difficulty: null });
+
+  async function pickByName(query: string, name: RegExp) {
+    render(MapToolbar);
+    await fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await fireEvent.input(screen.getByRole('combobox', { name: 'Search' }), { target: { value: query } });
+    await fireEvent.click(screen.getByRole('option', { name }));
+  }
+
+  beforeEach(() => vi.mocked(goto).mockClear());
+
+  it('turns the purpose off when the route picked is one it would hide', async () => {
+    const { searchCatalog } = await import('$lib/data/search-sources');
+    const { clearSelection, selection } = await import('$lib/map/selection');
+    searchCatalog.set({ entries: [route('ungraded', 'Ungraded Wander', null) as never], areas: [] });
+    setPurposeState({ id: 'scrambles', grades: FULL_RANGE });
+    try {
+      await pickByName('wander', /Ungraded Wander/);
+      await vi.waitFor(() => expect(goto).toHaveBeenCalled());
+      const urls = vi.mocked(goto).mock.calls.map((c) => String(c[0]));
+      expect(urls.at(-1)).not.toContain('for=');
+      expect(get(selection).selectedId).toBe('ungraded');
+    } finally {
+      clearSelection();
+      setPurposeState({ id: null, grades: FULL_RANGE });
+      searchCatalog.set({ entries: [], areas: [] });
+    }
+  });
+
+  it('keeps the purpose when the route picked is one it shows', async () => {
+    const { searchCatalog } = await import('$lib/data/search-sources');
+    const { clearSelection, selection } = await import('$lib/map/selection');
+    const { enterArea } = await import('$lib/map/area-state');
+    // In another region with an area entered, so the pick has to navigate (out of the area).
+    const hex = { ...route('graded', 'Graded Scramble', '3 ***'), area: ['hex-river'], coords: { lat: -33.4, lon: 19.6, zoom: 14 } };
+    searchCatalog.set({ entries: [hex as never], areas: [] });
+    setPurposeState({ id: 'scrambles', grades: FULL_RANGE });
+    enterArea('table-mountain');
+    try {
+      await pickByName('graded', /Graded Scramble/);
+      await vi.waitFor(() => expect(get(selection).selectedId).toBe('graded'));
+      const urls = vi.mocked(goto).mock.calls.map((c) => String(c[0]));
+      expect(urls.length).toBeGreaterThan(0);
+      for (const u of urls) expect(u).toContain('for=scrambles');
+    } finally {
+      clearSelection();
+      enterArea(null);
+      setPurposeState({ id: null, grades: FULL_RANGE });
+      searchCatalog.set({ entries: [], areas: [] });
+    }
   });
 });
 

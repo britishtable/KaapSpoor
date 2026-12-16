@@ -1,0 +1,13 @@
+import { writable, type Readable } from 'svelte/store';
+import { FULL_RANGE, type PurposeState } from '$lib/data/purposes';
+
+// Set only from the page address (the home page's browser-only effect), so a purpose lives
+// exactly as long as its address: never stored, so opening the app is always the open map.
+const state = writable<PurposeState>({ id: null, grades: FULL_RANGE });
+
+// Read-only for consumers, as with areaState: the address is the one way to change it.
+export const purposeState: Readable<PurposeState> = { subscribe: state.subscribe };
+
+export function setPurposeState(p: PurposeState): void {
+  state.update((s) => (s.id === p.id && s.grades.lo === p.grades.lo && s.grades.hi === p.grades.hi ? s : p));
+}
