@@ -232,10 +232,12 @@ lines. Both generated files are committed, as the network files are.
   nearest point is 693 m away, and it passes within 4 m of Pells Hut. The user's account is that the
   tracker was probably switched off at Hoare Hut. So day 3 is the walked line as far as its point
   nearest Pells Hut plus a spur from there to Hoare Hut, and day 4 starts with the same spur back.
-  The spur is not walked-from-the-file: it is an approximate leg, drawn dashed, built the way the Hex
-  network's other approximate legs are (least-time over the DEM between the two huts) and added to
-  the network as `pells-hoare`. The hike's total is the sum of its days, so it is more than the
-  file's 24.5 km. The page says of the spur what it is.
+  The spur is a mapped path, not a guess (user, 2026-12-16: "Pells to Hoare is directly on the
+  Waaihoek path"; checked: the network's OSM-mapped route `waaihoek-peak`, Pells Hut to Waaihoek
+  Peak, passes within 6 m of Pells Hut and 3 m of Hoare Hut, 692 m apart in a straight line). So the
+  spur is that route's stretch between the two huts, drawn solid as a mapped path, and no new network
+  leg is needed. The hike's total is the sum of its days, so it is a little more than the file's
+  24.5 km.
 - Variants sentence, from the user: it has been done in other numbers of days; this split is very
   reasonable for non-experts.
 - No descriptive prose is written for it. It carries its measured numbers, its days, the existing
