@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { summariseGrade } from './grade';
+import { summariseGrade, scrambleRange } from './grade';
 
 describe('summariseGrade', () => {
   it('splits a numeral from its quality stars', () => {
@@ -42,4 +42,23 @@ describe('summariseGrade', () => {
     // 'prose' means this field is inferred, so it can.
     expect(summariseGrade('Moderate scramble throughout')).toEqual({ level: null, stars: null });
   });
+});
+
+describe('scrambleRange', () => {
+  it.each([
+    ['3 ***', { lo: 3, hi: 3 }],
+    ['1', { lo: 1, hi: 1 }],
+    ['1/2 ***', { lo: 1, hi: 2 }],
+    ['3-4', { lo: 3, hi: 4 }],
+    ['4/5', { lo: 4, hi: 5 }],
+    ['5* Not recommended. Sustained & severe bundu-bashing.', { lo: 5, hi: 5 }],
+    ['4 **** mostly easy going but exposed in places', { lo: 4, hi: 4 }]
+  ])('%s', (grade, want) => expect(scrambleRange(grade)).toEqual(want));
+
+  it.each([[null], [''], ['B'], ['No scrambling'], ['0'], ['6'], ['Moderate'], ['2/7']])(
+    '%s is not a scramble grade',
+    (grade) => expect(scrambleRange(grade)).toBeNull()
+  );
+
+  it('orders a range written high to low', () => expect(scrambleRange('4/3')).toEqual({ lo: 3, hi: 4 }));
 });

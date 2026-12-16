@@ -24,3 +24,19 @@ export function summariseGrade(grade: string | null): GradeSummary {
     stars: match[2] ?? null
   };
 }
+
+export interface GradeRange {
+  lo: number;
+  hi: number;
+}
+
+/** A scramble grade as a 1 to 5 range ("3" is 3 to 3, "1/2" is 1 to 2), or null when the grade is not one. */
+export function scrambleRange(grade: string | null): GradeRange | null {
+  const level = summariseGrade(grade).level;
+  if (!level) return null;
+  const parts = level.split(/[/-]/);
+  if (parts.length > 2) return null;
+  const nums = parts.map((p) => (/^\d+$/.test(p) ? Number(p) : NaN));
+  if (nums.some((n) => !(n >= 1 && n <= 5))) return null;
+  return { lo: Math.min(...nums), hi: Math.max(...nums) };
+}
