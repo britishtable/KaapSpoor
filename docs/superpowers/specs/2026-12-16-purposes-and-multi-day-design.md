@@ -1,6 +1,6 @@
 # Purposes: the map tunes itself to what you came for, and multi-day hikes
 
-Date: 2026-12-16. Status: design, awaiting approval.
+Date: 2026-12-16. Status: approved by the user 2026-12-16.
 
 ## Intent
 
@@ -228,6 +228,14 @@ lines. Both generated files are committed, as the network files are.
   the repo root stays git-ignored.
 - Days (user, 2026-12-16): 1 Thomas Hut car park (Fairy Glen) to Thomas Hut; 2 Thomas Hut to Perry
   Refuge; 3 Perry Refuge to Hoare Hut; 4 Hoare Hut to the Waaihoek car park.
+- **Night three is at Hoare Hut** (user, 2026-12-16), but the walked line does not reach it: its
+  nearest point is 693 m away, and it passes within 4 m of Pells Hut. The user's account is that the
+  tracker was probably switched off at Hoare Hut. So day 3 is the walked line as far as its point
+  nearest Pells Hut plus a spur from there to Hoare Hut, and day 4 starts with the same spur back.
+  The spur is not walked-from-the-file: it is an approximate leg, drawn dashed, built the way the Hex
+  network's other approximate legs are (least-time over the DEM between the two huts) and added to
+  the network as `pells-hoare`. The hike's total is the sum of its days, so it is more than the
+  file's 24.5 km. The page says of the spur what it is.
 - Variants sentence, from the user: it has been done in other numbers of days; this split is very
   reasonable for non-experts.
 - No descriptive prose is written for it. It carries its measured numbers, its days, the existing

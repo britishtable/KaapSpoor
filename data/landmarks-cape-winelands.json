@@ -1060,6 +1060,23 @@
      "url": "https://www.capenature.co.za/reserves/limietberg-nature-reserve"
     }
    ]
+  },
+  {
+   "name": "POW shelter",
+   "kind": "hut",
+   "lon": 19.09493,
+   "lat": -33.75351,
+   "text": "A tiny shelter built into a rocky cleft in the mountains near Huguenot Peak, with a small fireplace and chimney, a doorway and a window opening, and room for two people. A notebook kept inside says it was built by the Italian prisoners of war who worked on the Du Toitskloof Pass between 1942 and 1945, and that Pim Stalling and friends kept it in repair from the late 1960s to the early 1980s. It is almost impossible to see until you are standing above it. Ralph Pina, who described it in 2023, withheld his track because of signs of vandalism.",
+   "sources": [
+    {
+     "title": "Miaspoort Trail to Huguenot Peak - Ralph Pina",
+     "url": "https://ralphpina.com/2023/01/miaspoort-trail-to-huguenot-peak/"
+    },
+    {
+     "title": "Huguenot Tunnel - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Huguenot_Tunnel"
+    }
+   ]
   }
  ]
 }
