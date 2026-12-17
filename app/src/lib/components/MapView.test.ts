@@ -13,6 +13,8 @@ vi.mock('$lib/native/flag', () => ({
 const controls: string[] = [];
 const styles: { sources: Record<string, { url?: string }> }[] = [];
 const bounds: unknown[] = [];
+const zooms: number[] = [];
+const camera = { zoom: 10 };
 const fits: unknown[] = [];
 
 vi.mock('maplibre-gl', () => {
@@ -40,6 +42,15 @@ vi.mock('maplibre-gl', () => {
     }
     setMaxBounds(b: unknown) {
       bounds.push(b);
+      return this;
+    }
+    // What a fit left the camera at, set by a test; zooms the map then asked for.
+    getZoom() {
+      return camera.zoom;
+    }
+    setZoom(z: number) {
+      zooms.push(z);
+      camera.zoom = z;
       return this;
     }
     remove() {}
@@ -79,6 +90,8 @@ beforeEach(() => {
   controls.length = 0;
   styles.length = 0;
   bounds.length = 0;
+  zooms.length = 0;
+  camera.zoom = 10;
   fits.length = 0;
   currentRegion.set(regionById('cape-town'));
   flag.native = false;
@@ -114,13 +127,32 @@ describe('MapView controls', () => {
 });
 
 describe('MapView region switch', () => {
-  it("rebuilds the style from the new region's archives and clamps the camera to it", () => {
+  it("rebuilds the style from the new region's archives, and leaves the camera free across the country", () => {
     render(MapView, { entries: [] });
     currentRegion.set(regionById('hex-river'));
     flushSync();
     expect(styles.at(-1)?.sources.trails.url).toMatch(/trails-hex-river\.pmtiles$/);
-    const b = regionById('hex-river').bbox;
-    expect(bounds.at(-1)).toEqual([[b.west - 0.3, b.south - 0.3], [b.east + 0.3, b.north + 0.3]]);
+    // The camera is held to the country's box from the start, the same for every region:
+    // a switch never touches it.
+    expect(bounds).toEqual([]);
+  });
+
+  it('opens a region no further out than where its own map begins', () => {
+    // A region too large for a small screen fits below zoom 9, where it is only an outline
+    // on the backdrop (the Winelands on a phone measured 8.66).
+    render(MapView, { entries: [] });
+    camera.zoom = 8.66;
+    currentRegion.set(regionById('cape-winelands'));
+    flushSync();
+    expect(zooms).toEqual([9]);
+  });
+
+  it('leaves alone a region that fits at its own zoom or closer', () => {
+    render(MapView, { entries: [] });
+    camera.zoom = 10.4;
+    currentRegion.set(regionById('hex-river'));
+    flushSync();
+    expect(zooms).toEqual([]);
   });
 
   it('drops a selection from the region it leaves', () => {

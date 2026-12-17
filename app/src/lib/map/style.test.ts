@@ -396,9 +396,9 @@ describe('zoom scoping', () => {
     const ids = style.layers.map((l) => l.id);
     expect(ids).toContain('hillshade');
     // Under contours and water, and the first thing of the region's own: straight onto its
-    // floor and the sea. Shading is a backdrop, not a layer competing with the lines that
+    // floor, with only the sea between it and the rest. Shading is a backdrop, not a layer competing with the lines that
     // carry the detail.
-    expect(ids.indexOf('hillshade')).toBe(ids.indexOf('backdrop-ocean') + 1);
+    expect(ids.indexOf('hillshade')).toBe(ids.indexOf('region-floor') + 1);
     expect(ids.indexOf('hillshade')).toBeLessThan(ids.indexOf('contours-index'));
     expect(ids.indexOf('hillshade')).toBeLessThan(ids.indexOf('water'));
   });
@@ -560,7 +560,7 @@ describe('a region on the country backdrop', () => {
       expect(built.sources['region-mask']).toBeUndefined();
     });
 
-    it('draws the backdrop first, then the floor, then the sea, then the region', () => {
+    it("draws the backdrop first, then the floor, the region's relief, the sea, and the rest of the region", () => {
       const land = ['backdrop-parks', 'backdrop-relief', 'backdrop-provinces', 'backdrop-countries',
         'backdrop-water', 'backdrop-rivers', 'backdrop-roads-primary', 'backdrop-roads-trunk'];
       expect(ids[0]).toBe('background');
@@ -568,11 +568,14 @@ describe('a region on the country backdrop', () => {
       const floor = ids.indexOf('region-floor');
       expect(floor).toBeGreaterThan(ids.indexOf('backdrop-roads-trunk'));
       // The sea is the backdrop's, over the floor: a region's archive carries no sea, and
-      // paper inside the box against blue outside it would draw the box on the water.
-      expect(ids.indexOf('backdrop-ocean')).toBe(floor + 1);
+      // paper inside the box against blue outside it would draw the box on the water. Over
+      // the region's relief too, which shades flat sea grey and drew the box all the same
+      // (seen at Cape Town's opening view).
+      expect(ids.indexOf('hillshade')).toBe(floor + 1);
+      expect(ids.indexOf('backdrop-ocean')).toBe(floor + 2);
       for (const l of built.layers as { id: string; source?: string }[]) {
-        if (l.source === 'trails' || l.source === 'contours' || l.source === 'hillshade') {
-          expect(ids.indexOf(l.id), l.id).toBeGreaterThan(floor + 1);
+        if (l.source === 'trails' || l.source === 'contours') {
+          expect(ids.indexOf(l.id), l.id).toBeGreaterThan(floor + 2);
         }
       }
     });

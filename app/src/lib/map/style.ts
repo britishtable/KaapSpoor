@@ -5,7 +5,7 @@ import type {
   FilterSpecification, LayerSpecification, RasterDEMSourceSpecification, StyleSpecification
 } from 'maplibre-gl';
 import { SHIPPED_REGION, REGIONS, type Region } from './region';
-import { REGION_FROM_ZOOM, backdropLayers, backdropLabels, backdropSources, regionFloor } from './backdrop';
+import { REGION_FROM_ZOOM, REGION_RELIEF_OPACITY, backdropLayers, backdropLabels, backdropSources, regionFloor } from './backdrop';
 import { iconId } from './landmark-icons';
 import {
   routeLineFilter, routeLinePaint, routeLineCasingPaint,
@@ -235,11 +235,11 @@ function selfHosted(base: string, region: Region): StyleSpecification {
     },
     layers: fromWhereTheRegionBegins([
       { id: 'background', type: 'background', paint: { 'background-color': '#f4f1ea' } },
-      // The country, then paper over this region's box, then the sea over both: a region's
-      // archive carries no sea, so the backdrop's is the one sea inside the box and outside.
+      // The country, then paper over this region's box. The sea follows the region's relief,
+      // below: a region's archive carries no sea, so the backdrop's is the one sea inside
+      // the box and outside.
       ...country.filter((l) => l.id !== 'backdrop-ocean'),
       floor.layer,
-      ...country.filter((l) => l.id === 'backdrop-ocean'),
       {
         // A backdrop, not a feature layer: it gives the mountain its shape at a
         // glance while the 20 m contours stay the thing you actually read
@@ -261,12 +261,13 @@ function selfHosted(base: string, region: Region): StyleSpecification {
           // turns to blur right where the contours and paths carry the detail.
           // Both ends verified in a browser — a flat 0.25 made the overview a
           // dark mass, and holding 0.3 above z13 smeared the close-in view.
-          'raster-opacity': [
-            'interpolate', ['linear'], ['zoom'],
-            9, 0.06, 11, 0.11, 13, 0.22, 14, 0.09, 15, 0.02
-          ]
+          // The stops live in backdrop.ts: the country's relief must match them.
+          'raster-opacity': ['interpolate', ['linear'], ['zoom'], ...REGION_RELIEF_OPACITY]
         }
       },
+      // The sea, over the region's relief as well as its floor: the relief shades flat sea
+      // grey, which drew the region's box on the water.
+      ...country.filter((l) => l.id === 'backdrop-ocean'),
       {
         // Grouped by what it is on the ground, not by which OSM tag was used:
         // scrub and heath are both fynbos here and must read as one cover type.

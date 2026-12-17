@@ -5,6 +5,7 @@ import {
   backdropArchiveUrl, backdropSources, backdropLayers, backdropLabels, regionFloor
 } from './backdrop';
 import { REGIONS, regionById } from './region';
+import { buildStyle } from './style';
 
 /** A zoom-interpolated paint value at one zoom: ['interpolate', ['linear'], ['zoom'], z0, v0, z1, v1, ...]. */
 function at(value: unknown, zoom: number): number {
@@ -69,12 +70,18 @@ describe('the country backdrop', () => {
     expect(ids.indexOf('backdrop-ocean')).toBeGreaterThan(ids.indexOf('backdrop-countries'));
   });
 
-  it('fades its relief out by zoom 11, where zoom-8 shading is only a smear', () => {
+  it("shades at the region's own strength from zoom 9 on, so the ground is one tone across a region's edge", () => {
+    // A relief raster is grey where the ground is flat, so its opacity is also how dark the
+    // paper is. Faded out past zoom 11 (the first build), bare paper met the region's grey
+    // along a hard slab at every edge. Kept on and matched, the blurred zoom-8 shading is
+    // exactly the even tone wanted there.
     const relief = backdropLayers().find((l) => l.id === 'backdrop-relief') as { paint: Record<string, unknown> };
-    expect(at(relief.paint['raster-opacity'], 5)).toBeGreaterThan(0);
-    expect(at(relief.paint['raster-opacity'], 8)).toBeGreaterThan(0);
-    expect(at(relief.paint['raster-opacity'], 11)).toBe(0);
-    expect(at(relief.paint['raster-opacity'], 14)).toBe(0);
+    const region = buildStyle('selfhosted', '').layers.find((l) => l.id === 'hillshade') as { paint: Record<string, unknown> };
+    for (const zoom of [9, 10, 11, 12, 13, 13.5, 14, 15, 16]) {
+      expect(at(relief.paint['raster-opacity'], zoom), `zoom ${zoom}`).toBeCloseTo(at(region.paint['raster-opacity'], zoom), 5);
+    }
+    // Below the regions it gives the country its shape.
+    expect(at(relief.paint['raster-opacity'], 5)).toBeGreaterThan(0.2);
   });
 
   it('keeps every line visibly on where it starts, not a sub-pixel hairline', () => {

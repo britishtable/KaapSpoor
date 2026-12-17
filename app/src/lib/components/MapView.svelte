@@ -32,6 +32,7 @@
   import { selection, setHovered, setSelected, clearSelection } from '$lib/map/selection';
   import { doneRouteIds } from '$lib/journal/store';
   import { currentRegion, type Region } from '$lib/map/region';
+  import { BACKDROP_BOUNDS, REGION_FROM_ZOOM } from '$lib/map/backdrop';
   import { regionContaining } from '$lib/map/region';
   import { CONE_IMAGE, CONE_TRAVEL_IMAGE, coneImage, POSITION_SOURCE, POSITION_LAYERS, positionFeatures } from '$lib/map/position-layer';
   import { EMIT_MS, SAVER_EMIT_MS, facing, startFacing } from '$lib/position/heading';
@@ -184,25 +185,24 @@
   // is set: the thing the pointer is on is the thing that should light.
   let pointerArea = $state<string | null>(null);
 
-  // The map is a standalone region (see region.ts), not a window onto a
-  // continuous world -- style.ts's region-mask layer paints everything
-  // outside SHIPPED_REGION as letterboxing, and without a camera constraint a
-  // visitor could still pan clean off it into that masked space.
-  //
-  // The margin has to be well past a naive "small buffer": MapLibre's
-  // maxBounds also raises the *minimum* zoom, to whatever level makes the
-  // bounds box fill the viewport, and this region is portrait (0.24° wide by
-  // 0.44° tall) while the map pane is landscape -- so the box's height, not
-  // its width, decides that floor. A margin of ~0.05-0.15° measured well
-  // above the real opening zoom (10.2-10.9 against an observed 9.92) because
-  // it raised that floor past the zoom fitBounds actually wants, and the two
-  // constraints fought each other. 0.3° was measured to sit below the floor
-  // in the Playwright viewport (opening zoom unchanged at 9.924), leaving
-  // fitBounds' own camera as the one that wins.
-  const regionMaxBounds = (r: Region): [[number, number], [number, number]] => [
-    [r.bbox.west - 0.3, r.bbox.south - 0.3],
-    [r.bbox.east + 0.3, r.bbox.north + 0.3]
+  // Each region's map is drawn on a sparse map of the whole country (map/backdrop.ts), and
+  // the camera is free across it: held only to the box the backdrop is built for, so it
+  // never sees where the data ends. The same box whichever region is shown.
+  const COUNTRY: [[number, number], [number, number]] = [
+    [BACKDROP_BOUNDS.west, BACKDROP_BOUNDS.south],
+    [BACKDROP_BOUNDS.east, BACKDROP_BOUNDS.north]
   ];
+  /**
+   * Frames a region, but never from further out than where its own map begins: below that
+   * a region is only an outline on the backdrop, and a region too large for a small screen
+   * (the Winelands on a phone measured 8.66) would open on none of its own detail. Its
+   * middle at the first zoom that shows it is the better opening.
+   */
+  function frameRegion(bounds: [[number, number], [number, number]]): void {
+    if (!map) return;
+    map.fitBounds(bounds, { padding: 48, animate: false });
+    if (map.getZoom() < REGION_FROM_ZOOM) map.setZoom(REGION_FROM_ZOOM);
+  }
   const regionFrame = (r: Region): [[number, number], [number, number]] => {
     const b = r.focus ?? r.bbox;
     return [[b.west, b.south], [b.east, b.north]];
@@ -256,7 +256,7 @@
       style: buildStyle(basemap, base, shownRegion),
       attributionControl: false, // added explicitly below so it is never dropped
       pixelRatio: $batterySaver ? 1 : (globalThis.devicePixelRatio || 1),
-      maxBounds: regionMaxBounds(shownRegion),
+      maxBounds: COUNTRY,
       maxPitch: 75
     });
 
@@ -303,7 +303,7 @@
     // A region with a walking-area focus (Hex River) opens on it; Cape Town opens as the
     // area map frames it.
     const bounds = shownRegion.focus ? regionFrame(shownRegion) : openingBounds();
-    if (bounds) map.fitBounds(bounds, { padding: 48, animate: false });
+    if (bounds) frameRegion(bounds);
 
     // Runtime sources and layers live in the style, so a region switch's new
     // style drops them: they are added again on every style load, not once.
@@ -1348,7 +1348,7 @@
   }
 
   // A region switch: the other region's selection means nothing here, the
-  // camera is clamped to the new bbox, and its archives replace the old ones.
+  // camera frames the new region, and its archives replace the old ones.
   // Only the shown region's archives are read, so only they are held in memory.
   $effect(() => {
     const region = $currentRegion;
@@ -1360,10 +1360,8 @@
     clearSelection();
     closeCard();
     loaded = false;
-    map.setMaxBounds(null);
     map.setStyle(buildStyle(basemap, base, region), { diff: false });
-    map.fitBounds(regionFrame(region), { padding: 48, animate: false });
-    map.setMaxBounds(regionMaxBounds(region));
+    frameRegion(regionFrame(region));
     // The old style's sources are gone with setStyle; their archives can go too.
     releaseRegion(left.id);
   });

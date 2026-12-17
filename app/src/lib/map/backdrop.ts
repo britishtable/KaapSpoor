@@ -22,6 +22,14 @@ export const BACKDROP_BOUNDS = { west: 14, south: -37, east: 35.5, north: -20.5 
  */
 export const REGION_FROM_ZOOM = 9;
 
+/**
+ * How strongly a region's relief is drawn, as zoom and opacity pairs, from where a region
+ * begins. Here because both reliefs must use it (see backdrop-relief): style.ts draws the
+ * region's with it. Both ends were verified in a browser: a flat 0.25 made the overview a
+ * dark mass, and holding 0.3 above zoom 13 smeared the close-in view.
+ */
+export const REGION_RELIEF_OPACITY = [9, 0.06, 11, 0.11, 13, 0.22, 14, 0.09, 15, 0.02];
+
 /** The two archives, each one file for the whole country: `<name>-za.pmtiles`. */
 export const BACKDROP_ARCHIVES = ['backdrop', 'backdrop-relief'] as const;
 
@@ -77,12 +85,16 @@ export function backdropLayers(): LayerSpecification[] {
       paint: { 'fill-color': '#cfdcc0', 'fill-opacity': 0.5 }
     },
     {
-      // Zoom-8 shading: a shape for the country, gone by 11, where it is only a smear.
+      // Zoom-8 shading: a shape for the country below the regions. From zoom 9 it is held
+      // to the region relief's own strength, because a relief raster is grey where the
+      // ground is flat: its opacity is also how dark the paper is, and anything else draws
+      // each region's box as a slab of a different tone. Blurred that far past its own
+      // zoom it shows no hills, only that even tone, which is what is wanted.
       id: 'backdrop-relief',
       type: 'raster',
       source: 'backdrop-relief',
       paint: {
-        'raster-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.28, 9, 0.28, 11, 0],
+        'raster-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.28, 7, 0.28, ...REGION_RELIEF_OPACITY],
         'raster-fade-duration': 0
       }
     },
