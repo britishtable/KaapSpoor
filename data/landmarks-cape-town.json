@@ -389,7 +389,7 @@
    "kind": "peak",
    "lon": 18.45911,
    "lat": -34.10034,
-   "text": "The peak to the west of Muizenberg, the northernmost one directly overlooking the west side of False Bay. It gives the coastal views you only glimpse from Higher Steenberg Peak, and a longer circuit from Silvermine East takes it in after Wolfkop and Higher Steenberg. From Boyes Drive, a path signposted by SANParks goes up between Muizenberg Peak and Lower Steenberg Peak, and Muizenberg Buttress is a grade 3 scramble of 440 m from the road to the summit, with one exposed pitch where some may want a rope. There are rock-climbing routes on the peak.",
+   "text": "The peak to the west of Muizenberg, the northernmost one directly overlooking the west side of False Bay. It gives the coastal views you only glimpse from Higher Steenberg Peak, and a longer circuit from Silvermine East takes it in after Wolfkop and Higher Steenberg. From Boyes Drive, a path signposted by SANParks goes up between Muizenberg Peak and Lower Steenberg Peak, and Muizenberg Buttress is a grade 3 scramble of 440 m from the road to the summit, with one difficult, exposed pitch (grade 3 or 4) where some may need a rope. There are rock-climbing routes on the peak.",
    "sources": [
     {
      "title": "Cape Peninsula - Wikipedia",
@@ -571,7 +571,7 @@
    "kind": "peak",
    "lon": 18.45069,
    "lat": -34.21589,
-   "text": "The highest point on the southern peninsula, above Simon's Town. The normal walk up goes by way of the Blockhouse. The Swartkops traverse follows the range between Simon's Town and the Cape Point reserve above Smitswinkel Bay, partly over private land; it needs a free SANParks permit and cars at both ends, and most parties start at the Smitswinkel end.",
+   "text": "The highest point on the southern peninsula, above Simon's Town. The normal walk up goes by way of the Blockhouse. The Swartkops traverse follows the range between Simon's Town and the Cape Point reserve above Smitswinkel Bay, partly over private land; it needs a free SANParks permit, which says the landowner must also be contacted, and cars at both ends, and most parties start at the Smitswinkel end.",
    "sources": [
     {
      "title": "Cape Peninsula - Wikipedia",
@@ -736,7 +736,7 @@
    "kind": "pass",
    "lon": 18.4338,
    "lat": -33.95848,
-   "text": "The saddle, or nek, between Table Mountain and Devil's Peak, with Saddle Rock on it. A zig-zag path climbs to it from Tafelberg Road, and Newlands Ravine and Saddle Ravine are popular routes up; from the saddle a straightforward path climbs to the top of Devil's Peak. Burchell's sugarbush had been wiped out on the peninsula by too-frequent fires, but a stand of a dozen or so plants has been rediscovered here.",
+   "text": "The saddle, or nek, between Table Mountain and Devil's Peak, with Saddle Rock on it. A zig-zag path climbs to it from Tafelberg Road, and Newlands Ravine and Saddle Ravine are popular routes up; from the saddle a straightforward path climbs to the top of Devil's Peak.",
    "sources": [
     {
      "title": "Devil's Peak (Cape Town) - Wikipedia",
@@ -845,7 +845,7 @@
    "kind": "peak",
    "lon": 18.3714,
    "lat": -34.03235,
-   "text": "Twin peaks above Hout Bay, joined to Vlakkenberg by a path. The names are confused: many maps call the twin peaks Skoorsteenkop, but Skoorsteenkop is properly the small, squat pinnacle lower down to the west, overlooking the Hout Bay valley. Each twin has a short ridge scramble from the top of Andrews Road in Scott Estate, and the quickest way down is east along the Vlakkenberg path to its lowest point, then down a cairned path into Baviaanskloof.",
+   "text": "Twin peaks above Hout Bay, joined to Vlakkenberg by a path. The names are confused: many maps call the twin peaks Skoorsteenkop, but Skoorsteenkop is properly the small, squat pinnacle lower down to the west, overlooking the Hout Bay valley. Each twin has a short ridge scramble from the top of Andrews Road in Scott Estate, and a cairned path leads down into Baviaanskloof from the lowest point of the Vlakkenberg path.",
    "sources": [
     {
      "title": "Skoorsteenkam - Mountain Meanders",
@@ -2168,23 +2168,6 @@
    ]
   },
   {
-   "name": "WW 2 Lookout Bunker",
-   "kind": "history",
-   "lon": 18.49386,
-   "lat": -34.35532,
-   "text": "A Second World War lookout post at Cape Point. Before radar was widely available, the coast was watched from observation posts: once much of the newly proclaimed Cape Point Reserve had been closed to the public for military use, six forward observation posts were built on the promontory, among them Vasco at Cape Point and Diaz overlooking False Bay, and all were operational by 1942. As radar came into use in the 1940s, purpose-built radar stations replaced the observation posts. Wartime posts and bunkers, now somewhat dilapidated, are still visible.",
-   "sources": [
-    {
-     "title": "Cape of Soldiers: Cape Point's military history - Cape Point",
-     "url": "https://capepoint.co.za/cape-of-soldiers-cape-points-military-history/"
-    },
-    {
-     "title": "One for the war and history buffs: Cape Point in the 20th century - Cape Point",
-     "url": "https://capepoint.co.za/one-for-the-war-and-history-buffs-cape-point-in-the-20th-century/"
-    }
-   ]
-  },
-  {
    "name": "WW2 Lookout Bunker",
    "kind": "history",
    "lon": 18.49247,
@@ -2236,7 +2219,7 @@
    "kind": "hut",
    "lon": 18.39976,
    "lat": -33.97374,
-   "text": "The SANParks hut of the People's Trail, on the Back Table near the Mountain Club's Table Mountain Hut, the Scout Hut and the Cape Province Mountain Club Hut. Table Mountain National Park opened the People's Trail in 2005 as the first of its four Hoerikwaggo Trails: a two-night hike designed first of all to give disadvantaged young people the chance to explore the mountain and spend nights on it.",
+   "text": "The SANParks hut of the People's Trail, on the Back Table near the Mountain Club's Table Mountain Hut, the Scout Hut and the Cape Province Mountain Club Hut. Table Mountain National Park opened the People's Trail in 2005 as the first of its four Hoerikwaggo Trails. It was a two-night hike designed first of all to give disadvantaged young people the chance to explore the mountain and spend nights on it.",
    "sources": [
     {
      "title": "Table Mountain Hut - MCSA Cape Town",
