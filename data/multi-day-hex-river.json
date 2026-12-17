@@ -1,0 +1,312 @@
+{
+  "region": "hex-river",
+  "checked": "2026-12-17",
+  "comment": "Multi-day hikes in the region, hand-kept (docs/superpowers/specs/2026-12-16-purposes-and-multi-day-design.md). tools/multi-day/build.py cuts each line into days and writes multi-day-hex-river.geojson. Facts about a hike come only from its listed sources, read in full on the checked date, or from the walker's own track, waypoints and words; points the sources disagree on are left out.",
+  "hikes": [
+    {
+      "id": "hex-traverse",
+      "name": "Hex traverse: Fairy Glen to Waaihoek",
+      "basis": "walked",
+      "walked": "2026-12",
+      "line": [
+        {
+          "gpx": "data/multi-day/hex-traverse.gpx",
+          "to": [
+            19.31964,
+            -33.48831
+          ]
+        },
+        {
+          "network": "waaihoek-peak",
+          "from": [
+            19.31964,
+            -33.48831
+          ],
+          "to": [
+            19.32052,
+            -33.48213
+          ]
+        },
+        {
+          "network": "waaihoek-peak",
+          "from": [
+            19.32052,
+            -33.48213
+          ],
+          "to": [
+            19.31964,
+            -33.48831
+          ]
+        },
+        {
+          "gpx": "data/multi-day/hex-traverse.gpx",
+          "from": [
+            19.31964,
+            -33.48831
+          ]
+        }
+      ],
+      "days": [
+        {
+          "from": {
+            "name": "Thomas Hut car park (Fairy Glen)",
+            "lon": 19.429656,
+            "lat": -33.567699
+          },
+          "to": {
+            "name": "Thomas Hut",
+            "lon": 19.40529,
+            "lat": -33.54942
+          },
+          "sleep": {
+            "name": "Thomas Hut",
+            "kind": "hut",
+            "lon": 19.40529,
+            "lat": -33.54942
+          }
+        },
+        {
+          "from": {
+            "name": "Thomas Hut",
+            "lon": 19.40529,
+            "lat": -33.54942
+          },
+          "to": {
+            "name": "Perry Refuge",
+            "lon": 19.38486,
+            "lat": -33.49599
+          },
+          "sleep": {
+            "name": "Perry Refuge",
+            "kind": "hut",
+            "lon": 19.38486,
+            "lat": -33.49599
+          }
+        },
+        {
+          "from": {
+            "name": "Perry Refuge",
+            "lon": 19.38486,
+            "lat": -33.49599
+          },
+          "to": {
+            "name": "Hoare Hut",
+            "lon": 19.32052,
+            "lat": -33.48213
+          },
+          "sleep": {
+            "name": "Hoare Hut",
+            "kind": "hut",
+            "lon": 19.32052,
+            "lat": -33.48213
+          }
+        },
+        {
+          "from": {
+            "name": "Hoare Hut",
+            "lon": 19.32052,
+            "lat": -33.48213
+          },
+          "to": {
+            "name": "Waaihoek car park",
+            "lon": 19.289575,
+            "lat": -33.499707
+          },
+          "sleep": null
+        }
+      ],
+      "waypoints": [
+        {
+          "name": "Waaihoek car park",
+          "lon": 19.289575,
+          "lat": -33.499707
+        },
+        {
+          "name": "Pells Hut",
+          "lon": 19.319587,
+          "lat": -33.488283
+        },
+        {
+          "name": "Perry Refuge",
+          "lon": 19.384806,
+          "lat": -33.495986
+        },
+        {
+          "name": "WW Bld",
+          "lon": 19.382108,
+          "lat": -33.51272
+        },
+        {
+          "name": "Pulpit Neck",
+          "lon": 19.39059,
+          "lat": -33.515754
+        },
+        {
+          "name": "Thomas Hut",
+          "lon": 19.405254,
+          "lat": -33.549427
+        },
+        {
+          "name": "Fairy Glen",
+          "lon": 19.430018,
+          "lat": -33.566606
+        },
+        {
+          "name": "Fairy Glen entrance",
+          "lon": 19.433238,
+          "lat": -33.591158
+        },
+        {
+          "name": "Base Hut",
+          "lon": 19.297077,
+          "lat": -33.495921
+        },
+        {
+          "name": "Middle Hut",
+          "lon": 19.310754,
+          "lat": -33.492515
+        },
+        {
+          "name": "Sign in book",
+          "lon": 19.268957,
+          "lat": -33.50119
+        },
+        {
+          "name": "Horseshoe Peak",
+          "lon": 19.385293,
+          "lat": -33.509383
+        },
+        {
+          "name": "Mount Brodie",
+          "lon": 19.384485,
+          "lat": -33.503438
+        },
+        {
+          "name": "Sentinel Peak",
+          "lon": 19.396201,
+          "lat": -33.495439
+        },
+        {
+          "name": "Fonteintjiesberg",
+          "lon": 19.398781,
+          "lat": -33.523796
+        },
+        {
+          "name": "Top of gully",
+          "lon": 19.356534,
+          "lat": -33.500826
+        },
+        {
+          "name": "rough ground",
+          "lon": 19.355981,
+          "lat": -33.501377
+        },
+        {
+          "name": "Brodie Gully",
+          "lon": 19.385283,
+          "lat": -33.50444
+        },
+        {
+          "name": "Don't go here by mistake!",
+          "lon": 19.383533,
+          "lat": -33.504013,
+          "warning": true
+        },
+        {
+          "name": "Stay at correct altitude here or you won't get right traverse line",
+          "lon": 19.331324,
+          "lat": -33.504131,
+          "warning": true
+        }
+      ],
+      "variants": {
+        "text": "It has been done in other numbers of days; this split is very reasonable for non-experts.",
+        "source": null
+      }
+    },
+    {
+      "id": "arangieskop",
+      "name": "Arangieskop Hiking Trail",
+      "basis": "osm",
+      "route": "osm-14139322",
+      "line": [
+        {
+          "network": "osm-14139322-3",
+          "to": [
+            19.869903,
+            -33.728349
+          ]
+        },
+        {
+          "network": "osm-14139322-4"
+        },
+        {
+          "network": "osm-14139322-1"
+        }
+      ],
+      "days": [
+        {
+          "from": {
+            "name": "Dassieshoek",
+            "lon": 19.888954,
+            "lat": -33.748866
+          },
+          "to": {
+            "name": "Arangieskop hut",
+            "lon": 19.87721,
+            "lat": -33.71761
+          },
+          "sleep": {
+            "name": "Arangieskop hut",
+            "kind": "hut",
+            "lon": 19.87721,
+            "lat": -33.71761
+          }
+        },
+        {
+          "from": {
+            "name": "Arangieskop hut",
+            "lon": 19.87721,
+            "lat": -33.71761
+          },
+          "to": {
+            "name": "Dassieshoek",
+            "lon": 19.890118,
+            "lat": -33.748471
+          },
+          "sleep": null
+        }
+      ],
+      "waypoints": [],
+      "sources": [
+        {
+          "title": "Arangieskop Hiking Trail - Robertson Tourism",
+          "url": "https://www.robertsonr62.com/product-page/arangieskop-hiking-trail"
+        },
+        {
+          "title": "Arangieskop Hiking Trail in Robertson, Western Cape - SA-Venues",
+          "url": "https://sa-venues.com/things-to-do/westerncape/arangieskop-hiking-trail"
+        },
+        {
+          "title": "Arangieskop Weekend Trail 25 to 27 August 2017 - Mountain Club of South Africa, South Cape",
+          "url": "https://southcape.mcsa.org.za/2017/10/26/arangieskop-weekend-trail-25-to-27-august-2017/"
+        }
+      ],
+      "permits": [
+        {
+          "who": "Langeberg Municipality trail bookings",
+          "url": "https://www.robertsonr62.com/product-page/arangieskop-hiking-trail",
+          "email": "trailbookings@langeberg.gov.za",
+          "phone": "+27 23 626 8200"
+        }
+      ],
+      "variants": {
+        "text": "There is an alternative route on Day 2 for people who feel unsure about taking the very strenuous downhill.",
+        "source": {
+          "title": "Arangieskop Hiking Trail - Robertson Tourism",
+          "url": "https://www.robertsonr62.com/product-page/arangieskop-hiking-trail"
+        }
+      }
+    }
+  ]
+}
