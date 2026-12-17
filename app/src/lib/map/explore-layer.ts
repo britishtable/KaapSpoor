@@ -72,7 +72,9 @@ export const QUIET_LAYERS: [string, string[], string][] = [
   ...POI_KINDS.flatMap(([k]): [string, string[], string][] => [
     [`pois-${k}-dot`, ['icon-opacity'], k],
     [`pois-${k}`, ['text-opacity'], k]
-  ])
+  ]),
+  // The base map's named places: every one is written up, so Explore draws it again in its own layer.
+  ['landmark-places', ['text-opacity'], 'place']
 ];
 
 /** How far a quieted landmark fades: still there to read, plainly behind the places played up. */

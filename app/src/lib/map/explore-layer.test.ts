@@ -40,10 +40,11 @@ describe('exploreLayer', () => {
 });
 
 describe('quietLandmarks', () => {
-  it("fades every landmark and peak layer there is, and leaves the named places (all written up) alone", () => {
+  it('fades every landmark and peak layer there is, the named places too, but never its own', () => {
     const ids = QUIET_LAYERS.map(([id]) => id);
     for (const g of ['peaks', 'huts', 'history', 'caves', 'water'] as const) for (const id of LAYER_GROUPS[g]) expect(ids).toContain(id);
-    expect(ids).not.toContain('landmark-places');
+    // A written-up place is drawn again in Explore's own layer: its base-map name would be a second copy.
+    expect(QUIET_LAYERS).toContainEqual(['landmark-places', ['text-opacity'], 'place']);
     expect(ids).not.toContain(EXPLORE_LAYER);
   });
 
