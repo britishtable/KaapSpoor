@@ -60,4 +60,20 @@ describe('quietLandmarks', () => {
     quietLandmarks(map, false);
     expect(set.mock.calls.every(([, , v]) => v === 1)).toBe(true);
   });
+
+  it('leaves the kinds a purpose keeps at full strength, and fades the rest', () => {
+    const set = vi.fn();
+    const has = new Set(['pois-hut', 'pois-hut-dot', 'pois-history', 'pois-picnic-dot', 'peaks-dot', 'pois-water']);
+    const map = { getLayer: (id: string) => (has.has(id) ? {} : undefined), setPaintProperty: set };
+    quietLandmarks(map, true, ['hut', 'water', 'peak']);
+    const faded = set.mock.calls.filter(([, , v]) => v === QUIET_OPACITY).map(([id]) => id);
+    const full = set.mock.calls.filter(([, , v]) => v === 1).map(([id]) => id);
+    expect([...new Set(faded)].sort()).toEqual(['pois-history', 'pois-picnic-dot']);
+    expect([...new Set(full)].sort()).toEqual(['peaks-dot', 'pois-hut', 'pois-hut-dot', 'pois-water']);
+  });
+
+  it('names the kind of every layer it fades', () => {
+    expect(QUIET_LAYERS.find(([id]) => id === 'peaks-major')?.[2]).toBe('peak');
+    expect(QUIET_LAYERS.find(([id]) => id === 'pois-hut-dot')?.[2]).toBe('hut');
+  });
 });

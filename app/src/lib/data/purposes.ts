@@ -6,7 +6,7 @@ import type { Landmark } from '$lib/map/landmarks';
  * What a reader came for. Adding one: its id here, its entry in PURPOSES, and its view in
  * components/purpose-views.ts (the type there wants one for every id).
  */
-export type PurposeId = 'scrambles' | 'explore';
+export type PurposeId = 'multi-day' | 'scrambles' | 'explore';
 
 export const FULL_RANGE: GradeRange = { lo: 1, hi: 5 };
 
@@ -34,6 +34,11 @@ export interface PurposeDef {
   places(list: Landmark[], p: PurposeState): Landmark[];
   /** The panel's line when it has nothing to show in `where` (a region or an area). */
   empty(where: string, p: PurposeState): string;
+  /**
+   * What it does to the base map's landmarks: null leaves them as the reader has them; otherwise
+   * every kind but those in `keep` is quieted (`peak` stands for the peak layers).
+   */
+  landmarks: { keep: string[] } | null;
 }
 
 /** A scramble is a route with a guide scramble grade overlapping the range; OSM difficulty never makes one. */
@@ -49,13 +54,29 @@ function scrambleRoutes(entries: RouteIndexEntry[], p: PurposeState): RouteIndex
     .sort((a, b) => key(a).lo - key(b).lo || key(a).hi - key(b).hi || a.title.localeCompare(b.title));
 }
 
+/** A multi-day hike is a route entry that carries `multiDay` (scripts/multi-day.ts). */
+const multiDayRoutes = (entries: RouteIndexEntry[]): RouteIndexEntry[] =>
+  entries.filter((e) => e.multiDay).sort((a, b) => a.title.localeCompare(b.title));
+
 export const PURPOSES: PurposeDef[] = [
+  {
+    // First, as the design's picker lists it. Its own map (the days, nights and waypoints of the hike
+    // opened) is drawn by MapView from the open hike, not from here.
+    id: 'multi-day', label: 'Multi-day hikes', blurb: 'Hut-to-hut and overnight routes',
+    routes: multiDayRoutes,
+    listsPlaces: false,
+    places: () => [],
+    empty: (where) => `No multi-day hikes in ${where} yet.`,
+    // The design's table: huts, camps, water, passes and peaks played up; a shelter is a place to sleep too.
+    landmarks: { keep: ['hut', 'shelter', 'camp', 'water', 'pass', 'peak'] }
+  },
   {
     id: 'scrambles', label: 'Scrambles', blurb: 'Graded routes, by how hard you want',
     routes: scrambleRoutes,
     listsPlaces: false,
     places: () => [],
-    empty: (where) => `No scrambles at this grade in ${where}.`
+    empty: (where) => `No scrambles at this grade in ${where}.`,
+    landmarks: null
   },
   {
     // "Worth exploring" is "something is written about it": every entry in landmarks-<region>.json.
@@ -64,7 +85,8 @@ export const PURPOSES: PurposeDef[] = [
     routes: () => [],
     listsPlaces: true,
     places: (list, p) => (p.hidden?.length ? list.filter((l) => !p.hidden!.includes(l.kind)) : list),
-    empty: (where, p) => (p.hidden?.length ? `No places of the kinds chosen in ${where}.` : `No places with a write-up in ${where}.`)
+    empty: (where, p) => (p.hidden?.length ? `No places of the kinds chosen in ${where}.` : `No places with a write-up in ${where}.`),
+    landmarks: { keep: [] }
   }
 ];
 
@@ -90,7 +112,8 @@ export function purposeFromUrl(url: URL): PurposeState {
   const id = PURPOSES.find((p) => p.id === url.searchParams.get('for'))?.id ?? null;
   if (!id) return { id: null, grades: FULL_RANGE };
   if (id === 'explore') return { id, grades: FULL_RANGE, hidden: parseHidden(url.searchParams.get('hide')) };
-  return { id, grades: parseGrades(url.searchParams.get('grades')) };
+  if (id === 'scrambles') return { id, grades: parseGrades(url.searchParams.get('grades')) };
+  return { id, grades: FULL_RANGE };
 }
 
 export function homeHref(base: string, at: { area: string | null; purpose: PurposeState }): string {

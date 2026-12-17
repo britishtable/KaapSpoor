@@ -168,3 +168,43 @@ describe('explore', () => {
     expect(scr.empty("Lion's Head", { id: 'scrambles', grades: FULL_RANGE })).toBe("No scrambles at this grade in Lion's Head.");
   });
 });
+
+describe('multi-day hikes', () => {
+  const md = (id: string, title = id): RouteIndexEntry => ({
+    ...r(id, null, 'kaapspoor', title),
+    multiDay: { hike: id, days: 2, distanceM: 1000, ascentM: 10, sleeps: 1, basis: 'walked', walked: null, publishedDistanceM: null, sleepKind: 'hut' }
+  });
+  const at = (q: string) => purposeFromUrl(new URL(`https://x.test/${q}`));
+  const def = PURPOSES.find((p) => p.id === 'multi-day')!;
+
+  it('comes first in the picker, as the design lists it', () =>
+    expect(PURPOSES.map((p) => p.id)).toEqual(['multi-day', 'scrambles', 'explore']));
+  it('is named and described as the design sketches it', () =>
+    expect([def.label, def.blurb]).toEqual(['Multi-day hikes', 'Hut-to-hut and overnight routes']));
+  it('is a purpose in the address, with nothing else to it', () => {
+    expect(at('?for=multi-day')).toEqual({ id: 'multi-day', grades: FULL_RANGE });
+    expect(at('?for=multi-day&grades=2&hide=cave')).toEqual({ id: 'multi-day', grades: FULL_RANGE });
+    expect(homeHref('', { area: null, purpose: { id: 'multi-day', grades: FULL_RANGE } })).toBe('/?for=multi-day');
+  });
+  it('lists exactly the routes that are multi-day hikes, by title', () => {
+    const rows = purposeRows([r('a', '2'), md('z', 'Zebra traverse'), md('b', 'Arangieskop')], { id: 'multi-day', grades: FULL_RANGE });
+    expect(rows.map((e) => e.id)).toEqual(['b', 'z']);
+  });
+  it('counts its hikes, and no places', () => {
+    const lm: Landmark = { name: 'Hut', kind: 'hut', lon: 0, lat: 0, text: 'x', sources: [] };
+    expect(purposeCount([r('a', '2'), md('b')], 'multi-day', [lm])).toBe(1);
+    expect(def.listsPlaces).toBe(false);
+  });
+  it('offers the region that has hikes when the open one has none', () => {
+    const region = (id: string, entries: RouteIndexEntry[]) => ({ id, label: id === 'hex' ? 'Hex River' : 'Cape Town', entries });
+    expect(purposeElsewhere([region('ct', [r('a', '2')]), region('hex', [md('h1'), md('h2')])], 'ct')['multi-day'])
+      .toEqual({ regionId: 'hex', regionName: 'Hex River', count: 2 });
+  });
+  it('says there are none yet', () =>
+    expect(def.empty('Cape Town', { id: 'multi-day', grades: FULL_RANGE })).toBe('No multi-day hikes in Cape Town yet.'));
+  it('keeps the places to sleep, water, passes and peaks on the map at full strength, and quiets the rest', () => {
+    expect(def.landmarks).toEqual({ keep: ['hut', 'shelter', 'camp', 'water', 'pass', 'peak'] });
+    expect(PURPOSES.find((p) => p.id === 'explore')!.landmarks).toEqual({ keep: [] });
+    expect(PURPOSES.find((p) => p.id === 'scrambles')!.landmarks).toBeNull();
+  });
+});

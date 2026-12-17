@@ -62,13 +62,16 @@ export function exploreLayer(): SymbolLayerSpecification {
   };
 }
 
-/** The base map's landmarks and peaks: what Explore quiets, as layer id and the paint properties that fade it. */
-export const QUIET_LAYERS: [string, string[]][] = [
-  ['peaks-dot-small', ['circle-opacity', 'circle-stroke-opacity']],
-  ...['peaks-dot', 'peaks-headline', 'peaks-major', 'peaks-minor'].map((id): [string, string[]] => [id, ['icon-opacity', 'text-opacity']]),
-  ...POI_KINDS.flatMap(([k]): [string, string[]][] => [
-    [`pois-${k}-dot`, ['icon-opacity']],
-    [`pois-${k}`, ['text-opacity']]
+/**
+ * The base map's landmarks and peaks: what a purpose quiets, as layer id, the paint properties that
+ * fade it, and the kind it draws (`peak` for the peak layers).
+ */
+export const QUIET_LAYERS: [string, string[], string][] = [
+  ['peaks-dot-small', ['circle-opacity', 'circle-stroke-opacity'], 'peak'],
+  ...['peaks-dot', 'peaks-headline', 'peaks-major', 'peaks-minor'].map((id): [string, string[], string] => [id, ['icon-opacity', 'text-opacity'], 'peak']),
+  ...POI_KINDS.flatMap(([k]): [string, string[], string][] => [
+    [`pois-${k}-dot`, ['icon-opacity'], k],
+    [`pois-${k}`, ['text-opacity'], k]
   ])
 ];
 
@@ -77,10 +80,14 @@ export const QUIET_OPACITY = 0.35;
 
 type MapLike = { getLayer(id: string): unknown; setPaintProperty(id: string, name: string, value: unknown): unknown };
 
-/** Fades the base map's landmarks while Explore is on, and restores them (none of them sets an opacity of its own). */
-export function quietLandmarks(map: MapLike, on: boolean): void {
-  for (const [id, props] of QUIET_LAYERS) {
+/**
+ * Fades the base map's landmarks while a purpose that quiets them is on (Explore: all of them;
+ * Multi-day hikes: all but the kinds in `keep`), and restores them (none of them sets an opacity
+ * of its own).
+ */
+export function quietLandmarks(map: MapLike, on: boolean, keep: string[] = []): void {
+  for (const [id, props, kind] of QUIET_LAYERS) {
     if (!map.getLayer(id)) continue;
-    for (const prop of props) map.setPaintProperty(id, prop, on ? QUIET_OPACITY : 1);
+    for (const prop of props) map.setPaintProperty(id, prop, on && !keep.includes(kind) ? QUIET_OPACITY : 1);
   }
 }
