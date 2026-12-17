@@ -274,6 +274,31 @@ test('a step up: after a grade-2 hike, one press leaves only grade 3', async ({ 
   await expect(page).toHaveURL(/grades=3(&|$)/);
 });
 
+test('a step up counts the hardest scramble logged in any region, not only the open one', async ({ page }) => {
+  await markDone(page, GRADE_2_ID);
+  // The Hex has no scrambles; the grade-2 hike logged in Cape Town still sets the step.
+  await ready(page, '?for=scrambles', 'hex-river');
+  await expect(page.getByRole('button', { name: 'Region: Hex River' })).toBeVisible();
+  const step = page.getByRole('button', { name: 'A step up' });
+  await expect(step).toBeVisible({ timeout: 20_000 });
+  await step.click();
+  await expect(page).toHaveURL(/grades=3(&|$)/);
+});
+
+test('choosing the purpose already on is no step: the grades stay and one Back still leaves it', async ({ page }) => {
+  await ready(page);
+  await pickScrambles(page);
+  await setRange45(page);
+  await control(page).click();
+  await page.getByRole('menuitemradio', { name: /^Scrambles/ }).click();
+  await expect(page).toHaveURL(/for=scrambles&grades=4-5$/);
+  await expect(grade(page, 4)).toHaveAttribute('aria-pressed', 'true');
+  await expect(grade(page, 1)).toHaveAttribute('aria-pressed', 'false');
+  await page.goBack();
+  await expect(page).not.toHaveURL(/for=/);
+  await expect(areasHeading(page)).toBeVisible();
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 

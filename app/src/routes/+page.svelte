@@ -243,7 +243,9 @@
 
   // Choosing or leaving a purpose is a step Back undoes. It starts no area history of its own
   // (no `areaFrom`), so a back link afterwards pushes rather than stepping back into the old purpose.
+  // The choice already on is no step at all: no entry to Back through, and the grades stay as set.
   function choosePurpose(id: PurposeId | null) {
+    if (id === purpose.id) return;
     void go({ area: areaId, purpose: { id, grades: FULL_RANGE } });
   }
   // A grade change takes the current entry's place: Back leaves the purpose in one step, not once per toggle.
@@ -270,7 +272,8 @@
   let elsewhere = $derived(
     purposeElsewhere(REGIONS.map((r) => ({ id: r.id, label: r.label, entries: entriesInRegion(data.entries, r) })), $currentRegion.id)
   );
-  let stepUpRange = $derived(stepUp(regional.filter((e) => doneIds.has(e.id))));
+  // The hardest scramble the reader has logged anywhere, not only in the open region.
+  let stepUpRange = $derived(stepUp(data.entries.filter((e) => doneIds.has(e.id))));
   // Under a purpose an entered area narrows the list to its routes; Table Mountain (its sides
   // level) included, which `insideArea` leaves out.
   let purposeArea = $derived(level.kind === 'top' || areaId === null ? null : (byId.get(areaId) ?? null));
