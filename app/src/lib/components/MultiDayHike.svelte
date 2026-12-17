@@ -168,6 +168,7 @@
           <a href={p.url} target="_blank" rel="noopener">{p.who}</a>
           {#if p.email}<span> · <a href="mailto:{p.email}">{p.email}</a></span>{/if}
           {#if p.phone}<span> · <a href="tel:{p.phone.replace(/\s+/g, '')}">{p.phone}</a></span>{/if}
+          {#if p.note}<p class="permit-note">{p.note}</p>{/if}
         </li>
       {/each}
     </ul>
@@ -244,5 +245,6 @@
     font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ks-error);
   }
   .text, .variants { margin: 0.75rem 0 0; line-height: 1.5; }
+  .permit-note { margin: 0.15rem 0 0; }
   .permits li, .sources li { margin: 0.25rem 0; font-size: 0.9rem; line-height: 1.4; }
 </style>

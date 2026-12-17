@@ -77,7 +77,7 @@ one waypoint:
   (Fairy Glen entrance 2.5 km, Sign in book 1.9 km, Sentinel Peak 1.1 km), which the page may want to say or skip.
 - `text`: a sourced description, or `null`. Neither hike has one: the traverse by the design's rule, and Arangieskop
   because its sourced trail note already reaches its page as `trail.notes` (from `trail-notes-hex-river.json`).
-- `sources[]`: `{title, url}`, pages read in full. `permits[]`: `{who, url, email?, phone?}`. `variants`: `{text,
+- `sources[]`: `{title, url}`, pages read in full. `permits[]`: `{who, url, email?, phone?, note?}` (`note` restates what the page at `url` says about booking). `variants`: `{text,
   source}`, `source` `null` when the words are the walker's.
 
 Arangieskop's `multiDay` (summary): 2 days, 17,174 m measured, published days 9,500 and 11,400 m (Robertson

@@ -219,6 +219,30 @@
           "warning": true
         }
       ],
+      "permits": [
+       {
+        "who": "Thomas Hut: MCSA Worcester Section",
+        "url": "https://worcester.mcsa.org.za/properties/thomas-hut/",
+        "note": "MCSA members book through the Hut Convenor at least four working days in advance."
+       },
+       {
+        "who": "Perry Refuge: MCSA Cape Town Section",
+        "url": "https://www.mcsacapetown.co.za/perry-refuge/",
+        "note": "A small emergency shelter. The section lists no permit for MCSA members."
+       },
+       {
+        "who": "Hoare Hut: UCT Mountain and Ski Club",
+        "url": "https://sport.uct.ac.za/node/464251",
+        "email": "hoarehutt@gmail.com",
+        "note": "The club takes Hoare Hut bookings at this address."
+       },
+       {
+        "who": "Zuurberg, the UCT property the Waaihoek huts stand on",
+        "url": "https://sport.uct.ac.za/node/464251",
+        "email": "witels.bookings@gmail.com",
+        "note": "The club handles general access to its Zuurberg property at this address."
+       }
+      ],
       "variants": {
         "text": "It has been done in other numbers of days; this split is very reasonable for non-experts.",
         "source": null

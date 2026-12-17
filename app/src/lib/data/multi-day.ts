@@ -8,7 +8,8 @@
 export interface MultiDayPlace { name: string; lon: number; lat: number }
 export interface MultiDaySleep extends MultiDayPlace { kind: string }
 export interface MultiDaySource { title: string; url: string }
-export interface MultiDayPermit { who: string; url: string; email?: string; phone?: string }
+/** `note` is what the cited page at `url` says about booking, in its own terms. */
+export interface MultiDayPermit { who: string; url: string; email?: string; phone?: string; note?: string }
 
 /** A day's distance as a cited page gives it, when that differs from what its line measures. */
 export interface DayPublished { distanceM: number; source: MultiDaySource }

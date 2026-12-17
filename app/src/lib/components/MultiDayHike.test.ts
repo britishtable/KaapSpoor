@@ -70,7 +70,7 @@ describe('MultiDayHike: the Hex traverse', () => {
     mount(traverse, 'hex-river--hex-traverse');
     await screen.findByRole('button', { name: 'Hoare Hut' });
     expect(screen.getByText(/It is locked; the key comes with a permit from the Zuurberg convenor\./)).toBeTruthy();
-    expect(screen.getByText(/MCSA members book through the Hut/)).toBeTruthy();
+    expect(screen.getByText(/MCSA members book through the Hut Convenor at least four working days ahead/)).toBeTruthy();
     const hoare = screen.getByText(/It is locked/).closest('.sleep')!;
     expect(hoare.querySelectorAll('a[href^="http"]').length).toBeGreaterThan(0);
   });
@@ -91,6 +91,16 @@ describe('MultiDayHike: the Hex traverse', () => {
     ]);
     expect(screen.getByText(/Sign in book/).parentElement!.textContent).toMatch(/1\.\d km from the line/);
     expect(screen.getByText('Fairy Glen entrance').parentElement!.querySelector('.wp-meta')?.textContent).toBe('Day 1 · 2.5 km from the line');
+  });
+
+  it('says who to book each night with, in the words of the page it links to', () => {
+    mount(traverse, 'hex-river--hex-traverse');
+    expect(screen.getByRole('heading', { name: 'Permits and bookings' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Thomas Hut: MCSA Worcester Section' }).getAttribute('href')).toBe('https://worcester.mcsa.org.za/properties/thomas-hut/');
+    expect(screen.getByText('MCSA members book through the Hut Convenor at least four working days in advance.')).toBeTruthy();
+    expect(screen.getByText('A small emergency shelter. The section lists no permit for MCSA members.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'hoarehutt@gmail.com' }).getAttribute('href')).toBe('mailto:hoarehutt@gmail.com');
+    expect(screen.getByRole('link', { name: 'witels.bookings@gmail.com' })).toBeTruthy();
   });
 
   it('gives the variants in the walker\'s words, with no source to name', () => {
