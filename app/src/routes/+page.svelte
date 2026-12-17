@@ -3,7 +3,7 @@
   import { get } from 'svelte/store';
   import { browser } from '$app/environment';
   import { base } from '$app/paths';
-  import { goto } from '$app/navigation';
+  import { afterNavigate, goto } from '$app/navigation';
   import { page } from '$app/state';
   import { filterEntries, type FilterOptions } from '$lib/data/filter';
   import {
@@ -198,12 +198,32 @@
    */
   function leaveTo(parent: string | null) {
     const from = page.state.areaFrom;
-    if (from !== undefined && from === parent) history.back();
+    if (from !== undefined && from === parent) {
+      // The step back lands on the entry as it was when the area was entered. A grade change made
+      // in the area replaced only the area's own entry, so the one behind still has the old range:
+      // once landed, that entry takes the purpose as it is now (see afterNavigate below). A replace
+      // branch here instead would leave the old-range entry one Back away, and Back would no longer
+      // leave the purpose in one step.
+      landing = { area: parent, purpose };
+      history.back();
+    }
     // Came in from somewhere else in this visit (a search pick, the row for the area under
     // the map): the parent takes this entry's place, so Back does not go into the area again.
     else if (from !== undefined) void go({ area: parent, purpose }, { replaceState: true, state: { areaFrom: from } });
     else enter(parent);
   }
+
+  // Where a back link's step back must end up: the level left to, with the purpose the reader had.
+  let landing: { area: string | null; purpose: PurposeState } | null = null;
+  afterNavigate((nav) => {
+    if (landing === null || nav.type !== 'popstate') return;
+    const want = landing;
+    landing = null;
+    const at = { area: areaFromUrl(page.url, known), purpose: purposeFromUrl(page.url) };
+    // Only the purpose is put right; landing anywhere but the level asked for is left alone.
+    if (at.area !== want.area || homeHref(base, at) === homeHref(base, want)) return;
+    void go(want, { replaceState: true, state: page.state });
+  });
 
   // An area belongs to its region: switching region (the chip, the "you're in ..." offer)
   // leaves it, or its panel would sit over the other region's map.

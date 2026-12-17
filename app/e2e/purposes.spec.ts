@@ -199,6 +199,32 @@ test("an entered area narrows the purpose to its routes, and the back link keeps
   await expect(listHeading(page)).toHaveText(/^Scrambles in Cape Town/);
 });
 
+test('grades changed inside an entered area survive the back link, and one Back then leaves the purpose', async ({ page }) => {
+  await ready(page);
+  await pickScrambles(page);
+  // Into an area from the region, under the purpose: a push that remembers it came from the region.
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Search' }).fill('atlantic');
+  await page.getByRole('option', { name: /Atlantic \(West\)/ }).click();
+  await expect(page).toHaveURL(/area=table-mountain--atlantic-west/);
+  await expect(page).toHaveURL(/for=scrambles/);
+  // 1-5 to 3-4.
+  for (const n of [1, 2, 5]) await grade(page, n).click();
+  await expect(page).toHaveURL(/grades=3-4/);
+  await page.getByRole('button', { name: '← All of Cape Town' }).click();
+  await expect(page).not.toHaveURL(/area=/);
+  await expect(page).toHaveURL(/for=scrambles&grades=3-4$/);
+  await expect(listHeading(page)).toHaveText(/^Scrambles in Cape Town/);
+  for (const n of [3, 4]) await expect(grade(page, n)).toHaveAttribute('aria-pressed', 'true');
+  for (const n of [1, 2, 5]) await expect(grade(page, n)).toHaveAttribute('aria-pressed', 'false');
+  // One Back leaves the purpose; it does not go into the area again.
+  await page.goBack();
+  await expect(page).not.toHaveURL(/for=/);
+  await expect(page).not.toHaveURL(/area=/);
+  await expect(areasHeading(page)).toBeVisible();
+  await expect(chipButton(page)).toHaveCount(0);
+});
+
 test('a hand-edited address does not break the page', async ({ page }) => {
   const errors: Error[] = [];
   page.on('pageerror', (e) => errors.push(e));
