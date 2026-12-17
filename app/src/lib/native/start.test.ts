@@ -62,6 +62,45 @@ it("back on a later page goes back even when the WebView says it can't", async (
 	history.pushState({}, '', '/');
 });
 
+// A purpose and an entered area live in the query of the home page, so they share its pathname.
+it.each(['/?for=scrambles', '/?area=table-mountain', '/?area=table-mountain&for=scrambles&grades=3-4'])(
+	'back at %s on the first page steps out of it even when the WebView says it cannot',
+	async (address) => {
+		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+		history.replaceState({}, '', '/');
+		await startNative();
+		history.pushState({}, '', address);
+		app.handler!({ canGoBack: false });
+		expect(back).toHaveBeenCalledOnce();
+		expect(app.minimizeApp).not.toHaveBeenCalled();
+		history.replaceState({}, '', '/');
+	}
+);
+
+it('back out at the first address again, purpose and area gone, puts the app away', async () => {
+	const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+	history.replaceState({}, '', '/');
+	await startNative();
+	history.pushState({}, '', '/?for=scrambles');
+	history.replaceState({}, '', '/');
+	app.handler!({ canGoBack: false });
+	expect(back).not.toHaveBeenCalled();
+	expect(app.minimizeApp).toHaveBeenCalledOnce();
+});
+
+it('a first address that carries a query is the first page: back there puts the app away', async () => {
+	const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+	history.replaceState({}, '', '/?for=scrambles');
+	await startNative();
+	app.handler!({ canGoBack: false });
+	expect(back).not.toHaveBeenCalled();
+	expect(app.minimizeApp).toHaveBeenCalledOnce();
+	history.pushState({}, '', '/');
+	app.handler!({ canGoBack: false });
+	expect(back).toHaveBeenCalledOnce();
+	history.replaceState({}, '', '/');
+});
+
 it('back with no history sends the app to the background, never exits it', async () => {
 	const back = vi.spyOn(history, 'back').mockImplementation(() => {});
 	await startNative();

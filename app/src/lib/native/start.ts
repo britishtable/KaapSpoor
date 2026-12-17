@@ -29,7 +29,12 @@ export async function startNative(): Promise<void> {
 	configurePacks(nativePackFs);
 	for (const id of Object.keys(PACKS)) void checkPack(id).catch(() => {});
 	await backListener?.remove();
-	const firstPage = location.pathname;
+	// The query counts: a purpose (?for=) and an entered area (?area=) are the home page's query,
+	// so by pathname alone Back would put the app away with either still on. The app always opens
+	// at its start page (no deep links); if it ever opened at an address with a query, that address
+	// is the first page, and Back there puts the app away like anywhere else it opened.
+	const address = () => location.pathname + location.search;
+	const firstPage = address();
 	backListener = await App.addListener('backButton', ({ canGoBack }) => {
 		// Back goes up the page history; at the first page it puts the app away, as phone apps do,
 		// rather than exiting it (an exit would end an active hike's session). The WebView's own
@@ -37,7 +42,7 @@ export async function startNative(): Promise<void> {
 		// being anywhere but the first page counts as history too.
 		// Something open on the page (the search) takes the press first, as a phone's Back does.
 		if (!window.dispatchEvent(new Event('kaapspoor:back', { cancelable: true }))) return;
-		if (canGoBack || location.pathname !== firstPage) history.back();
+		if (canGoBack || address() !== firstPage) history.back();
 		else void App.minimizeApp();
 	});
 }
