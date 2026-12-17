@@ -240,6 +240,9 @@ def test_the_circuit_says_its_closure_first_and_never_reads_as_leave_to_camp_whe
         assert w['warning'] is True
         assert "27 May 2026: 'Closed pending flood damage assessments. Planned re-opening 1 July'" in w['note']
         assert 'No Camping at Wolfberg Arch or Maltese Cross' in w['note']
+    # Not a loop: the text says where the line ends, and the closed road there.
+    assert 'does not return to Algeria' in hike['text'] and '"Road collapse."' in hike['text']
+    assert 'starts at Sanddrif' in hike['days'][3]['note']['text']
     words = json.dumps(hike, ensure_ascii=False).lower()
     assert 'optional camping' not in words
     # A range is said in the day's note, never as one published figure.
