@@ -46,7 +46,9 @@ export async function loadHikeDays(regionId: string, url: string, get: typeof fe
   try {
     const res = await get(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    days.set({ id: regionId, data: await res.json() });
+    const data = await res.json();
+    // A slow answer for a region since left must not replace the newer region's days.
+    if (asked === regionId) days.set({ id: regionId, data });
   } catch {
     // The hike keeps its own line (drawnByDay is null); the next hike opened asks again.
     if (asked === regionId) asked = null;

@@ -202,8 +202,8 @@ describe('multi-day hikes', () => {
   });
   it('says there are none yet', () =>
     expect(def.empty('Cape Town', { id: 'multi-day', grades: FULL_RANGE })).toBe('No multi-day hikes in Cape Town yet.'));
-  it('keeps the places to sleep, water, passes and peaks on the map at full strength, and quiets the rest', () => {
-    expect(def.landmarks).toEqual({ keep: ['hut', 'shelter', 'camp', 'water', 'pass', 'peak'] });
+  it('keeps the places to sleep, water, passes, peaks and named places on the map at full strength, and quiets the rest', () => {
+    expect(def.landmarks).toEqual({ keep: ['hut', 'shelter', 'camp', 'water', 'pass', 'peak', 'place'] });
     expect(PURPOSES.find((p) => p.id === 'explore')!.landmarks).toEqual({ keep: [] });
     expect(PURPOSES.find((p) => p.id === 'scrambles')!.landmarks).toBeNull();
   });

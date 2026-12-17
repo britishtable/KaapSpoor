@@ -68,7 +68,7 @@ export const PURPOSES: PurposeDef[] = [
     places: () => [],
     empty: (where) => `No multi-day hikes in ${where} yet.`,
     // The design's table: huts, camps, water, passes and peaks played up; a shelter is a place to sleep too.
-    landmarks: { keep: ['hut', 'shelter', 'camp', 'water', 'pass', 'peak'] }
+    landmarks: { keep: ['hut', 'shelter', 'camp', 'water', 'pass', 'peak', 'place'] }
   },
   {
     id: 'scrambles', label: 'Scrambles', blurb: 'Graded routes, by how hard you want',
