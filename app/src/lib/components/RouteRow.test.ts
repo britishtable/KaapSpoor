@@ -159,4 +159,17 @@ describe('RouteRow click behaviour with a preview panel', () => {
     const ev = clickWith(init);
     expect(ev.defaultPrevented).toBe(false);
   });
+
+  it("says a hike's closure notice on its row wherever the row is listed, with no list passing it in", () => {
+    const closure = { text: 'Closed.', date: '2026-05-27', source: { title: 'Notice', url: 'https://example.org/n.pdf' } };
+    const multiDay = { hike: 'c', days: 5, distanceM: 71124, ascentM: 3165, sleeps: 4, basis: 'osm' as const, walked: null,
+      publishedDistancesM: null, sleepKind: null, closure };
+    render(RouteRow, { route: { ...located, multiDay }, done: false });
+    expect(screen.getByTestId('route-link').querySelector('.caveat')?.textContent).toBe('Closure notice of 27 May 2026');
+  });
+  it('says no closure on a route without one', () => {
+    render(RouteRow, { route: located, done: false });
+    expect(screen.queryByText(/Closure notice/)).toBeNull();
+  });
 });
+

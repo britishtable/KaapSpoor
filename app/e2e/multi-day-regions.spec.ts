@@ -9,13 +9,13 @@ test.describe.configure({ timeout: 90_000 });
 type MapHandle = import('maplibre-gl').Map;
 const SPHINX = 'Boland Hiking Trail: Sphinx Route';
 
-async function ready(page: Page, path: string): Promise<void> {
-  await page.addInitScript(() => {
+async function ready(page: Page, path: string, region = 'cape-winelands'): Promise<void> {
+  await page.addInitScript((r) => {
     if (!sessionStorage.getItem('multi-day-regions-spec')) {
-      localStorage.setItem('kaapspoor.region', 'cape-winelands');
+      localStorage.setItem('kaapspoor.region', r);
       sessionStorage.setItem('multi-day-regions-spec', '1');
     }
-  });
+  }, region);
   await page.goto(path);
   await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({ timeout: 30_000 });
 }
@@ -57,4 +57,56 @@ test('the Sphinx Route is a Cape Winelands multi-day hike: listed, opened by day
   await expect(preview(page)).toContainText('Children under the age of 12 are not permitted to hike on overnight trails');
 
   await expect.poll(() => drawnDays(page), { timeout: 30_000 }).toEqual(['1', '2']);
+});
+
+const CIRCUIT = 'Central Cederberg Circuit';
+
+test("the Central Cederberg Circuit says CapeNature's closure notice first, on its row and in its panel, and its days in the article's words", async ({ page }) => {
+  await ready(page, '?for=multi-day', 'cederberg');
+  await expect(page.getByRole('heading', { name: /^Multi-day hikes in / })).toHaveText('Multi-day hikes in Cederberg · 1');
+  const row = rows(page).filter({ hasText: CIRCUIT });
+  await expect(row).toContainText('5 days · 71.1 km · 4 nights');
+  await expect(row).toContainText('Closure notice of 27 May 2026');
+
+  await row.click();
+  await expect(day(page, 1)).toBeVisible({ timeout: 20_000 });
+  const closure = preview(page).getByRole('note', { name: 'Closure notice of 27 May 2026' });
+  await expect(closure).toBeVisible();
+  await expect(closure).toContainText("Area B and Area C: 'Closed for day and overnight hiking until December 2026.'");
+  await expect(closure.getByRole('link')).toHaveAttribute('href', /capenature\.co\.za\/uploads\/files\/Cederberg_Post-Flood-Access-Updates_May-2026\.pdf$/);
+  // The notice comes before the days.
+  const first = await preview(page).evaluate((el) => {
+    const note = el.querySelector('[role="note"]');
+    const days = [...el.querySelectorAll('h3')].find((h) => h.textContent === 'Days');
+    return !!note && !!days && !!(note.compareDocumentPosition(days) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(first).toBe(true);
+
+  await expect(day(page, 1)).toContainText('Algeria to Crystal Pools');
+  await expect(day(page, 1)).toContainText('12.8 km published');
+  await expect(day(page, 2)).toContainText('11.0 km published');
+  // A range is the article's words under the day, never a published figure.
+  await expect(day(page, 3)).toContainText('Welbedacht Cave to Sanddrif');
+  await expect(day(page, 3)).not.toContainText('published');
+  await expect(preview(page)).toContainText('(14–17.5km; 7 hours)');
+  await expect(day(page, 5)).toContainText('Sneeuberg Hut to Uitkyk Pass road');
+  await expect(preview(page)).toContainText('No Camping at Wolfberg Arch or Maltese Cross');
+  await expect(preview(page)).not.toContainText(/optional camping/i);
+
+  await expect.poll(() => drawnDays(page), { timeout: 30_000 }).toEqual(['1', '2', '3', '4', '5']);
+});
+
+test("with no purpose on, the circuit's closure notice is on its row in the Cederberg's routes, in search and on its page", async ({ page }) => {
+  await ready(page, '', 'cederberg');
+  const row = rows(page).filter({ hasText: CIRCUIT });
+  await expect(row).toHaveCount(1);
+  await expect(row.locator('.caveat')).toHaveText('Closure notice of 27 May 2026');
+
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Search' }).fill('Central Cederberg');
+  await expect(page.getByRole('option', { name: /^Central Cederberg Circuit/ })).toContainText('Closure notice of 27 May 2026');
+
+  await page.goto('route/cederberg--central-cederberg-circuit');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(CIRCUIT);
+  await expect(page.getByTestId('route-closure')).toHaveText('Closure notice of 27 May 2026');
 });

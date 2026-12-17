@@ -7,6 +7,7 @@ import { REGIONS, entriesInRegion } from '$lib/map/region';
 import { kindLabel } from '$lib/map/landmarks';
 import { areaIdOf, routesInArea, routesLabel, type AreaDef } from './area-map';
 import { summariseGrade } from './grade';
+import { closureLabel } from './multi-day';
 import type { RouteIndexEntry } from './types';
 import type { SearchSources } from './search';
 
@@ -31,7 +32,9 @@ export function routeAndAreaSources(entries: RouteIndexEntry[], areas: AreaDef[]
   const area = new Map(areas.map((a) => [a.id, a]));
   const routes = covered.map((e) => {
     const level = summariseGrade(e.grade).level;
-    const detail = [area.get(areaIdOf(e))?.name, level ? `grade ${level}` : null].filter(Boolean).join(' · ');
+    // A hike under a closure notice says so here too, so it never reads as open in the results.
+    const closure = e.multiDay?.closure ? closureLabel(e.multiDay.closure) : null;
+    const detail = [area.get(areaIdOf(e))?.name, level ? `grade ${level}` : null, closure].filter(Boolean).join(' · ');
     return { id: e.id, title: e.title, ...(e.aliases ? { aliases: e.aliases } : {}), regionId: regionOf.get(e.id)!, detail };
   });
   const areaSources = areas.flatMap((a) => {

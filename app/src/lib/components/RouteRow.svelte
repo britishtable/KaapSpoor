@@ -2,10 +2,14 @@
   import { base } from '$app/paths';
   import type { RouteIndexEntry } from '../data/types';
   import { summariseGrade } from '../data/grade';
+  import { closureLabel } from '../data/multi-day';
   import { selection, setHovered, setSelected } from '../map/selection';
   // `lead: 'grade'` puts the grade first, in a fixed-width cell, for a list sorted by grade.
   // `detail` is a second line under the title: what the list it sits in is about (a hike's days).
   let { route, done, lead, detail }: { route: RouteIndexEntry; done: boolean; lead?: 'grade'; detail?: string } = $props();
+  // A hike under a closure notice says so on its row in every list, as a warning under the title:
+  // a closed or restricted trail must never look open, whichever list it is met in.
+  let caveat = $derived(route.multiDay?.closure ? closureLabel(route.multiDay.closure) : null);
   let leading = $derived(summariseGrade(route.grade));
   // Read aloud as words: "3 ***" is "3, three stars", not three asterisks.
   const STAR_WORDS = ['one', 'two', 'three', 'four', 'five'];
@@ -50,8 +54,8 @@
   {#if lead === 'grade'}
     <span class="lead" data-testid="row-grade">{leading.level ?? ''}{#if leading.stars}{' '}<span aria-hidden="true">{leading.stars}</span><span class="visually-hidden">, {starsSpoken}</span>{/if}</span>
   {/if}
-  {#if detail}
-    <span class="title">{route.title}<span class="detail">{detail}</span></span>
+  {#if detail || caveat}
+    <span class="title">{route.title}{#if detail}<span class="detail">{detail}</span>{/if}{#if caveat}<span class="caveat">{caveat}</span>{/if}</span>
   {:else}
     <span class="title">{route.title}</span>
   {/if}
@@ -90,6 +94,7 @@
   @media (pointer: coarse) { .row { min-height: 48px; } }
   .title { flex: 1; }
   .detail { display: block; font-size: 0.85em; color: var(--ks-page-muted); font-variant-numeric: tabular-nums; }
+  .caveat { display: block; font-size: 0.85em; font-weight: 600; color: var(--ks-error); }
   .lead {
     position: relative; flex: none; width: 3.8rem; white-space: nowrap; font-variant-numeric: tabular-nums;
     font-size: 0.9em; font-weight: 600; color: color-mix(in srgb, currentColor 85%, transparent);

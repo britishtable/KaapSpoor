@@ -202,3 +202,71 @@ def test_every_winelands_night_has_a_write_up_and_every_figure_a_source():
         assert h['days'][-1]['sleep'] is None
         assert all(d['published']['source']['url'] in urls for d in h['days'] if d.get('published'))
         assert all(p['url'] in urls for p in h['permits'])
+
+
+CEDERBERG = json.load(open(ROOT / 'data/multi-day-cederberg.json', encoding='utf-8'))
+CEDERBERG_DAYS = json.load(open(ROOT / 'data/multi-day-cederberg.geojson', encoding='utf-8'))['features']
+
+
+def test_the_central_cederberg_circuit_is_five_mapped_days_whose_nights_are_where_they_are_named():
+    hike = CEDERBERG['hikes'][0]
+    days = [f for f in CEDERBERG_DAYS if f['properties']['hike'] == 'central-cederberg-circuit']
+    assert [f['properties']['day'] for f in days] == [1, 2, 3, 4, 5]
+    for a, b in zip(days, days[1:]):
+        assert a['geometry']['coordinates'][-1] == b['geometry']['coordinates'][0]
+    for f, d in zip(days, hike['days']):
+        if d['sleep']:
+            assert bn.metres(f['geometry']['coordinates'][-1], [d['sleep']['lon'], d['sleep']['lat']]) < 50
+    # Every stretch is a mapped OpenStreetMap way, none guessed.
+    assert all(p['basis'] == 'osm' for f in days for p in f['properties']['parts'])
+    # Huts, a cave and campsites, as the article and the places' write-ups say.
+    assert [d['sleep']['kind'] for d in hike['days'][:-1]] == ['camp', 'cave', 'camp', 'hut']
+
+
+def test_the_circuit_says_its_closure_first_and_never_reads_as_leave_to_camp_where_capenature_forbids_it():
+    hike = CEDERBERG['hikes'][0]
+    c = hike['closure']
+    assert c['date'] == '2026-05-27' and c['source']['url'].startswith('https://www.capenature.co.za/')
+    assert "'Closed for day and overnight hiking until December 2026.'" in c['text']
+    # The roads in to Algeria, as the notice's roads table gives them.
+    assert "Niewoudtspas (Clanwilliam / Citrusdal / N7 to Algeria): 'RESTRICTED ACCESS'" in c['text']
+    assert 'Checked 17 December 2026' in c['text']
+    # No night at the Arch, the Cross or the Cracks, and no word of camping there.
+    assert not any(d['sleep'] and ('Wolfberg' in d['sleep']['name'] or 'Maltese' in d['sleep']['name']) for d in hike['days'])
+    # The Arch and the Cross are warnings, with the notice's words and its date and the no-camping rule.
+    marks = {w['name']: w for w in hike['waypoints'] if w['name'] in ('Wolfberg Arch', 'Maltese Cross')}
+    assert len(marks) == 2
+    for w in marks.values():
+        assert w['warning'] is True
+        assert "27 May 2026: 'Closed pending flood damage assessments. Planned re-opening 1 July'" in w['note']
+        assert 'No Camping at Wolfberg Arch or Maltese Cross' in w['note']
+    # Not a loop: the text says where the line ends, and the closed road there.
+    assert 'does not return to Algeria' in hike['text'] and '"Road collapse."' in hike['text']
+    assert 'starts at Sanddrif' in hike['days'][3]['note']['text']
+    # One booking: CapeNature's call centre first, and the closed road to its Algeria office said.
+    assert [p['who'] for p in hike['permits']] == ['CapeNature reservations']
+    note = hike['permits'][0]['note']
+    assert note.index('call centre') < note.index('Algeria office') and "as 'CLOSED'" in note
+    assert not any('FAQs-for-Algeria' in s['url'] for s in hike['sources'])
+    # CapeNature's own rules for its wilderness trails, in its words.
+    assert 'A minimum of 3 adult hikers is required' in hike['text']
+    assert 'Fires (including gas cookers) are not permitted in the mountains.' in hike['text']
+    words = json.dumps(hike, ensure_ascii=False).lower()
+    assert 'optional camping' not in words
+    # A range is said in the day's note, never as one published figure.
+    for d in hike['days']:
+        if '–' in d['note']['text'].split(')')[0]:
+            assert 'published' not in d
+
+
+def test_every_cederberg_night_has_a_write_up_and_every_figure_a_source():
+    names = {l['name'] for l in json.load(open(ROOT / 'data/landmarks-cederberg.json', encoding='utf-8'))['landmarks']}
+    for h in CEDERBERG['hikes']:
+        urls = {s['url'] for s in h['sources']}
+        for d in h['days'][:-1]:
+            assert d['sleep'] and d['sleep']['name'] in names
+        assert h['days'][-1]['sleep'] is None
+        assert all(d['published']['source']['url'] in urls for d in h['days'] if d.get('published'))
+        assert all(d['note']['source']['url'] in urls for d in h['days'] if d.get('note'))
+        assert all(p['url'] in urls for p in h['permits'])
+        assert h['closure']['source']['url'] in urls

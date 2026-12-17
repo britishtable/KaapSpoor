@@ -12,13 +12,13 @@ import { totalDistanceM, type Point3 } from '../src/lib/map/profile';
 import { areaNamesOf, areaPathAt, midpoint, type TrailLine } from './trails';
 
 import type {
-  DayCollection, DayFeature, DayPublished, MultiDayDay, MultiDayHike, MultiDayPermit, MultiDayPlace, MultiDaySleep,
+  DayCollection, DayFeature, DayNote, DayPublished, MultiDayClosure, MultiDayDay, MultiDayHike, MultiDayPermit, MultiDayPlace, MultiDaySleep,
   MultiDaySource, MultiDaySummary, MultiDayWaypoint
 } from '../src/lib/data/multi-day';
 
 // The shapes the app reads live in src/lib/data/multi-day.ts; re-exported for the build's own callers.
 export type {
-  DayCollection, DayFeature, DayPart, DayPublished, MultiDayDay, MultiDayHike, MultiDayPlace, MultiDaySleep, MultiDaySource,
+  DayCollection, DayFeature, DayNote, DayPart, MultiDayClosure, DayPublished, MultiDayDay, MultiDayHike, MultiDayPlace, MultiDaySleep, MultiDaySource,
   MultiDaySummary, MultiDayWaypoint
 } from '../src/lib/data/multi-day';
 
@@ -31,12 +31,15 @@ export interface MultiDayHikeSpec {
   route?: string;
   line: unknown[];
   /** `published`: the day's distance as a cited page gives it (only a figure that page states). */
-  days: { from: MultiDayPlace; to: MultiDayPlace; sleep: MultiDaySleep | null; published?: DayPublished }[];
+  /** `note`: what a cited page says about the day, in its words (a range of distances it gives, say). */
+  days: { from: MultiDayPlace; to: MultiDayPlace; sleep: MultiDaySleep | null; published?: DayPublished; note?: DayNote }[];
   waypoints: { name: string; lon: number; lat: number; note?: string; warning?: boolean }[];
   text?: string;
   sources?: MultiDaySource[];
   permits?: MultiDayPermit[];
   variants?: { text: string; source: MultiDaySource | null };
+  /** A closure or restriction, in the managing body's words, with its notice's date. */
+  closure?: MultiDayClosure;
 }
 export interface MultiDayFile { region: string; hikes: MultiDayHikeSpec[] }
 
@@ -88,7 +91,8 @@ export function hikeOf(regionId: string, spec: MultiDayHikeSpec, days: DayFeatur
   // The night's place as the file names it: the hand-kept spec, not its copy on the built line.
   const dayList: MultiDayDay[] = days.map(({ properties: p }, i) => ({
     day: p.day, from: p.from, to: p.to, sleep: spec.days[i].sleep, distanceM: p.distanceM, ascentM: p.ascentM,
-    descentM: p.descentM, basis: p.basis, parts: p.parts, published: spec.days[i].published ?? null
+    descentM: p.descentM, basis: p.basis, parts: p.parts, published: spec.days[i].published ?? null,
+    note: spec.days[i].note ?? null
   }));
   const sum = (k: 'distanceM' | 'ascentM' | 'descentM') => dayList.reduce((a, d) => a + d[k], 0);
   const published = dayList.every((d) => d.published) ? dayList.map((d) => d.published!.distanceM) : null;
@@ -97,7 +101,7 @@ export function hikeOf(regionId: string, spec: MultiDayHikeSpec, days: DayFeatur
     hike: spec.id, name: spec.name, region: regionId, basis: spec.basis, walked: spec.walked ?? null,
     days: dayList.length, sleeps: dayList.filter((d) => d.sleep).length,
     distanceM: sum('distanceM'), ascentM: sum('ascentM'), descentM: sum('descentM'),
-    publishedDistancesM: published, sleepKind: kinds.length === 1 ? kinds[0] : null,
+    publishedDistancesM: published, sleepKind: kinds.length === 1 ? kinds[0] : null, closure: spec.closure ?? null,
     dayList, waypoints: placeWaypoints(spec, days),
     text: spec.text ?? null, sources: spec.sources ?? [], permits: spec.permits ?? [], variants: spec.variants ?? null
   };
@@ -105,7 +109,7 @@ export function hikeOf(regionId: string, spec: MultiDayHikeSpec, days: DayFeatur
 
 const summaryOf = (h: MultiDayHike): MultiDaySummary => ({
   hike: h.hike, days: h.days, distanceM: h.distanceM, ascentM: h.ascentM, sleeps: h.sleeps, basis: h.basis, walked: h.walked,
-  publishedDistancesM: h.publishedDistancesM, sleepKind: h.sleepKind
+  publishedDistancesM: h.publishedDistancesM, sleepKind: h.sleepKind, closure: h.closure
 });
 
 /**

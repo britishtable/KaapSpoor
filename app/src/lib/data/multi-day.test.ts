@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { climb, dayDistance, farFromLine, hikeLine, km, sleepWord, walkedLabel, type MultiDayDay, type MultiDaySummary } from './multi-day';
+import { climb, closureLabel, dayDistance, farFromLine, hikeLine, km, sleepWord, walkedLabel, type MultiDayDay, type MultiDaySummary } from './multi-day';
 
 const summary = (over: Partial<MultiDaySummary> = {}): MultiDaySummary => ({
   hike: 'hex-traverse', days: 4, distanceM: 26064, ascentM: 2462, sleeps: 3, basis: 'walked', walked: '2026-12',
-  publishedDistancesM: null, sleepKind: 'hut', ...over
+  publishedDistancesM: null, sleepKind: 'hut', closure: null, ...over
 });
 const day = (over: Partial<MultiDayDay> = {}): MultiDayDay => ({
   day: 1, from: 'A', to: 'B', sleep: null, distanceM: 8040, ascentM: 1245, descentM: 121, basis: 'mapped', parts: [],
-  published: null, ...over
+  published: null, note: null, ...over
 });
 const robertson = { title: 'Arangieskop Hiking Trail - Robertson Tourism', url: 'https://www.robertsonr62.com/x' };
 
@@ -60,5 +60,11 @@ describe('a multi-day hike in words', () => {
     expect(farFromLine(127)).toBeNull();
     expect(farFromLine(250)).toBe('250 m from the line');
     expect(farFromLine(1912)).toBe('1.9 km from the line');
+  });
+
+  it('names a closure by the date of its notice, in words', () => {
+    const source = { title: 'Notice - CapeNature', url: 'https://example.org/n.pdf' };
+    expect(closureLabel({ text: 'Closed.', date: '2026-05-27', source })).toBe('Closure notice of 27 May 2026');
+    expect(closureLabel({ text: 'Closed.', date: '2026-12-01', source })).toBe('Closure notice of 1 December 2026');
   });
 });
