@@ -248,6 +248,9 @@ def test_the_circuit_says_its_closure_first_and_never_reads_as_leave_to_camp_whe
     note = hike['permits'][0]['note']
     assert note.index('call centre') < note.index('Algeria office') and "as 'CLOSED'" in note
     assert not any('FAQs-for-Algeria' in s['url'] for s in hike['sources'])
+    # CapeNature's own rules for its wilderness trails, in its words.
+    assert 'A minimum of 3 adult hikers is required' in hike['text']
+    assert 'Fires (including gas cookers) are not permitted in the mountains.' in hike['text']
     words = json.dumps(hike, ensure_ascii=False).lower()
     assert 'optional camping' not in words
     # A range is said in the day's note, never as one published figure.
