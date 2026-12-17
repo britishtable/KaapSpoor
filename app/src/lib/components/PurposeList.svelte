@@ -38,7 +38,8 @@
     margin: 0 0 0.25rem; border: none; border-radius: 8px; background: transparent;
     color: inherit; font: inherit;
   }
-  .back:hover, .back:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .back:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); }
+  @media (hover: hover) { .back:hover { background: color-mix(in srgb, currentColor 8%, transparent); } }
   .back:active { background: color-mix(in srgb, currentColor 14%, transparent); }
   /* A title in sentence case, not the small capitals of the other lists' headings: this list is
      the whole of what the reader asked for. */
@@ -60,6 +61,6 @@
     border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--ks-page-outline);
     background: transparent; color: inherit; font: inherit; font-weight: 600;
   }
-  .clear:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+  @media (hover: hover) { .clear:hover { background: color-mix(in srgb, currentColor 8%, transparent); } }
   .clear:active { background: color-mix(in srgb, currentColor 14%, transparent); }
 </style>

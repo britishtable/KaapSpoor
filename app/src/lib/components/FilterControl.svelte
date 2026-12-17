@@ -64,11 +64,7 @@
     color: inherit; font: inherit; font-size: 0.85rem;
   }
   select:hover { background-color: color-mix(in srgb, currentColor 6%, transparent); }
-  /* In the phone's sheet, closed, the filter sits at the right of the line the way back is on,
-     not on a line of its own. Open, it takes its own lines again, as its choices need them. */
   @media (max-width: 48rem) {
-    :global(aside.sheet) .filter:not(:has(.toggle[aria-expanded='true'])):has(+ :global(.back)),
-    :global(aside.sheet) .filter:not(:has(.toggle[aria-expanded='true'])):has(+ :global(.panel)) { float: right; margin: 0; }
     :global(aside.sheet) .filter .line { min-height: 48px; }
   }
   @media (pointer: coarse) {
