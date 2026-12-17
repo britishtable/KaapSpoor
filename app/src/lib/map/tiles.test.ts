@@ -9,28 +9,22 @@ vi.mock('$lib/native/flag', () => ({ NATIVE: true }));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('createTileProtocol (native)', () => {
-  it('has a source for each of the style\'s own pmtiles URLs, under the exact key', async () => {
-    const { createTileProtocol } = await import('./tiles');
-    const protocol = createTileProtocol();
-    const style = buildStyle('selfhosted', '');
+  const KEY = 'https://spoorsny.app/tiles/trails-cape-town.pmtiles';
+  const LOCAL = 'https://localhost/_capacitor_file_/data/packs/map-cape-town/trails.pmtiles';
+
+  it('names every archive by its public address', () => {
+    const style = buildStyle('selfhosted', '', regionById('hex-river'));
     const urls = Object.values(style.sources)
       .map((s) => ('url' in s ? s.url : undefined))
       .filter((u): u is string => !!u && u.startsWith('pmtiles://'));
     expect(urls).toHaveLength(3);
-    for (const u of urls) {
-      const key = u.substring('pmtiles://'.length);
-      expect(protocol.get(key), key).toBeDefined();
-      expect(protocol.get(key)!.source.constructor.name).toBe('WholeFileSource');
-    }
+    for (const u of urls) expect(u).toMatch(/^pmtiles:\/\/https:\/\/spoorsny\.app\/tiles\/[a-z]+-hex-river\.pmtiles$/);
   });
 
-  it('shares the sources, not the PMTiles, between protocols', async () => {
+  it('registers nothing up front: no map is inside the app', async () => {
+    vi.resetModules();
     const { createTileProtocol } = await import('./tiles');
-    const key = '/tiles/trails-cape-town.pmtiles';
-    const a = createTileProtocol().get(key)!;
-    const b = createTileProtocol().get(key)!;
-    expect(a).not.toBe(b);
-    expect(a.source).toBe(b.source);
+    expect(createTileProtocol().get(KEY)).toBeUndefined();
   });
 
   // A minimal valid archive: a v3 header and a root directory of zero entries.
@@ -51,15 +45,40 @@ describe('createTileProtocol (native)', () => {
     return protocol.tilev4({ url, type: 'json' } as never, new AbortController() as never);
   };
 
-  it('serves a read through the sources with no Range request', async () => {
-    const fetchMock = vi.fn(async () => new Response(archive(), { status: 200 }));
+  it('reads an archive that is not on the phone from the site, by ranges', async () => {
+    const fetchMock = vi.fn(async () => new Response(archive(), { status: 206, headers: { 'Content-Length': '128' } }));
     vi.stubGlobal('fetch', fetchMock);
     vi.resetModules();
     const { createTileProtocol } = await import('./tiles');
+    const protocol = createTileProtocol();
+    await jsonRequest(protocol);
+    const [url] = fetchMock.mock.calls[0] as unknown as [string];
+    expect(url).toBe(KEY);
+    // The library's own ranged source, not the whole-file one a phone copy needs.
+    expect(protocol.get(KEY)!.source.constructor.name).toBe('FetchSource');
+  });
+
+  it('reads a downloaded archive whole from the phone, never from the site', async () => {
+    const fetchMock = vi.fn(async () => new Response(archive(), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.resetModules();
+    const { createTileProtocol, registerArchive } = await import('./tiles');
+    registerArchive(KEY, LOCAL);
     await jsonRequest(createTileProtocol());
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    const init = (fetchMock.mock.calls[0] as unknown as [string, RequestInit?])[1];
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit?];
+    expect(url).toBe(LOCAL);
     expect(new Headers(init?.headers).has('range')).toBe(false);
+  });
+
+  it('shares a downloaded source, not the PMTiles, between protocols', async () => {
+    vi.resetModules();
+    const { createTileProtocol, registerArchive } = await import('./tiles');
+    registerArchive(KEY, LOCAL);
+    const a = createTileProtocol().get(KEY)!;
+    const b = createTileProtocol().get(KEY)!;
+    expect(a).not.toBe(b);
+    expect(a.source).toBe(b.source);
   });
 
   it('recovers on the next map after a failed first load', async () => {
@@ -69,7 +88,8 @@ describe('createTileProtocol (native)', () => {
       .mockImplementation(async () => new Response(archive(), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
     vi.resetModules();
-    const { createTileProtocol } = await import('./tiles');
+    const { createTileProtocol, registerArchive } = await import('./tiles');
+    registerArchive(KEY, LOCAL);
     await expect(jsonRequest(createTileProtocol())).rejects.toThrow();
     await expect(jsonRequest(createTileProtocol())).resolves.toBeDefined();
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -79,35 +99,37 @@ describe('createTileProtocol (native)', () => {
     const fetchMock = vi.fn(async () => new Response(archive(), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
     vi.resetModules();
-    const { createTileProtocol } = await import('./tiles');
+    const { createTileProtocol, registerArchive } = await import('./tiles');
+    registerArchive(KEY, LOCAL);
     await jsonRequest(createTileProtocol());
     await jsonRequest(createTileProtocol());
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("registers every region's archives but fetches none until a map reads one", async () => {
+  it("releases only the left region's downloaded archives, so leaving it frees their memory", async () => {
     const fetchMock = vi.fn(async () => new Response(archive(), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
     vi.resetModules();
-    const { createTileProtocol } = await import('./tiles');
-    const protocol = createTileProtocol();
-    expect(protocol.get('/tiles/trails-hex-river.pmtiles')).toBeDefined();
-    expect(fetchMock).not.toHaveBeenCalled();
-    const { url } = buildStyle('selfhosted', '', regionById('hex-river')).sources.trails as { url: string };
-    await protocol.tilev4({ url, type: 'json' } as never, new AbortController() as never);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe('/tiles/trails-hex-river.pmtiles');
-  });
-
-  it("releases a region's archives, so leaving it frees their memory", async () => {
-    const fetchMock = vi.fn(async () => new Response(archive(), { status: 200 }));
-    vi.stubGlobal('fetch', fetchMock);
-    vi.resetModules();
-    const { createTileProtocol, releaseRegion } = await import('./tiles');
+    const { createTileProtocol, registerArchive, releaseRegion } = await import('./tiles');
+    registerArchive(KEY, LOCAL);
     await jsonRequest(createTileProtocol());
+    releaseRegion('hex-river');
+    await jsonRequest(createTileProtocol());
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     releaseRegion('cape-town');
     await jsonRequest(createTileProtocol());
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('goes back to the site once a downloaded archive is forgotten, on maps already open', async () => {
+    vi.resetModules();
+    const { createTileProtocol, registerArchive, unregisterArchive } = await import('./tiles');
+    const protocol = createTileProtocol();
+    registerArchive(KEY, LOCAL);
+    expect(protocol.get(KEY)!.source.constructor.name).toBe('WholeFileSource');
+    unregisterArchive(KEY);
+    expect(protocol.get(KEY)).toBeUndefined();
+    expect(createTileProtocol().get(KEY)).toBeUndefined();
   });
 
   it('serves a downloaded pack under its key from its file URL, on maps already open', async () => {

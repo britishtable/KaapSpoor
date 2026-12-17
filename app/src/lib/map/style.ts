@@ -1,3 +1,5 @@
+import { NATIVE } from '$lib/native/flag';
+import { tileFileUrl } from './tile-manifest';
 import type {
   ExpressionSpecification,
   FilterSpecification, LayerSpecification, RasterDEMSourceSpecification, StyleSpecification
@@ -19,16 +21,17 @@ export const SHIPPED_BASEMAP: Basemap = 'selfhosted';
 /** The bundled PMTiles archives the self-hosted style reads, by name. */
 export const TILE_ARCHIVES = ['trails', 'contours', 'hillshade', 'terrain'] as const;
 
-/** Where an archive lives. The style's pmtiles:// URLs and the app's in-memory sources both derive from this. */
+/**
+ * Where an archive lives: what the style's pmtiles:// URL names, and the key a downloaded copy
+ * is registered under. On the website it is a path on the site. The app carries no maps, so
+ * there it is the archive's public address: read from the site by ranges until the region is
+ * downloaded, then from the phone under the same key (see tiles.ts and region-packs.ts).
+ */
 export const tileArchiveUrl = (
   name: (typeof TILE_ARCHIVES)[number],
   base: string,
   region: Region = SHIPPED_REGION
-) => `${base}/tiles/${name}-${region.id}.pmtiles`;
-
-/** Every archive of every region, for the app's up-front protocol registration. */
-export const allTileArchiveUrls = (base: string) =>
-  REGIONS.flatMap((r) => TILE_ARCHIVES.map((name) => tileArchiveUrl(name, base, r)));
+) => (NATIVE ? tileFileUrl(name, region.id) : `${base}/tiles/${name}-${region.id}.pmtiles`);
 
 export const ATTRIBUTION_OSM = '© OpenStreetMap contributors';
 const ATTRIBUTION_OPENTOPO = `${ATTRIBUTION_OSM}, © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)`;

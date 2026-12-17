@@ -22,11 +22,17 @@ function sha256(path) {
 }
 
 /**
+ * @typedef {{ name: string, bytes: number, sha256: string }} ManifestFile
+ * @typedef {{ id: string, bytes: number, version: string, files: ManifestFile[] }} ManifestRegion
+ */
+
+/**
  * @param {string} tilesDir where the .pmtiles files are
  * @param {string[]} regionIds
- * @returns {Promise<{ regions: { id: string, bytes: number, version: string, files: { name: string, bytes: number, sha256: string }[] }[] }>}
+ * @returns {Promise<{ regions: ManifestRegion[] }>}
  */
 export async function buildManifest(tilesDir, regionIds) {
+  /** @type {ManifestRegion[]} */
   const regions = [];
   for (const id of regionIds) {
     const paths = TILE_NAMES.map((name) => join(tilesDir, `${name}-${id}.pmtiles`));
@@ -35,6 +41,7 @@ export async function buildManifest(tilesDir, regionIds) {
       console.warn(`tile manifest: ${id} left out, missing ${absent.map((p) => p.split(/[\\/]/).pop()).join(', ')}`);
       continue;
     }
+    /** @type {ManifestFile[]} */
     const files = [];
     for (let i = 0; i < paths.length; i++) {
       files.push({ name: TILE_NAMES[i], bytes: statSync(paths[i]).size, sha256: await sha256(paths[i]) });

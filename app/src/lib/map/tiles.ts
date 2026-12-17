@@ -1,39 +1,23 @@
 import { base } from '$app/paths';
 import { PMTiles, Protocol } from 'pmtiles';
-import { NATIVE } from '$lib/native/flag';
 import { WholeFileSource } from '$lib/native/tile-source';
-import { allTileArchiveUrls, tileArchiveUrl, TILE_ARCHIVES } from './style';
+import { tileArchiveUrl, TILE_ARCHIVES } from './style';
 import { regionById } from './region';
 
-// Every region's archives are registered, but a WholeFileSource fetches only on
-// its first read, so only the region on screen is ever held in memory.
-// Module-level and shared: the archives load once per app run, however
-// many maps are mounted. Only the sources are shared. PMTiles caches its header
-// promise and never evicts a rejected one, so a PMTiles kept for the whole run
-// would stay failed after one bad first load; each protocol makes its own, and
-// the source retries the load. Built lazily so the web bundle drops it.
-let sources: WholeFileSource[] | undefined;
-
-function nativeSources(): WholeFileSource[] {
-  sources ??= allTileArchiveUrls(base).map((url) => new WholeFileSource(url));
-  return sources;
-}
-
 /**
- * The pmtiles:// protocol for a map. On the web it is the plain Protocol. In
- * the Android app the three bundled archives are registered up front under the
- * same keys the style's URLs derive, so Protocol never makes a ranged
- * FetchSource of its own.
+ * The pmtiles:// protocol for a map. On the web it is the plain Protocol, reading the site's
+ * archives by ranges. The Android app carries no maps: an archive that is not on the phone is
+ * read the same way from its public address, and one the hiker downloaded is registered here
+ * under that address, so the map reads the phone's copy instead.
  */
 export function createTileProtocol(): Protocol {
   const protocol = new Protocol();
-  if (NATIVE) for (const source of nativeSources()) protocol.add(new PMTiles(source));
   for (const source of extra) protocol.add(new PMTiles(source));
   live.add(protocol);
   return protocol;
 }
 
-// Archives added at run time (a downloaded satellite pack), and the protocols they must reach.
+// Archives on the phone (a downloaded region, a satellite pack), and the protocols they must reach.
 const extra: WholeFileSource[] = [];
 const live = new Set<Protocol>();
 
@@ -50,10 +34,11 @@ export function registerArchive(key: string, fileUrl: string): void {
   for (const p of live) p.add(new PMTiles(source));
 }
 
-/** Forgets a downloaded archive and its loaded bytes. */
+/** Forgets a downloaded archive and its loaded bytes; maps already open stop reading it. */
 export function unregisterArchive(key: string): void {
   const at = extra.findIndex((s) => s.getKey() === key);
   if (at >= 0) extra.splice(at, 1)[0].evict();
+  for (const p of live) p.tiles.delete(key);
 }
 
 /** A map going away: its protocol no longer needs new archives. */
@@ -62,12 +47,12 @@ export function releaseProtocol(p: Protocol): void {
 }
 
 /**
- * Frees a region's archives once the map has left it. Only the app holds them in
- * memory (the web reads ranges), and a later visit simply loads them again.
+ * Frees a region's downloaded archives once the map has left it. They are held whole in
+ * memory (the WebView cannot read a file on the phone by ranges), and a later visit simply
+ * loads them again.
  */
 export function releaseRegion(regionId: string): void {
-  if (!sources) return;
   const region = regionById(regionId);
-  const urls = new Set(TILE_ARCHIVES.map((name) => tileArchiveUrl(name, base, region)));
-  for (const s of sources) if (urls.has(s.getKey())) s.evict();
+  const keys = new Set<string>(TILE_ARCHIVES.map((name) => tileArchiveUrl(name, base, region)));
+  for (const s of extra) if (keys.has(s.getKey())) s.evict();
 }
