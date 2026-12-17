@@ -32,7 +32,7 @@
   import { loadWriteUps, placesInShape, shapeCentre } from '$lib/data/explore';
   import type { Landmark } from '$lib/map/landmarks';
   import { placeRequest } from '$lib/map/place-request';
-  import { openHike } from '$lib/map/multi-day-state';
+  import { drawnByDay, hikeDays, openHike } from '$lib/map/multi-day-state';
   import PurposeControl from '$lib/components/PurposeControl.svelte';
   import PurposeChip from '$lib/components/PurposeChip.svelte';
   import { PURPOSE_VIEWS } from '$lib/components/purpose-views';
@@ -116,8 +116,9 @@
   // Only this region's areas: two maps can overlap, and a neighbour's wash would be drawn and tappable here.
   let washes = $derived(washIds(level, areasHere));
   let pins = $derived(pinEntries({ level, shown: purposeShown, all: regional, filtering, pastWashes, selectedId }));
-  // A multi-day hike open in the preview draws day by day (MapView's hike layers), so its one line steps aside.
-  let hikeDrawn = $derived($openHike !== null && $openHike.routeId === selectedId ? selectedId : null);
+  // A multi-day hike open in the preview draws day by day (MapView's hike layers), so its one line
+  // steps aside: only once the day lines have landed, so a hike whose lines cannot be read keeps its own.
+  let hikeDrawn = $derived(drawnByDay($openHike, selectedId, $hikeDays, $currentRegion.id));
   let trailIds = $derived(trailRouteIds({ level, shown: purposeShown, pastWashes }).filter((id) => id !== hikeDrawn));
   // Under Multi-day hikes with none open, each listed hike draws whole and named from the opening zoom.
   let overviewHikes = $derived(

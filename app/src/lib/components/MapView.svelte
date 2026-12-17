@@ -51,7 +51,7 @@
   import { landmarkFor, landmarkPopup, type Landmark } from '$lib/map/landmarks';
   import { EXPLORE_LAYER, EXPLORE_SOURCE, exploreFeatures, exploreLayer, quietLandmarks } from '$lib/map/explore-layer';
   import { placeRequest, placeFate } from '$lib/map/place-request';
-  import { openHike } from '$lib/map/multi-day-state';
+  import { drawnByDay, hikeDays, loadHikeDays, openHike } from '$lib/map/multi-day-state';
   import { HIKE_ALL_SOURCE, HIKE_LINE_SOURCE, HIKE_POINT_SOURCE, dayBounds, dayLayers, dayLineFeatures, hikeOverviewFeatures, hikePointFeatures, overviewLayers } from '$lib/map/multi-day-layer';
   import { climb, dayDistance, type DayCollection } from '$lib/data/multi-day';
   import { featureInfo } from '$lib/map/feature-info';
@@ -1044,32 +1044,16 @@
   const HIKE_MARKS = ['hike-warning', 'hike-night', 'hike-waypoint'];
   const NO_DAYS: DayCollection = { type: 'FeatureCollection', features: [] };
 
-  // The region's day lines (multi-day-<region>.geojson, written for every region), read the first time
-  // a hike opens there. Whole lines, not tile pieces: a day's card measures and profiles all of it.
-  let hikeDays = $state.raw<{ id: string; data: DayCollection } | null>(null);
-  let hikeDaysAsked: string | null = null;
-  async function loadHikeDays(id: string): Promise<void> {
-    if (hikeDaysAsked === id) return;
-    hikeDaysAsked = id;
-    try {
-      const res = await fetch(`${base}/data/multi-day-${id}.geojson`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      hikeDays = { id, data: await res.json() };
-    } catch {
-      // Nothing draws but the hike's own line, as before; the next hike opened asks again.
-      hikeDaysAsked = null;
-    }
-  }
-
   /** The open hike, while the route it is stays selected: what the hike layers draw. */
   let shownHike = $derived($openHike && $openHike.routeId === $selection.selectedId ? $openHike : null);
-  let regionDays = $derived(hikeDays?.id === $currentRegion.id ? hikeDays.data : null);
+  // The region's day lines (multi-day-state.ts), read when a hike opens or the purpose lists hikes.
+  let regionDays = $derived($hikeDays?.id === $currentRegion.id ? $hikeDays.data : null);
 
   $effect(() => {
     const open = shownHike;
     const days = regionDays;
     if (!map || !loaded) return;
-    if ((open || hikes.length) && !days) void loadHikeDays($currentRegion.id);
+    if ((open || hikes.length) && !days) void loadHikeDays($currentRegion.id, `${base}/data/multi-day-${$currentRegion.id}.geojson`);
     const names = Object.fromEntries(hikes.map((h) => [h.id, h.title]));
     (map.getSource(HIKE_ALL_SOURCE) as GeoJSONSource | undefined)?.setData(
       hikeOverviewFeatures(days ?? NO_DAYS, hikes.map((h) => h.id), open?.routeId ?? null, names)
@@ -1418,8 +1402,9 @@
   // Highlight and fly when the panel selects or hovers a route.
   $effect(() => {
     const { hoveredId, selectedId } = $selection;
-    // A multi-day hike open in the preview draws day by day (the hike layers): its single line steps aside.
-    const daysDrawn = selectedId !== null && $openHike?.routeId === selectedId;
+    // A multi-day hike open in the preview draws day by day (the hike layers): its single line steps
+    // aside, but only once its day lines have landed, so a hike whose lines cannot be read keeps its own.
+    const daysDrawn = drawnByDay($openHike, selectedId, $hikeDays, $currentRegion.id) !== null;
     dataVersion; // re-run after the source data above is swapped
     if (!map || !loaded) return;
     const active = selectedId ?? hoveredId;

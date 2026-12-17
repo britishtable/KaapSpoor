@@ -1,5 +1,5 @@
 import { writable, type Readable } from 'svelte/store';
-import type { MultiDayHike } from '$lib/data/multi-day';
+import type { DayCollection, MultiDayHike } from '$lib/data/multi-day';
 
 /**
  * The multi-day hike open in the route preview, and the day chosen in it. The preview sets it when
@@ -29,4 +29,46 @@ export function chooseDay(day: number | null): void {
 /** Closes the hike, but only if it is still the one open: a later preview's hike stays. */
 export function closeHike(routeId?: string): void {
   state.update((s) => (s && routeId !== undefined && s.routeId !== routeId ? s : null));
+}
+
+/**
+ * The region's day lines (multi-day-<region>.geojson, written for every region), read the first
+ * time a hike opens or the purpose lists hikes there. Whole lines, not tile pieces: a day's card
+ * measures and profiles all of it. Null until they land, and after a failure.
+ */
+const days = writable<{ id: string; data: DayCollection } | null>(null);
+export const hikeDays: Readable<{ id: string; data: DayCollection } | null> = { subscribe: days.subscribe };
+let asked: string | null = null;
+
+export async function loadHikeDays(regionId: string, url: string, get: typeof fetch = fetch): Promise<void> {
+  if (asked === regionId) return;
+  asked = regionId;
+  try {
+    const res = await get(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    days.set({ id: regionId, data: await res.json() });
+  } catch {
+    // The hike keeps its own line (drawnByDay is null); the next hike opened asks again.
+    if (asked === regionId) asked = null;
+  }
+}
+
+/** For tests: as if nothing had been read. */
+export function forgetHikeDays(): void {
+  asked = null;
+  days.set(null);
+}
+
+/**
+ * The selected hike drawn day by day: only once its region's day lines have landed and hold it.
+ * Until then, and if they cannot be read, its own route line stays drawn.
+ */
+export function drawnByDay(
+  open: Pick<OpenHike, 'routeId' | 'day'> | null,
+  selectedId: string | null,
+  loaded: { id: string; data: DayCollection } | null,
+  regionId: string
+): string | null {
+  if (!open || open.routeId !== selectedId || loaded?.id !== regionId) return null;
+  return loaded.data.features.some((f) => f.properties.routeId === open.routeId) ? open.routeId : null;
 }
