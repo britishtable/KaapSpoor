@@ -96,3 +96,11 @@ def test_a_named_path_gives_way_to_a_route_relation_that_covers_it():
     line = [[19.1, -33.0], [19.1, -33.01]]
     ids = set(props(bn.build_features([path_route(9, line), osm_route(7, line)], None, None, None, None)))
     assert ids == {'osm-7'}
+
+
+def test_a_leg_with_its_own_name_keeps_it_and_the_others_take_the_route_s():
+    route = {'id': 'loop', 'name': 'The loop', 'from': 'A', 'to': 'A', 'source': 'A map.',
+             'legs': [{'line': [[19.0, -33.0], [19.0, -33.01]]},
+                      {'name': 'The jeep track', 'line': [[19.0, -33.01], [19.0, -33.0]]}]}
+    p = props(bn.build_features([route], None, None, None, None))
+    assert (p['loop-1']['name'], p['loop-2']['name']) == ('The loop', 'The jeep track')

@@ -23,7 +23,7 @@
     AREA_SOURCE, AREA_WASH_MAX_ZOOM, washFilter, enteredFilter, areaFillPaint, areaLinePaint, areaLabelLayout, areaBounds,
     TRAIL_LAYERS, trailFilter, trailLabelFilter, areaTrailPaint, areaTrailLabelLayout
   } from '$lib/map/area-style';
-  import { addAreaLayers, ownersAt, POINTER_OWNERS, tapTaker, wireAreaEvents, setWashThreshold, WASH_LAYERS } from '$lib/map/area-layers';
+  import { addAreaLayers, oncePerTap, type TapEvent, ownersAt, POINTER_OWNERS, tapTaker, wireAreaEvents, setWashThreshold, WASH_LAYERS } from '$lib/map/area-layers';
   import { areaAt } from '$lib/map/area-at';
   import type { FeatureCollection, LineString, MultiLineString, Polygon } from 'geojson';
   import { routesToGeoJSON, boundsOf } from '$lib/map/geojson';
@@ -376,7 +376,8 @@
         },
         onBlankClick: () => onblankclick(),
         onZoom: (z) => onzoom(z),
-        washMaxZoom: () => washMaxZoom
+        washMaxZoom: () => washMaxZoom,
+        yields: (e) => takerAt(e) !== null
       });
       }
 
@@ -652,12 +653,17 @@
     }
   }
 
-  const LANDMARK_LAYERS = [
-    EXPLORE_LAYER, 'peaks-dot-small', 'peaks-dot', 'peaks-headline', 'peaks-major', 'peaks-minor', 'landmark-places',
+  /**
+   * The base map's landmarks, drawn by the base style under every pin, and Explore's places, drawn over
+   * every route layer: two places in the tap order (area-layers' TAP_ORDER), so a pin over a peak's
+   * label answers for itself and an Explore place over a pin answers for itself.
+   */
+  const BASE_LANDMARK_LAYERS = [
+    'peaks-dot-small', 'peaks-dot', 'peaks-headline', 'peaks-major', 'peaks-minor', 'landmark-places',
     ...POI_KINDS.flatMap(([k]) => [`pois-${k}`, `pois-${k}-dot`])
   ];
+  const LANDMARK_LAYERS = [EXPLORE_LAYER, ...BASE_LANDMARK_LAYERS];
 
-  /** The landmark under a tap, if any: a 10 px box, because labels and dots are small targets. */
   /** A marked spot under a tap: it answers before any line it sits on. */
   function waypointAt(p: { x: number; y: number }) {
     if (!map?.getLayer('waypoints-dot')) return null;
@@ -665,32 +671,49 @@
     return f ? ($waypoints.find((x) => x.id === Number(f.properties?.id)) ?? null) : null;
   }
 
-  function landmarkAt(p: { x: number; y: number }) {
+  /**
+   * The landmark under a tap, if any: a 10 px box, because labels and dots are small targets. `kind`
+   * asks for an Explore place or a base-map landmark only; without it, either, the Explore place first.
+   */
+  function landmarkAt(p: { x: number; y: number }, kind?: 'explore-place' | 'landmark') {
     if (!map) return null;
-    const layers = LANDMARK_LAYERS.filter((id) => map!.getLayer(id));
+    const wanted = kind === 'explore-place' ? [EXPLORE_LAYER] : kind === 'landmark' ? BASE_LANDMARK_LAYERS : LANDMARK_LAYERS;
+    const layers = wanted.filter((id) => map!.getLayer(id));
+    if (!layers.length) return null;
     return map.queryRenderedFeatures([[p.x - 10, p.y - 10], [p.x + 10, p.y + 10]], { layers })[0] ?? null;
   }
 
   /**
    * Who answers a tap (area-layers' tapTaker): what is drawn under the finger itself, or a marked spot
    * or landmark near it where nothing is. Every click handler asks this and answers only for itself, so a
-   * tap gets one answer: none yields to a thing beside the finger whose own click never fires.
+   * tap gets one answer: none yields to a thing beside the finger whose own click never fires. Decided
+   * once per tap (oncePerTap), however many handlers ask.
    */
-  function takerAt(p: { x: number; y: number }): string | null {
+  const takerAt = oncePerTap(decideTaker);
+  function decideTaker(p: { x: number; y: number }): string | null {
     if (!map) return null;
     const at = (layers: string[]) => {
       const drawn = layers.filter((id) => map!.getLayer(id));
       return drawn.length > 0 && map!.queryRenderedFeatures([p.x, p.y], { layers: drawn }).length > 0;
     };
-    const under = [...ownersAt(map, p), ...(at(['waypoints-dot']) ? ['trip-waypoint'] : []), ...(at(LANDMARK_LAYERS) ? ['landmark'] : [])];
-    const near = [...(waypointAt(p) ? ['trip-waypoint'] : []), ...(landmarkAt(p) ? ['landmark'] : [])];
+    const under = [
+      ...ownersAt(map, p),
+      ...(at(['waypoints-dot']) ? ['trip-waypoint'] : []),
+      ...(at([EXPLORE_LAYER]) ? ['explore-place'] : []),
+      ...(at(BASE_LANDMARK_LAYERS) ? ['landmark'] : [])
+    ];
+    const near = [
+      ...(waypointAt(p) ? ['trip-waypoint'] : []),
+      ...(landmarkAt(p, 'explore-place') ? ['explore-place'] : []),
+      ...(landmarkAt(p, 'landmark') ? ['landmark'] : [])
+    ];
     return tapTaker(under, near);
   }
 
   /** A trip's marked spot or a landmark took the tap: the general click handler answers it. */
-  const nearTook = (p: { x: number; y: number }) => {
-    const t = takerAt(p);
-    return t === 'trip-waypoint' || t === 'landmark';
+  const nearTook = (e: TapEvent) => {
+    const t = takerAt(e);
+    return t === 'trip-waypoint' || t === 'explore-place' || t === 'landmark';
   };
 
   /** The card's line for a place with no write-up: said, so an empty card is not read as a fault. */
@@ -946,10 +969,10 @@
       // A marked spot or landmark answers a tap on it before any line under it, and a tap near it
       // where nothing else is under the finger (takerAt).
       map.on('click', (e) => {
-        const taker = takerAt(e.point);
+        const taker = takerAt(e);
         const w = taker === 'trip-waypoint' ? waypointAt(e.point) : null;
         if (w) return showWaypoint(w);
-        const lm = taker === 'landmark' ? landmarkAt(e.point) : null;
+        const lm = taker === 'explore-place' || taker === 'landmark' ? landmarkAt(e.point, taker) : null;
         if (lm) return showLandmark(lm);
         // A tap on nothing in particular puts the card away; the handlers below reopen it.
         closeCard();
@@ -964,7 +987,7 @@
       });
       // A day of the trip says its distance, climb and what to know.
       map.on('click', 'trip-line', (e) => {
-        if (nearTook(e.point)) return;
+        if (nearTook(e)) return;
         const f = e.features?.[0];
         // A route line on top of the trip answers the tap instead.
         const routeLayers = [...TRAIL_LAYERS].filter((id) => map!.getLayer(id));
@@ -990,20 +1013,20 @@
       });
       // A day of the open multi-day hike: its figures and profile, and the way to either end.
       map.on('click', 'hike-day-line', (e) => {
-        if (takerAt(e.point) !== 'hike-day-line') return;
+        if (takerAt(e) !== 'hike-day-line') return;
         const n = Number(e.features?.[0]?.properties?.day);
         if (Number.isFinite(n)) openDayCard(n, [e.lngLat.lng, e.lngLat.lat]);
       });
       for (const id of HIKE_MARKS) {
         map.on('click', id, (e) => {
-          if (takerAt(e.point) !== id) return;
+          if (takerAt(e) !== id) return;
           const f = e.features?.[0];
           if (f) openHikeMark(f.properties ?? {}, (f.geometry as GeoJSON.Point).coordinates as [number, number]);
         });
       }
       // A listed hike's whole line opens it, as its row does. A pin on it answers for itself.
       map.on('click', 'hike-all-line', (e) => {
-        if (takerAt(e.point) !== 'hike-all-line') return;
+        if (takerAt(e) !== 'hike-all-line') return;
         const id = e.features?.[0]?.properties?.routeId;
         if (typeof id === 'string') setSelected(id);
       });
@@ -1020,7 +1043,7 @@
         // would throw. tsconfig lacks noUncheckedIndexedAccess, so the type
         // checker cannot catch that — the guard has to be explicit.
         const f = e.features?.[0];
-        if (!f || takerAt(e.point) !== 'pins-cluster') return;
+        if (!f || takerAt(e) !== 'pins-cluster') return;
         map!.easeTo({
           center: (f.geometry as GeoJSON.Point).coordinates as [number, number],
           zoom: map!.getZoom() + 2
@@ -1031,7 +1054,7 @@
         const f = e.features?.[0];
         // An open hike's day lines and marks drawn under the finger answer for themselves: its own pin
         // sits among them. A mark only beside the finger does not take the pin's tap (takerAt).
-        if (!f || takerAt(e.point) !== 'pins') return;
+        if (!f || takerAt(e) !== 'pins') return;
         const id = String(f.properties?.id);
         setSelected(id);
 

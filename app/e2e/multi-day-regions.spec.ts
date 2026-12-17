@@ -52,6 +52,9 @@ test('the Sphinx Route is a Cape Winelands multi-day hike: listed, opened by day
   await expect(sources.getByRole('link')).toHaveCount(4);
   await expect(sources.getByRole('link', { name: 'Hottentots Holland Nature Reserve - CapeNature' })).toBeVisible();
   await expect(preview(page).getByRole('link', { name: 'CapeNature reservations' })).toBeVisible();
+  // What the info sheet asks of a walker staying the night, in its own words.
+  await expect(preview(page)).toContainText('the water is not safe for drinking: guests must bring their own drinking water');
+  await expect(preview(page)).toContainText('Children under the age of 12 are not permitted to hike on overnight trails');
 
   await expect.poll(() => drawnDays(page), { timeout: 30_000 }).toEqual(['1', '2']);
 });

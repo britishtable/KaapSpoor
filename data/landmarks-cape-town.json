@@ -389,7 +389,7 @@
    "kind": "peak",
    "lon": 18.45911,
    "lat": -34.10034,
-   "text": "The peak to the west of Muizenberg, the northernmost one directly overlooking the west side of False Bay. It gives the coastal views you only glimpse from Higher Steenberg Peak, and a longer circuit from Silvermine East takes it in after Wolfkop and Higher Steenberg. From Boyes Drive, a path signposted by SANParks goes up between Muizenberg Peak and Lower Steenberg Peak, and Muizenberg Buttress is a grade 3 scramble of 440 m from the road to the summit, with one exposed pitch where some may want a rope. There are rock-climbing routes on the peak.",
+   "text": "The peak to the west of Muizenberg, the northernmost one directly overlooking the west side of False Bay. It gives the coastal views you only glimpse from Higher Steenberg Peak, and a longer circuit from Silvermine East takes it in after Wolfkop and Higher Steenberg. From Boyes Drive, a path signposted by SANParks goes up between Muizenberg Peak and Lower Steenberg Peak, and Muizenberg Buttress is a grade 3 scramble of 440 m from the road to the summit, with one difficult, exposed pitch (grade 3 or 4) where some may need a rope. There are rock-climbing routes on the peak.",
    "sources": [
     {
      "title": "Cape Peninsula - Wikipedia",
@@ -571,7 +571,7 @@
    "kind": "peak",
    "lon": 18.45069,
    "lat": -34.21589,
-   "text": "The highest point on the southern peninsula, above Simon's Town. The normal walk up goes by way of the Blockhouse. The Swartkops traverse follows the range between Simon's Town and the Cape Point reserve above Smitswinkel Bay, partly over private land; it needs a free SANParks permit and cars at both ends, and most parties start at the Smitswinkel end.",
+   "text": "The highest point on the southern peninsula, above Simon's Town. The normal walk up goes by way of the Blockhouse. The Swartkops traverse follows the range between Simon's Town and the Cape Point reserve above Smitswinkel Bay, partly over private land; it needs a free SANParks permit, which says the landowner must also be contacted, and cars at both ends, and most parties start at the Smitswinkel end.",
    "sources": [
     {
      "title": "Cape Peninsula - Wikipedia",
@@ -736,7 +736,7 @@
    "kind": "pass",
    "lon": 18.4338,
    "lat": -33.95848,
-   "text": "The saddle, or nek, between Table Mountain and Devil's Peak, with Saddle Rock on it. A zig-zag path climbs to it from Tafelberg Road, and Newlands Ravine and Saddle Ravine are popular routes up; from the saddle a straightforward path climbs to the top of Devil's Peak. Burchell's sugarbush had been wiped out on the peninsula by too-frequent fires, but a stand of a dozen or so plants has been rediscovered here.",
+   "text": "The saddle, or nek, between Table Mountain and Devil's Peak, with Saddle Rock on it. A zig-zag path climbs to it from Tafelberg Road, and Newlands Ravine and Saddle Ravine are popular routes up; from the saddle a straightforward path climbs to the top of Devil's Peak.",
    "sources": [
     {
      "title": "Devil's Peak (Cape Town) - Wikipedia",
@@ -845,7 +845,7 @@
    "kind": "peak",
    "lon": 18.3714,
    "lat": -34.03235,
-   "text": "Twin peaks above Hout Bay, joined to Vlakkenberg by a path. The names are confused: many maps call the twin peaks Skoorsteenkop, but Skoorsteenkop is properly the small, squat pinnacle lower down to the west, overlooking the Hout Bay valley. Each twin has a short ridge scramble from the top of Andrews Road in Scott Estate, and the quickest way down is east along the Vlakkenberg path to its lowest point, then down a cairned path into Baviaanskloof.",
+   "text": "Twin peaks above Hout Bay, joined to Vlakkenberg by a path. The names are confused: many maps call the twin peaks Skoorsteenkop, but Skoorsteenkop is properly the small, squat pinnacle lower down to the west, overlooking the Hout Bay valley. Each twin has a short ridge scramble from the top of Andrews Road in Scott Estate, and a cairned path leads down into Baviaanskloof from the lowest point of the Vlakkenberg path.",
    "sources": [
     {
      "title": "Skoorsteenkam - Mountain Meanders",
@@ -1074,32 +1074,6 @@
    ]
   },
   {
-   "name": "Boomslang Cave North Entrance",
-   "kind": "cave",
-   "lon": 18.43934,
-   "lat": -34.11874,
-   "text": "The best-known and most visited cave on Kalk Bay Mountain, the peninsula's richest ground for caves, at 500 to 600 m long. A 1913 account claims its discovery in 1911; in the early 1920s it was known as Aladdin's Cave, and the caver John Meyer renamed it Boomslang in 1928. Its halls include the Cathedral, about 100 feet long, where 200 to 300 bats roost in winter: fires and noise disturb them. Near the exit is a notorious narrow squeeze and some 60 feet of crawling. It is often used as an introductory cave, but it has very tight passages and smooth boulders, and above ground a slip near the Ventilator shaft could mean a 15 m fall into the cave.",
-   "sources": [
-    {
-     "title": "Boomslang Cave - Dark Life",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Boomslang_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Boomslang Cave South Entrance",
-   "kind": "cave",
-   "lon": 18.43944,
-   "lat": -34.1198,
-   "text": "The best-known and most visited cave on Kalk Bay Mountain, the peninsula's richest ground for caves, at 500 to 600 m long. A 1913 account claims its discovery in 1911; in the early 1920s it was known as Aladdin's Cave, and the caver John Meyer renamed it Boomslang in 1928. Its halls include the Cathedral, about 100 feet long, where 200 to 300 bats roost in winter: fires and noise disturb them. Near the exit is a notorious narrow squeeze and some 60 feet of crawling. It is often used as an introductory cave, but it has very tight passages and smooth boulders, and above ground a slip near the Ventilator shaft could mean a 15 m fall into the cave.",
-   "sources": [
-    {
-     "title": "Boomslang Cave - Dark Life",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Boomslang_Cave/index.html"
-    }
-   ]
-  },
-  {
    "name": "Simon's Town Martello Tower",
    "kind": "history",
    "lon": 18.44298,
@@ -1310,118 +1284,6 @@
     {
      "title": "Buffels Bay Lime Kiln - SANParks",
      "url": "https://www.sanparks.org/parks/table-mountain/explore/heritage/buffels-bay-lime-kiln"
-    }
-   ]
-  },
-  {
-   "name": "Oread Halls Cave",
-   "kind": "cave",
-   "lon": 18.43759,
-   "lat": -34.11847,
-   "text": "A Kalk Bay cave named after the Oreads, the mountain nymphs of Greek mythology. The caver John Meyer recorded finding a well near Devil's Head on 12 November 1941, and a week later he and two companions climbed down it on a rope ladder; the well is 32 feet deep at its lower end. Beyond it more than 300 m of passages run to the Grand Hall and Annie's Hall, with a stream flowing from April Grotto that holds shrimps in winter. Away from the well and an unstable-looking boulder choke, the cave is largely safe, being horizontal.",
-   "sources": [
-    {
-     "title": "Oread Halls Cave - Dark Life",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Oread_Halls_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Ronan's Well Cave",
-   "kind": "cave",
-   "lon": 18.43586,
-   "lat": -34.11521,
-   "text": "A Kalk Bay cave with water in it all year round, reaching about 75 yards from the entrance past a series of pits; the cave's name is painted at the fourth, which is 15 feet deep. Robin Hood Cave is its second entrance. Old descriptions call it the most difficult and dangerous of the Kalk Bay caves: take extreme care.",
-   "sources": [
-    {
-     "title": "Ronan's Well Cave - Dark Life",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Ronans_Well_Cave/index.html"
-    },
-    {
-     "title": "Robin Hood Cavern - Dark Life",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Robin_Hood_Cavern_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Robin Hood Cave",
-   "kind": "cave",
-   "lon": 18.43581,
-   "lat": -34.11404,
-   "text": "A cave in a quiet corner about 10 feet below the ground around it: deep, but not quite dark. It is the second entrance to Ronan's Well, one of the most dangerous of the Kalk Bay caves.",
-   "sources": [
-    {
-     "title": "Robin Hood Cavern - Dark Life",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Robin_Hood_Cavern_Cave/index.html"
-    },
-    {
-     "title": "Ronan's Well Cave - Dark Life",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Ronans_Well_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Echo Halt Cave",
-   "kind": "cave",
-   "lon": 18.43819,
-   "lat": -34.11746,
-   "text": "A cave on the northern side of Cave Peak, halfway between Harry's Halt and the Amphitheatre. Its outer part was visited by 1910; the caver John Meyer painted its name in 1936, wrote a poem about its echo, and in February 1937 found a further grotto, the Echo Halt extension. Together the passages run a little over 100 m. It is horizontal and not regarded as dangerous, though it is possible to get stuck in the tight passages.",
-   "sources": [
-    {
-     "title": "Echo Halt Cave - Dark Life",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Echo_Halt_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Avernus Cave",
-   "kind": "cave",
-   "lon": 18.43933,
-   "lat": -34.11973,
-   "text": "A cave whose entrance is on the cliff above the Fish Hoek valley, named by John Meyer in 1924 after a crater lake near Naples. It was a small grotto about 20 m long until cavers broke through in 1980; it now runs to just over 150 m, with white silt and a stream with shrimps. It is horizontal but should not be underestimated: there are very tight sections, and hypothermia is a danger for anyone who gets stuck.",
-   "sources": [
-    {
-     "title": "Avernus Cave - Dark Life",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Avernus_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "White Dome Grotto",
-   "kind": "cave",
-   "lon": 18.4395,
-   "lat": -34.11985,
-   "text": "A grotto less than 10 m to the right of the corridor up to the Boomslang entrance, probably named after its dome-shaped entrance; John Meyer painted its name in 1924. Its arch passage runs about 35 m into the mountain. In 1982 surveyors talked through a crack to Boomslang, proving the two are one cave system. It is of little danger to visitors, though someone could get stuck in a side passage.",
-   "sources": [
-    {
-     "title": "White Dome Grotto - Dark Life",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/White_Dome_Grotto_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Clovelly Cave",
-   "kind": "cave",
-   "lon": 18.43851,
-   "lat": -34.12001,
-   "text": "A Kalk Bay cave with an arch-like entrance from which a sluggish mix of water and mud flows; the drier entrance to the right is the one normally used, and remains of an old midden lie at the mouth. It was first recorded in the late 19th century and is part of a system of 350 to 400 m with Lower Aladdin, Harbour View and Wizard's Cell. Most explorers keep to the safe crawling passages of Clovelly and Lower Aladdin; vertical and narrow passages elsewhere in the system are really dangerous. Legend tells of an old fisherman who creeps up behind cavers and taps them on the shoulder.",
-   "sources": [
-    {
-     "title": "Clovelly Cave - Dark Life",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Clovelly_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Spook Cave",
-   "kind": "cave",
-   "lon": 18.43886,
-   "lat": -34.111,
-   "text": "A small system of open passages, about 30 m, at the northern end of Kalk Bay Mountain: the remnant of a larger network cave that has vanished as the top of the mountain was worn down.",
-   "sources": [
-    {
-     "title": "Spook Cave - Dark Life",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Spook_Cave/index.html"
     }
    ]
   },
@@ -1961,153 +1823,6 @@
    ]
   },
   {
-   "name": "Devil's Pit",
-   "kind": "cave",
-   "lon": 18.4366,
-   "lat": -34.11791,
-   "text": "A cave on Cave Peak, known for its dangerous shaft near the main path along the top of the peak; a barbed-wire fence was put up around it, probably before the 1970s. John Meyer found and named it on 24 August 1933, after the shape of a large rock on the slope above, on which he painted eyes and a mouth. The weathered rock around the shaft must be assumed unstable, and its top is smooth and slippery: a number of people have been rescued after falling down the hole. The whole system is a little over 100 m long.",
-   "sources": [
-    {
-     "title": "Devil's Pit Cave - Darklife",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Devils_Pit_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Egyptian Cave",
-   "kind": "cave",
-   "lon": 18.43543,
-   "lat": -34.11363,
-   "text": "A single chamber about 20 m long and 6 m wide, with a level floor and an arched roof 5 m high; it probably formed where a vertical joint met a bedding plane. Its entrance was opened by the collapse that formed the JohJoh Spelonk gully, and the cave may once have been a side chamber of a much larger cave.",
-   "sources": [
-    {
-     "title": "Egyptian Cave - Darklife",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Egyptian_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Erica Cave",
-   "kind": "cave",
-   "lon": 18.44338,
-   "lat": -34.11517,
-   "text": "Erica Cave and Jubilee Grotto are two entrances to the same cave, which developed along a network of joints, its many entrances opening as the cliff receded. Cavers have made voice contact between the two, but the passage between them is too narrow for a person. A perennial stream comes out of a crack in the cave.",
-   "sources": [
-    {
-     "title": "Erica Cave - Darklife",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Erica_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Jubilee Cave",
-   "kind": "cave",
-   "lon": 18.44311,
-   "lat": -34.11517,
-   "text": "Jubilee Grotto and Erica Cave are two entrances to the same cave, which developed along a network of joints, its many entrances opening as the cliff receded; voice contact has been made between them, but the passage is too narrow for a person. The grotto faces south and is sheltered, and a perennial stream runs in it.",
-   "sources": [
-    {
-     "title": "Erica Cave - Darklife",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Erica_Cave/index.html"
-    },
-    {
-     "title": "Jubilee Grotto Cave - Darklife",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Jubliee_Grotto_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Sunbeam Cave",
-   "kind": "cave",
-   "lon": 18.4352,
-   "lat": -34.11457,
-   "text": "A water-worn crack about 19 m deep and 40 m long, below the level of the Amphitheatre and running down towards the top of Echo Valley; fallen boulders roof most of it, and the gaps between them form several entrances. John Meyer found it in November 1933 and named it Sunbeam Cavern when a sunbeam came through a hole in the roof as he painted its name patch; the main chamber is not completely dark. He first needed a rope ladder to get in, and in November 1937 he and a companion opened another entrance through the boulders that needs none.",
-   "sources": [
-    {
-     "title": "Sunbeam Cavern Cave - Darklife",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Sunbeam_Cavern_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Prism Cave",
-   "kind": "cave",
-   "lon": 18.44052,
-   "lat": -34.11433,
-   "text": "A small cave in a rocky valley, named for its flat southern wall, which leans in at an angle so that being inside is like being inside a prism.",
-   "sources": [
-    {
-     "title": "Prism Cave - Darklife",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Prism_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Wolf Cave",
-   "kind": "cave",
-   "lon": 18.4419,
-   "lat": -34.11622,
-   "text": "A cave on the north-facing side of Ridge Peak, previously known as Crystal Water Cave.",
-   "sources": [
-    {
-     "title": "Wolf Cave - Darklife",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Wolf_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Ystervark Cave",
-   "kind": "cave",
-   "lon": 18.42695,
-   "lat": -34.10901,
-   "text": "A small cave on Kleintuinkop Ridge, found by a farmer looking for the den of a porcupine that raided his farm in the valley below. Its entrance, at the base of the cliffs, is low and narrow, and a small stream runs inside.",
-   "sources": [
-    {
-     "title": "Ystervark Cave - Darklife",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Ystervark_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Adullam Cave",
-   "kind": "cave",
-   "lon": 18.44596,
-   "lat": -34.09328,
-   "text": "A small cave formed by a high, wide T-shaped joint in the corner of a quartzite block, with a narrow passage running beside the main one along a bedding plane. Its surveyor called it a pleasant place to have tea.",
-   "sources": [
-    {
-     "title": "Adullam Cave - Darklife",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Adullam_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Broken Pot Grotto",
-   "kind": "cave",
-   "lon": 18.43051,
-   "lat": -34.11224,
-   "text": "A small cave named after the broken iron pot at its entrance, which was still there in 2019. Its passage links to Commemoration Hall Cave, and another small passage runs towards JohAlvin Cave.",
-   "sources": [
-    {
-     "title": "Broken Pot Grotto Cave - Darklife",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Broken_Pot_Grotto_Cave/index.html"
-    }
-   ]
-  },
-  {
-   "name": "Rendezvous Cave",
-   "kind": "cave",
-   "lon": 18.39167,
-   "lat": -33.97334,
-   "text": "A low, horizontal, L-shaped cave running through one of the many karren on Postern Buttress. A large pile of rocks against its eastern wall seems to have been moved aside to make the passage easier.",
-   "sources": [
-    {
-     "title": "Rendezvous Cave - Darklife",
-     "url": "https://darklife.co.za/Caves/Western_Cape/Table_Mountain/Rendezvous_Cave/index.html"
-    }
-   ]
-  },
-  {
    "name": "Barrier Cave",
    "kind": "cave",
    "lon": 18.39334,
@@ -2168,23 +1883,6 @@
    ]
   },
   {
-   "name": "WW 2 Lookout Bunker",
-   "kind": "history",
-   "lon": 18.49386,
-   "lat": -34.35532,
-   "text": "A Second World War lookout post at Cape Point. Before radar was widely available, the coast was watched from observation posts: once much of the newly proclaimed Cape Point Reserve had been closed to the public for military use, six forward observation posts were built on the promontory, among them Vasco at Cape Point and Diaz overlooking False Bay, and all were operational by 1942. As radar came into use in the 1940s, purpose-built radar stations replaced the observation posts. Wartime posts and bunkers, now somewhat dilapidated, are still visible.",
-   "sources": [
-    {
-     "title": "Cape of Soldiers: Cape Point's military history - Cape Point",
-     "url": "https://capepoint.co.za/cape-of-soldiers-cape-points-military-history/"
-    },
-    {
-     "title": "One for the war and history buffs: Cape Point in the 20th century - Cape Point",
-     "url": "https://capepoint.co.za/one-for-the-war-and-history-buffs-cape-point-in-the-20th-century/"
-    }
-   ]
-  },
-  {
    "name": "WW2 Lookout Bunker",
    "kind": "history",
    "lon": 18.49247,
@@ -2236,7 +1934,7 @@
    "kind": "hut",
    "lon": 18.39976,
    "lat": -33.97374,
-   "text": "The SANParks hut of the People's Trail, on the Back Table near the Mountain Club's Table Mountain Hut, the Scout Hut and the Cape Province Mountain Club Hut. Table Mountain National Park opened the People's Trail in 2005 as the first of its four Hoerikwaggo Trails: a two-night hike designed first of all to give disadvantaged young people the chance to explore the mountain and spend nights on it.",
+   "text": "The SANParks hut of the People's Trail, on the Back Table near the Mountain Club's Table Mountain Hut, the Scout Hut and the Cape Province Mountain Club Hut. Table Mountain National Park opened the People's Trail in 2005 as the first of its four Hoerikwaggo Trails. It was a two-night hike designed first of all to give disadvantaged young people the chance to explore the mountain and spend nights on it.",
    "sources": [
     {
      "title": "Table Mountain Hut - MCSA Cape Town",

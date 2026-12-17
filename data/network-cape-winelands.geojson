@@ -67773,7 +67773,7 @@
    "properties": {
     "id": "boland-sphinx-2",
     "route": "boland-sphinx",
-    "name": "Boland Hiking Trail: Sphinx Route",
+    "name": "Landdroskop Jeep Track",
     "from": "Landroskop Hut",
     "to": "Nuweberg",
     "source": "The Sphinx Route and the Landdroskop Jeep Track as CapeNature's Hottentots Holland map draws them (routes 1 and 2). OSM ways, Sphinx Route: 761688101, 819764221, 370704315, 442921871, 1157128523, 449685650 (way 442921871 is tagged 'Nuweberg to Landroskop hut'); Landdroskop Jeep Track: 449685650, 449685648, 1157128523, 333826836, 449684248, 101395087, 101395078, 101395071, 819769395, 819767737, 819767738, 819769396, 761688101.",

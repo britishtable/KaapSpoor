@@ -413,19 +413,6 @@
    ]
   },
   {
-   "name": "Milner cave",
-   "kind": "cave",
-   "lon": 19.41227,
-   "lat": -33.4639,
-   "text": "Milner Vlakte 1 Cave: a large cave on the mountainside above Milner Vlakte, with an entrance about 10 m high and 30 m across and a tube about 100 m long running down the slope.",
-   "sources": [
-    {
-     "title": "Milner Vlakte 1 Cave - Darklife",
-     "url": "http://www.darklife.co.za/Caves/Western_Cape/Zuurberg/Milner_Vlakte_1_Cave/index.html"
-    }
-   ]
-  },
-  {
    "name": "Witels",
    "kind": "river",
    "lon": 19.34333,

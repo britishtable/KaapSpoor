@@ -183,17 +183,22 @@ export const POINTER_OWNERS = ['pins', 'pins-cluster', 'hike-day-line', 'hike-wa
 
 /**
  * The small targets that also answer a tap near them, from a box round it (MapView's waypointAt, 12 px,
- * and landmarkAt, 10 px): a trip's marked spot and a landmark, whose labels and dots are hard to hit.
+ * and landmarkAt, 10 px): a trip's marked spot, an Explore place and a base-map landmark (a peak, place
+ * or POI label or dot), whose labels and dots are hard to hit. Near the tap, in this order.
  */
-export const NEAR_TARGETS = ['trip-waypoint', 'landmark'] as const;
+export const NEAR_TARGETS = ['trip-waypoint', 'explore-place', 'landmark'] as const;
 
 /**
- * Who answers a tap where several things are drawn under it, top first: a trip's marked spot, an open
- * hike's marks (night over warning over waypoint, as they are drawn), a landmark, the hike's day line, a
- * pin or cluster, and a listed hike's whole line. The pointer owners are layer ids; the near targets
- * stand for their layers.
+ * Who answers a tap where several things are drawn under it, top first, as they are drawn: a trip's
+ * marked spot, an open hike's marks (night over warning over waypoint), an Explore place (drawn over
+ * every route layer), the hike's day line, a pin or cluster, then a base-map landmark, which the base
+ * style draws under every pin, and last a listed hike's whole line, which yields to anything on it. The
+ * pointer owners are layer ids; the near targets stand for their layers.
  */
-export const TAP_ORDER = ['trip-waypoint', 'hike-night', 'hike-warning', 'hike-waypoint', 'landmark', 'hike-day-line', 'pins', 'pins-cluster', 'hike-all-line'];
+export const TAP_ORDER = [
+  'trip-waypoint', 'hike-night', 'hike-warning', 'hike-waypoint', 'explore-place', 'hike-day-line', 'pins', 'pins-cluster',
+  'landmark', 'hike-all-line'
+];
 
 /**
  * The one thing that answers a tap, so that each tap gets exactly one answer: whatever is drawn under
@@ -220,10 +225,34 @@ export function ownersAt(map: MapLibreMap, point: { x: number; y: number }): str
   return map.queryRenderedFeatures([point.x, point.y], { layers }).map((f) => f.layer.id);
 }
 
+/**
+ * Makes a tap's decision once however many handlers ask: every click handler that fires for one tap
+ * (the map's own, and each layer's under it: up to about 25) asks who answers, and each asking ran some
+ * twenty rendered-feature queries. Each handler gets its own event object, but all of them carry the one
+ * DOM event, so the answer is kept against that; a call with none behind it is decided afresh.
+ */
+export function oncePerTap<R>(decide: (p: { x: number; y: number }) => R): (e: TapEvent) => R {
+  const decided = new WeakMap<object, R>();
+  return (e) => {
+    const key = e.originalEvent;
+    if (!key) return decide(e.point);
+    if (decided.has(key)) return decided.get(key)!;
+    const r = decide(e.point);
+    decided.set(key, r);
+    return r;
+  };
+}
+
 /** True when something that owns the pointer over a trail is drawn at this point. */
 export function onDot(map: MapLibreMap, point: { x: number; y: number }): boolean {
   const layers = POINTER_OWNERS.filter((l) => map.getLayer(l));
   return layers.length > 0 && map.queryRenderedFeatures([point.x, point.y], { layers }).length > 0;
+}
+
+/** A tap as a click handler sees it: where it is, and the DOM event behind it. */
+export interface TapEvent {
+  point: { x: number; y: number };
+  originalEvent?: object;
 }
 
 export interface AreaEventCallbacks {
@@ -243,6 +272,12 @@ export interface AreaEventCallbacks {
   onZoom: (z: number) => void;
   /** The current level's wash threshold, read when a zoom ends. */
   washMaxZoom: () => number;
+  /**
+   * True when something else answers this tap (MapView's takerAt: a pin, an open hike's mark or line,
+   * a trip's marked spot, a landmark under or near the finger). A trail or wash under it then stays
+   * quiet, so the tap gets one answer. Asked on click only: hover keeps to the cheap onDot.
+   */
+  yields: (e: TapEvent) => boolean;
 }
 
 /** Wires the washes' and trails' pointer events. Call once, after addAreaLayers. */
@@ -267,8 +302,8 @@ export function wireAreaEvents(map: MapLibreMap, cb: AreaEventCallbacks): void {
         cb.onTrailLeave();
       });
       map.on('click', layer, (e) => {
-        // A dot over a trail owns its own click, or one tap selects twice.
-        if (onDot(map, e.point)) return;
+        // A dot or landmark over a trail owns its own click, or one tap answers twice.
+        if (cb.yields(e)) return;
         const under = [...new Set((e.features ?? []).map((f) => f.properties?.routeId).filter((x): x is string => typeof x === 'string'))];
         if (under.length) cb.onTrailClick(under[0], [e.lngLat.lng, e.lngLat.lat], under);
       });
@@ -286,12 +321,11 @@ export function wireAreaEvents(map: MapLibreMap, cb: AreaEventCallbacks): void {
     cb.onAreaLeave();
   });
   map.on('click', 'area-fill', (e) => {
-    // A pin, cluster or trail drawn over the wash owns its own click; going into
-    // the area as well would answer one tap twice.
-    const onPin = map.queryRenderedFeatures(e.point, {
-      layers: [...POINTER_OWNERS, ...TRAIL_LAYERS].filter((l) => map.getLayer(l))
-    });
-    if (onPin.length > 0) return;
+    // A trail drawn over the wash, or a pin, cluster, mark or landmark that takes the tap,
+    // owns its own click; going into the area as well would answer one tap twice.
+    const trails = TRAIL_LAYERS.filter((l) => map.getLayer(l));
+    if (trails.length && map.queryRenderedFeatures(e.point, { layers: trails }).length > 0) return;
+    if (cb.yields(e)) return;
     const id = e.features?.[0]?.properties?.areaId;
     if (typeof id === 'string') cb.onAreaClick(id);
   });
