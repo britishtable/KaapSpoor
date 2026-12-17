@@ -1,0 +1,129 @@
+# Planetiler custom schema for the country backdrop: a sparse map of all South Africa (with
+# Lesotho and Eswatini) that sits behind every region's own map. It is carried inside the
+# Android app, so everything here is weighed in bytes: nothing a hiker would not miss at a
+# glance, and nothing past zoom 9, where a region's own map takes over.
+schema_name: Spoorsny backdrop
+schema_description: Coast, borders, main roads, towns, large water and reserves for the whole country
+attribution: '&copy; OpenStreetMap contributors'
+sources:
+  osm:
+    type: osm
+    local_path: downloads/backdrop.osm.pbf
+  # The sea as polygons, already simplified for small scales (osmdata.openstreetmap.de).
+  water_polygons:
+    type: shapefile
+    local_path: downloads/simplified-water-polygons-split-3857.zip
+layers:
+  - id: ocean
+    features:
+      - source: water_polygons
+        geometry: polygon
+  # Whole countries and provinces, as areas: the style strokes their outlines and draws the
+  # sea above them, which hides the part of each boundary that runs out over territorial water.
+  - id: countries
+    features:
+      - source: osm
+        geometry: polygon
+        include_when:
+          __all__:
+            - boundary: administrative
+            - admin_level: 2
+        attributes:
+          - key: name
+  - id: provinces
+    features:
+      - source: osm
+        geometry: polygon
+        min_zoom: 4
+        include_when:
+          __all__:
+            - boundary: administrative
+            - admin_level: 4
+        attributes:
+          - key: name
+  - id: water
+    features:
+      - source: osm
+        geometry: polygon
+        min_zoom: 5
+        include_when:
+          natural: [water]
+          landuse: [reservoir]
+        attributes:
+          - key: name
+            min_zoom: 8
+  - id: rivers
+    features:
+      - source: osm
+        geometry: line
+        min_zoom: 8
+        include_when:
+          waterway: [river]
+        attributes:
+          - key: name
+  - id: roads
+    features:
+      - source: osm
+        geometry: line
+        min_zoom: 4
+        include_when:
+          highway: [motorway, trunk]
+        attributes:
+          - key: highway
+          - key: ref
+      - source: osm
+        geometry: line
+        min_zoom: 7
+        include_when:
+          highway: [primary]
+        attributes:
+          - key: highway
+          - key: ref
+      - source: osm
+        geometry: line
+        min_zoom: 9
+        include_when:
+          highway: [secondary]
+        attributes:
+          - key: highway
+          - key: ref
+  - id: places
+    features:
+      - source: osm
+        geometry: point
+        min_zoom: 3
+        include_when:
+          place: [city]
+        attributes:
+          - key: place
+          - key: name
+          - key: population
+      - source: osm
+        geometry: point
+        min_zoom: 6
+        include_when:
+          place: [town]
+        attributes:
+          - key: place
+          - key: name
+          - key: population
+      - source: osm
+        geometry: point
+        min_zoom: 9
+        include_when:
+          place: [village]
+        attributes:
+          - key: place
+          - key: name
+          - key: population
+  - id: parks
+    features:
+      - source: osm
+        geometry: polygon
+        min_zoom: 6
+        include_when:
+          boundary: [national_park, protected_area]
+          leisure: [nature_reserve]
+        attributes:
+          - key: name
+            min_zoom: 8

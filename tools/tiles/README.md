@@ -75,6 +75,24 @@ The search finds peaks, kloofs, streams, crags and landmarks by the names in the
 rebuilding a region's trails archive, run `npm run names` in `app/` and commit the changed
 `data/map-names-<region>.json`: the app searches that list, not the tiles.
 
+### The country backdrop
+
+`./build-backdrop.sh` (no region argument) builds the sparse map of all South Africa, with
+Lesotho and Eswatini, that sits behind every region's own map:
+
+- `backdrop-za.pmtiles`: vector, zoom 0-9, from `profile/backdrop-profile.yml`. Sea, national
+  and provincial borders, main roads, towns, large water, rivers and reserves. Gate: 6 MB.
+- `backdrop-relief-za.pmtiles`: soft relief from the 90 m Copernicus heights, WebP, sharp to
+  zoom 8. Gate: 10 MB.
+
+It fetches its own three OSM extracts (they must be of the same day: see the script) and
+about 0.8 GB of height cells, once. `verify-layers.sh backdrop` checks the layers and the top
+zoom; `report-size.mjs` holds each file to its gate. The Android app carries both files, so
+the gates are not to be raised to fit a richer backdrop. Its box, 14,-37 to 35.5,-20.5, must
+equal `BACKDROP_BOUNDS` in `app/src/lib/map/backdrop.ts`.
+
+Measured 2026-12-17: vector 4.1 MB, relief 8.9 MB.
+
 ### Adding a region
 
 Adding a region is a data change, not a code change: add an entry to `regions.json` (id,

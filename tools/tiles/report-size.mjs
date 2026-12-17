@@ -38,5 +38,24 @@ for (const { id } of regions) {
     }
   }
 }
+// The country backdrop is carried inside the Android app, so each of its two files has a
+// ceiling: past it the app grows out of proportion to what a backdrop is for.
+const BACKDROP_GATES_MB = { 'backdrop-za': 6, 'backdrop-relief-za': 10 };
+console.log('backdrop:');
+for (const [name, gate] of Object.entries(BACKDROP_GATES_MB)) {
+  const path = resolve(dir, `${name}.pmtiles`);
+  if (!existsSync(path)) {
+    console.log(`  ${name}: MISSING`);
+    failed = true;
+    continue;
+  }
+  const mb = statSync(path).size / 1024 / 1024;
+  total += mb;
+  console.log(`  ${name}: ${mb.toFixed(1)} MB`);
+  if (mb > gate) {
+    console.log(`  => ${name} is ${mb.toFixed(1)} MB, over its ${gate} MB gate. Thin it; do not raise the gate.`);
+    failed = true;
+  }
+}
 console.log(`total: ${total.toFixed(1)} MB`);
 process.exit(failed ? 1 : 0);

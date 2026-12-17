@@ -4,6 +4,7 @@
 # size alone cannot tell a good build from a wrong one.
 #
 # Usage: verify-layers.sh <region-id> [trails|contours|all]
+#        verify-layers.sh backdrop
 #   trails / contours  — check just that archive. Each build script uses this, so
 #                        building one archive does not fail on the other not
 #                        existing yet (a fresh checkout has neither).
@@ -39,6 +40,21 @@ check() {
     esac
   done
 }
+
+# The country backdrop is one archive for the whole country, not a region's:
+#   verify-layers.sh backdrop
+if [ "$REGION" = backdrop ]; then
+  check "$TILES/backdrop-za.pmtiles" ocean countries provinces water rivers roads places parks
+  maxzoom=$(pmtiles show "$TILES/backdrop-za.pmtiles" 2>/dev/null | sed -n 's/^max zoom: *//p' || true)
+  if [ "$maxzoom" = 9 ]; then
+    echo "backdrop stops at zoom 9."
+  else
+    echo "  WRONG MAX ZOOM: ${maxzoom:-<none>}, want 9" >&2; fail=1
+  fi
+  [ "$fail" -eq 0 ] || { echo "Layer verification FAILED." >&2; exit 1; }
+  echo "Layer verification passed."
+  exit 0
+fi
 
 if [ "$target" = all ] || [ "$target" = trails ]; then
   check "$TILES/trails-$REGION.pmtiles" paths roads water peaks landcover places pois waterways
