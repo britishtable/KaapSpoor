@@ -1,5 +1,5 @@
 import type { GeoJSONSourceSpecification, LayerSpecification, SourceSpecification } from 'maplibre-gl';
-import type { Region } from './region';
+import { REGIONS, type Region } from './region';
 
 /**
  * The country backdrop: a sparse map of all South Africa, with Lesotho and Eswatini, that
@@ -226,5 +226,68 @@ export function regionFloor(region: Region): { source: GeoJSONSourceSpecificatio
         'fill-antialias': false
       }
     }
+  };
+}
+
+/**
+ * Every region as a tinted box with its name, for the country view: where the detailed maps
+ * are, each one something to tap (MapView frames it). They fade as a region's own map takes
+ * over. The tint and outline go under the region's floor and the name above everything; the
+ * style places them (style.ts).
+ */
+export function regionOutlines(): { source: GeoJSONSourceSpecification; layers: LayerSpecification[] } {
+  return {
+    source: {
+      type: 'geojson',
+      data: {
+        type: 'FeatureCollection',
+        features: REGIONS.map((r) => ({
+          type: 'Feature' as const,
+          properties: { id: r.id, label: r.label },
+          geometry: { type: 'Polygon' as const, coordinates: [ring(r)] }
+        }))
+      }
+    },
+    layers: [
+      {
+        id: 'region-outline-fill',
+        type: 'fill',
+        source: 'region-outlines',
+        paint: {
+          'fill-color': '#c1663f',
+          'fill-opacity': ['interpolate', ['linear'], ['zoom'], REGION_FROM_ZOOM, 0.12, 11, 0]
+        }
+      },
+      {
+        id: 'region-outline-line',
+        type: 'line',
+        source: 'region-outlines',
+        paint: {
+          'line-color': '#aa5a37',
+          'line-width': 1.2,
+          'line-opacity': ['interpolate', ['linear'], ['zoom'], REGION_FROM_ZOOM, 0.9, 11, 0]
+        }
+      },
+      {
+        id: 'region-outline-name',
+        type: 'symbol',
+        source: 'region-outlines',
+        // Below 5.5 the four boxes are a few pixels apart and their names a heap.
+        minzoom: 5.5,
+        maxzoom: 11,
+        layout: {
+          'text-field': ['get', 'label'],
+          'text-font': FONT,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 5.5, 10, 9, 13],
+          'text-padding': 4
+        },
+        paint: {
+          'text-color': '#7a3f24',
+          'text-halo-color': '#fffdf9',
+          'text-halo-width': 1.6,
+          'text-opacity': ['interpolate', ['linear'], ['zoom'], 8.5, 1, 10, 0]
+        }
+      }
+    ]
   };
 }

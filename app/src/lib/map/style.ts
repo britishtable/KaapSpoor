@@ -5,7 +5,7 @@ import type {
   FilterSpecification, LayerSpecification, RasterDEMSourceSpecification, StyleSpecification
 } from 'maplibre-gl';
 import { SHIPPED_REGION, REGIONS, type Region } from './region';
-import { REGION_FROM_ZOOM, REGION_RELIEF_OPACITY, backdropLayers, backdropLabels, backdropSources, regionFloor } from './backdrop';
+import { REGION_FROM_ZOOM, REGION_RELIEF_OPACITY, backdropLayers, backdropLabels, backdropSources, regionFloor, regionOutlines } from './backdrop';
 import { iconId } from './landmark-icons';
 import {
   routeLineFilter, routeLinePaint, routeLineCasingPaint,
@@ -184,6 +184,7 @@ function selfHosted(base: string, region: Region): StyleSpecification {
   // rest of the world and no edge line: the region's archives are cut at its box when they
   // are built (tools/tiles/clip-archive.sh), so nothing of it trails past the floor.
   const floor = regionFloor(region);
+  const outlines = regionOutlines();
   const country = backdropLayers();
   return {
     version: 8,
@@ -231,7 +232,8 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         attribution: ATTRIBUTION_SELF
       },
       ...backdropSources(base),
-      'region-floor': floor.source
+      'region-floor': floor.source,
+      'region-outlines': outlines.source
     },
     layers: fromWhereTheRegionBegins([
       { id: 'background', type: 'background', paint: { 'background-color': '#f4f1ea' } },
@@ -239,6 +241,9 @@ function selfHosted(base: string, region: Region): StyleSpecification {
       // below: a region's archive carries no sea, so the backdrop's is the one sea inside
       // the box and outside.
       ...country.filter((l) => l.id !== 'backdrop-ocean'),
+      // Where the regions are, on the country: the tint under the floor, so the region on
+      // screen is not tinted by its own box.
+      ...outlines.layers.filter((l) => l.type === 'fill'),
       floor.layer,
       {
         // A backdrop, not a feature layer: it gives the mountain its shape at a
@@ -268,6 +273,8 @@ function selfHosted(base: string, region: Region): StyleSpecification {
       // The sea, over the region's relief as well as its floor: the relief shades flat sea
       // grey, which drew the region's box on the water.
       ...country.filter((l) => l.id === 'backdrop-ocean'),
+      // A region's box line, over the sea: Cape Town's box is mostly water.
+      ...outlines.layers.filter((l) => l.type === 'line'),
       {
         // Grouped by what it is on the ground, not by which OSM tag was used:
         // scrub and heath are both fynbos here and must read as one cover type.
@@ -780,7 +787,8 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         }
       },
       // The country's towns and cities, above everything of the region.
-      ...backdropLabels(region)
+      ...backdropLabels(region),
+      ...outlines.layers.filter((l) => l.type === 'symbol')
     ])
   };
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { SHIPPED_REGION, REGIONS, regionById, isInRegion, readStoredRegion, entriesInRegion } from './region';
+import { SHIPPED_REGION, REGIONS, regionById, isInRegion, readStoredRegion, entriesInRegion, regionForView } from './region';
 import type { RouteIndexEntry } from '$lib/data/types';
 import regions from '../../../../tools/tiles/regions.json';
 
@@ -141,5 +141,39 @@ describe('entriesInRegion, where one guide chapter spans several regions', () =>
     const unlocated = at('u', ['cape-country', 'Winelands', 'jonkershoek'], null);
     const elsewhere = at('x', ['cape-country', 'cederberg'], null);
     expect(entriesInRegion([located, unlocated, elsewhere], wl).map((e) => e.id)).toEqual(['j', 'u']);
+  });
+});
+
+describe('regionForView: the region whose map should be up for where the camera rests', () => {
+  const capeTown = regionById('cape-town');
+  const hex = regionById('hex-river');
+  const winelands = regionById('cape-winelands');
+  // In both the Winelands and the Hex River boxes, which overlap between 19.15 and 19.3 E.
+  const overlap = { lon: 19.2, lat: -33.6 };
+  const inHexOnly = { lon: 19.6, lat: -33.4 };
+  const karoo = { lon: 22.0, lat: -32.0 };
+
+  it('keeps the current region below the zoom a region begins at, wherever the centre is', () => {
+    expect(regionForView(inHexOnly, 8.9, capeTown)).toBe(capeTown);
+    expect(regionForView(karoo, 5, capeTown)).toBe(capeTown);
+  });
+
+  it('keeps the current region when the centre is in none, so the list beside the map never empties', () => {
+    expect(regionForView(karoo, 12, capeTown)).toBe(capeTown);
+  });
+
+  it('changes to the one other region the centre is in, from zoom 9', () => {
+    expect(regionForView(inHexOnly, 9, capeTown)).toBe(hex);
+    expect(regionForView(inHexOnly, 14, winelands)).toBe(hex);
+  });
+
+  it('stays with the current region where two overlap, so a nudge there never flips it', () => {
+    expect(regionForView(overlap, 12, winelands)).toBe(winelands);
+    expect(regionForView(overlap, 12, hex)).toBe(hex);
+  });
+
+  it('takes the first region listed when the centre is in two and the current is neither', () => {
+    // Deterministic, not clever: REGIONS order. Hex River is listed before the Winelands.
+    expect(regionForView(overlap, 12, capeTown)).toBe(hex);
   });
 });

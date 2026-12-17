@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   BACKDROP_BOUNDS, REGION_FROM_ZOOM, BACKDROP_ARCHIVES,
-  backdropArchiveUrl, backdropSources, backdropLayers, backdropLabels, regionFloor
+  backdropArchiveUrl, backdropSources, backdropLayers, backdropLabels, regionFloor, regionOutlines
 } from './backdrop';
 import { REGIONS, regionById } from './region';
 import { buildStyle } from './style';
@@ -126,5 +126,35 @@ describe("the floor under a region's own map", () => {
     expect(at(opacity, 8.75)).toBeGreaterThan(0);
     expect(at(opacity, REGION_FROM_ZOOM)).toBe(1);
     expect(at(opacity, 14)).toBe(1);
+  });
+});
+
+describe('the regions, drawn on the country', () => {
+  const { source, layers } = regionOutlines();
+
+  it('has one box for each region, carrying its id and its name', () => {
+    const features = (source.data as unknown as { features: { properties: { id: string; label: string }; geometry: { coordinates: number[][][] } }[] }).features;
+    expect(features.map((f) => f.properties.id)).toEqual(REGIONS.map((r) => r.id));
+    expect(features.map((f) => f.properties.label)).toEqual(REGIONS.map((r) => r.label));
+    const hex = regionById('hex-river').bbox;
+    expect(features[1].geometry.coordinates[0][0]).toEqual([hex.west, hex.south]);
+    expect(features[1].geometry.coordinates[0][2]).toEqual([hex.east, hex.north]);
+  });
+
+  it('is a tint, an outline and a name', () => {
+    expect(layers.map((l) => [l.id, l.type])).toEqual([
+      ['region-outline-fill', 'fill'], ['region-outline-line', 'line'], ['region-outline-name', 'symbol']
+    ]);
+    for (const l of layers) expect((l as { source: string }).source).toBe('region-outlines');
+  });
+
+  it('shows on the country view and is gone by zoom 11, inside a region', () => {
+    const paint = (id: string) => (layers.find((l) => l.id === id) as { paint: Record<string, unknown> }).paint;
+    expect(at(paint('region-outline-fill')['fill-opacity'], 7)).toBeGreaterThan(0);
+    expect(at(paint('region-outline-line')['line-opacity'], 7)).toBeGreaterThan(0);
+    expect(at(paint('region-outline-fill')['fill-opacity'], 11)).toBe(0);
+    expect(at(paint('region-outline-line')['line-opacity'], 11)).toBe(0);
+    expect(at(paint('region-outline-name')['text-opacity'], 7)).toBe(1);
+    expect(at(paint('region-outline-name')['text-opacity'], 11)).toBe(0);
   });
 });

@@ -1,5 +1,6 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { ROUTE_LINE_SOURCE } from './route-lines';
+import { REGION_FROM_ZOOM } from './backdrop';
 import {
   AREA_SOURCE, washFilter, enteredFilter, washFade,
   areaFillPaint, areaLinePaint, areaLabelLayout, areaLabelPaint,
@@ -56,6 +57,9 @@ export function addAreaLayers(map: MapLibreMap, opts: AreaLayerOptions): void {
       // answers queries, so without it an invisible area took hovers and
       // clicks past the threshold (measured). Past maxzoom the layer is not
       // there. setWashThreshold moves both together per level.
+      // From where a region's own map begins: below it the map is the country's, and a
+      // region's areas were a heap of names in one corner of it.
+      minzoom: REGION_FROM_ZOOM,
       maxzoom: opts.washMaxZoom,
       filter: washesNow,
       paint: areaFillPaint(opts.areaColors, opts.washMaxZoom)
@@ -67,6 +71,7 @@ export function addAreaLayers(map: MapLibreMap, opts: AreaLayerOptions): void {
       id: 'area-line',
       type: 'line',
       source: AREA_SOURCE,
+      minzoom: REGION_FROM_ZOOM,
       maxzoom: opts.washMaxZoom,
       filter: washesNow,
       paint: areaLinePaint(opts.areaColors, opts.washMaxZoom)
@@ -78,6 +83,7 @@ export function addAreaLayers(map: MapLibreMap, opts: AreaLayerOptions): void {
       id: 'area-label',
       type: 'symbol',
       source: AREA_SOURCE,
+      minzoom: REGION_FROM_ZOOM,
       maxzoom: opts.washMaxZoom,
       filter: washesNow,
       layout: areaLabelLayout(opts.areaNames),
@@ -168,7 +174,7 @@ export function addAreaLayers(map: MapLibreMap, opts: AreaLayerOptions): void {
  */
 export function setWashThreshold(map: MapLibreMap, maxZoom: number): void {
   const fade = washFade(maxZoom);
-  for (const id of WASH_LAYERS) map.setLayerZoomRange(id, 0, maxZoom);
+  for (const id of WASH_LAYERS) map.setLayerZoomRange(id, REGION_FROM_ZOOM, maxZoom);
   map.setPaintProperty('area-fill', 'fill-opacity', fade['fill-opacity']);
   map.setPaintProperty('area-line', 'line-opacity', fade['line-opacity']);
   map.setPaintProperty('area-label', 'text-opacity', fade['text-opacity']);

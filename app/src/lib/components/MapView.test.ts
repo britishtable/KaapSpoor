@@ -15,6 +15,8 @@ const styles: { sources: Record<string, { url?: string }> }[] = [];
 const bounds: unknown[] = [];
 const zooms: number[] = [];
 const camera = { zoom: 10 };
+const ground = { on: false };
+const calls: string[] = [];
 const fits: unknown[] = [];
 
 vi.mock('maplibre-gl', () => {
@@ -38,6 +40,7 @@ vi.mock('maplibre-gl', () => {
     }
     setStyle(style: { sources: Record<string, { url?: string }> }) {
       styles.push(style);
+      calls.push('setStyle');
       return this;
     }
     setMaxBounds(b: unknown) {
@@ -51,6 +54,15 @@ vi.mock('maplibre-gl', () => {
     setZoom(z: number) {
       zooms.push(z);
       camera.zoom = z;
+      return this;
+    }
+    // The ground a 3D map is drawn on, set by a test; every call that takes it off or puts it on.
+    getTerrain() {
+      return ground.on ? { source: 'terrain' } : null;
+    }
+    setTerrain(t: unknown) {
+      calls.push(`setTerrain:${t === null ? 'null' : 'on'}`);
+      ground.on = t !== null;
       return this;
     }
     remove() {}
@@ -92,6 +104,8 @@ beforeEach(() => {
   bounds.length = 0;
   zooms.length = 0;
   camera.zoom = 10;
+  ground.on = false;
+  calls.length = 0;
   fits.length = 0;
   currentRegion.set(regionById('cape-town'));
   flag.native = false;
@@ -135,6 +149,16 @@ describe('MapView region switch', () => {
     // The camera is held to the country's box from the start, the same for every region:
     // a switch never touches it.
     expect(bounds).toEqual([]);
+  });
+
+  it('takes the ground off a 3D map before the style under it changes', () => {
+    // A frame drawn with the old style gone and its terrain still set throws inside MapLibre.
+    render(MapView, { entries: [] });
+    ground.on = true;
+    calls.length = 0;
+    currentRegion.set(regionById('hex-river'));
+    flushSync();
+    expect(calls.slice(0, 2)).toEqual(['setTerrain:null', 'setStyle']);
   });
 
   it('opens a region no further out than where its own map begins', () => {

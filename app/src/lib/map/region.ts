@@ -23,6 +23,7 @@ export interface Region {
 
 import { writable } from 'svelte/store';
 import type { RouteIndexEntry } from '$lib/data/types';
+import { REGION_FROM_ZOOM } from './backdrop';
 
 /**
  * Every region the app ships, each a standalone map. Must equal the entries in
@@ -140,4 +141,20 @@ export function entriesInRegion(
 /** The region a coordinate falls in, or null outside every region. */
 export function regionContaining(lon: number, lat: number): Region | null {
   return REGIONS.find((r) => isInRegion({ lon, lat }, r)) ?? null;
+}
+
+/**
+ * The region whose map should be up for where the camera has come to rest. Every region is
+ * drawn on the one country map and only one region's detail is loaded at a time, so moving
+ * the map into another region is what brings that region up; nobody picks it from a list.
+ *
+ * The current region stays unless the centre has left it for another one: below the zoom a
+ * region's own map begins nothing changes, outside every region the last one stays (the list
+ * beside the map never empties), and where two regions overlap (the Winelands and the Hex
+ * River do) the one already up is kept, so a nudge there cannot flip it back and forth.
+ */
+export function regionForView(centre: { lon: number; lat: number }, zoom: number, current: Region): Region {
+  if (zoom < REGION_FROM_ZOOM) return current;
+  if (isInRegion(centre, current)) return current;
+  return regionContaining(centre.lon, centre.lat) ?? current;
 }

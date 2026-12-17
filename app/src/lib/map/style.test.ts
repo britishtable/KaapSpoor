@@ -554,6 +554,17 @@ describe('a region on the country backdrop', () => {
     const built = buildStyle('selfhosted', '', region);
     const ids = built.layers.map((l) => l.id);
 
+    it("places the regions' boxes: tint under the floor, line over the sea, name over everything", () => {
+      // The tint under the floor, so the region on screen is not tinted by its own box. The
+      // line over the sea, or a coastal region's box (Cape Town's is mostly water) is only
+      // fragments of one. Both under everything of the region's own.
+      expect(ids.indexOf('region-outline-fill')).toBeLessThan(ids.indexOf('region-floor'));
+      expect(ids.indexOf('region-outline-fill')).toBeGreaterThan(ids.indexOf('backdrop-roads-trunk'));
+      expect(ids.indexOf('region-outline-line')).toBe(ids.indexOf('backdrop-ocean') + 1);
+      expect(ids.at(-1)).toBe('region-outline-name');
+      expect(built.sources['region-outlines']).toBeDefined();
+    });
+
     it('has no mask and no edge line', () => {
       expect(ids).not.toContain('region-mask');
       expect(ids).not.toContain('region-edge');

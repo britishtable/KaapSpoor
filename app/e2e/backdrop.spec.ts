@@ -155,3 +155,126 @@ test.describe('the country backdrop', () => {
     for (const n of names.region) expect(names.backdrop, n).not.toContain(n);
   });
 });
+
+// Only one region's detail is loaded at a time, so moving the map is what changes region.
+test.describe('changing region by moving the map', () => {
+  const chip = (page: Page) => page.getByRole('button', { name: /^Region: / });
+
+  test('resting in another region brings it up, and the camera stays where it was put', async ({ page }) => {
+    await openIn(page, 'cape-town');
+    await onMap(page, (map) => { (window as unknown as { __backdrop: unknown }).__backdrop = map.getSource('backdrop'); }, null);
+    // Inside Hex River only, close in.
+    await jump(page, 19.6, -33.4, 11);
+    await expect(chip(page)).toHaveAccessibleName('Region: Hex River');
+    await ready(page);
+    const seen = await onMap(page, (map) => ({
+      lon: map.getCenter().lng, lat: map.getCenter().lat, zoom: map.getZoom(),
+      trails: map.queryRenderedFeatures().filter((f) => f.source === 'trails').length,
+      sameBackdrop: map.getSource('backdrop') === (window as unknown as { __backdrop: unknown }).__backdrop,
+      pins: !!map.getLayer('pins'),
+      stored: localStorage.getItem('kaapspoor.region')
+    }), null);
+    expect(seen.lon).toBeCloseTo(19.6, 3);
+    expect(seen.lat).toBeCloseTo(-33.4, 3);
+    expect(seen.zoom).toBeCloseTo(11, 3);
+    // Hex River's own map is the one drawn.
+    expect(seen.trails).toBeGreaterThan(0);
+    // The country under it was never taken down, so nothing flashed.
+    expect(seen.sameBackdrop).toBe(true);
+    // Everything the map adds for itself is back on the new style.
+    expect(seen.pins).toBe(true);
+    expect(seen.stored).toBe('hex-river');
+  });
+
+  test('with the map in 3D, moving into another region brings up its ground without an error', async ({ page }) => {
+    // Read straight from the map: tilted over ground still loading, it is slow to call itself settled.
+    type Held = HTMLElement & { __maplibreMap: import('maplibre-gl').Map };
+    const ground = () => page.evaluate(() => {
+      const map = (document.querySelector('[data-testid="map"]') as Held).__maplibreMap;
+      return (map.getTerrain() ? (map.getStyle().sources.terrain as { url?: string } | undefined)?.url : null) ?? null;
+    });
+    // Ground drawn without a graphics card is slow, and slower beside other tests: twelve
+    // runs four at a time took 7 to 31 seconds to come ready, every one without an error.
+    test.setTimeout(180_000);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await openIn(page, 'cape-town');
+    await page.getByRole('button', { name: /3D/ }).click();
+    await expect.poll(ground, { timeout: 60_000 }).toContain('terrain-cape-town');
+    await page.evaluate(() => (document.querySelector('[data-testid="map"]') as Held).__maplibreMap.jumpTo({ center: [19.6, -33.4], zoom: 11 }));
+    await expect(chip(page)).toHaveAccessibleName('Region: Hex River', { timeout: 60_000 });
+    await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({ timeout: 90_000 });
+    await expect.poll(ground, { timeout: 60_000 }).toContain('terrain-hex-river');
+    const seen = await page.evaluate(() => {
+      const map = (document.querySelector('[data-testid="map"]') as Held).__maplibreMap;
+      return { lon: map.getCenter().lng, zoom: map.getZoom() };
+    });
+    expect(seen.lon).toBeCloseTo(19.6, 3);
+    expect(seen.zoom).toBeCloseTo(11, 3);
+    await page.waitForTimeout(1500);
+    expect(errors).toEqual([]);
+  });
+
+  test('looking at another region from far out changes nothing', async ({ page }) => {
+    await openIn(page, 'cape-town');
+    await jump(page, 19.6, -33.4, 8);
+    await jump(page, 19.6, -33.41, 8);
+    await expect(chip(page)).toHaveAccessibleName('Region: Cape Town');
+  });
+
+  test('where two regions overlap, the one already up stays up', async ({ page }) => {
+    await openIn(page, 'cape-winelands');
+    // 19.2 E is in both the Winelands and Hex River boxes.
+    await jump(page, 19.2, -33.6, 12);
+    await jump(page, 19.22, -33.6, 12);
+    await jump(page, 19.2, -33.6, 12);
+    await expect(chip(page)).toHaveAccessibleName('Region: Cape Winelands');
+  });
+
+  test('outside every region the last one stays, and the camera is left alone', async ({ page }) => {
+    await openIn(page, 'cape-town');
+    await jump(page, 22.0, -32.0, 11);
+    await expect(chip(page)).toHaveAccessibleName('Region: Cape Town');
+    const centre = await onMap(page, (map) => map.getCenter().lng, null);
+    expect(centre).toBeCloseTo(22.0, 3);
+  });
+
+  test('a region is an outline with its name on the country view, and a tap on it frames it', async ({ page }) => {
+    await openIn(page, 'cape-town');
+    await jump(page, 19.2, -32.4, 6);
+    const at = await onMap(page, (map) => {
+      const names = map.queryRenderedFeatures({ layers: ['region-outline-name'] }).map((f) => f.properties.label);
+      const p = map.project([19.19, -32.41]);
+      return { names, x: p.x, y: p.y };
+    }, null);
+    expect(at.names).toContain('Cederberg');
+    const box = (await page.locator('[data-testid="map"]').boundingBox())!;
+    await page.mouse.click(box.x + at.x, box.y + at.y);
+    await expect(chip(page)).toHaveAccessibleName('Region: Cederberg');
+    await ready(page);
+    const seen = await onMap(page, (map) => ({ lon: map.getCenter().lng, lat: map.getCenter().lat, zoom: map.getZoom() }), null);
+    expect(seen.zoom).toBeGreaterThanOrEqual(9);
+    expect(seen.lon).toBeGreaterThan(REGIONS.cederberg.west);
+    expect(seen.lon).toBeLessThan(REGIONS.cederberg.east);
+    expect(seen.lat).toBeGreaterThan(REGIONS.cederberg.south);
+    expect(seen.lat).toBeLessThan(REGIONS.cederberg.north);
+  });
+
+  test('picking a region from the list still frames it', async ({ page }) => {
+    await openIn(page, 'cape-town');
+    await chip(page).click();
+    await page.getByRole('menuitemradio', { name: 'Cederberg' }).click();
+    await ready(page);
+    const seen = await onMap(page, (map) => ({ lon: map.getCenter().lng, zoom: map.getZoom() }), null);
+    expect(seen.lon).toBeGreaterThan(REGIONS.cederberg.west);
+    expect(seen.lon).toBeLessThan(REGIONS.cederberg.east);
+    expect(seen.zoom).toBeGreaterThanOrEqual(9);
+  });
+
+  test("a region's hiking areas are not named on the country view", async ({ page }) => {
+    await openIn(page, 'cape-town');
+    await jump(page, 24, -29, 5.5);
+    const labels = await onMap(page, (map) => map.queryRenderedFeatures({ layers: ['area-label'] }).length, null);
+    expect(labels).toBe(0);
+  });
+});

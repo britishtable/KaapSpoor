@@ -31,7 +31,7 @@
   import { summariseGrade } from '$lib/data/grade';
   import { selection, setHovered, setSelected, clearSelection } from '$lib/map/selection';
   import { doneRouteIds } from '$lib/journal/store';
-  import { currentRegion, type Region } from '$lib/map/region';
+  import { REGIONS, currentRegion, regionForView, type Region } from '$lib/map/region';
   import { BACKDROP_BOUNDS, REGION_FROM_ZOOM } from '$lib/map/backdrop';
   import { regionContaining } from '$lib/map/region';
   import { CONE_IMAGE, CONE_TRAVEL_IMAGE, coneImage, POSITION_SOURCE, POSITION_LAYERS, positionFeatures } from '$lib/map/position-layer';
@@ -211,6 +211,26 @@
   // The region whose style the map is showing. Plain, not $state: the effect
   // that swaps styles compares against it and must not depend on its own write.
   let shownRegion: Region = $currentRegion;
+  // Set when the map itself changed the region, by being moved into it: the camera is
+  // already where the hiker put it, so that switch frames nothing.
+  let keepCamera = false;
+
+  /**
+   * Moving the map into another region brings that region up (regionForView has the rules).
+   * Not while an area is entered or a route is open: a switch drops both, and neither should
+   * be lost to a glance at the next valley.
+   */
+  function followView(): void {
+    if (!map || !loaded || enteredArea !== null || $selection.selectedId !== null) return;
+    // A region picked a moment ago and not yet framed: the camera is still on the old one,
+    // and following it would pick the old one straight back.
+    if ($currentRegion.id !== shownRegion.id) return;
+    const c = map.getCenter();
+    const next = regionForView({ lon: c.lng, lat: c.lat }, map.getZoom(), shownRegion);
+    if (next.id === shownRegion.id) return;
+    keepCamera = true;
+    currentRegion.set(next);
+  }
 
   // In the app a region's map comes from the site unless it was downloaded: with no signal
   // and no download there is nothing to draw, and the hiker is told why (MapUnavailable).
@@ -1204,6 +1224,16 @@
       }
       // The area under the centre, for the panel's one-line offer of it.
       map.on('moveend', reportViewArea);
+      map.on('moveend', followView);
+      // On the country view a region is its box, and a tap on the box goes to it. From
+      // where a region's own map begins, the box is fading out and taps belong to the map.
+      map.on('click', 'region-outline-fill', (e) => {
+        if (!map || map.getZoom() >= REGION_FROM_ZOOM || enteredArea !== null) return;
+        const region = REGIONS.find((r) => r.id === e.features?.[0]?.properties?.id);
+        if (!region) return;
+        if (region.id === $currentRegion.id) frameRegion(regionFrame(region));
+        else currentRegion.set(region);
+      });
 
       map.on('click', 'pins-cluster', (e) => {
         // Use e.features rather than re-querying: a layer-scoped handler already
@@ -1354,14 +1384,30 @@
     const region = $currentRegion;
     if (!map || region.id === shownRegion.id) return;
     const left = shownRegion;
+    const stay = keepCamera;
+    keepCamera = false;
     shownRegion = region;
     watch.reset();
     noteReads();
     clearSelection();
     closeCard();
     loaded = false;
-    map.setStyle(buildStyle(basemap, base, region), { diff: false });
-    frameRegion(regionFrame(region));
+    // The ground comes off before its source does: a frame drawn in between, with the old
+    // style gone and its terrain still set, throws inside MapLibre (seen, in 3D, on every
+    // region switch: "reading 'shaderPreludeCode'"). addRuntimeLayers puts it back.
+    if (map.getTerrain()) map.setTerrain(null);
+    if (stay) {
+      // Only what differs is changed, so the country under the regions is never taken down
+      // and nothing flashes. That takes off everything the map added for itself too (it is
+      // not in the new style), without the 'style.load' that puts it back: put it back here.
+      // If MapLibre could not apply the difference it has started the style afresh, which
+      // does end in 'style.load'; the new style's layers are not there yet in that case.
+      map.setStyle(buildStyle(basemap, base, region), { diff: true });
+      if (map.getLayer('region-floor') && !map.getSource('routes')) addRuntimeLayers();
+    } else {
+      map.setStyle(buildStyle(basemap, base, region), { diff: false });
+      frameRegion(regionFrame(region));
+    }
     // The old style's sources are gone with setStyle; their archives can go too.
     releaseRegion(left.id);
   });
