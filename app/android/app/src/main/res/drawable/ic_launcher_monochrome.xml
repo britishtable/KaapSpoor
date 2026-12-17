@@ -5,7 +5,7 @@
     android:height="108dp"
     android:viewportWidth="512"
     android:viewportHeight="512">
-    <group android:scaleX="0.8" android:scaleY="0.8" android:translateX="52.8" android:translateY="49.6">
+    <group android:scaleX="0.64" android:scaleY="0.64" android:translateX="93.44" android:translateY="90.88">
         <path android:strokeColor="#FF000000" android:strokeWidth="38" android:strokeLineCap="round" android:pathData="M338 172 C300 118 180 128 180 204 C180 262 332 250 332 318" />
         <!-- the dotted tail: stroke-dasharray="0 47" as circles -->
         <path android:fillColor="#FF000000" android:pathData="M317,318a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM299.02,359.89a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM256.65,378.67a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM209.95,377a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM167.45,357.8a15,15 0,1 1,30,0a15,15 0,1 1,-30,0Z" />
