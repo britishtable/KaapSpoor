@@ -120,23 +120,6 @@ export function dayDistance(d: Pick<MultiDayDay, 'distanceM' | 'published'>): { 
     : { text: km(d.distanceM), published: null };
 }
 
-/** Words a full stop follows without ending the sentence. */
-const ABBREVIATIONS = new Set(['c', 'ca', 'st', 'mt', 'dr', 'mr', 'mrs', 'no', 'approx', 'e.g', 'i.e']);
-
-/**
- * A write-up's first sentence, whole: up to the first full stop that is followed by a capital and
- * does not end an abbreviation, so "c. 1950" and "St. James" do not cut it, and "1,760 m." does.
- */
-export function firstSentence(text: string): string {
-  const end = /[.!?](?=\s+["'A-Z])/g;
-  for (let m = end.exec(text); m; m = end.exec(text)) {
-    const word = text.slice(0, m.index).split(/\s/).pop() ?? '';
-    if (m[0] === '.' && ABBREVIATIONS.has(word.toLowerCase())) continue;
-    return text.slice(0, m.index + 1).trim();
-  }
-  return text.trim();
-}
-
 /** How far off the line a waypoint lies, said only when it is well off it (250 m or more). */
 export function farFromLine(offM: number): string | null {
   if (offM < 250) return null;

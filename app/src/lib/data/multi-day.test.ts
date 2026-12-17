@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { climb, dayDistance, farFromLine, firstSentence, hikeLine, km, sleepWord, walkedLabel, type MultiDayDay, type MultiDaySummary } from './multi-day';
+import { climb, dayDistance, farFromLine, hikeLine, km, sleepWord, walkedLabel, type MultiDayDay, type MultiDaySummary } from './multi-day';
 
 const summary = (over: Partial<MultiDaySummary> = {}): MultiDaySummary => ({
   hike: 'hex-traverse', days: 4, distanceM: 26064, ascentM: 2462, sleeps: 3, basis: 'walked', walked: '2026-12',
@@ -54,14 +54,6 @@ describe('a multi-day hike in words', () => {
   it('rounds kilometres to one place', () => {
     expect(km(26064)).toBe('26.1 km');
     expect(km(11400)).toBe('11.4 km');
-  });
-
-  it('takes the first sentence of a write-up, whole', () => {
-    expect(firstSentence('Thomas Hut is a stone hut. It sleeps 12.')).toBe('Thomas Hut is a stone hut.');
-    expect(firstSentence('Built c. 1950 by the club. Locked.')).toBe('Built c. 1950 by the club.');
-    expect(firstSentence('No full stop')).toBe('No full stop');
-    expect(firstSentence('Built in 1971, at about 1,760 m. It sleeps 20.')).toBe('Built in 1971, at about 1,760 m.');
-    expect(firstSentence('Near St. James. Open.')).toBe('Near St. James.');
   });
 
   it('says how far a waypoint lies from the line only when it is well off it', () => {

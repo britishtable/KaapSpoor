@@ -3,14 +3,14 @@
    * A multi-day hike's facts, day by day: shared by the preview beside the map and the route's page,
    * so the two never word it differently. Everything here is the data's: the numbers its lines
    * measure (or, where a cited page publishes a day's distance, that figure, said as published and
-   * with its source), the walker's waypoints as written, and the first sentence of each night's
-   * place's own write-up. Nothing is written about a day that the data does not say.
+   * with its source), the walker's waypoints as written, and each night's place's own write-up,
+   * whole, with its sources. Nothing is written about a day that the data does not say.
    *
    * Given `onday`, each day is a button that chooses it (the map frames it); given `onplace`, a
    * night's place opens its card on the map. The page passes neither: it has no main map.
    */
   import { base } from '$app/paths';
-  import { climb, dayDistance, farFromLine, hikeDistance, firstSentence, walkedLabel, type DayCollection, type MultiDayHike, type MultiDaySource } from '../data/multi-day';
+  import { climb, dayDistance, farFromLine, hikeDistance, walkedLabel, type DayCollection, type MultiDayHike, type MultiDaySource } from '../data/multi-day';
   import type { Landmark } from '../map/landmarks';
   import { dayColour } from '../map/multi-day-layer';
   import { miniProfile } from '../map/mini-profile';
@@ -118,9 +118,10 @@
               <span class="place-name">{d.sleep.name}</span>
             {/if}
             {#if place}
-              <span class="first">{firstSentence(place.text)}</span>
-              {#if !onplace && place.sources[0]}
-                <a class="from" href={place.sources[0].url} target="_blank" rel="noopener">{place.sources[0].title}</a>
+              <!-- The whole write-up, not its first sentence: a hut's lock, key or booking is in its later ones. -->
+              <span class="first">{place.text}</span>
+              {#if place.sources.length}
+                <span class="from">From {#each place.sources as s, i}{#if i > 0}{', '}{/if}<a href={s.url} target="_blank" rel="noopener">{s.title}</a>{/each}</span>
               {/if}
             {/if}
           </p>
@@ -227,7 +228,7 @@
   @media (pointer: coarse) { .place { position: relative; } .place::after { content: ''; position: absolute; inset: -12px -4px; } }
   .place-name { font-weight: 600; }
   .first { display: block; }
-  .from { font-size: 0.92em; color: var(--ks-page-muted); }
+  .from { display: block; font-size: 0.92em; color: var(--ks-page-muted); }
 
   .note { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--ks-page-muted); }
   .approx { color: var(--ks-caveat); }

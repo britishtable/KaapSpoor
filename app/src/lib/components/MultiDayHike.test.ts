@@ -57,13 +57,27 @@ describe('MultiDayHike: the Hex traverse', () => {
     expect(onday).toHaveBeenLastCalledWith(null);
   });
 
-  it("names each night's hut with its write-up's first sentence, and opens its card", async () => {
+  it("names each night's hut with its write-up, and opens its card", async () => {
     const { onplace } = mount(traverse, 'hex-river--hex-traverse');
     const hut = await screen.findByRole('button', { name: 'Hoare Hut' });
-    expect(screen.getByText("The UCT Mountain and Ski Club's main hut on Zuurberg, built in 1971, at about 1,760 m.")).toBeTruthy();
+    expect(screen.getByText(/^The UCT Mountain and Ski Club's main hut on Zuurberg, built in 1971, at about 1,760 m\./)).toBeTruthy();
     await fireEvent.click(hut);
     expect(onplace).toHaveBeenCalledWith(expect.objectContaining({ name: 'Hoare Hut', kind: 'hut' }));
     expect(screen.getAllByText('Sleep:')).toHaveLength(3);
+  });
+
+  it("gives each night's whole write-up, so a lock, a key or a booking is never cut off, with its sources", async () => {
+    mount(traverse, 'hex-river--hex-traverse');
+    await screen.findByRole('button', { name: 'Hoare Hut' });
+    expect(screen.getByText(/It is locked; the key comes with a permit from the Zuurberg convenor\./)).toBeTruthy();
+    expect(screen.getByText(/MCSA members book through the Hut/)).toBeTruthy();
+    const hoare = screen.getByText(/It is locked/).closest('.sleep')!;
+    expect(hoare.querySelectorAll('a[href^="http"]').length).toBeGreaterThan(0);
+  });
+
+  it('gives the whole write-up on the page too', async () => {
+    render(MultiDayHike, { props: { hike: traverse, routeId: 'hex-river--hex-traverse' } });
+    await waitFor(() => expect(screen.getByText(/It is locked; the key comes with a permit/)).toBeTruthy());
   });
 
   it("puts the walker's waypoints in walking order, as written, and marks the warnings as warnings", () => {
