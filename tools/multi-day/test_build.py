@@ -175,3 +175,30 @@ def test_arangieskop_is_its_osm_route_with_sources_for_what_it_says():
     assert len(a['sources']) >= 2 and all(s['url'].startswith('https://') for s in a['sources'])
     assert a['permits'][0]['url'] in {s['url'] for s in a['sources']}
     assert a['variants']['source']['url'] in {s['url'] for s in a['sources']}
+
+
+WINELANDS = json.load(open(ROOT / 'data/multi-day-cape-winelands.json', encoding='utf-8'))
+WINELANDS_DAYS = json.load(open(ROOT / 'data/multi-day-cape-winelands.geojson', encoding='utf-8'))['features']
+
+
+def test_the_sphinx_route_is_two_mapped_days_out_to_landroskop_and_back():
+    days = [f for f in WINELANDS_DAYS if f['properties']['hike'] == 'boland-sphinx']
+    assert [f['properties']['day'] for f in days] == [1, 2]
+    assert days[0]['geometry']['coordinates'][-1] == days[1]['geometry']['coordinates'][0]
+    hut = WINELANDS['hikes'][0]['days'][0]['sleep']
+    assert bn.metres(days[0]['geometry']['coordinates'][-1], [hut['lon'], hut['lat']]) < 10
+    # Both days follow OpenStreetMap ways, none guessed.
+    assert all(p['basis'] == 'osm' for f in days for p in f['properties']['parts'])
+    # A round trip: it ends where it starts.
+    assert days[0]['geometry']['coordinates'][0][:2] == days[1]['geometry']['coordinates'][-1][:2]
+
+
+def test_every_winelands_night_has_a_write_up_and_every_figure_a_source():
+    names = {l['name'] for l in json.load(open(ROOT / 'data/landmarks-cape-winelands.json', encoding='utf-8'))['landmarks']}
+    for h in WINELANDS['hikes']:
+        urls = {s['url'] for s in h['sources']}
+        for d in h['days'][:-1]:
+            assert d['sleep'] and d['sleep']['name'] in names
+        assert h['days'][-1]['sleep'] is None
+        assert all(d['published']['source']['url'] in urls for d in h['days'] if d.get('published'))
+        assert all(p['url'] in urls for p in h['permits'])

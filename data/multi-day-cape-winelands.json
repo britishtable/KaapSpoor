@@ -1,0 +1,95 @@
+{
+  "region": "cape-winelands",
+  "checked": "2026-12-17",
+  "comment": "Multi-day hikes in the region, hand-kept (docs/superpowers/specs/2026-12-16-purposes-and-multi-day-design.md). tools/multi-day/build.py cuts each line into days and writes multi-day-cape-winelands.geojson. Facts about a hike come only from its listed sources, read in full on the checked date; points the sources disagree on are left out. The lines are network features of the region (tools/network/cape-winelands-multi-day-routes.json), whose source says which OpenStreetMap ways they follow.",
+  "hikes": [
+    {
+      "id": "boland-sphinx",
+      "name": "Boland Hiking Trail: Sphinx Route",
+      "basis": "osm",
+      "route": "cape-winelands--boland-sphinx",
+      "line": [
+        {
+          "network": "boland-sphinx-1"
+        },
+        {
+          "network": "boland-sphinx-2"
+        }
+      ],
+      "days": [
+        {
+          "from": {
+            "name": "Nuweberg",
+            "lon": 19.049408,
+            "lat": -34.070647
+          },
+          "to": {
+            "name": "Landroskop Hut",
+            "lon": 19.0096,
+            "lat": -34.0491
+          },
+          "sleep": {
+            "name": "Landroskop Hut",
+            "kind": "hut",
+            "lon": 19.0096,
+            "lat": -34.0491
+          },
+          "published": {
+            "distanceM": 12000,
+            "source": {
+              "title": "Hottentots Holland Nature Reserve - CapeNature",
+              "url": "https://www.capenature.co.za/reserves/hottentots-holland-nature-reserve"
+            }
+          }
+        },
+        {
+          "from": {
+            "name": "Landroskop Hut",
+            "lon": 19.0096,
+            "lat": -34.0491
+          },
+          "to": {
+            "name": "Nuweberg",
+            "lon": 19.049408,
+            "lat": -34.070647
+          },
+          "sleep": null,
+          "published": {
+            "distanceM": 8000,
+            "source": {
+              "title": "Hottentots Holland Nature Reserve brochure 2025 (PDF) - CapeNature",
+              "url": "https://www.capenature.co.za/uploads/files/Reserves/CapeNature-Hottentots-Holland-2025.pdf"
+            }
+          }
+        }
+      ],
+      "waypoints": [],
+      "sources": [
+        {
+          "title": "Hottentots Holland Nature Reserve - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/hottentots-holland-nature-reserve"
+        },
+        {
+          "title": "Hottentots Holland Nature Reserve brochure 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Reserves/CapeNature-Hottentots-Holland-2025.pdf"
+        },
+        {
+          "title": "Info Sheet, Overnight, Hottentots Holland 2025 (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Info-Sheet_Overnight_Hottentots-Holland-2025.pdf"
+        },
+        {
+          "title": "Hottentots Holland map and brochure (PDF) - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Reserves/Maps/Hottentots-Holland-map-and-brochure.pdf"
+        }
+      ],
+      "permits": [
+        {
+          "who": "CapeNature reservations",
+          "url": "https://www.capenature.co.za/uploads/files/Info-Sheet_Overnight_Hottentots-Holland-2025.pdf",
+          "phone": "+27 87 087 8250",
+          "note": "A permit is required. Trails are preferred to be booked via the booking office or online, to secure space; at most 30 people a day, and no one may set off after 13h00."
+        }
+      ]
+    }
+  ]
+}
