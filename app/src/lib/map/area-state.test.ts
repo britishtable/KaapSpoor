@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { get } from 'svelte/store';
-import { areaState, enterArea, hoverArea, showCard, areaFromUrl, areaHref } from './area-state';
+import { areaState, enterArea, hoverArea, showCard, areaFromUrl } from './area-state';
 
 describe('areaFromUrl', () => {
   const known = new Set(['table-mountain', 'cape-peninsula']);
@@ -12,17 +12,6 @@ describe('areaFromUrl', () => {
   });
   it('is null when absent', () => {
     expect(areaFromUrl(new URL('https://x/'), known)).toBeNull();
-  });
-});
-
-describe('areaHref', () => {
-  it('links to the root for no area', () => {
-    expect(areaHref('/KaapSpoor', null)).toBe('/KaapSpoor/');
-    expect(areaHref('', null)).toBe('/');
-  });
-  it('carries an encoded id', () => {
-    expect(areaHref('/KaapSpoor', 'table-mountain--x')).toBe('/KaapSpoor/?area=table-mountain--x');
-    expect(areaHref('', 'a b')).toBe('/?area=a%20b');
   });
 });
 

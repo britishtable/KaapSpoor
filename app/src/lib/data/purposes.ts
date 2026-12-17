@@ -49,7 +49,7 @@ export function homeHref(base: string, at: { area: string | null; purpose: Purpo
 }
 
 /** A scramble is a route with a guide scramble grade overlapping the range; OSM difficulty never makes one. */
-export function isScramble(e: Pick<RouteIndexEntry, 'grade' | 'source'>, grades: GradeRange): boolean {
+export function isScramble(e: Pick<RouteIndexEntry, 'grade'>, grades: GradeRange): boolean {
   const g = scrambleRange(e.grade);
   return g !== null && g.lo <= grades.hi && g.hi >= grades.lo;
 }

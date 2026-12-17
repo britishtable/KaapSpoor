@@ -31,8 +31,3 @@ export function areaFromUrl(url: URL, known: Set<string>): string | null {
   const id = url.searchParams.get('area');
   return id !== null && known.has(id) ? id : null;
 }
-
-/** `base` is SvelteKit's, '' at the root or '/KaapSpoor' at the subpath. */
-export function areaHref(base: string, id: string | null): string {
-  return id === null ? `${base}/` : `${base}/?area=${encodeURIComponent(id)}`;
-}
