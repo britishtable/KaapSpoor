@@ -243,6 +243,11 @@ def test_the_circuit_says_its_closure_first_and_never_reads_as_leave_to_camp_whe
     # Not a loop: the text says where the line ends, and the closed road there.
     assert 'does not return to Algeria' in hike['text'] and '"Road collapse."' in hike['text']
     assert 'starts at Sanddrif' in hike['days'][3]['note']['text']
+    # One booking: CapeNature's call centre first, and the closed road to its Algeria office said.
+    assert [p['who'] for p in hike['permits']] == ['CapeNature reservations']
+    note = hike['permits'][0]['note']
+    assert note.index('call centre') < note.index('Algeria office') and "as 'CLOSED'" in note
+    assert not any('FAQs-for-Algeria' in s['url'] for s in hike['sources'])
     words = json.dumps(hike, ensure_ascii=False).lower()
     assert 'optional camping' not in words
     # A range is said in the day's note, never as one published figure.
