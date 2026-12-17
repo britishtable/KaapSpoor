@@ -1,0 +1,150 @@
+import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { get } from 'svelte/store';
+import 'fake-indexeddb/auto';
+
+const h = vi.hoisted(() => ({ native: false, goto: vi.fn(), shareFile: vi.fn() }));
+vi.mock('$lib/native/flag', () => ({ get NATIVE() { return h.native; } }));
+vi.mock('$lib/native/export', () => ({ shareFile: h.shareFile }));
+vi.mock('$app/navigation', () => ({ goto: h.goto }));
+
+import Page from './+page.svelte';
+import { addTracks, deleteTrack, savedTracks, loadTracks } from '$lib/tracks/store';
+import { trackRequest } from '$lib/tracks/request';
+import type { ParsedTrack } from '$lib/tracks/gpx';
+
+const climb: ParsedTrack = {
+  name: 'Hex day 2',
+  segments: [[[19.3, -33.4, 100, 1_000], [19.3, -33.41, 300, 3_601_000]]],
+  marks: []
+};
+const plan: ParsedTrack = { name: 'Plan', segments: [[[18.4, -33.9, null, null], [18.41, -33.9, null, null]]], marks: [] };
+const GPX = `<gpx><trk><name>From a watch</name><trkseg><trkpt lat="-33.9" lon="18.4"/><trkpt lat="-33.91" lon="18.4"/></trkseg></trk></gpx>`;
+
+async function pick(text: string, name = 'walk.gpx') {
+  const file = new File([text], name);
+  vi.spyOn(file, 'text').mockResolvedValue(text);
+  const input = screen.getByLabelText('Import GPX file') as HTMLInputElement;
+  Object.defineProperty(input, 'files', { value: [file], configurable: true });
+  await fireEvent.change(input);
+}
+
+beforeEach(async () => {
+  h.native = false;
+  h.goto.mockReset();
+  h.shareFile.mockReset().mockResolvedValue(undefined);
+  trackRequest.set(null);
+  await loadTracks();
+  for (const t of get(savedTracks)) await deleteTrack(t.id);
+  history.replaceState(null, '', '/tracks');
+});
+
+describe('My tracks', () => {
+  it('says what the page is for when there are no tracks', async () => {
+    render(Page);
+    await waitFor(() => expect(screen.getByText(/Import a GPX file from a watch or another app/)).toBeTruthy());
+    expect(screen.getByLabelText('Import GPX file')).toBeTruthy();
+  });
+
+  it('lists tracks with what each is, and a switch for the map', async () => {
+    await addTracks([climb], 'imported');
+    await addTracks([plan], 'recorded');
+    render(Page);
+    await waitFor(() => expect(screen.getByText('Hex day 2')).toBeTruthy());
+    expect(screen.getByText('Imported · 1.1 km · 200 m up · 1 h 00')).toBeTruthy();
+    expect(screen.getByText('Recorded · 923 m')).toBeTruthy();
+    const sw = screen.getByRole('switch', { name: 'Show Hex day 2 on the map' }) as HTMLInputElement;
+    expect(sw.checked).toBe(true);
+    await fireEvent.click(sw);
+    await waitFor(() => expect(get(savedTracks).find((t) => t.name === 'Hex day 2')!.visible).toBe(false));
+  });
+
+  it('imports a GPX file and opens the new track', async () => {
+    render(Page);
+    await pick(GPX);
+    await waitFor(() => expect(get(savedTracks).map((t) => [t.name, t.source])).toEqual([['From a watch', 'imported']]));
+    await waitFor(() => expect((screen.getByLabelText('Track name') as HTMLInputElement).value).toBe('From a watch'));
+    expect(screen.getByText('No heights in this track')).toBeTruthy();
+  });
+
+  it('says how many it imported when a file holds several, and stays on the list', async () => {
+    render(Page);
+    await pick(`<gpx><trk><name>A</name><trkseg><trkpt lat="1" lon="1"/><trkpt lat="1.1" lon="1"/></trkseg></trk><rte><name>B</name><rtept lat="2" lon="2"/><rtept lat="2.1" lon="2"/></rte></gpx>`);
+    await waitFor(() => expect(screen.getByText('Imported 2 tracks.')).toBeTruthy());
+    expect(screen.getByText('A')).toBeTruthy();
+    expect(screen.getByText('B')).toBeTruthy();
+  });
+
+  it('says why a file was refused, and imports nothing', async () => {
+    render(Page);
+    await pick('<kml/>');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe("This isn't a GPX file."));
+    expect(get(savedTracks)).toEqual([]);
+  });
+
+  describe('a track', () => {
+    async function open(t: ParsedTrack = climb) {
+      const [saved] = await addTracks([t], 'imported');
+      render(Page);
+      await fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${t.name}`) }));
+      return saved;
+    }
+
+    it('shows its figures and its height profile', async () => {
+      await open();
+      expect(screen.getByText('Imported · 1.1 km · 200 m up · 1 h 00')).toBeTruthy();
+      expect(document.querySelector('svg')).toBeTruthy();
+      expect(screen.queryByText('No heights in this track')).toBeNull();
+    });
+
+    it('is renamed by editing its name', async () => {
+      const t = await open();
+      const name = screen.getByLabelText('Track name');
+      await fireEvent.change(name, { target: { value: 'Hoare to Perry' } });
+      await waitFor(() => expect(get(savedTracks).find((x) => x.id === t.id)!.name).toBe('Hoare to Perry'));
+    });
+
+    it('goes to the map and asks it to show the track, turning it on if it was hidden', async () => {
+      const t = await open();
+      await fireEvent.click(screen.getByRole('button', { name: 'Show on map' }));
+      await waitFor(() => expect(h.goto).toHaveBeenCalledOnce());
+      expect(get(trackRequest)).toEqual({ id: t.id });
+      expect(get(savedTracks)[0].visible).toBe(true);
+    });
+
+    it('is deleted only on a second tap, and the list comes back', async () => {
+      await open();
+      await fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+      expect(get(savedTracks)).toHaveLength(1);
+      await fireEvent.click(screen.getByRole('button', { name: 'Tap again to delete' }));
+      await waitFor(() => expect(get(savedTracks)).toEqual([]));
+      expect(screen.getByLabelText('Import GPX file')).toBeTruthy();
+    });
+
+    it('exports as a GPX download on the website', async () => {
+      const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+      URL.createObjectURL = vi.fn(() => 'blob:x');
+      URL.revokeObjectURL = vi.fn();
+      await open();
+      await fireEvent.click(screen.getByRole('button', { name: 'Export GPX' }));
+      expect(click).toHaveBeenCalledOnce();
+      click.mockRestore();
+    });
+
+    it('exports through the share sheet in the app', async () => {
+      h.native = true;
+      await open();
+      await fireEvent.click(screen.getByRole('button', { name: 'Export GPX' }));
+      await waitFor(() => expect(h.shareFile).toHaveBeenCalledOnce());
+      expect(h.shareFile.mock.calls[0][0]).toBe('Hex day 2.gpx');
+      expect(h.shareFile.mock.calls[0][1]).toContain('<trkpt lat="-33.4" lon="19.3">');
+    });
+
+    it('opens straight from a link that names it', async () => {
+      const [t] = await addTracks([plan], 'imported');
+      history.replaceState(null, '', `/tracks?id=${t.id}`);
+      render(Page);
+      await waitFor(() => expect((screen.getByLabelText('Track name') as HTMLInputElement).value).toBe('Plan'));
+    });
+  });
+});

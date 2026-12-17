@@ -171,6 +171,7 @@
             {/if}
             <button type="button" class="upd" onclick={() => void refresh()} disabled={updating}>{updating ? 'Updating…' : 'Update forecast'}</button>
           </section>
+          <a class="ks-row" role="menuitem" href="{base}/tracks">My tracks</a>
           <a class="ks-row" role="menuitem" href="{base}/settings">Settings</a>
           <a class="ks-row" role="menuitem" href="{base}/account">Account</a>
         </div>

@@ -26,6 +26,7 @@ describe('MapToolbar', () => {
     render(MapToolbar);
     await fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     expect(screen.getByRole('menuitem', { name: 'Settings' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'My tracks' }).getAttribute('href')).toMatch(/\/tracks$/);
     expect(screen.getByRole('menuitem', { name: 'Account' })).toBeTruthy();
   });
 
