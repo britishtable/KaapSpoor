@@ -75,3 +75,23 @@ The version code is the number of commits, so each build installs over the last 
 `JAVA_HOME` set to a JDK 21, builds another number, to try an update without a commit. Never install one
 on a phone: a high number blocks every later normal build, and the only way out, uninstalling, deletes
 the hikes.
+
+## The track recorder is the app's own
+
+Recording does not go through a Capacitor community plugin. `app/src/main/java/za/spoorsny/app/track/`
+holds a foreground service that asks Android for positions, judges every one of each batch
+(`TrackFilter`, the same rule as `acceptFix` in `src/lib/track/track.ts`, tested on the same
+cases in `src/lib/track/accept-cases.json`) and appends each new point to
+`files/track/points.csv` itself. The page reads the stored points by number
+(`src/lib/native/track-source.ts`) whenever it is awake, so nothing depends on the WebView
+running with the screen off, and a recording carries on after Android kills the process.
+
+- With the app in view positions arrive as they are made; out of view, in batches up to 20 s late.
+- `files/track/log.txt` (and `log.prev.txt` for the recording before) says what the service saw:
+  start, resume, stop, each batch and its age, GPS availability, and the phone's power state.
+  Settings has "Share recording log". On a debug build:
+  `adb shell run-as za.spoorsny.app cat files/track/log.txt`.
+- Java unit tests: `./gradlew :app:testDebugUnitTest` from this folder.
+- Only "while using the app" location is asked for: the service's notification is what lets it
+  run with the screen off. There is no wake lock and no battery-optimisation exemption request;
+  the sheet before recording sends the hiker to the phone's settings instead.

@@ -56,11 +56,24 @@ public class TrackRecorderService extends Service {
     static final String EXTRA_STEP = "stepM";
     private static final String CHANNEL = "track";
     private static final int NOTIFICATION_ID = 7310;
-    /** A fix every 2 s, allowed to arrive up to 20 s late in a batch: the phone can sleep between. */
+    /**
+     * A fix every 2 s. With the app out of view they may arrive up to 20 s late in a batch, so
+     * the phone can sleep between; with it in view they come as they are made, so the line on
+     * the map keeps up with the walker.
+     */
     private static final long INTERVAL_MS = 2000;
     private static final long MAX_DELAY_MS = 20000;
 
     private static volatile Listener listener;
+    private static volatile TrackRecorderService running;
+    /** Whether the app is in view. */
+    private static volatile boolean live;
+
+    public static void setLive(boolean inView) {
+        live = inView;
+        TrackRecorderService s = running;
+        if (s != null && s.watching) s.request();
+    }
 
     public static void setListener(Listener l) {
         listener = l;
@@ -93,7 +106,7 @@ public class TrackRecorderService extends Service {
     private TrackLog log;
     private FusedLocationProviderClient client;
     private HandlerThread thread;
-    private boolean watching;
+    private volatile boolean watching;
     private volatile double stepM = 15;
 
     private final LocationCallback callback = new LocationCallback() {
@@ -179,18 +192,31 @@ public class TrackRecorderService extends Service {
         if (watching) return;
         thread = new HandlerThread("track-recorder");
         thread.start();
+        if (!request()) return;
+        watching = true;
+        running = this;
+        registerReceiver(power, new IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED));
+    }
+
+    /** Asks for fixes, or asks again with the other delivery: the same callback replaces the old ask. */
+    private synchronized boolean request() {
+        boolean inView = live;
         LocationRequest request = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, INTERVAL_MS)
                 .setMinUpdateIntervalMillis(INTERVAL_MS / 2)
-                .setMaxUpdateDelayMillis(MAX_DELAY_MS)
+                .setMaxUpdateDelayMillis(inView ? 0 : MAX_DELAY_MS)
+                // Never an old position the phone happens to remember: it would start the track
+                // with a straight line from wherever that was.
+                .setMaxUpdateAgeMillis(0)
                 .build();
         try {
             client.requestLocationUpdates(request, callback, thread.getLooper());
-            watching = true;
-            registerReceiver(power, new IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED));
+            log.event("delivery", inView ? "as-made (app in view)" : "batched (app out of view)");
+            return true;
         } catch (SecurityException e) {
             log.event("refused", "location permission: " + e.getMessage());
             problem("Location is off for Spoorsny, so the track can't record. Allow it in the phone's settings.");
             end();
+            return false;
         }
     }
 
@@ -238,6 +264,7 @@ public class TrackRecorderService extends Service {
     private void stopWatching() {
         if (!watching) return;
         watching = false;
+        running = null;
         client.removeLocationUpdates(callback);
         try {
             unregisterReceiver(power);

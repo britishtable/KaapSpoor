@@ -61,7 +61,18 @@ public class TrackRecorderPlugin extends Plugin {
     }
 
     @Override
+    protected void handleOnResume() {
+        TrackRecorderService.setLive(true);
+    }
+
+    @Override
+    protected void handleOnPause() {
+        TrackRecorderService.setLive(false);
+    }
+
+    @Override
     protected void handleOnDestroy() {
+        TrackRecorderService.setLive(false);
         TrackRecorderService.setListener(null);
     }
 

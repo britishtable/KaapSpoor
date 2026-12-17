@@ -1,6 +1,6 @@
 # A native track recorder: every point kept, whatever the screen is doing
 
-Date: 2026-12-17. Status: awaiting the owner's approval.
+Date: 2026-12-17. Status: approved by the owner 2026-12-17 and built the same day; see "As built" at the end.
 
 ## Why
 
@@ -142,3 +142,27 @@ does not appear when everything is in order.
 - On the owner's phone: one walk of twenty minutes or more with the screen off, battery use
   unrestricted; then the log is read. A second walk with power saving on shows what that
   costs.
+
+## As built (2026-12-17)
+
+Differences from the design above, each the builder's call:
+
+- **Delivery depends on whether the app is in view.** In view, positions arrive as they are
+  made, so the line on the map keeps up; out of view they are batched up to 20 s. The first
+  emulator run showed the line trailing 20 s behind with batching always on.
+- **The notifications sentence is different.** A foreground service runs without the
+  notification permission; the notification only shows that it is running. The sheet says
+  "Allow notifications, so you can see that Spoorsny is recording and stop it without opening
+  the app."
+- **No "no point for 5 minutes" warning.** The recorder cannot tell standing still from a lost
+  signal. It reports only what Android reports: no GPS fix.
+- **The page asks the recorder whether a recording is on** at start-up, because the
+  notification's Stop can end one while the page is not running.
+- **The step changes without a restart**, so the battery saver switching does not split the log.
+- **An old remembered position is never accepted** as the first point.
+
+Proven on the emulator (API 36): batches with the screen off stored in full; the process
+killed with `kill -9` and the recorder restarted by Android within about two seconds on the
+same track ("resume by=android" in the log); 74 points numbered in order with no repeats; the
+page showing the whole track on reopening; Stop from the notification; Clear emptying both
+copies; the log shared from Settings. Not yet proven: a real walk on the owner's phone.
