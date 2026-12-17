@@ -476,7 +476,7 @@
          read out of the list underneath it. The filter state itself survives in
          `opts`, so closing the preview restores the list exactly as it was. -->
     {#if selectedId}
-      <RoutePreview routeId={selectedId} onclose={clearSelection} />
+      <RoutePreview routeId={selectedId} onclose={clearSelection} onplace={goToPlace} />
     {:else if sheetCard}
       <button type="button" class="back" onclick={dismissCard}>
         ← {level.kind === 'sides' ? 'Table Mountain' : 'All areas'}

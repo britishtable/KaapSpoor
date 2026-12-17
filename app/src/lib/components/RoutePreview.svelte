@@ -6,8 +6,12 @@
   import ProvenanceNote from './ProvenanceNote.svelte';
   import MentionedPaths from './MentionedPaths.svelte';
   import TrailFacts from './TrailFacts.svelte';
+  import MultiDayHike from './MultiDayHike.svelte';
+  import type { Landmark } from '../map/landmarks';
+  import { chooseDay, closeHike, openHike, showHike } from '../map/multi-day-state';
 
-  let { routeId, onclose }: { routeId: string; onclose?: () => void } = $props();
+  // `onplace`: a night's place chosen in a multi-day hike, to open its card on the map.
+  let { routeId, onclose, onplace }: { routeId: string; onclose?: () => void; onplace?: (place: Landmark) => void } = $props();
 
   // Three states, all of them rendered. A failed fetch has to say so: an empty
   // panel is indistinguishable from a route with nothing in it.
@@ -36,13 +40,19 @@
         // has to be checked explicitly or the 404 body gets parsed as route JSON.
         if (!res.ok) throw new Error(`HTTP ${res.status} for route ${id}`);
         const route = (await res.json()) as RouteContent;
-        if (!abandoned) view = { status: 'loaded', route };
+        if (abandoned) return;
+        view = { status: 'loaded', route };
+        // A multi-day hike is drawn day by day on the map while it is open here.
+        if (route.multiDay) showHike(id, route.multiDay);
       } catch {
         if (!abandoned) view = { status: 'failed' };
       }
     })();
 
-    return () => { abandoned = true; };
+    return () => {
+      abandoned = true;
+      closeHike(id);
+    };
   });
 </script>
 
@@ -71,6 +81,9 @@
            about the position. Found by looking at it, not by a test. -->
       <div class="provenance"><ProvenanceNote route={r} /></div>
 
+      {#if r.multiDay}
+        <MultiDayHike hike={r.multiDay} routeId={r.id} chosen={$openHike?.routeId === r.id ? $openHike.day : null} onday={chooseDay} {onplace} />
+      {/if}
       <MentionedPaths names={r.mentionedPaths} />
       {#if r.trail}<TrailFacts trail={r.trail} source={r.source} />{/if}
 

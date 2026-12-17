@@ -8,7 +8,7 @@
  */
 import { inRing, ringArea } from '../src/lib/map/area-at';
 import type { FeatureCollection, Polygon } from 'geojson';
-import type { RouteContent, RouteIndexEntry, TrailExtra } from '../src/lib/data/types';
+import type { RouteContent, RouteEntry, RouteIndexEntry, TrailExtra } from '../src/lib/data/types';
 import { areaIdOf, areaPathOf } from '../src/lib/data/area-map';
 import { REGIONS } from '../src/lib/map/region';
 import { linksOf, sameRouteName, SAC } from '../src/lib/map/network';
@@ -178,7 +178,7 @@ export function trailRoutes(args: {
 
       const mid = midpoint(pieces);
       const area = areaPathAt(mid, shapes, areaNames, regionId);
-      const entry: RouteIndexEntry = {
+      const entry: RouteEntry = {
         id, title: name, area,
         coords: { lat: mid[1], lon: mid[0], zoom: 14 },
         coordsSource: 'line', coordsAccuracyM: null, coordsOsm: null,

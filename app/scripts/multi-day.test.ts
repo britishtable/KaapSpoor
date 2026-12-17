@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { hikeOf, joinDays, placeWaypoints, withMultiDay, type DayFeature, type MultiDayHikeSpec } from './multi-day';
 import { readMultiDay } from './transform';
-import type { RouteContent, RouteIndexEntry } from '../src/lib/data/types';
+import type { RouteContent, RouteEntry, RouteIndexEntry } from '../src/lib/data/types';
 
 const day = (hike: string, n: number, coords: number[][], extra: Partial<DayFeature['properties']> = {}): DayFeature => ({
   type: 'Feature',
@@ -36,7 +36,7 @@ const entry = (id: string): RouteIndexEntry => ({
   mentionedPaths: [], hasLine: true, grade: null, gradeSource: null, graded: false, time: null, heightGain: null,
   isFullEntry: false, source: 'openstreetmap', difficulty: null
 });
-const contentOf = (e: RouteIndexEntry): RouteContent => ({
+const contentOf = (e: RouteEntry): RouteContent => ({
   ...e, sections: {}, description: '', related: [], attachments: [], photoCount: 0, sourceUrl: '', segments: [], lineStats: null
 });
 const shapes = { type: 'FeatureCollection' as const, features: [] };

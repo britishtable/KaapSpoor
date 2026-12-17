@@ -13,6 +13,7 @@
   import RouteProfile from '$lib/components/RouteProfile.svelte';
   import RoutePlan from '$lib/components/RoutePlan.svelte';
   import TrailFacts from '$lib/components/TrailFacts.svelte';
+  import MultiDayHike from '$lib/components/MultiDayHike.svelte';
   import { isPoint3 } from '$lib/map/profile';
   import { isRole } from '$lib/data/segments';
   import { resolvePlan, assemble, type PlanChoice, type PlanSegment } from '$lib/data/plan';
@@ -192,13 +193,18 @@
     <LivePosition {status} on={$livePosition.on} problem={$livePosition.problem} ontoggle={toggleLive} />
     {#key r.id}<NearReportPrompt fix={$livePosition.fix} active={pins} own={ownReports} />{/key}
   {/if}
-  <RoutePlan {plan} onchange={choose} />
-  {#if r.hasLine}
-    <RouteProfile coords={lineCoords} onscrub={(d) => (scrubDistanceM = d)} {positionM} />
+  <!-- A multi-day hike's figures and profiles are its days' (below): the whole line's plan and
+       profile would give one distance for a walk of several, and contradict a published one. -->
+  {#if !r.multiDay}
+    <RoutePlan {plan} onchange={choose} />
+    {#if r.hasLine}
+      <RouteProfile coords={lineCoords} onscrub={(d) => (scrubDistanceM = d)} {positionM} />
+    {/if}
   {/if}
   </div>
   <div class="read">
   <ProvenanceNote route={r} />
+  {#if r.multiDay}{#key r.id}<MultiDayHike hike={r.multiDay} routeId={r.id} />{/key}{/if}
   {#if r.trail}<TrailFacts trail={r.trail} source={r.source} />{/if}
 
   {#each Object.entries(r.sections) as [heading, body]}

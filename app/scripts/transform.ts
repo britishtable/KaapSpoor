@@ -7,6 +7,7 @@ import { routeId } from '../src/lib/data/ids';
 import { summariseGrade } from '../src/lib/data/grade';
 import { mentionedPaths, type OsmPathName } from '../src/lib/data/path-mentions';
 import type {
+  RouteEntry,
   RouteIndexEntry,
   RouteContent,
   RouteLineStats,
@@ -170,7 +171,7 @@ export function transform(
     // resort, so today this changes no route — it is here so a future re-crawl
     // cannot quietly downgrade a real coordinate to its area's midpoint.)
     const location = recorded?.source === 'area-approx' && r.coords ? undefined : recorded;
-    const entry: RouteIndexEntry = {
+    const entry: RouteEntry = {
       id, title: r.title, area: r.area,
       coords: location?.coords ?? r.coords,
       coordsSource: location?.source ?? (r.coords ? 'crawl' : null),

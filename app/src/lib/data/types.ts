@@ -43,7 +43,8 @@ export interface ApproximateLocation {
 
 export type RouteLocation = PreciseLocation | ApproximateLocation;
 
-export interface RouteIndexEntry {
+/** What every route entry carries, on the index and in its content alike. */
+export interface RouteEntry {
   id: string;
   title: string;
   area: string[];
@@ -81,6 +82,9 @@ export interface RouteIndexEntry {
   source: RouteSource;
   /** OSM's sac_scale in its own words, for a route OpenStreetMap grades. */
   difficulty: string | null;
+}
+
+export interface RouteIndexEntry extends RouteEntry {
   /** Set exactly when the route is a multi-day hike: what its list row says (data/multi-day-<region>.json). */
   multiDay?: MultiDaySummary;
 }
@@ -109,7 +113,8 @@ export interface RouteLineStats {
   ascentM: number | null;
 }
 
-export interface RouteContent extends RouteIndexEntry {
+/** A route's own file. Not an index entry spread over: its `multiDay` is the whole hike, not the summary. */
+export interface RouteContent extends RouteEntry {
   sections: Record<string, string>;
   description: string;
   related: { id: string; title: string }[];

@@ -11,6 +11,9 @@
    * exactly as before: this strip is the only place its figures appear.
    */
   let { route, hasPlan = false }: { route: RouteContent; hasPlan?: boolean } = $props();
+  // A multi-day hike's figures are its days' (MultiDayHike), and one of them may be a published
+  // distance the whole line's measure would contradict: the line's own figures are not repeated here.
+  let lineFigures = $derived(!!route.lineStats && !hasPlan && !route.multiDay);
 </script>
 
 <dl class="stats">
@@ -19,7 +22,7 @@
   {/if}
   {#if route.time}<div><dt>Time</dt><dd>{route.time}</dd></div>{/if}
   {#if route.heightGain}<div><dt>Height gain</dt><dd>{route.heightGain}</dd></div>{/if}
-  {#if route.lineStats && !hasPlan}
+  {#if route.lineStats && lineFigures}
     <div><dt>Distance</dt><dd>{(route.lineStats.distanceM / 1000).toFixed(1)} km</dd></div>
     {#if route.lineStats.ascentM !== null}
       <!-- "≈" because the DEM is 30 m and the line follows simplified tile
