@@ -43,8 +43,32 @@ export interface TrailsResult {
   routeOf: Map<string, Map<string, string>>;
 }
 
+/** An area's id → the guide's own spelling of it, so a route files exactly where its guide routes do. */
+export function areaNamesOf(guides: RouteIndexEntry[]): Map<string, string[]> {
+  const areaNames = new Map<string, string[]>();
+  for (const g of guides) {
+    const id = areaIdOf(g);
+    if (!areaNames.has(id)) areaNames.set(id, areaPathOf(g));
+  }
+  return areaNames;
+}
+
+/** The area path of the smallest area shape holding `point`, or just the region when none does. */
+export function areaPathAt(
+  point: number[],
+  shapes: FeatureCollection<Polygon, { areaId: string; parent: string | null }>,
+  areaNames: Map<string, string[]>,
+  regionId: string
+): string[] {
+  const holding = shapes.features
+    .filter((s) => inRing(point, s.geometry.coordinates[0]))
+    .sort((a, b) => ringArea(a.geometry.coordinates[0]) - ringArea(b.geometry.coordinates[0]));
+  const areaId = holding[0]?.properties.areaId;
+  return (areaId && areaNames.get(areaId)) || [regionId];
+}
+
 /** The coordinate halfway along the pieces, walked in order. */
-function midpoint(pieces: number[][][]): number[] {
+export function midpoint(pieces: number[][][]): number[] {
   const all = pieces.flat();
   const total = pieces.reduce((a, p) => a + totalDistanceM(p.map((c) => [c[0], c[1]] as Point3)), 0);
   let walked = 0;
@@ -65,12 +89,7 @@ export function trailRoutes(args: {
   notes: Record<string, TrailNote[]>;
 }): TrailsResult {
   const { networks, shapes, guides, sameAs, notes } = args;
-  // An area's id → the guide's own spelling of it, so a trail files exactly where its guide routes do.
-  const areaNames = new Map<string, string[]>();
-  for (const g of guides) {
-    const id = areaIdOf(g);
-    if (!areaNames.has(id)) areaNames.set(id, areaPathOf(g));
-  }
+  const areaNames = areaNamesOf(guides);
   const byRelation = new Map<number, string>();
   for (const [gid, rel] of Object.entries(sameAs)) byRelation.set(rel, gid);
 
@@ -158,11 +177,7 @@ export function trailRoutes(args: {
       }
 
       const mid = midpoint(pieces);
-      const holding = shapes.features
-        .filter((s) => inRing(mid, s.geometry.coordinates[0]))
-        .sort((a, b) => ringArea(a.geometry.coordinates[0]) - ringArea(b.geometry.coordinates[0]));
-      const areaId = holding[0]?.properties.areaId;
-      const area = (areaId && areaNames.get(areaId)) || [regionId];
+      const area = areaPathAt(mid, shapes, areaNames, regionId);
       const entry: RouteIndexEntry = {
         id, title: name, area,
         coords: { lat: mid[1], lon: mid[0], zoom: 14 },
