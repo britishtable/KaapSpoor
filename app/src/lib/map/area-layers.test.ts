@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NEAR_TARGETS, onDot, ownersAt, POINTER_OWNERS, TAP_ORDER, tapTaker } from './area-layers';
+import { NEAR_TARGETS, onDot, ownersAt, POINTER_OWNERS, TAP_ORDER, tapTaker, wireAreaEvents } from './area-layers';
 
 /** A map whose style has `layers`, and whose drawn features at any point are on `hit`. */
 const fakeMap = (layers: string[], hit: string[]) =>
@@ -116,3 +116,74 @@ describe('what is drawn under the finger', () => {
   });
 });
 
+/** A map that records its handlers, and fires a click on a layer with that layer's features. */
+function wiredMap(layers: string[], hit: string[]) {
+  const handlers: { type: string; layer?: string; fn: (e: unknown) => void }[] = [];
+  const map = {
+    getLayer: (id: string) => (layers.includes(id) ? {} : undefined),
+    queryRenderedFeatures: (_p: unknown, o: { layers: string[] }) => o.layers.filter((id) => hit.includes(id)).map((id) => ({ layer: { id } })),
+    on: (type: string, a: unknown, b?: unknown) =>
+      typeof a === 'function' ? handlers.push({ type, fn: a as never }) : handlers.push({ type, layer: a as string, fn: b as never }),
+    getCanvas: () => ({ style: {} }),
+    getZoom: () => 14
+  };
+  const click = (layer: string, properties: Record<string, unknown>) => {
+    const e = { point: { x: 1, y: 1 }, lngLat: { lng: 18.4, lat: -33.9 }, originalEvent: {}, features: [{ properties }] };
+    for (const h of handlers) if (h.type === 'click' && h.layer === layer) h.fn(e);
+  };
+  return { map: map as never, click };
+}
+
+const callbacks = (yields: boolean) => {
+  const got = { trail: [] as string[], area: [] as string[] };
+  const cb = {
+    onAreaMove: () => {}, onAreaLeave: () => {}, onTrailMove: () => {}, onTrailLeave: () => {},
+    onAreaClick: (id: string) => got.area.push(id),
+    onTrailClick: (id: string) => got.trail.push(id),
+    onBlankClick: () => {}, onZoom: () => {}, washMaxZoom: () => 12,
+    yields: () => yields
+  };
+  return { cb, got };
+};
+
+describe('a trail or wash tapped where something else answers', () => {
+  const layers = ['area-fill', 'area-trails', 'area-trails-approx', 'area-trails-faint', 'area-trails-faint-approx'];
+
+  it('a trail tapped on a landmark (or anything else that takes the tap) is not selected as well', () => {
+    const { map, click } = wiredMap(layers, ['area-trails']);
+    const { cb, got } = callbacks(true);
+    wireAreaEvents(map, cb);
+    click('area-trails', { routeId: 'r1' });
+    expect(got.trail).toEqual([]);
+  });
+
+  it('a plain trail tap still selects the trail', () => {
+    const { map, click } = wiredMap(layers, ['area-trails']);
+    const { cb, got } = callbacks(false);
+    wireAreaEvents(map, cb);
+    click('area-trails', { routeId: 'r1' });
+    expect(got.trail).toEqual(['r1']);
+  });
+
+  it('a wash tapped on a landmark is not entered as well', () => {
+    const { map, click } = wiredMap(layers, ['area-fill']);
+    const { cb, got } = callbacks(true);
+    wireAreaEvents(map, cb);
+    click('area-fill', { areaId: 'a1' });
+    expect(got.area).toEqual([]);
+  });
+
+  it('a plain wash tap still enters the area, and a trail over the wash still keeps it out', () => {
+    const plain = wiredMap(layers, ['area-fill']);
+    const a = callbacks(false);
+    wireAreaEvents(plain.map, a.cb);
+    plain.click('area-fill', { areaId: 'a1' });
+    expect(a.got.area).toEqual(['a1']);
+
+    const onTrail = wiredMap(layers, ['area-fill', 'area-trails']);
+    const b = callbacks(false);
+    wireAreaEvents(onTrail.map, b.cb);
+    onTrail.click('area-fill', { areaId: 'a1' });
+    expect(b.got.area).toEqual([]);
+  });
+});

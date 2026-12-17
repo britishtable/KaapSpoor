@@ -758,3 +758,69 @@ test.describe('the quiet map', () => {
     expect(dash).toEqual([2, 2]);
   });
 });
+
+test.describe('a landmark on a trail or a wash', () => {
+  /**
+   * A base-map landmark's dot or label, found by scanning the map, at a point where `over` is drawn too
+   * and nothing that owns the pointer (a pin, cluster or open hike's mark or line) is: held a pixel round
+   * it, so the click's whole-pixel rounding cannot slip it off. Map coordinates.
+   */
+  const landmarkOver = (page: Page, over: string[]) =>
+    onMap(page, (map, layersOver: string[]) => {
+      const style = map.getStyle().layers.map((l) => l.id);
+      const base = style.filter((id) => /^(pois-|peaks|landmark-places)/.test(id));
+      const owners = style.filter((id) => /^(pins|pins-cluster|explore-places|waypoints-dot)$/.test(id) || /^hike-/.test(id));
+      const under = layersOver.filter((id) => map.getLayer(id));
+      const c = map.getCanvas();
+      const hit = (q: [number, number], layers: string[]) => layers.length > 0 && map.queryRenderedFeatures(q, { layers }).length > 0;
+      for (const f of map.queryRenderedFeatures(undefined, { layers: base })) {
+        if (f.geometry.type !== 'Point') continue;
+        const p = map.project(f.geometry.coordinates as [number, number]);
+        if (p.x < 60 || p.y < 60 || p.x > c.clientWidth - 60 || p.y > c.clientHeight - 60) continue;
+        for (let dy = -6; dy <= 6; dy += 2) {
+          for (let dx = -6; dx <= 6; dx += 2) {
+            const x = Math.round(p.x + dx), y = Math.round(p.y + dy);
+            const around = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([ox, oy]) => [x + ox, y + oy] as [number, number]);
+            if (around.every((q) => hit(q, base) && hit(q, under) && !hit(q, owners))) return { x, y };
+          }
+        }
+      }
+      return null;
+    }, over);
+
+  test('a landmark sitting on a trail opens its card, and the trail is not selected as well', async ({ page }) => {
+    await ready(page, `?area=${ATLANTIC}`);
+    await expect.poll(() => renderedCount(page, 'area-trails'), { timeout: 30_000 }).toBeGreaterThan(0);
+    // Close enough that the area's labels and dots are drawn over its trails.
+    await onMap(page, (map) => map.jumpTo({ zoom: Math.max(map.getZoom(), 14.5) }));
+    let spot: { x: number; y: number } | null = null;
+    await expect.poll(async () => (spot = await landmarkOver(page, ['area-trails', 'area-trails-approx'])), { timeout: 30_000 }).not.toBeNull();
+    const box = (await page.locator('[data-testid="map"]').boundingBox())!;
+    await page.mouse.click(box.x + spot!.x, box.y + spot!.y);
+    const card = page.getByRole('dialog');
+    await expect(card).toHaveCount(1, { timeout: 10_000 });
+    await expect(card.getByRole('button', { name: 'Navigate here' })).toBeVisible();
+    // One answer: no route selected under it, so no preview, and the one card still the landmark's.
+    await page.waitForTimeout(1000);
+    await expect(page.getByTestId('preview-body')).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    await expect(card.getByRole('button', { name: 'Navigate here' })).toBeVisible();
+  });
+
+  test('a landmark over an area wash on the opening map opens its card, and the area is not entered', async ({ page }) => {
+    await ready(page);
+    // Still the opening level and under its washes, but close enough that peaks are drawn.
+    await onMap(page, (map, z: number) => map.jumpTo({ zoom: z }), AREA_WASH_MAX_ZOOM - 0.7);
+    await expect.poll(() => renderedCount(page, 'area-fill'), { timeout: 30_000 }).toBeGreaterThan(0);
+    let spot: { x: number; y: number } | null = null;
+    await expect.poll(async () => (spot = await landmarkOver(page, ['area-fill'])), { timeout: 30_000 }).not.toBeNull();
+    const box = (await page.locator('[data-testid="map"]').boundingBox())!;
+    await page.mouse.click(box.x + spot!.x, box.y + spot!.y);
+    const card = page.getByRole('dialog');
+    await expect(card).toHaveCount(1, { timeout: 10_000 });
+    await expect(card.getByRole('button', { name: 'Navigate here' })).toBeVisible();
+    await page.waitForTimeout(1000);
+    await expect(page).not.toHaveURL(/[?&]area=/);
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+  });
+});

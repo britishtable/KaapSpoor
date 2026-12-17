@@ -376,7 +376,8 @@
         },
         onBlankClick: () => onblankclick(),
         onZoom: (z) => onzoom(z),
-        washMaxZoom: () => washMaxZoom
+        washMaxZoom: () => washMaxZoom,
+        yields: (e) => takerAt(e.point) !== null
       });
       }
 

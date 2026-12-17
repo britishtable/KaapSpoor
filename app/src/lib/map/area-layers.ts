@@ -231,6 +231,12 @@ export function onDot(map: MapLibreMap, point: { x: number; y: number }): boolea
   return layers.length > 0 && map.queryRenderedFeatures([point.x, point.y], { layers }).length > 0;
 }
 
+/** A tap as a click handler sees it: where it is, and the DOM event behind it. */
+export interface TapEvent {
+  point: { x: number; y: number };
+  originalEvent?: object;
+}
+
 export interface AreaEventCallbacks {
   /** The pointer is over this wash, at this point. */
   onAreaMove: (id: string, point: { x: number; y: number }) => void;
@@ -248,6 +254,12 @@ export interface AreaEventCallbacks {
   onZoom: (z: number) => void;
   /** The current level's wash threshold, read when a zoom ends. */
   washMaxZoom: () => number;
+  /**
+   * True when something else answers this tap (MapView's takerAt: a pin, an open hike's mark or line,
+   * a trip's marked spot, a landmark under or near the finger). A trail or wash under it then stays
+   * quiet, so the tap gets one answer. Asked on click only: hover keeps to the cheap onDot.
+   */
+  yields: (e: TapEvent) => boolean;
 }
 
 /** Wires the washes' and trails' pointer events. Call once, after addAreaLayers. */
@@ -272,8 +284,8 @@ export function wireAreaEvents(map: MapLibreMap, cb: AreaEventCallbacks): void {
         cb.onTrailLeave();
       });
       map.on('click', layer, (e) => {
-        // A dot over a trail owns its own click, or one tap selects twice.
-        if (onDot(map, e.point)) return;
+        // A dot or landmark over a trail owns its own click, or one tap answers twice.
+        if (cb.yields(e)) return;
         const under = [...new Set((e.features ?? []).map((f) => f.properties?.routeId).filter((x): x is string => typeof x === 'string'))];
         if (under.length) cb.onTrailClick(under[0], [e.lngLat.lng, e.lngLat.lat], under);
       });
@@ -291,12 +303,11 @@ export function wireAreaEvents(map: MapLibreMap, cb: AreaEventCallbacks): void {
     cb.onAreaLeave();
   });
   map.on('click', 'area-fill', (e) => {
-    // A pin, cluster or trail drawn over the wash owns its own click; going into
-    // the area as well would answer one tap twice.
-    const onPin = map.queryRenderedFeatures(e.point, {
-      layers: [...POINTER_OWNERS, ...TRAIL_LAYERS].filter((l) => map.getLayer(l))
-    });
-    if (onPin.length > 0) return;
+    // A trail drawn over the wash, or a pin, cluster, mark or landmark that takes the tap,
+    // owns its own click; going into the area as well would answer one tap twice.
+    const trails = TRAIL_LAYERS.filter((l) => map.getLayer(l));
+    if (trails.length && map.queryRenderedFeatures(e.point, { layers: trails }).length > 0) return;
+    if (cb.yields(e)) return;
     const id = e.features?.[0]?.properties?.areaId;
     if (typeof id === 'string') cb.onAreaClick(id);
   });
