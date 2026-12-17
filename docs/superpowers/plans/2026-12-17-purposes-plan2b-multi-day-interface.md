@@ -57,3 +57,13 @@ Unit: `multi-day.ts` helpers; `scripts/multi-day.test.ts` published fields; purp
 elsewhere, url); `quietLandmarks` keep lists; `multi-day-layer` features, bounds, colour contrast; `multi-day-state`.
 Component: `MultiDayView`, `MultiDayHike` (days, warning tag, published labels, sources, permits), `PurposeList` elsewhere,
 `RouteRow` detail, `PurposeControl` order. E2E: `app/e2e/multi-day.spec.ts`.
+
+## As built
+
+- Arangieskop's published figures are both on the Robertson Tourism page already cited (its saved copy, line 64:
+  "The up route ... is approximately 9.5km long (7 Hours) and the down route ... is about 11,4 km (6 hours)"). The build
+  tool cuts geometry and ignores the field; the transform carries it.
+- An opened hike frames all its days: Arangieskop's OSM line is in pieces and the selection framed only the first.
+- The hike's ordinary line and its area-coloured trail step aside while its days draw.
+- `RouteContent` no longer extends `RouteIndexEntry`: both extend `RouteEntry`, so each names its own `multiDay`.
+- Not covered by an automated test: tapping a day line on the map (its card, and Navigate here to either end).
