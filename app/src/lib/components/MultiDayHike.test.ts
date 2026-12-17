@@ -76,6 +76,7 @@ describe('MultiDayHike: the Hex traverse', () => {
       "Stay at correct altitude here or you won't get right traverse line"
     ]);
     expect(screen.getByText(/Sign in book/).parentElement!.textContent).toMatch(/1\.\d km from the line/);
+    expect(screen.getByText('Fairy Glen entrance').parentElement!.querySelector('.wp-meta')?.textContent).toBe('Day 1 · 2.5 km from the line');
   });
 
   it('gives the variants in the walker\'s words, with no source to name', () => {

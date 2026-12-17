@@ -51,6 +51,9 @@
   import { landmarkFor, landmarkPopup, type Landmark } from '$lib/map/landmarks';
   import { EXPLORE_LAYER, EXPLORE_SOURCE, exploreFeatures, exploreLayer, quietLandmarks } from '$lib/map/explore-layer';
   import { placeRequest, placeFate } from '$lib/map/place-request';
+  import { openHike } from '$lib/map/multi-day-state';
+  import { HIKE_LINE_SOURCE, HIKE_POINT_SOURCE, dayBounds, dayLayers, dayLineFeatures, hikePointFeatures } from '$lib/map/multi-day-layer';
+  import { dayDistance, type DayCollection } from '$lib/data/multi-day';
   import { featureInfo } from '$lib/map/feature-info';
   import InfoCard from './InfoCard.svelte';
   import GuideStrip from './GuideStrip.svelte';
@@ -373,6 +376,12 @@
         washMaxZoom: () => washMaxZoom
       });
       }
+
+      // The multi-day hike open in the preview: its days, nights and waypoints, over the route
+      // lines and under the hiker's own track, marks, guide line and dot. Empty until one is open.
+      map.addSource(HIKE_LINE_SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addSource(HIKE_POINT_SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      for (const layer of dayLayers()) map.addLayer(layer);
 
       // The breadcrumb track, under the hiker's dot: a white casing so it reads over any line.
       map.addSource('track', { type: 'geojson', data: trackLine($trackState.points) });
@@ -915,7 +924,7 @@
         // Route and trip lines answer for themselves (their own handlers); anything else
         // drawn from the map data says what it is.
         const box = [[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]] as [[number, number], [number, number]];
-        const owned = ['trip-line', ...TRAIL_LAYERS].filter((id) => map!.getLayer(id));
+        const owned = ['trip-line', 'hike-day-line', ...HIKE_MARKS, ...TRAIL_LAYERS].filter((id) => map!.getLayer(id));
         if (map!.queryRenderedFeatures(box, { layers: owned }).length) return;
         const plain = ['paths', 'waterways', 'cliffs', 'cliffs-teeth'].filter((id) => map!.getLayer(id));
         const f = map!.queryRenderedFeatures(box, { layers: plain })[0];
@@ -947,6 +956,23 @@
           ]
         });
       });
+      // A day of the open multi-day hike: its figures and profile, and the way to either end.
+      map.on('click', 'hike-day-line', (e) => {
+        if (waypointAt(e.point) || landmarkAt(e.point) || hikeMarkAt(e.point)) return;
+        const n = Number(e.features?.[0]?.properties?.day);
+        if (Number.isFinite(n)) openDayCard(n, [e.lngLat.lng, e.lngLat.lat]);
+      });
+      for (const id of HIKE_MARKS) {
+        map.on('click', id, (e) => {
+          if (waypointAt(e.point)) return;
+          const f = e.features?.[0];
+          if (f) openHikeMark(f.properties ?? {}, (f.geometry as GeoJSON.Point).coordinates as [number, number]);
+        });
+      }
+      for (const id of ['hike-day-line', ...HIKE_MARKS]) {
+        map.on('mouseenter', id, () => (map!.getCanvas().style.cursor = 'pointer'));
+        map.on('mouseleave', id, () => (map!.getCanvas().style.cursor = ''));
+      }
       // The area under the centre, for the panel's one-line offer of it.
       map.on('moveend', reportViewArea);
 
@@ -995,6 +1021,117 @@
         pointerTrail = null;
         setHovered(null);
       });
+  }
+
+  // ---- The open multi-day hike --------------------------------------------------
+
+  const HIKE_MARKS = ['hike-warning', 'hike-night', 'hike-waypoint'];
+  const NO_DAYS: DayCollection = { type: 'FeatureCollection', features: [] };
+
+  // The region's day lines (multi-day-<region>.geojson, written for every region), read the first time
+  // a hike opens there. Whole lines, not tile pieces: a day's card measures and profiles all of it.
+  let hikeDays = $state.raw<{ id: string; data: DayCollection } | null>(null);
+  let hikeDaysAsked: string | null = null;
+  async function loadHikeDays(id: string): Promise<void> {
+    if (hikeDaysAsked === id) return;
+    hikeDaysAsked = id;
+    try {
+      const res = await fetch(`${base}/data/multi-day-${id}.geojson`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      hikeDays = { id, data: await res.json() };
+    } catch {
+      // Nothing draws but the hike's own line, as before; the next hike opened asks again.
+      hikeDaysAsked = null;
+    }
+  }
+
+  /** The open hike, while the route it is stays selected: what the hike layers draw. */
+  let shownHike = $derived($openHike && $openHike.routeId === $selection.selectedId ? $openHike : null);
+  let regionDays = $derived(hikeDays?.id === $currentRegion.id ? hikeDays.data : null);
+
+  $effect(() => {
+    const open = shownHike;
+    const days = regionDays;
+    if (!map || !loaded) return;
+    if (open && !days) void loadHikeDays($currentRegion.id);
+    const all = days ?? NO_DAYS;
+    const id = open?.routeId ?? null;
+    (map.getSource(HIKE_LINE_SOURCE) as GeoJSONSource | undefined)?.setData(dayLineFeatures(all, id, open?.day ?? null));
+    (map.getSource(HIKE_POINT_SOURCE) as GeoJSONSource | undefined)?.setData(hikePointFeatures(all, id, open?.hike ?? null));
+  });
+
+  // An opened hike is framed whole (all its days: a hike merged into an OSM route has its line in
+  // several pieces, and the selection frames only one), a day chosen in the preview is framed, and
+  // choosing the whole hike again frames all of it. Only a change moves the camera, as with a
+  // selection (cameraFollowedId below).
+  let framedDay: string | null = null;
+  $effect(() => {
+    const open = shownHike;
+    const days = regionDays;
+    if (!map || !loaded) return;
+    const key = open ? `${open.routeId}|${open.day ?? 'all'}` : null;
+    if (key === framedDay) return;
+    if (!open) { framedDay = null; return; }
+    const mine = (days?.features ?? []).filter((f) => f.properties.routeId === open.routeId && (open.day === null || f.properties.day === open.day));
+    if (!mine.length) return; // the lines are still on their way: framed when they land
+    framedDay = key;
+    map.fitBounds(dayBounds(mine.flatMap((f) => f.geometry.coordinates)), { padding: 64, maxZoom: 15 });
+  });
+
+  /** A day line tapped: the day's figures (its published distance where there is one) and its profile. */
+  function openDayCard(n: number, at: [number, number]): void {
+    const shown = shownHike;
+    const f = regionDays?.features.find((x) => x.properties.routeId === shown?.routeId && x.properties.day === n);
+    const d = shown?.hike.dayList.find((x) => x.day === n);
+    if (!shown || !f || !d) return;
+    const c = f.geometry.coordinates;
+    const [start, end] = [c[0], c[c.length - 1]];
+    const dist = dayDistance(d);
+    open({
+      title: `Day ${n}: ${d.from} to ${d.to}`,
+      sub: `${dist.text} · ↑ ${Math.round(d.ascentM).toLocaleString('en-US')} m`,
+      lines: [
+        ...(dist.published ? [{ text: `Distance as published by ${dist.published.title}.`, tone: 'muted' as const }] : []),
+        ...(d.basis === 'approximate' ? [{ text: 'Approximate line: a guess at the way, not a mapped path.', tone: 'warn' as const }] : []),
+        ...(d.sleep ? [{ text: `Sleep: ${d.sleep.name}` }] : [])
+      ],
+      profile: c.every((p) => p.length > 2) ? { points: profilePoints(c as Point3[]) } : undefined,
+      at,
+      actions: [
+        { label: `To ${d.to}`, tone: 'primary', run: () => navigateTo(d.to, end[0], end[1]) },
+        { label: `To ${d.from}`, run: () => navigateTo(d.from, start[0], start[1]) }
+      ]
+    });
+  }
+
+  /** A night, a waypoint or a warning of the open hike tapped: what it is, and Navigate here. */
+  function openHikeMark(p: Record<string, unknown>, [lon, lat]: [number, number]): void {
+    const kind = String(p.kind ?? '');
+    if (kind === 'night') {
+      // The night's place is a landmark with its own write-up: its card, as a tap on the landmark gives.
+      const name = String(p.name ?? '').replace(/^Night \d+ · /, '');
+      const entry = landmarks.id === shownRegion.id ? landmarkFor(landmarks.list, { name, lon, lat, kind: 'hut' }) : null;
+      const pop = landmarkPopup(entry, { name, kind: entry?.kind ?? 'hut' });
+      open({
+        title: pop.title, sub: String(p.name ?? ''), text: pop.text, lines: pop.text ? [] : [NOTHING_PUBLISHED], sources: pop.sources, at: [lon, lat],
+        actions: [{ label: 'Navigate here', tone: 'primary', run: () => navigateTo(pop.title, lon, lat) }]
+      });
+      return;
+    }
+    const name = String(p.name ?? 'Waypoint');
+    open({
+      title: name,
+      sub: kind === 'warning' ? "Warning, in the walker's words" : "Waypoint, in the walker's words",
+      lines: kind === 'warning' ? [{ text: 'Marked as a warning by the walker who recorded this hike.', tone: 'warn' }] : [],
+      at: [lon, lat],
+      actions: [{ label: 'Navigate here', tone: 'primary', run: () => navigateTo(name, lon, lat) }]
+    });
+  }
+
+  function hikeMarkAt(p: { x: number; y: number }) {
+    if (!map) return null;
+    const layers = HIKE_MARKS.filter((id) => map!.getLayer(id));
+    return map.queryRenderedFeatures([[p.x - 8, p.y - 8], [p.x + 8, p.y + 8]], { layers })[0] ?? null;
   }
 
   // A region switch: the other region's selection means nothing here, the
@@ -1257,6 +1394,8 @@
   // Highlight and fly when the panel selects or hovers a route.
   $effect(() => {
     const { hoveredId, selectedId } = $selection;
+    // A multi-day hike open in the preview draws day by day (the hike layers): its single line steps aside.
+    const daysDrawn = selectedId !== null && $openHike?.routeId === selectedId;
     dataVersion; // re-run after the source data above is swapped
     if (!map || !loaded) return;
     const active = selectedId ?? hoveredId;
@@ -1277,9 +1416,10 @@
         // The selection may have moved on while the fetch was in flight; a
         // late arrival must not draw a route the user has left.
         if (!map || $selection.selectedId !== selectedId) return;
-        map.setFilter('route-line-casing', routeLineFilter(selectedId));
-        map.setFilter('route-line', routeLineFilter(selectedId));
-        map.setFilter('route-line-arrows', routeLineFilter(selectedId));
+        const lineId = daysDrawn ? null : selectedId;
+        map.setFilter('route-line-casing', routeLineFilter(lineId));
+        map.setFilter('route-line', routeLineFilter(lineId));
+        map.setFilter('route-line-arrows', routeLineFilter(lineId));
         map.setFilter('route-line-active', activeSegmentFilter($selection.planSegmentIds));
       });
     } else {

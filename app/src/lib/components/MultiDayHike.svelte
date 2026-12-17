@@ -95,7 +95,7 @@
           <span class="what">
             <span class="n">Day {d.day}</span>
             <span class="way">{d.from} to {d.to}</span>
-            <span class="fig">{dist.text} · ↑ {metres(d.ascentM)}{#if d.basis === 'approximate'} · <span class="approx">approximate line</span>{/if}</span>
+            <span class="fig"><span class="nw">{dist.text}</span>{' · '}<span class="nw">↑ {metres(d.ascentM)}</span>{#if d.basis === 'approximate'}{' · '}<span class="approx">approximate line</span>{/if}</span>
           </span>
           {#if profile}
             <svg class="profile" viewBox="0 0 {PROFILE_W} {PROFILE_H}" width={PROFILE_W} height={PROFILE_H} aria-hidden="true">
@@ -146,7 +146,7 @@
           {#if w.warning}<span class="tag">Warning</span>{/if}
           <span class="wp-name">{w.name}</span>
           {#if w.note}<span class="wp-note">{w.note}</span>{/if}
-          <span class="wp-meta">Day {w.day}{#if far} · {far}{/if}</span>
+          <span class="wp-meta">Day {w.day}{#if far}{` · ${far}`}{/if}</span>
         </li>
       {/each}
     </ol>
@@ -212,6 +212,7 @@
   .n { font-size: 0.78rem; font-weight: 600; color: var(--ks-page-muted); }
   .way { font-weight: 600; }
   .fig { font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+  .nw { white-space: nowrap; }
   .profile { flex: none; color: var(--ks-page-muted); }
   .profile .area { fill: color-mix(in srgb, currentColor 18%, transparent); }
   .profile .line { fill: none; stroke: currentColor; stroke-width: 1.4; }

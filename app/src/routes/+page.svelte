@@ -32,6 +32,7 @@
   import { loadWriteUps, placesInShape, shapeCentre } from '$lib/data/explore';
   import type { Landmark } from '$lib/map/landmarks';
   import { placeRequest } from '$lib/map/place-request';
+  import { openHike } from '$lib/map/multi-day-state';
   import PurposeControl from '$lib/components/PurposeControl.svelte';
   import PurposeChip from '$lib/components/PurposeChip.svelte';
   import { PURPOSE_VIEWS } from '$lib/components/purpose-views';
@@ -115,7 +116,9 @@
   // Only this region's areas: two maps can overlap, and a neighbour's wash would be drawn and tappable here.
   let washes = $derived(washIds(level, areasHere));
   let pins = $derived(pinEntries({ level, shown: purposeShown, all: regional, filtering, pastWashes, selectedId }));
-  let trailIds = $derived(trailRouteIds({ level, shown: purposeShown, pastWashes }));
+  // A multi-day hike open in the preview draws day by day (MapView's hike layers), so its one line steps aside.
+  let hikeDrawn = $derived($openHike !== null && $openHike.routeId === selectedId ? selectedId : null);
+  let trailIds = $derived(trailRouteIds({ level, shown: purposeShown, pastWashes }).filter((id) => id !== hikeDrawn));
   // "All routes, faintly" (Layers): every other lined route, at any zoom.
   let faintIds = $derived(faintRouteIds({ on: $layerVisibility.allRoutes, shown: purposeShown, drawn: trailIds }));
   let routeColors = $derived(trailColors(regional, areaColors));

@@ -81,14 +81,13 @@
     }
   }
   .empty { margin: 0.5rem 0 0.75rem; padding-inline: var(--ks-inset, 0.5rem); }
-  /* The other region, as the picker's own line under a greyed purpose: the way on, so it leads. */
+  /* The other region, worded and set as the picker's own line under a greyed purpose. */
   .region {
-    display: inline-flex; align-items: center; min-height: 48px; margin-left: var(--ks-inset, 0.5rem); padding: 0 1rem;
-    border: 0; border-radius: 8px; background: var(--ks-page-ink); color: var(--ks-page);
-    font: inherit; font-weight: 600;
+    display: flex; align-items: center; min-height: 44px; margin: -0.5rem 0 0.25rem; padding: 0 var(--ks-inset, 0.5rem);
+    border: 0; background: none; font: inherit; font-weight: 600;
+    color: var(--ks-accent-text); text-decoration: underline; text-underline-offset: 0.15em;
   }
-  @media (hover: hover) { .region:hover { background: color-mix(in srgb, var(--ks-page-ink) 88%, var(--ks-page)); } }
-  .region:active { background: color-mix(in srgb, var(--ks-page-ink) 80%, var(--ks-page)); }
+  @media (hover: hover) { .region:hover { text-decoration-thickness: 2px; } }
   .clear {
     display: inline-flex; align-items: center; min-height: 48px; margin-left: var(--ks-inset, 0.5rem); padding: 0 1rem;
     border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--ks-page-outline);
