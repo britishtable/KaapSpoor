@@ -550,7 +550,7 @@ def build_features(routes, g, nodes, d, osm):
             continue
         for i, leg in enumerate(r['legs']):
             props = {'id': r['id'] if len(r['legs']) == 1 else f"{r['id']}-{i + 1}", 'route': r['id'],
-                     'name': r['name'], 'from': leg.get('from', r['from'] if i == 0 else None),
+                     'name': leg.get('name', r['name']), 'from': leg.get('from', r['from'] if i == 0 else None),
                      'to': leg.get('to', r['to'] if i == len(r['legs']) - 1 else None),
                      'source': r.get('source', '')}
             props = {k: v for k, v in props.items() if v is not None}
