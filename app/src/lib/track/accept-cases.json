@@ -1,0 +1,174 @@
+[
+ {
+  "name": "the first point of a track",
+  "stepM": 15,
+  "last": null,
+  "fix": {
+   "lat": -33.4,
+   "lon": 19.3,
+   "at": 1000,
+   "accuracy": 5
+  },
+  "accept": true
+ },
+ {
+  "name": "a first point that is too inaccurate",
+  "stepM": 15,
+  "last": null,
+  "fix": {
+   "lat": -33.4,
+   "lon": 19.3,
+   "at": 1000,
+   "accuracy": 31
+  },
+  "accept": false
+ },
+ {
+  "name": "accuracy of exactly 30 m",
+  "stepM": 15,
+  "last": null,
+  "fix": {
+   "lat": -33.4,
+   "lon": 19.3,
+   "at": 1000,
+   "accuracy": 30
+  },
+  "accept": true
+ },
+ {
+  "name": "too close to the last point (11 m)",
+  "stepM": 15,
+  "last": {
+   "lat": -33.4,
+   "lon": 19.3,
+   "at": 1000000,
+   "accuracy": 5
+  },
+  "fix": {
+   "lat": -33.4001,
+   "lon": 19.3,
+   "at": 1005000,
+   "accuracy": 5
+  },
+  "accept": false
+ },
+ {
+  "name": "far enough on (22 m)",
+  "stepM": 15,
+  "last": {
+   "lat": -33.4,
+   "lon": 19.3,
+   "at": 1000000,
+   "accuracy": 5
+  },
+  "fix": {
+   "lat": -33.4002,
+   "lon": 19.3,
+   "at": 1005000,
+   "accuracy": 5
+  },
+  "accept": true
+ },
+ {
+  "name": "far enough for 15 m but not for the battery saver's 40 m",
+  "stepM": 40,
+  "last": {
+   "lat": -33.4,
+   "lon": 19.3,
+   "at": 1000000,
+   "accuracy": 5
+  },
+  "fix": {
+   "lat": -33.4002,
+   "lon": 19.3,
+   "at": 1005000,
+   "accuracy": 5
+  },
+  "accept": false
+ },
+ {
+  "name": "far enough for the battery saver's 40 m (44 m)",
+  "stepM": 40,
+  "last": {
+   "lat": -33.4,
+   "lon": 19.3,
+   "at": 1000000,
+   "accuracy": 5
+  },
+  "fix": {
+   "lat": -33.4004,
+   "lon": 19.3,
+   "at": 1005000,
+   "accuracy": 5
+  },
+  "accept": true
+ },
+ {
+  "name": "older than the last point",
+  "stepM": 15,
+  "last": {
+   "lat": -33.4,
+   "lon": 19.3,
+   "at": 1000000,
+   "accuracy": 5
+  },
+  "fix": {
+   "lat": -33.4002,
+   "lon": 19.3,
+   "at": 999000,
+   "accuracy": 5
+  },
+  "accept": false
+ },
+ {
+  "name": "the same time as the last point",
+  "stepM": 15,
+  "last": {
+   "lat": -33.4,
+   "lon": 19.3,
+   "at": 1000000,
+   "accuracy": 5
+  },
+  "fix": {
+   "lat": -33.4002,
+   "lon": 19.3,
+   "at": 1000000,
+   "accuracy": 5
+  },
+  "accept": false
+ },
+ {
+  "name": "far on but too inaccurate",
+  "stepM": 15,
+  "last": {
+   "lat": -33.4,
+   "lon": 19.3,
+   "at": 1000000,
+   "accuracy": 5
+  },
+  "fix": {
+   "lat": -33.401,
+   "lon": 19.3,
+   "at": 1005000,
+   "accuracy": 45
+  },
+  "accept": false
+ },
+ {
+  "name": "far on to the east (longitude counts)",
+  "stepM": 15,
+  "last": {
+   "lat": -33.4,
+   "lon": 19.3,
+   "at": 1000000,
+   "accuracy": 5
+  },
+  "fix": {
+   "lat": -33.4,
+   "lon": 19.3003,
+   "at": 1005000,
+   "accuracy": 5
+  },
+  "accept": true
+ }
+]

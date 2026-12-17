@@ -60,3 +60,15 @@ describe('toGpx', () => {
     expect(gpx).toContain('<trkpt lat="-33.48" lon="19.32"><ele>1760</ele><time>');
   });
 });
+
+// The Android recorder judges fixes with the same rule, in Java (TrackFilter.java), and its
+// test reads these same cases: the two cannot drift apart.
+import cases from './accept-cases.json';
+describe('acceptFix, the cases shared with the Android recorder', () => {
+  it.each(cases as { name: string; stepM: number; last: TrackPoint | null; fix: TrackPoint; accept: boolean }[])(
+    '$name',
+    ({ stepM, last, fix, accept }) => {
+      expect(acceptFix(last ? [last] : [], fix, stepM)).toBe(accept);
+    }
+  );
+});
