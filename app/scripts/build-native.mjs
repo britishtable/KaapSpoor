@@ -18,6 +18,7 @@ function run(cmd, args, env = process.env) {
 
 run(npm, ['run', 'copy:maplibre']);
 run(npm, ['run', 'build:data']);
+run(npm, ['run', 'tiles:manifest']);
 
 const missing = missingAssets(resolve(app, 'static'));
 if (missing.length > 0) {
