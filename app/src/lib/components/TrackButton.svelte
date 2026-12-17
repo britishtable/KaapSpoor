@@ -1,8 +1,9 @@
 <script lang="ts">
   /** The breadcrumb track's controls. MapView owns the recorder; this only shows and asks. */
   import { trackSummary, type TrackPoint } from '$lib/track/track';
+  import { defaultTrackName } from '$lib/tracks/save-recording';
 
-  let { recording, points, problem, onstart, onstop, onexport, onclear }: {
+  let { recording, points, problem, onstart, onstop, onexport, onclear, onsave }: {
     recording: boolean;
     points: TrackPoint[];
     problem: string | null;
@@ -10,10 +11,37 @@
     onstop: () => void;
     onexport: () => void;
     onclear: () => void;
+    /** Files the stopped track in My tracks under this name, and empties the recorder. */
+    onsave?: (name: string) => Promise<void>;
   } = $props();
 
   let confirming = $state(false);
   let summary = $derived(trackSummary(points));
+
+  // Saving: a name first, filled in with the day, then the track goes to My tracks.
+  let naming = $state(false);
+  let name = $state('');
+  let saving = $state(false);
+  let saveFailed = $state(false);
+  function startSave() {
+    name = defaultTrackName(points);
+    saveFailed = false;
+    naming = true;
+  }
+  async function save(e: SubmitEvent) {
+    e.preventDefault();
+    if (saving || !onsave) return;
+    saving = true;
+    saveFailed = false;
+    try {
+      await onsave(name);
+      naming = false;
+    } catch {
+      saveFailed = true;
+    } finally {
+      saving = false;
+    }
+  }
 
   function clear() {
     if (!confirming) {
@@ -28,8 +56,18 @@
 
 <div class="track">
   {#if problem && recording}<p class="problem" role="status">{problem}</p>{/if}
-  {#if points.length > 1 && !recording}
+  {#if naming && points.length > 1 && !recording}
+    <form class="save ks-control" onsubmit={save}>
+      <input aria-label="Track name" bind:value={name} maxlength="80" />
+      {#if saveFailed}<p class="problem" role="alert">Couldn't save the track. Try again.</p>{/if}
+      <div class="row">
+        <button type="button" class="small" onclick={() => (naming = false)}>Cancel</button>
+        <button type="submit" class="small go" disabled={saving}>{saving ? 'Saving…' : 'Save track'}</button>
+      </div>
+    </form>
+  {:else if points.length > 1 && !recording}
     <div class="row">
+      {#if onsave}<button type="button" class="small ks-control" onclick={startSave}>Save</button>{/if}
       <button type="button" class="small ks-control" onclick={onexport}>Export GPX</button>
       <button type="button" class="small ks-control" class:danger={confirming} onclick={clear}>
         {confirming ? 'Tap again to clear' : 'Clear track'}
@@ -49,7 +87,14 @@
 
 <style>
   .track { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-  .row { display: flex; gap: 6px; }
+  .row { display: flex; gap: 6px; justify-content: flex-end; }
+  .save { display: grid; gap: 8px; padding: 10px; border-radius: 14px; width: min(17rem, 80vw); }
+  .save input {
+    font: inherit; padding: 0.5rem 0.6rem; min-height: 44px; box-sizing: border-box; width: 100%;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 8px; background: transparent; color: inherit;
+  }
+  .save .small { border: 1px solid color-mix(in srgb, currentColor 30%, transparent); background: transparent; color: inherit; }
+  .save .go { background: #c62828; border-color: #c62828; color: #fff; font-weight: 600; }
   .rec {
     min-width: 48px; height: 48px; border-radius: 24px; padding: 0 14px;
     display: flex; align-items: center; justify-content: center; gap: 8px;

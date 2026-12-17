@@ -56,6 +56,7 @@
   import { savedTracks, loadTracks, segmentCoords, setTrackVisible, trackLine as savedTrackLine, type SavedTrack } from '$lib/tracks/store';
   import { MY_TRACKS_SOURCE, myTrackLayers, trackRegion, tracksGeoJson } from '$lib/tracks/layer';
   import { trackRequest } from '$lib/tracks/request';
+  import { saveRecording } from '$lib/tracks/save-recording';
   import { drawnByDay, hikeDays, loadHikeDays, openHike } from '$lib/map/multi-day-state';
   import { HIKE_ALL_SOURCE, HIKE_LINE_SOURCE, HIKE_POINT_SOURCE, dayBounds, dayLayers, dayLineFeatures, hikeOverviewFeatures, hikePointFeatures, overviewLayers } from '$lib/map/multi-day-layer';
   import { climb, dayDistance, type DayCollection } from '$lib/data/multi-day';
@@ -1926,7 +1927,8 @@
         onstart={() => void record()}
         onstop={() => void stopTrack()}
         onexport={() => void exportTrack().catch((e) => console.warn('track export failed', e))}
-        onclear={() => void clearTrack()} />
+        onclear={() => void clearTrack()}
+        onsave={saveRecording} />
     {/if}
     <LocateButton
       on={$livePosition.on}
