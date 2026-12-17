@@ -228,6 +228,9 @@ def test_the_circuit_says_its_closure_first_and_never_reads_as_leave_to_camp_whe
     c = hike['closure']
     assert c['date'] == '2026-05-27' and c['source']['url'].startswith('https://www.capenature.co.za/')
     assert "'Closed for day and overnight hiking until December 2026.'" in c['text']
+    # The roads in to Algeria, as the notice's roads table gives them.
+    assert "Niewoudtspas (Clanwilliam / Citrusdal / N7 to Algeria): 'RESTRICTED ACCESS'" in c['text']
+    assert 'Checked 17 December 2026' in c['text']
     # No night at the Arch, the Cross or the Cracks, and no word of camping there.
     assert not any(d['sleep'] and ('Wolfberg' in d['sleep']['name'] or 'Maltese' in d['sleep']['name']) for d in hike['days'])
     words = json.dumps(hike, ensure_ascii=False).lower()
