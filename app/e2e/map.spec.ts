@@ -686,7 +686,10 @@ test.describe('selection and uncertainty', () => {
           };
           const source = el.__maplibreMap!.getSource('routes') as import('maplibre-gl').GeoJSONSource;
           return (source.serialize().data as GeoJSON.FeatureCollection).features.length;
-        })
+        }),
+        // The routes source is filled after the style and index load: under a full parallel run that
+        // takes longer than the default 5 s.
+        { timeout: 15_000 }
       )
       .toBeGreaterThan(0);
 
