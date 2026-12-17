@@ -53,7 +53,8 @@
   import { landmarkFor, landmarkPopup, type Landmark } from '$lib/map/landmarks';
   import { EXPLORE_LAYER, EXPLORE_SOURCE, exploreFeatures, exploreLayer, quietLandmarks } from '$lib/map/explore-layer';
   import { placeRequest, placeFate } from '$lib/map/place-request';
-  import { savedTracks, loadTracks, segmentCoords, setTrackVisible, trackLine as savedTrackLine, type SavedTrack } from '$lib/tracks/store';
+  import { followCoords, hops } from '$lib/tracks/follow';
+  import { savedTracks, tracksLoaded, loadTracks, segmentCoords, setTrackVisible, trackLine as savedTrackLine, type SavedTrack } from '$lib/tracks/store';
   import { MY_TRACKS_SOURCE, myTrackLayers, trackRegion, tracksGeoJson } from '$lib/tracks/layer';
   import { trackRequest } from '$lib/tracks/request';
   import { saveRecording } from '$lib/tracks/save-recording';
@@ -803,14 +804,21 @@
     (map.getSource(MY_TRACKS_SOURCE) as GeoJSONSource | undefined)?.setData(tracksGeoJson(tracks));
   });
 
+  // Where the hiker is along a track being followed forwards, for its profile's marker.
+  const alongTrack = (t: SavedTrack): number | null =>
+    $guidance?.kind === 'track' && $guidance.id === t.id && !$guidance.reverse && dayStatus && 'alongM' in dayStatus ? dayStatus.alongM : null;
+
   /** A saved track's card: what it is, its height profile, and what can be done with it. */
   function openTrackCard(t: SavedTrack, at?: [number, number]): void {
     const coords = t.segments.flatMap(segmentCoords);
     open({
       title: t.name, sub: savedTrackLine(t), at,
-      profile: t.ascentM !== null ? { points: profilePoints(coords) } : undefined,
+      profile: t.ascentM !== null ? { points: profilePoints(coords), markerM: alongTrack(t) } : undefined,
       link: { href: `${base}/tracks?id=${t.id}`, label: 'Details' },
-      actions: [{ label: 'Hide', run: () => { closeCard(); void setTrackVisible(t.id, false); } }]
+      actions: [
+        { label: 'Follow this track', tone: 'primary', run: () => followTrack(t) },
+        { label: 'Hide', run: () => { closeCard(); void setTrackVisible(t.id, false); } }
+      ]
     });
   }
 
@@ -1008,6 +1016,34 @@
     if (w) showWaypoint(w, where);
   }
 
+  /** Follows a saved track, from its start or backwards from its end, as a trip day is followed. */
+  function followTrack(t: SavedTrack, reverse = false): void {
+    dayStatus = null;
+    dayPrev = null;
+    dayStatusFix = null;
+    guidance.set({ kind: 'track', id: t.id, label: t.name, reverse });
+    closeCard();
+  }
+  let followedTrack = $derived.by(() => {
+    const g = $guidance;
+    return g?.kind === 'track' ? ($savedTracks.find((x) => x.id === g.id) ?? null) : null;
+  });
+  // A followed track that has been deleted is no longer followed. Only once the device has been
+  // read: before that every track is absent.
+  $effect(() => {
+    if ($guidance?.kind === 'track' && $tracksLoaded && !followedTrack) untrack(() => guidance.set(null));
+  });
+  // The line being followed, whichever kind: a trip day's, or a saved track's.
+  let followedLine = $derived.by((): Point3[] | null => {
+    const g = $guidance;
+    if (g?.kind === 'day') {
+      const f = tripData?.features.find((x) => x.properties?.id === g.id && x.geometry.coordinates.length > 1);
+      return f ? (f.geometry.coordinates as Point3[]) : null;
+    }
+    if (g?.kind === 'track') return followedTrack ? followCoords(followedTrack, g.reverse) : null;
+    return null;
+  });
+
   /** Follows a trip day: on or off its line, distance, climb and time left. */
   function followDay(id: string, label: string): void {
     dayStatus = null;
@@ -1026,10 +1062,8 @@
   let dayInfo = $derived.by(() => {
     const g = $guidance;
     const fix = $livePosition.fix;
-    if (g?.kind !== 'day' || !fix || !tripData) return null;
-    const f = tripData.features.find((x) => x.properties?.id === g.id && x.geometry.coordinates.length > 1);
-    if (!f) return null;
-    const coords = f.geometry.coordinates as Point3[];
+    const coords = followedLine;
+    if (!g || !fix || !coords) return null;
     const now = Date.now();
     if (fix !== dayStatusFix) {
       dayPrev = dayStatus;
@@ -1388,8 +1422,8 @@
   let guideTarget = $derived.by(() => {
     const g = $guidance;
     if (g?.kind === 'point') return [g.lon, g.lat];
-    if (g?.kind === 'day') return tripDayEnd(g.id);
-    return null;
+    const line = followedLine;
+    return line ? line[line.length - 1] : null;
   });
   function guideLine() {
     const line = (basis: string, coordinates: number[][]) => ({
@@ -1401,6 +1435,9 @@
     }
     const fix = $livePosition.fix;
     const features = fix && guideTarget ? [line('straight', [[fix.lon, fix.lat], guideTarget])] : [];
+    // The gaps in a followed track: nobody recorded what lies between, so they are dashed.
+    const g = $guidance;
+    if (g?.kind === 'track' && followedTrack) for (const hop of hops(followedTrack, g.reverse)) features.push(line('approximate', hop));
     return { type: 'FeatureCollection' as const, features };
   }
   $effect(() => {

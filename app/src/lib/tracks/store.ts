@@ -40,6 +40,9 @@ const db = () =>
 
 const list = writable<SavedTrack[]>([]);
 export const savedTracks: Readable<SavedTrack[]> = { subscribe: list.subscribe };
+const loadedFlag = writable(false);
+/** Whether the device has been read: until then an absent track is not known to be gone. */
+export const tracksLoaded: Readable<boolean> = { subscribe: loadedFlag.subscribe };
 
 /** A segment as the map's line maths wants it: [lon, lat] or [lon, lat, height]. */
 export const segmentCoords = (segment: TrackPt[]): Point3[] =>
@@ -54,6 +57,7 @@ let loading: Promise<void> | null = null;
 export function loadTracks(): Promise<void> {
   return (loading ??= (async () => {
     list.set((await (await db()).getAll('tracks')).sort(order));
+    loadedFlag.set(true);
   })());
 }
 

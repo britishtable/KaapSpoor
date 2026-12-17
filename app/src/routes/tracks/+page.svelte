@@ -13,6 +13,8 @@
     addTracks, deleteTrack, loadTracks, renameTrack, savedTracks, segmentCoords, setTrackVisible, trackGpx, trackLine
   } from '$lib/tracks/store';
   import { trackRequest } from '$lib/tracks/request';
+  import { trackRegion } from '$lib/tracks/layer';
+  import { guidance } from '$lib/map/guidance';
 
   let ready = $state(false);
   let openId = $state<string | null>(null);
@@ -25,6 +27,8 @@
   // One line for the profile: the segments end to end. A gap shows as a step, not a climb.
   let coords = $derived(open ? open.segments.flatMap(segmentCoords) : []);
   let hasHeights = $derived(open?.ascentM != null);
+  // The map is drawn region by region and cannot leave them: a track elsewhere is kept, not shown.
+  let mapped = $derived(open ? trackRegion(open) !== null : false);
 
   onMount(async () => {
     await loadTracks().catch(() => {});
@@ -61,6 +65,17 @@
     if (!open) return;
     if (!open.visible) await setTrackVisible(open.id, true);
     trackRequest.set({ id: open.id });
+    await goto(`${base}/`);
+  }
+
+  /** Guidance along the track, on the map where there is one for it. */
+  async function follow(reverse: boolean) {
+    if (!open) return;
+    guidance.set({ kind: 'track', id: open.id, label: open.name, reverse });
+    if (mapped) {
+      if (!open.visible) await setTrackVisible(open.id, true);
+      trackRequest.set({ id: open.id });
+    }
     await goto(`${base}/`);
   }
 
@@ -110,8 +125,13 @@
       <p class="muted">No heights in this track</p>
     {/if}
     {#if open.marks.length}<p class="muted">{open.marks.length} marked {open.marks.length === 1 ? 'spot' : 'spots'}</p>{/if}
+    {#if !mapped}
+      <p class="muted">This track is outside Spoorsny's mapped areas, so the map can't show it. It is kept here, and can still be followed and exported.</p>
+    {/if}
     <div class="actions">
-      <button type="button" class="go" onclick={() => void showOnMap()}>Show on map</button>
+      {#if mapped}<button type="button" class="go" onclick={() => void showOnMap()}>Show on map</button>{/if}
+      <button type="button" onclick={() => void follow(false)}>Follow</button>
+      <button type="button" onclick={() => void follow(true)}>Follow in reverse</button>
       <button type="button" onclick={() => void exportGpx()}>Export GPX</button>
       <button type="button" class:danger={confirming} onclick={() => void remove()}>{confirming ? 'Tap again to delete' : 'Delete'}</button>
     </div>

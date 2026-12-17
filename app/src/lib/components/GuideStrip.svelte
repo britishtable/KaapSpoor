@@ -41,7 +41,7 @@
       <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2 19 21l-7-4-7 4z" fill="currentColor" /></svg>
     </div>
     <div class="txt">
-      <div class="name">{$guidance.kind === 'day' ? $guidance.label : $guidance.name}</div>
+      <div class="name">{$guidance.kind === 'point' ? $guidance.name : $guidance.label}</div>
       {#if !fix}
         <div class="sub">Waiting for your position…</div>
       {:else if info}

@@ -3,12 +3,15 @@ import { formatDistance } from './profile';
 import { haversineM } from './snap';
 
 /**
- * What the hiker is being guided to: a single point (Navigate here), or a trip day they are
- * following (Follow this day). One at a time: choosing one replaces the other.
+ * What the hiker is being guided to: a single point (Navigate here), a trip day they are
+ * following (Follow this day), or a saved track (Follow this track). One at a time: choosing
+ * one replaces the other.
  */
 export type Guidance =
   | { kind: 'point'; name: string; lon: number; lat: number }
-  | { kind: 'day'; id: string; label: string };
+  | { kind: 'day'; id: string; label: string }
+  /** A track kept in My tracks, from its start to its end or the other way. */
+  | { kind: 'track'; id: string; label: string; reverse: boolean };
 
 const KEY = 'kaapspoor.guidance';
 
@@ -20,6 +23,9 @@ export function readStoredGuidance(raw: string | null): Guidance | null {
   try {
     const g = raw ? JSON.parse(raw) : null;
     if (g?.kind === 'day' && typeof g.id === 'string' && typeof g.label === 'string') return { kind: 'day', id: g.id, label: g.label };
+    if (g?.kind === 'track' && typeof g.id === 'string' && typeof g.label === 'string') {
+      return { kind: 'track', id: g.id, label: g.label, reverse: g.reverse === true };
+    }
     if (g?.kind === 'point' && typeof g.name === 'string' && Number.isFinite(g.lon) && Number.isFinite(g.lat)) {
       return { kind: 'point', name: g.name, lon: g.lon, lat: g.lat };
     }

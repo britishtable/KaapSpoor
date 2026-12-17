@@ -11,6 +11,7 @@ vi.mock('$app/navigation', () => ({ goto: h.goto }));
 import Page from './+page.svelte';
 import { addTracks, deleteTrack, savedTracks, loadTracks } from '$lib/tracks/store';
 import { trackRequest } from '$lib/tracks/request';
+import { guidance } from '$lib/map/guidance';
 import type { ParsedTrack } from '$lib/tracks/gpx';
 
 const climb: ParsedTrack = {
@@ -34,6 +35,7 @@ beforeEach(async () => {
   h.goto.mockReset();
   h.shareFile.mockReset().mockResolvedValue(undefined);
   trackRequest.set(null);
+  guidance.set(null);
   await loadTracks();
   for (const t of get(savedTracks)) await deleteTrack(t.id);
   history.replaceState(null, '', '/tracks');
@@ -110,6 +112,24 @@ describe('My tracks', () => {
       await waitFor(() => expect(h.goto).toHaveBeenCalledOnce());
       expect(get(trackRequest)).toEqual({ id: t.id });
       expect(get(savedTracks)[0].visible).toBe(true);
+    });
+
+    it('is followed from its start, or in reverse, on the map', async () => {
+      const t = await open();
+      await fireEvent.click(screen.getByRole('button', { name: 'Follow' }));
+      await waitFor(() => expect(h.goto).toHaveBeenCalledOnce());
+      expect(get(guidance)).toEqual({ kind: 'track', id: t.id, label: 'Hex day 2', reverse: false });
+      expect(get(trackRequest)).toEqual({ id: t.id });
+      await fireEvent.click(screen.getByRole('button', { name: 'Follow in reverse' }));
+      expect(get(guidance)).toMatchObject({ id: t.id, reverse: true });
+    });
+
+    it('says so when a track lies outside the mapped areas, and does not offer the map', async () => {
+      await open({ name: 'Joburg loop', segments: [[[28.0, -26.2, null, null], [28.01, -26.2, null, null]]], marks: [] });
+      expect(screen.getByText(/outside Spoorsny's mapped areas/)).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Show on map' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Follow' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Export GPX' })).toBeTruthy();
     });
 
     it('is deleted only on a second tap, and the list comes back', async () => {

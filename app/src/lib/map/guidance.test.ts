@@ -39,6 +39,9 @@ describe('remembered guidance', () => {
   it('comes back after a restart, and ignores anything malformed', () => {
     expect(readStoredGuidance(JSON.stringify({ kind: 'day', id: 'day-2', label: 'Day 2' }))).toEqual({ kind: 'day', id: 'day-2', label: 'Day 2' });
     expect(readStoredGuidance(JSON.stringify({ kind: 'point', name: 'X', lon: 19, lat: -33 }))).toEqual({ kind: 'point', name: 'X', lon: 19, lat: -33 });
+    expect(readStoredGuidance(JSON.stringify({ kind: 'track', id: 'abc', label: 'Hex day 2', reverse: true, junk: 1 }))).toEqual({ kind: 'track', id: 'abc', label: 'Hex day 2', reverse: true });
+    expect(readStoredGuidance(JSON.stringify({ kind: 'track', id: 'abc', label: 'Hex day 2' }))).toEqual({ kind: 'track', id: 'abc', label: 'Hex day 2', reverse: false });
+    expect(readStoredGuidance('{"kind":"track","label":"no id"}')).toBeNull();
     expect(readStoredGuidance('{"kind":"point","name":"X"}')).toBeNull();
     expect(readStoredGuidance('nope')).toBeNull();
     expect(readStoredGuidance(null)).toBeNull();
