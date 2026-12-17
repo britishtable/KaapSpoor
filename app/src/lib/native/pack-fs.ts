@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core';
-import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import type { PackFs } from '../map/packs';
 
 /**
@@ -42,5 +42,31 @@ export const nativePackFs: PackFs = {
 	async remove(path) {
 		await Filesystem.deleteFile({ path, directory: Directory.Data }).catch(() => {});
 	},
-	toUrl: (uri) => Capacitor.convertFileSrc(uri)
+	toUrl: (uri) => Capacitor.convertFileSrc(uri),
+	async size(path) {
+		try {
+			return (await Filesystem.stat({ path, directory: Directory.Data })).size;
+		} catch {
+			return null;
+		}
+	},
+	async readText(path) {
+		try {
+			const { data } = await Filesystem.readFile({ path, directory: Directory.Data, encoding: Encoding.UTF8 });
+			return typeof data === 'string' ? data : null;
+		} catch {
+			return null;
+		}
+	},
+	async writeText(path, text) {
+		await Filesystem.writeFile({ path, directory: Directory.Data, data: text, encoding: Encoding.UTF8, recursive: true });
+	},
+	async removeDir(path) {
+		await Filesystem.rmdir({ path, directory: Directory.Data, recursive: true }).catch(() => {
+			/* not there */
+		});
+	},
+	async moveDir(from, to) {
+		await Filesystem.rename({ from, to, directory: Directory.Data, toDirectory: Directory.Data });
+	}
 };

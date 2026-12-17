@@ -13,6 +13,13 @@ vi.mock('@capacitor/app', () => ({
 	App: { addListener: app.addListener, minimizeApp: app.minimizeApp, exitApp: app.exitApp }
 }));
 
+const regionPacks = vi.hoisted(() => ({
+	configureRegionPacks: vi.fn(),
+	checkRegionPack: vi.fn(async () => {}),
+	refreshManifest: vi.fn(async () => {})
+}));
+vi.mock('../map/region-packs', () => regionPacks);
+
 import { nativeSource } from './position';
 import { startNative } from './start';
 
@@ -116,4 +123,34 @@ it('the viewport meta gains viewport-fit=cover, once', async () => {
 	const content = document.querySelector('meta[name="viewport"]')!.getAttribute('content')!;
 	expect(content).toContain('width=device-width');
 	expect(content.match(/viewport-fit=cover/g)).toHaveLength(1);
+});
+
+const BUNDLED = {
+	regions: [
+		{
+			id: 'hex-river', bytes: 4, version: 'v1',
+			files: ['trails', 'contours', 'hillshade', 'terrain'].map((name) => ({ name, bytes: 1, sha256: 'a' }))
+		}
+	]
+};
+
+it('startNative looks for every downloaded region, then asks the site what is newer', async () => {
+	regionPacks.configureRegionPacks.mockClear();
+	regionPacks.checkRegionPack.mockClear();
+	regionPacks.refreshManifest.mockClear();
+	vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(BUNDLED))));
+	await startNative();
+	await vi.waitFor(() => expect(regionPacks.refreshManifest).toHaveBeenCalled());
+	expect(regionPacks.configureRegionPacks.mock.calls[0][1]).toEqual(BUNDLED);
+	expect(regionPacks.checkRegionPack.mock.calls.map((c) => (c as unknown as [string])[0])).toEqual(['hex-river']);
+	vi.unstubAllGlobals();
+});
+
+it('startNative carries on when the built-in region list cannot be read', async () => {
+	regionPacks.configureRegionPacks.mockClear();
+	vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('nope'); }));
+	await expect(startNative()).resolves.toBeUndefined();
+	await vi.waitFor(() => expect(regionPacks.configureRegionPacks).toHaveBeenCalled());
+	expect(regionPacks.configureRegionPacks.mock.calls[0][1]).toEqual({ regions: [] });
+	vi.unstubAllGlobals();
 });

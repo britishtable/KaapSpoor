@@ -6,6 +6,9 @@ import { initTrack } from '../track/recorder';
 import { configurePacks, checkPack } from '../map/packs';
 import { PACKS } from '../map/imagery';
 import { nativePackFs } from './pack-fs';
+import { base } from '$app/paths';
+import { configureRegionPacks, checkRegionPack, refreshManifest } from '../map/region-packs';
+import { parseManifest, TILE_MANIFEST_URL } from '../map/tile-manifest';
 
 let backListener: { remove: () => Promise<void> } | null = null;
 
@@ -18,6 +21,18 @@ function coverTheScreen(): void {
 	}
 }
 
+/**
+ * Downloaded region maps are found and served from the phone; then, if there is signal, the
+ * site is asked whether any has a newer map. Nothing is ever downloaded here.
+ */
+async function findRegionMaps(): Promise<void> {
+	const json = (url: string) => async () => (await fetch(url, { cache: 'no-store' })).json() as Promise<unknown>;
+	const builtIn = parseManifest(await json(`${base}/data/tile-regions.json`)().catch(() => null)) ?? { regions: [] };
+	configureRegionPacks(nativePackFs, builtIn, json(TILE_MANIFEST_URL));
+	await Promise.all(builtIn.regions.map((r) => checkRegionPack(r.id).catch(() => {})));
+	await refreshManifest();
+}
+
 /** What the Android app sets up as it starts. Loaded only there, so the website bundles none of it. */
 export async function startNative(): Promise<void> {
 	setSource(nativeSource);
@@ -28,6 +43,7 @@ export async function startNative(): Promise<void> {
 	// Downloaded satellite packs are found and served; nothing is ever downloaded here.
 	configurePacks(nativePackFs);
 	for (const id of Object.keys(PACKS)) void checkPack(id).catch(() => {});
+	void findRegionMaps();
 	await backListener?.remove();
 	// The query counts: a purpose (?for=) and an entered area (?area=) are the home page's query,
 	// so by pathname alone Back would put the app away with either still on. The app always opens
