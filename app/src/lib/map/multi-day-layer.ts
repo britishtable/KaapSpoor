@@ -7,7 +7,7 @@
  * draws over the light map in either page scheme. Each stands 3:1 against the map's paper and its
  * darkest landcover, and carries a white number at 4.5:1 (multi-day-layer.test.ts measures them).
  */
-import type { FeatureCollection, LineString, Point } from 'geojson';
+import type { Feature, FeatureCollection, LineString, Point } from 'geojson';
 import type { LayerSpecification, LineLayerSpecification } from 'maplibre-gl';
 import type { DayCollection, MultiDayHike } from '$lib/data/multi-day';
 
@@ -114,34 +114,41 @@ export interface HikeOverviewProps {
   basis: string;
 }
 
-/** The days of each listed hike, but the one open (which draws day by day), as lines named for their hike. */
+/**
+ * The days of each listed hike, but the one open (which draws day by day), as lines, and one point
+ * per hike, nearest halfway along all its days, that carries its name: a long name will not fit
+ * along a winding line.
+ */
 export function hikeOverviewFeatures(
   all: DayCollection, routeIds: string[], openId: string | null, names: Record<string, string>
-): FeatureCollection<LineString, HikeOverviewProps> {
+): FeatureCollection<LineString | Point, HikeOverviewProps> {
   const listed = new Set(routeIds);
-  return {
-    type: 'FeatureCollection',
-    features: all.features
-      .filter((f): f is typeof f & { properties: { routeId: string } } =>
-        f.properties.routeId !== undefined && listed.has(f.properties.routeId) && f.properties.routeId !== openId)
-      .map((f) => ({
-        type: 'Feature' as const,
-        properties: { routeId: f.properties.routeId, name: names[f.properties.routeId] ?? '', basis: f.properties.basis },
-        geometry: { type: 'LineString' as const, coordinates: f.geometry.coordinates.map((c) => [c[0], c[1]]) }
-      }))
-  };
+  const byHike = new Map<string, number[][][]>();
+  const lines: Feature<LineString, HikeOverviewProps>[] = [];
+  for (const f of all.features) {
+    const id = f.properties.routeId;
+    if (id === undefined || !listed.has(id) || id === openId) continue;
+    const coordinates = f.geometry.coordinates.map((c) => [c[0], c[1]]);
+    byHike.set(id, [...(byHike.get(id) ?? []), coordinates]);
+    lines.push({ type: 'Feature', properties: { routeId: id, name: names[id] ?? '', basis: f.properties.basis }, geometry: { type: 'LineString', coordinates } });
+  }
+  const labels: Feature<Point, HikeOverviewProps>[] = [...byHike].map(([id, parts]) => ({
+    type: 'Feature', properties: { routeId: id, name: names[id] ?? '', basis: '' },
+    geometry: { type: 'Point', coordinates: middleOf(parts.flat()) }
+  }));
+  return { type: 'FeatureCollection', features: [...lines, ...labels] };
 }
 
-/** Heavier than a trail from the opening zoom: a white casing, the line, its hike's name along it. */
+/** Heavier than a trail from the opening zoom: a white casing, the line, and its hike's name. */
 export function overviewLayers(): LayerSpecification[] {
   return [
     {
-      id: 'hike-all-casing', type: 'line', source: HIKE_ALL_SOURCE,
+      id: 'hike-all-casing', type: 'line', source: HIKE_ALL_SOURCE, filter: ['==', ['geometry-type'], 'LineString'] as never,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 6, 15, 11] as never, 'line-opacity': 0.95 }
     },
     {
-      id: 'hike-all-line', type: 'line', source: HIKE_ALL_SOURCE,
+      id: 'hike-all-line', type: 'line', source: HIKE_ALL_SOURCE, filter: ['==', ['geometry-type'], 'LineString'] as never,
       layout: { 'line-join': 'round' },
       paint: {
         'line-color': OVERVIEW_COLOUR, 'line-dasharray': DASH,
@@ -149,12 +156,14 @@ export function overviewLayers(): LayerSpecification[] {
       }
     },
     {
-      id: 'hike-all-name', type: 'symbol', source: HIKE_ALL_SOURCE,
+      id: 'hike-all-name', type: 'symbol', source: HIKE_ALL_SOURCE, filter: ['==', ['geometry-type'], 'Point'] as never,
       layout: {
-        'symbol-placement': 'line', 'symbol-spacing': 260, 'text-field': ['get', 'name'],
-        'text-font': ['Open Sans Regular'], 'text-size': 12.5, 'text-offset': [0, -1.1], 'text-max-angle': 35
+        'text-field': ['get', 'name'], 'text-font': ['Open Sans Regular'], 'text-size': 13,
+        'text-anchor': 'top', 'text-offset': [0, 0.6], 'text-max-width': 12,
+        // The hike's name is what tells the lines apart: it never gives way to a base-map label.
+        'text-allow-overlap': true
       },
-      paint: { 'text-color': OVERVIEW_COLOUR, 'text-halo-color': '#ffffff', 'text-halo-width': 1.8 }
+      paint: { 'text-color': OVERVIEW_COLOUR, 'text-halo-color': '#ffffff', 'text-halo-width': 2 }
     }
   ];
 }

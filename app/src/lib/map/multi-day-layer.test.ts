@@ -109,8 +109,12 @@ describe('the layers', () => {
 describe('every hike, under the purpose', () => {
   it("draws each listed hike's days as its whole line, named, and leaves out the one open", () => {
     const got = hikeOverviewFeatures(days, ['r', 'other'], 'other', { r: 'The Trek', other: 'Elsewhere' });
-    expect(got.features.map((f) => [f.properties.routeId, f.properties.name])).toEqual([['r', 'The Trek'], ['r', 'The Trek'], ['r', 'The Trek']]);
-    expect(got.features.map((f) => f.properties.basis)).toEqual(['mapped', 'approximate', 'mapped']);
+    const lines = got.features.filter((f) => f.geometry.type === 'LineString');
+    expect(lines.map((f) => [f.properties.routeId, f.properties.name])).toEqual([['r', 'The Trek'], ['r', 'The Trek'], ['r', 'The Trek']]);
+    expect(lines.map((f) => f.properties.basis)).toEqual(['mapped', 'approximate', 'mapped']);
+    // One name per hike, at the point nearest halfway along all its days: a long name does not fit a winding line.
+    const names = got.features.filter((f) => f.geometry.type === 'Point');
+    expect(names.map((f) => [f.properties.name, f.geometry.coordinates])).toEqual([['The Trek', [19.02, -33.01]]]);
   });
 
   it('draws nothing for no hikes', () => expect(hikeOverviewFeatures(days, [], null, {}).features).toEqual([]));
@@ -127,5 +131,6 @@ describe('every hike, under the purpose', () => {
     expect(JSON.stringify(layers[1].paint)).toContain(OVERVIEW_COLOUR);
     expect(DAY_COLOURS).toContain(OVERVIEW_COLOUR);
     expect(JSON.stringify(layers[2].layout)).toContain('"name"');
+    expect((layers[2].layout as Record<string, unknown>)['text-allow-overlap']).toBe(true);
   });
 });
