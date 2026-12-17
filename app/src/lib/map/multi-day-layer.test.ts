@@ -115,6 +115,11 @@ describe('every hike, under the purpose', () => {
 
   it('draws nothing for no hikes', () => expect(hikeOverviewFeatures(days, [], null, {}).features).toEqual([]));
 
+  it('names every warning over whatever else is drawn there', () => {
+    const name = dayLayers().find((l) => l.id === 'hike-warning-name')!;
+    expect((name.layout as Record<string, unknown>)['text-allow-overlap']).toBe(true);
+  });
+
   it('draws in a day colour on a white casing, named along the line, from the opening zoom', () => {
     const layers = overviewLayers();
     expect(layers.map((l) => l.id)).toEqual(['hike-all-casing', 'hike-all-line', 'hike-all-name']);

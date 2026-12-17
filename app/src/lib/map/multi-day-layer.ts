@@ -214,7 +214,9 @@ export function dayLayers(): LayerSpecification[] {
       id: 'hike-warning-name', type: 'symbol', source: HIKE_POINT_SOURCE, filter: kindIs('warning'), minzoom: 12,
       layout: {
         'text-field': ['get', 'name'], 'text-font': ['Open Sans Regular'], 'text-size': 12,
-        'text-anchor': 'left', 'text-offset': [1.2, 0], 'text-max-width': 11
+        'text-anchor': 'left', 'text-offset': [1.2, 0], 'text-max-width': 11,
+        // A warning's words are never the label that gives way.
+        'text-allow-overlap': true
       },
       paint: { 'text-color': WARNING_COLOUR, 'text-halo-color': '#ffffff', 'text-halo-width': 1.8 }
     },
