@@ -174,9 +174,16 @@ export function setWashThreshold(map: MapLibreMap, maxZoom: number): void {
   map.setPaintProperty('area-label', 'text-opacity', fade['text-opacity']);
 }
 
-/** True when a pin or cluster is drawn at this point: those own the pointer over a trail. */
+/**
+ * What owns the pointer over a trail: a pin or cluster, and an open multi-day hike's day lines and
+ * marks (multi-day-layer.ts), which draw over the network routes sharing their ground.
+ */
+export const POINTER_OWNERS = ['pins', 'pins-cluster', 'hike-day-line', 'hike-warning', 'hike-night', 'hike-waypoint'];
+
+/** True when something that owns the pointer over a trail is drawn at this point. */
 export function onDot(map: MapLibreMap, point: { x: number; y: number }): boolean {
-  return map.queryRenderedFeatures([point.x, point.y], { layers: ['pins', 'pins-cluster'] }).length > 0;
+  const layers = POINTER_OWNERS.filter((l) => map.getLayer(l));
+  return layers.length > 0 && map.queryRenderedFeatures([point.x, point.y], { layers }).length > 0;
 }
 
 export interface AreaEventCallbacks {
@@ -242,7 +249,7 @@ export function wireAreaEvents(map: MapLibreMap, cb: AreaEventCallbacks): void {
     // A pin, cluster or trail drawn over the wash owns its own click; going into
     // the area as well would answer one tap twice.
     const onPin = map.queryRenderedFeatures(e.point, {
-      layers: ['pins', 'pins-cluster', ...TRAIL_LAYERS].filter((l) => map.getLayer(l))
+      layers: [...POINTER_OWNERS, ...TRAIL_LAYERS].filter((l) => map.getLayer(l))
     });
     if (onPin.length > 0) return;
     const id = e.features?.[0]?.properties?.areaId;
@@ -257,7 +264,7 @@ export function wireAreaEvents(map: MapLibreMap, cb: AreaEventCallbacks): void {
     cb.onZoom(z);
   });
   map.on('click', (e) => {
-    const layers = ['area-fill', 'pins', 'pins-cluster', ...TRAIL_LAYERS].filter((l) => map.getLayer(l));
+    const layers = ['area-fill', ...POINTER_OWNERS, ...TRAIL_LAYERS].filter((l) => map.getLayer(l));
     if (map.queryRenderedFeatures(e.point, { layers }).length === 0) cb.onBlankClick();
   });
 }

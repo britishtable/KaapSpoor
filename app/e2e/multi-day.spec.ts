@@ -204,6 +204,79 @@ test("the hike's page lists its days and huts too, with no measured total that c
   await expect(page.locator('main')).not.toContainText(/\b(8\.0|9\.2|17\.2) km/);
 });
 
+// ---- taps on an open hike, with no purpose on: the Hex network's routes share its ground ----------
+
+/** A screen point (page pixels) on one of the open hike's layers, where `under` is drawn too if given. */
+async function pointOn(page: Page, layer: string, under: string[] = []): Promise<{ x: number; y: number } | null> {
+  const at = await onMap(
+    page,
+    (map, a: { layer: string; under: string[] }) => {
+      const layers = a.under.filter((l) => map.getLayer(l));
+      const c = map.getCanvas().getBoundingClientRect();
+      const inView = (p: { x: number; y: number }) => p.x > 40 && p.y > 120 && p.x < c.width - 60 && p.y < c.height - 80;
+      for (const f of map.queryRenderedFeatures(undefined, { layers: [a.layer] })) {
+        const g = f.geometry;
+        const coords = g.type === 'Point' ? [g.coordinates] : g.type === 'LineString' ? g.coordinates : [];
+        for (let i = 0; i < coords.length; i += Math.max(1, Math.floor(coords.length / 60))) {
+          const p = map.project(coords[i] as [number, number]);
+          if (!inView(p)) continue;
+          const here = map.queryRenderedFeatures([p.x, p.y], { layers: [a.layer] }).length > 0;
+          // Clear of anything else that answers a tap first: a landmark, a pin, another of the hike's marks.
+          const others = map.getStyle().layers.map((l) => l.id)
+            .filter((id) => id !== a.layer && /^(pois-|peaks|landmark-places|pins|explore|waypoints|hike-(warning|night|waypoint)$)/.test(id));
+          const box: [[number, number], [number, number]] = [[p.x - 14, p.y - 14], [p.x + 14, p.y + 14]];
+          if (a.layer === 'hike-day-line' && map.queryRenderedFeatures(box, { layers: others }).length) continue;
+          const below = !layers.length || map.queryRenderedFeatures([p.x, p.y], { layers }).length > 0;
+          if (here && below) return { x: c.left + p.x, y: c.top + p.y };
+        }
+      }
+      return null;
+    },
+    { layer, under }
+  );
+  return at;
+}
+
+const TRAILS = ['area-trails-faint', 'area-trails-faint-approx', 'area-trails', 'area-trails-approx'];
+
+async function openTraverseEverything(page: Page): Promise<void> {
+  await ready(page);
+  // A phone's sheet starts folded: open it to reach the list.
+  const bar = page.getByRole('button', { name: 'Show Routes' });
+  if (await bar.isVisible()) await bar.click();
+  await page.getByTestId('route-link').filter({ hasText: TRAVERSE }).click();
+  await expect(day(page, 1)).toBeVisible({ timeout: 20_000 });
+  await expect.poll(() => drawnDays(page), { timeout: 30_000 }).toHaveLength(4);
+}
+
+test('with no purpose on, a tapped day line answers with its day, and the hike stays open over the trail under it', async ({ page }) => {
+  await openTraverseEverything(page);
+  const p = await pointOn(page, 'hike-day-line', TRAILS);
+  expect(p, 'a day line over a network trail').not.toBeNull();
+  await page.mouse.click(p!.x, p!.y);
+  await expect(page.getByRole('dialog', { name: /^Day \d: / })).toBeVisible({ timeout: 10_000 });
+  await expect(preview(page).getByRole('heading', { name: TRAVERSE })).toBeVisible();
+  await expect(day(page, 1)).toBeVisible();
+});
+
+test("a tapped night mark opens its hut's card with Navigate here, and a warning its words", async ({ page }) => {
+  await openTraverseEverything(page);
+  const night = await pointOn(page, 'hike-night');
+  expect(night).not.toBeNull();
+  await page.mouse.click(night!.x, night!.y);
+  const hut = page.getByRole('dialog', { name: /^(Thomas Hut|Perry Refuge|Hoare Hut)$/ });
+  await expect(hut).toBeVisible({ timeout: 10_000 });
+  await expect(hut.getByRole('button', { name: 'Navigate here' })).toBeVisible();
+  await expect(preview(page).getByRole('heading', { name: TRAVERSE })).toBeVisible();
+  await hut.getByRole('button', { name: 'Close' }).click();
+  const warning = await pointOn(page, 'hike-warning');
+  expect(warning).not.toBeNull();
+  await page.mouse.click(warning!.x, warning!.y);
+  const card = page.getByRole('dialog', { name: /^(Don't go here by mistake!|Stay at correct altitude here or you won't get right traverse line)$/ });
+  await expect(card).toBeVisible({ timeout: 10_000 });
+  await expect(card).toContainText('Marked as a warning');
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
@@ -214,5 +287,17 @@ test.describe('on a phone', () => {
     await chipButton(page).tap();
     await expect(page).not.toHaveURL(/for=/);
     await expect(chipButton(page)).toHaveCount(0);
+  });
+
+  test('a tapped day line opens its card, which stays up, and the hike stays open', async ({ page }) => {
+    await openTraverseEverything(page);
+    const p = await pointOn(page, 'hike-day-line', TRAILS);
+    expect(p, 'a day line over a network trail').not.toBeNull();
+    await page.touchscreen.tap(p!.x, p!.y);
+    const card = page.getByRole('dialog', { name: /^Day \d: / });
+    await expect(card).toBeVisible({ timeout: 10_000 });
+    await page.waitForTimeout(1500);
+    await expect(card).toBeVisible();
+    await expect(page.getByRole('button', { name: /^(Show|Hide) Hex traverse/ })).toBeVisible();
   });
 });

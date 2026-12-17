@@ -991,7 +991,8 @@
 
       map.on('click', 'pins', (e) => {
         const f = e.features?.[0];
-        if (!f) return;
+        // An open hike's day lines and marks answer for themselves: its own pin sits among them.
+        if (!f || hikeMarkAt(e.point) || onHikeLine(e.point)) return;
         const id = String(f.properties?.id);
         setSelected(id);
 
@@ -1126,6 +1127,10 @@
       at: [lon, lat],
       actions: [{ label: 'Navigate here', tone: 'primary', run: () => navigateTo(name, lon, lat) }]
     });
+  }
+
+  function onHikeLine(p: { x: number; y: number }): boolean {
+    return !!map?.getLayer('hike-day-line') && map.queryRenderedFeatures([p.x, p.y], { layers: ['hike-day-line'] }).length > 0;
   }
 
   function hikeMarkAt(p: { x: number; y: number }) {
