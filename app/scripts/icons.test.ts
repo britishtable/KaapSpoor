@@ -50,10 +50,12 @@ describe('the Android icon', () => {
   });
 
   it('is what npm run icons makes from the masters, so a master changed without it fails here', () => {
-    const fg = readFileSync('android/app/src/main/res/drawable/ic_launcher_foreground.xml', 'utf-8');
-    expect(fg).toContain(vectorBody(readFileSync('branding/android-foreground.svg', 'utf-8')));
-    const mono = readFileSync('android/app/src/main/res/drawable/ic_launcher_monochrome.xml', 'utf-8');
-    expect(mono).toContain(vectorBody(readFileSync('branding/android-monochrome.svg', 'utf-8')));
+    // A Windows checkout gives these files CRLF line ends; the art is the same.
+    const lf = (t: string) => t.replace(/\r\n/g, '\n');
+    const fg = lf(readFileSync('android/app/src/main/res/drawable/ic_launcher_foreground.xml', 'utf-8'));
+    expect(fg).toContain(lf(vectorBody(readFileSync('branding/android-foreground.svg', 'utf-8'))));
+    const mono = lf(readFileSync('android/app/src/main/res/drawable/ic_launcher_monochrome.xml', 'utf-8'));
+    expect(mono).toContain(lf(vectorBody(readFileSync('branding/android-monochrome.svg', 'utf-8'))));
   });
 
   it('is adaptive, with a themed monochrome layer, for both the square and the round icon', () => {
