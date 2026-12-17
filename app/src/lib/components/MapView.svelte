@@ -652,12 +652,17 @@
     }
   }
 
-  const LANDMARK_LAYERS = [
-    EXPLORE_LAYER, 'peaks-dot-small', 'peaks-dot', 'peaks-headline', 'peaks-major', 'peaks-minor', 'landmark-places',
+  /**
+   * The base map's landmarks, drawn by the base style under every pin, and Explore's places, drawn over
+   * every route layer: two places in the tap order (area-layers' TAP_ORDER), so a pin over a peak's
+   * label answers for itself and an Explore place over a pin answers for itself.
+   */
+  const BASE_LANDMARK_LAYERS = [
+    'peaks-dot-small', 'peaks-dot', 'peaks-headline', 'peaks-major', 'peaks-minor', 'landmark-places',
     ...POI_KINDS.flatMap(([k]) => [`pois-${k}`, `pois-${k}-dot`])
   ];
+  const LANDMARK_LAYERS = [EXPLORE_LAYER, ...BASE_LANDMARK_LAYERS];
 
-  /** The landmark under a tap, if any: a 10 px box, because labels and dots are small targets. */
   /** A marked spot under a tap: it answers before any line it sits on. */
   function waypointAt(p: { x: number; y: number }) {
     if (!map?.getLayer('waypoints-dot')) return null;
@@ -665,9 +670,15 @@
     return f ? ($waypoints.find((x) => x.id === Number(f.properties?.id)) ?? null) : null;
   }
 
-  function landmarkAt(p: { x: number; y: number }) {
+  /**
+   * The landmark under a tap, if any: a 10 px box, because labels and dots are small targets. `kind`
+   * asks for an Explore place or a base-map landmark only; without it, either, the Explore place first.
+   */
+  function landmarkAt(p: { x: number; y: number }, kind?: 'explore-place' | 'landmark') {
     if (!map) return null;
-    const layers = LANDMARK_LAYERS.filter((id) => map!.getLayer(id));
+    const wanted = kind === 'explore-place' ? [EXPLORE_LAYER] : kind === 'landmark' ? BASE_LANDMARK_LAYERS : LANDMARK_LAYERS;
+    const layers = wanted.filter((id) => map!.getLayer(id));
+    if (!layers.length) return null;
     return map.queryRenderedFeatures([[p.x - 10, p.y - 10], [p.x + 10, p.y + 10]], { layers })[0] ?? null;
   }
 
@@ -682,15 +693,24 @@
       const drawn = layers.filter((id) => map!.getLayer(id));
       return drawn.length > 0 && map!.queryRenderedFeatures([p.x, p.y], { layers: drawn }).length > 0;
     };
-    const under = [...ownersAt(map, p), ...(at(['waypoints-dot']) ? ['trip-waypoint'] : []), ...(at(LANDMARK_LAYERS) ? ['landmark'] : [])];
-    const near = [...(waypointAt(p) ? ['trip-waypoint'] : []), ...(landmarkAt(p) ? ['landmark'] : [])];
+    const under = [
+      ...ownersAt(map, p),
+      ...(at(['waypoints-dot']) ? ['trip-waypoint'] : []),
+      ...(at([EXPLORE_LAYER]) ? ['explore-place'] : []),
+      ...(at(BASE_LANDMARK_LAYERS) ? ['landmark'] : [])
+    ];
+    const near = [
+      ...(waypointAt(p) ? ['trip-waypoint'] : []),
+      ...(landmarkAt(p, 'explore-place') ? ['explore-place'] : []),
+      ...(landmarkAt(p, 'landmark') ? ['landmark'] : [])
+    ];
     return tapTaker(under, near);
   }
 
   /** A trip's marked spot or a landmark took the tap: the general click handler answers it. */
   const nearTook = (p: { x: number; y: number }) => {
     const t = takerAt(p);
-    return t === 'trip-waypoint' || t === 'landmark';
+    return t === 'trip-waypoint' || t === 'explore-place' || t === 'landmark';
   };
 
   /** The card's line for a place with no write-up: said, so an empty card is not read as a fault. */
@@ -949,7 +969,7 @@
         const taker = takerAt(e.point);
         const w = taker === 'trip-waypoint' ? waypointAt(e.point) : null;
         if (w) return showWaypoint(w);
-        const lm = taker === 'landmark' ? landmarkAt(e.point) : null;
+        const lm = taker === 'explore-place' || taker === 'landmark' ? landmarkAt(e.point, taker) : null;
         if (lm) return showLandmark(lm);
         // A tap on nothing in particular puts the card away; the handlers below reopen it.
         closeCard();

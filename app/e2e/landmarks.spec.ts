@@ -156,3 +156,65 @@ test.describe('show details sooner', () => {
     expect(await pathsZoomedOut(page, '0')).toBe(0);
   });
 });
+
+/**
+ * A point on a route pin that a base-map landmark (a peak, place or POI label or dot) is also drawn
+ * under, found in the page so a moved label cannot void the test; with the pin's title. The camera is
+ * put on `at` first. The base style draws its landmarks under every pin, so the pin is on top there.
+ */
+async function pinOverLandmark(page: Page, at: [number, number], zoom: number) {
+  let found: { x: number; y: number; title: string; landmark: string } | null = null;
+  await expect
+    .poll(
+      async () =>
+        (found = await page.evaluate(
+          ({ at, zoom }) => {
+            const el = document.querySelector('[data-testid="map"]') as HTMLElement & { __maplibreMap?: import('maplibre-gl').Map };
+            const map = el?.__maplibreMap;
+            if (!map || !map.isStyleLoaded()) return null;
+            const c = map.getCenter();
+            if (Math.abs(c.lng - at[0]) > 1e-5 || Math.abs(c.lat - at[1]) > 1e-5 || map.getZoom() !== zoom) {
+              map.jumpTo({ center: at, zoom });
+              return null;
+            }
+            if (map.isMoving() || !map.areTilesLoaded()) return null;
+            const base = map.getStyle().layers.map((l) => l.id).filter((id) => /^(pois-|peaks|landmark-places)/.test(id));
+            const r = el.getBoundingClientRect();
+            for (const pin of map.queryRenderedFeatures(undefined, { layers: ['pins'] })) {
+              const p = map.project((pin.geometry as GeoJSON.Point).coordinates as [number, number]);
+              for (let dy = -3; dy <= 3; dy++) {
+                for (let dx = -3; dx <= 3; dx++) {
+                  // Held a pixel round it: a click lands on whole pixels.
+                  const around = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([ox, oy]) => [p.x + dx + ox, p.y + dy + oy] as [number, number]);
+                  const good = around.every((q) => {
+                    const pins = map.queryRenderedFeatures(q, { layers: ['pins'] });
+                    return pins.length === 1 && pins[0].properties.id === pin.properties.id && map.queryRenderedFeatures(q, { layers: base }).length > 0;
+                  });
+                  if (good) {
+                    const lm = map.queryRenderedFeatures([p.x + dx, p.y + dy], { layers: base })[0];
+                    return { x: r.left + p.x + dx, y: r.top + p.y + dy, title: String(pin.properties.title), landmark: String(lm.properties.name ?? lm.layer.id) };
+                  }
+                }
+              }
+            }
+            return null;
+          },
+          { at, zoom }
+        )),
+      { timeout: 30_000 }
+    )
+    .not.toBeNull();
+  return found!;
+}
+
+test("a route pin drawn over a peak's beacon opens the route's card, not the beacon's", async ({ page }) => {
+  await open(page);
+  // The Constantiaberg north-west route's pin sits on the Constantiaberg beacon: the base style draws
+  // the beacon under the pin, so the pin is what the finger is on.
+  const p = await pinOverLandmark(page, [18.38548, -34.05417], 15);
+  await page.mouse.click(p.x, p.y);
+  const card = page.getByRole('dialog', { name: p.title });
+  await expect(card).toBeVisible({ timeout: 10_000 });
+  await expect(card.getByRole('link', { name: 'Open route' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+});

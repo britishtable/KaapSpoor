@@ -53,10 +53,32 @@ describe('which one thing answers a tap', () => {
     expect(tapTaker([], ['landmark', 'trip-waypoint'])).toBe('trip-waypoint');
   });
 
-  it('is a landmark drawn under the finger before the day line and pins, and a hike mark before the landmark', () => {
-    expect(tapTaker(['landmark', 'hike-day-line', 'pins'])).toBe('landmark');
-    expect(tapTaker(['landmark', 'hike-night'])).toBe('hike-night');
+  it('is an Explore place drawn under the finger before the day line and pins, and a hike mark before the place', () => {
+    expect(tapTaker(['explore-place', 'hike-day-line', 'pins'])).toBe('explore-place');
+    expect(tapTaker(['explore-place', 'hike-night'])).toBe('hike-night');
     expect(tapTaker(['trip-waypoint', 'hike-night'])).toBe('trip-waypoint');
+  });
+
+  it('is the pin or cluster drawn over a base-map peak, place or POI label, not the label under it', () => {
+    expect(tapTaker(['landmark', 'pins'])).toBe('pins');
+    expect(tapTaker(['landmark', 'pins-cluster'])).toBe('pins-cluster');
+    expect(tapTaker(['landmark', 'hike-day-line'])).toBe('hike-day-line');
+    expect(tapTaker(['landmark', 'explore-place'])).toBe('explore-place');
+  });
+
+  it("is a base-map landmark before a listed hike's whole line under it", () => {
+    expect(tapTaker(['hike-all-line', 'landmark'])).toBe('landmark');
+  });
+
+  it('is an Explore place near the tap before a base-map landmark near it', () => {
+    expect(tapTaker([], ['landmark', 'explore-place'])).toBe('explore-place');
+  });
+
+  it('follows the draw order: Explore place, day line, pin, cluster, base-map landmark, whole hike line', () => {
+    const at = (id: string) => TAP_ORDER.indexOf(id);
+    const order = ['explore-place', 'hike-day-line', 'pins', 'pins-cluster', 'landmark', 'hike-all-line'];
+    for (const id of order) expect(at(id), id).toBeGreaterThanOrEqual(0);
+    expect(order.map(at)).toEqual([...order.map(at)].sort((a, b) => a - b));
   });
 
   it('is nobody on nothing: a blank click', () => {
@@ -93,3 +115,4 @@ describe('what is drawn under the finger', () => {
     expect(ownersAt(fakeMap([], []), { x: 0, y: 0 })).toEqual([]);
   });
 });
+

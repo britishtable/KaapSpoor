@@ -183,17 +183,22 @@ export const POINTER_OWNERS = ['pins', 'pins-cluster', 'hike-day-line', 'hike-wa
 
 /**
  * The small targets that also answer a tap near them, from a box round it (MapView's waypointAt, 12 px,
- * and landmarkAt, 10 px): a trip's marked spot and a landmark, whose labels and dots are hard to hit.
+ * and landmarkAt, 10 px): a trip's marked spot, an Explore place and a base-map landmark (a peak, place
+ * or POI label or dot), whose labels and dots are hard to hit. Near the tap, in this order.
  */
-export const NEAR_TARGETS = ['trip-waypoint', 'landmark'] as const;
+export const NEAR_TARGETS = ['trip-waypoint', 'explore-place', 'landmark'] as const;
 
 /**
- * Who answers a tap where several things are drawn under it, top first: a trip's marked spot, an open
- * hike's marks (night over warning over waypoint, as they are drawn), a landmark, the hike's day line, a
- * pin or cluster, and a listed hike's whole line. The pointer owners are layer ids; the near targets
- * stand for their layers.
+ * Who answers a tap where several things are drawn under it, top first, as they are drawn: a trip's
+ * marked spot, an open hike's marks (night over warning over waypoint), an Explore place (drawn over
+ * every route layer), the hike's day line, a pin or cluster, then a base-map landmark, which the base
+ * style draws under every pin, and last a listed hike's whole line, which yields to anything on it. The
+ * pointer owners are layer ids; the near targets stand for their layers.
  */
-export const TAP_ORDER = ['trip-waypoint', 'hike-night', 'hike-warning', 'hike-waypoint', 'landmark', 'hike-day-line', 'pins', 'pins-cluster', 'hike-all-line'];
+export const TAP_ORDER = [
+  'trip-waypoint', 'hike-night', 'hike-warning', 'hike-waypoint', 'explore-place', 'hike-day-line', 'pins', 'pins-cluster',
+  'landmark', 'hike-all-line'
+];
 
 /**
  * The one thing that answers a tap, so that each tap gets exactly one answer: whatever is drawn under
