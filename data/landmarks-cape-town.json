@@ -1,6 +1,6 @@
 {
  "region": "cape-town",
- "checked": "2026-12-16",
+ "checked": "2026-12-17",
  "comment": "Each text is written only from the listed pages, read in full on the 'checked' date. A landmark with nothing published about it has no entry.",
  "landmarks": [
   {
@@ -979,6 +979,207 @@
     {
      "title": "The Admiral's Waterfall in Simon's Town is a must for nature lovers - Cape {town} Etc",
      "url": "https://www.capetownetc.com/things-to-do-cape-town/the-admirals-waterfall-in-simons-town-is-a-must-for-nature-lovers/"
+    }
+   ]
+  },
+  {
+   "name": "Central Redoubt",
+   "kind": "history",
+   "lon": 18.44173,
+   "lat": -33.92968,
+   "text": "An earthwork fort in Trafalgar Park, Woodstock, also called the French or Frederick William Redoubt. It was one of four forts on the French line, built by a French garrison at the Cape in 1781 because the VOC feared an overland attack from False Bay; the line ran from Fort Knokke, where Woodstock station now stands. After the British occupation in 1795 its earthworks were restored, and with the blockhouses on Devil's Peak it formed a defence line until 1827, when the forts were ordered demolished. It has earth banks, a stone entrance and a brick, kiln-like chimney long said to have heated cannon balls, though it seems to have been a brick kiln used after the fort was demilitarised. It was proclaimed a National Monument in 1968.",
+   "sources": [
+    {
+     "title": "GC3206R French Redoubt - Geocaching",
+     "url": "https://geocaching.com/geocache/GC3206R"
+    }
+   ]
+  },
+  {
+   "name": "Castle Lichtenstein",
+   "kind": "history",
+   "lon": 18.34166,
+   "lat": -34.04222,
+   "text": "A mock castle on the Karbonkelberg above Hout Bay, modelled on Lichtenstein Castle in Baden-Württemberg, Germany. It was built by the German-born businessman Reynier Fritz between 1986 and 1998 and later converted into a guest house. It can be rented as a venue.",
+   "sources": [
+    {
+     "title": "Lichtenstein Castle (South Africa) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Lichtenstein_Castle_(South_Africa)"
+    }
+   ]
+  },
+  {
+   "name": "Het Huis te Kraaienstjin",
+   "kind": "history",
+   "lon": 18.36209,
+   "lat": -33.98069,
+   "text": "The wreck of a Dutch East India Company ship, Het Huis te Craijestein, a 1154-ton pinnace built in 1697 at Middelburg for the Zeeland chamber of the VOC. On its maiden voyage in May 1698, while anchored in fog in Table Bay, its anchor cable wore through and it drifted onto the rocks at Oudekraal. It is very broken up: some timber, cannons and anchors lie scattered on the sand among the granite boulders of Sandy Cove, about 8 m down, where divers have a safe, easy shore entry.",
+   "sources": [
+    {
+     "title": "Shipwrecks of Cape Town - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Shipwrecks_of_Cape_Town"
+    }
+   ]
+  },
+  {
+   "name": "Cape of Good Hope",
+   "kind": "history",
+   "lon": 18.47396,
+   "lat": -34.35715,
+   "text": "A rocky headland on the Atlantic coast at the southern tip of the Cape Peninsula, a little west and north of Cape Point. It is not Africa's southernmost point: that is Cape Agulhas, about 150 km to the east-southeast. The Portuguese explorer Bartolomeu Dias, the first European to reach it, named it the Cape of Storms; John II of Portugal renamed it the Cape of Good Hope, for the optimism of a sea route to India and the East. Its rocks are the same sandstones as Table Mountain's.",
+   "sources": [
+    {
+     "title": "Cape of Good Hope - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_of_Good_Hope"
+    }
+   ]
+  },
+  {
+   "name": "Cape Point",
+   "kind": "history",
+   "lon": 18.48442,
+   "lat": -34.35089,
+   "text": "A promontory at the south-east corner of the Cape Peninsula, a little east of the Cape of Good Hope. The higher of its two peaks carries the old lighthouse, reached by the Flying Dutchman Funicular from the car park and a short flight of steps; from the top of the railway a second path leads to the lower peak. The old light was often hidden in low cloud and could be seen too early by ships rounding the point, and after the Portuguese liner Lusitania struck Bellows Rock, just to the south, in 1911, a new lighthouse was built lower down, at 87 m. Cape Point is often said to be where the Benguela and Agulhas currents meet, but that meeting zone moves between Cape Agulhas and Cape Point.",
+   "sources": [
+    {
+     "title": "Cape Point - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Point"
+    },
+    {
+     "title": "Cape of Storms: The Shipwrecks of Cape Point - Cape Point",
+     "url": "https://capepoint.co.za/cape-of-storms/"
+    }
+   ]
+  },
+  {
+   "name": "Cape Point",
+   "kind": "viewpoint",
+   "lon": 18.49498,
+   "lat": -34.35574,
+   "text": "A promontory at the south-east corner of the Cape Peninsula, a little east of the Cape of Good Hope. The higher of its two peaks carries the old lighthouse, reached by the Flying Dutchman Funicular from the car park and a short flight of steps; from the top of the railway a second path leads to the lower peak. The old light was often hidden in low cloud and could be seen too early by ships rounding the point, and after the Portuguese liner Lusitania struck Bellows Rock, just to the south, in 1911, a new lighthouse was built lower down, at 87 m. Cape Point is often said to be where the Benguela and Agulhas currents meet, but that meeting zone moves between Cape Agulhas and Cape Point.",
+   "sources": [
+    {
+     "title": "Cape Point - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Point"
+    },
+    {
+     "title": "Cape of Storms: The Shipwrecks of Cape Point - Cape Point",
+     "url": "https://capepoint.co.za/cape-of-storms/"
+    }
+   ]
+  },
+  {
+   "name": "WW2 Radar Station",
+   "kind": "history",
+   "lon": 18.47523,
+   "lat": -34.34566,
+   "text": "The ruins of a Second World War radar station on De Gama Peak, on the way to the old Cape Point lighthouse. In 1939 the military took over Cape Point, and the reserve was largely closed to the public while observation posts were built on the promontory; as radar came into use in the 1940s, purpose-built radar stations replaced them. This one, the most visited and accessible, was set up and manned by the Special Signal Services, and today it is simply a lookout point.",
+   "sources": [
+    {
+     "title": "One for the war and history buffs - Cape Point in the 20th Century - Cape Point",
+     "url": "https://capepoint.co.za/one-for-the-war-and-history-buffs-cape-point-in-the-20th-century/"
+    },
+    {
+     "title": "Cape of soldiers - Cape Point's military history - Cape Point",
+     "url": "https://capepoint.co.za/cape-of-soldiers-cape-points-military-history/"
+    }
+   ]
+  },
+  {
+   "name": "Kasteelspoort",
+   "kind": "cliff",
+   "lon": 18.39067,
+   "lat": -33.97279,
+   "text": "A ravine overlooking Camps Bay, the most popular ascent on the Atlantic side of Table Mountain. When five dams were opened on the Back Table between 1896 and 1907, a ropeway up Kasteelspoort from Camps Bay carried materials and workers, and the anchor points at its old top station can still be seen. The steam locomotive that hauled equipment from the old cableway at Kasteelspoort is kept in the Waterworks Museum, between the Woodhead and Hely-Hutchinson reservoirs.",
+   "sources": [
+    {
+     "title": "Table Mountain - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Table_Mountain"
+    },
+    {
+     "title": "Waterworks Museum (Cape Town) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Waterworks_Museum_(Cape_Town)"
+    }
+   ]
+  },
+  {
+   "name": "Woutersen-Wessels Vault",
+   "kind": "history",
+   "lon": 18.41258,
+   "lat": -33.91209,
+   "text": "A neo-classical family burial vault in Green Point, built in the 1820s, when Dutch families still buried their dead on their own farms and estates. Its design is ascribed to the master builder Herman Schutte. It stands directly in line with the entrance to the old Victoria Basin of the docks, and some old charts mark it as a landmark for ships coming in. After thieves broke in and stole ornaments from the coffins, its iron door was sealed for good; members of the Woutersen and Wessels families are buried here, and it was restored in 1991.",
+   "sources": [
+    {
+     "title": "Woutersen Vault, Wessels Road, Green Point - South African History Online",
+     "url": "https://sahistory.org.za/place/woutersen-vault-wessels-road-green-point"
+    },
+    {
+     "title": "Woutersen Wessels Vault - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Woutersen_Wessels_Vault"
+    }
+   ]
+  },
+  {
+   "name": "Die Oog",
+   "kind": "water",
+   "lon": 18.44745,
+   "lat": -34.04802,
+   "text": "A natural spring, or \"eye\", in Bergvliet, around which a dam was built to water Bergvliet Farm, one of the farms cut from Simon van der Stel's Constantia land after his death in 1716. The first homestead and the dam date from around 1726, and in 1883 a surveyor described the \"ancient dam\" as very strong, with an ironstone island. When the farm was subdivided for housing in 1982, the dam and its surrounds became a bird sanctuary named Die Oog. The 1.2 ha conservation area has a lake with an artificial island, a wetland and a patch of endangered Peninsula Granite Fynbos, and is one of the few remaining breeding grounds of the endangered Western Leopard Toad.",
+   "sources": [
+    {
+     "title": "History - Die Oog",
+     "url": "https://dieoog.org.za/history/"
+    },
+    {
+     "title": "Die Oog Conservation Area - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Die_Oog_Conservation_Area"
+    }
+   ]
+  },
+  {
+   "name": "Paradise",
+   "kind": "history",
+   "lon": 18.44048,
+   "lat": -33.97634,
+   "text": "The ruins of a small stone cottage in Newlands Forest, also known as Paradijs or Paradise Cottage. It belonged to a woodcutter and then, briefly, to Lady Anne Barnard. It is a protected heritage site.",
+   "sources": [
+    {
+     "title": "File:Paradise Lady Anne Barnard's cottage.jpg - Wikimedia Commons",
+     "url": "https://commons.wikimedia.org/wiki/File:Paradise_Lady_Anne_Barnard%27s_cottage.jpg"
+    },
+    {
+     "title": "List of heritage sites in Wynberg, Cape Town - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_heritage_sites_in_Wynberg,_Cape_Town"
+    }
+   ]
+  },
+  {
+   "name": "Bishop Robert Gray Memorial",
+   "kind": "history",
+   "lon": 18.41956,
+   "lat": -33.92427,
+   "text": "A seven-metre memorial in polished pink granite, an Ionic column topped by a ball and metal cross on a Portland stone pedestal with corner urns. Designed by the architect William Butterfield and completed in 1876, it was erected by public subscription in memory of Robert Gray, the first Anglican Bishop of Cape Town, who was consecrated in Westminster Abbey in 1847 and arrived in February 1848. It once stood in the cathedral grounds, where its plinth can still be seen. Gray founded Diocesan College, Bishops, in 1849.",
+   "sources": [
+    {
+     "title": "The Robert Gray Consecration Memorial in Cape Town - Bishops OD Alumni Network",
+     "url": "https://www.odunion.com/news/archives-history/657/657-The-Robert-Gray-Consecration-Memorial-in-Cape-Town"
+    },
+    {
+     "title": "Robert Gray (bishop of Cape Town) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Robert_Gray_(bishop_of_Cape_Town)"
+    }
+   ]
+  },
+  {
+   "name": "Berlin Wall segment",
+   "kind": "history",
+   "lon": 18.41947,
+   "lat": -33.9243,
+   "text": "A piece of the Berlin Wall, displayed in St George's Mall. It was given to Nelson Mandela after a state visit to Berlin.",
+   "sources": [
+    {
+     "title": "List of Berlin Wall segments - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_Berlin_Wall_segments"
     }
    ]
   }

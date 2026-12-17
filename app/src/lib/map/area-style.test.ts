@@ -209,6 +209,28 @@ describe('area label placement', () => {
     // vanished at the opening zoom.
     expect(areaLabelLayout()['text-allow-overlap']).toBe(true);
   });
+
+  it("steps a name off a cluster's disc, trying its middle first", () => {
+    // Measured: Table Mountain, Chapman's Peak, Silvermine and Simon's Town
+    // printed over cluster counts at /?for=scrambles. Variable anchors are
+    // tried without overlap before the overlap fallback, so the name moves
+    // where there is room and still always draws where there is none.
+    const anchors = areaLabelLayout()['text-variable-anchor-offset'] as unknown as unknown[];
+    expect(anchors.slice(0, 2)).toEqual(['center', [0, 0]]);
+    const names = anchors.filter((_, i) => i % 2 === 0);
+    // Every direction, in more than one ring (a crowded area needs the far one).
+    expect(new Set(names).size).toBe(9);
+    expect(names.filter((n) => n === 'top').length).toBeGreaterThan(1);
+    // Each offset points away from the anchor point, never back across it.
+    for (let i = 0; i < anchors.length; i += 2) {
+      const [x, y] = anchors[i + 1] as [number, number];
+      const a = anchors[i] as string;
+      if (a.includes('top')) expect(y).toBeGreaterThan(0);
+      if (a.includes('bottom')) expect(y).toBeLessThan(0);
+      if (a.includes('left')) expect(x).toBeGreaterThan(0);
+      if (a.includes('right')) expect(x).toBeLessThan(0);
+    }
+  });
 });
 
 describe('area label names', () => {
