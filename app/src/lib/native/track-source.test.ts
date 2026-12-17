@@ -1,0 +1,168 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { TrackPoint } from '../track/track';
+
+type Handler = (data: { lastSeq?: number; message?: string }) => void;
+const plugin = {
+	stored: [] as { seq: number; at: number; lat: number; lon: number; accuracy: number; alt?: number }[],
+	recording: false,
+	handlers: {} as Record<string, Handler>,
+	calls: [] as string[],
+	startError: null as { code: string; message: string } | null,
+	async start({ stepM }: { stepM: number }) {
+		plugin.calls.push(`start ${stepM}`);
+		if (plugin.startError) throw plugin.startError;
+		plugin.recording = true;
+	},
+	async stop() { plugin.calls.push('stop'); plugin.recording = false; },
+	async setStep({ stepM }: { stepM: number }) { plugin.calls.push(`step ${stepM}`); },
+	async clear() { plugin.calls.push('clear'); plugin.stored = []; },
+	async status() { return { recording: plugin.recording, count: plugin.stored.length, lastSeq: plugin.stored.length }; },
+	async pointsAfter({ seq }: { seq: number }) {
+		plugin.calls.push(`after ${seq}`);
+		return { points: plugin.stored.filter((q) => q.seq > seq) };
+	},
+	async addListener(name: string, fn: Handler) {
+		plugin.handlers[name] = fn;
+		return { remove: async () => { delete plugin.handlers[name]; } };
+	}
+};
+vi.mock('@capacitor/core', () => ({ registerPlugin: () => plugin }));
+
+const stored = (seq: number) => ({ seq, at: seq * 1000, lat: -33.4 - seq * 0.001, lon: 19.3, accuracy: 5, ...(seq === 2 ? { alt: 900 } : {}) });
+const settle = () => new Promise((r) => setTimeout(r, 0));
+function view(state: 'visible' | 'hidden') {
+	Object.defineProperty(document, 'visibilityState', { value: state, configurable: true });
+	document.dispatchEvent(new Event('visibilitychange'));
+}
+
+let source: typeof import('./track-source').nativeTrackSource;
+let got: TrackPoint[];
+let errors: string[];
+let stopped: number;
+// Every started source is stopped after its test, or its listener on the document lives on.
+let stops: (() => Promise<void>)[] = [];
+const start = async (step?: number) => {
+	const stop = await source.start((f) => got.push(f), (m) => errors.push(m), step, () => stopped++);
+	stops.push(stop);
+	return stop;
+};
+afterEach(async () => {
+	for (const stop of stops) await stop();
+	stops = [];
+});
+
+beforeEach(async () => {
+	plugin.stored = [];
+	plugin.recording = false;
+	plugin.handlers = {};
+	plugin.calls = [];
+	plugin.startError = null;
+	got = [];
+	errors = [];
+	stopped = 0;
+	vi.resetModules();
+	source = (await import('./track-source')).nativeTrackSource;
+});
+
+describe('the Android recorder as the track source', () => {
+	it('starts the recorder with the step and hands over everything already stored', async () => {
+		plugin.stored = [stored(1), stored(2)];
+		await start(40);
+		await settle();
+		expect(plugin.calls[0]).toBe('start 40');
+		expect(got).toEqual([
+			{ lon: 19.3, lat: stored(1).lat, at: 1000, accuracy: 5, alt: undefined },
+			{ lon: 19.3, lat: stored(2).lat, at: 2000, accuracy: 5, alt: 900 }
+		]);
+	});
+
+	it('takes new points when the recorder says there are some', async () => {
+		await start();
+		await settle();
+		plugin.stored = [stored(1)];
+		plugin.handlers.points({ lastSeq: 1 });
+		await settle();
+		expect(got.map((f) => f.at)).toEqual([1000]);
+	});
+
+	it('takes everything recorded while the page was frozen, when it comes back into view', async () => {
+		await start();
+		await settle();
+		plugin.stored = [stored(1), stored(2), stored(3)]; // no event reached the frozen page
+		view('visible');
+		await settle();
+		expect(got.map((f) => f.at)).toEqual([1000, 2000, 3000]);
+	});
+
+	it('never hands over the same point twice, however the asks overlap', async () => {
+		plugin.stored = [stored(1), stored(2)];
+		await start();
+		plugin.handlers.points({ lastSeq: 2 });
+		view('visible');
+		plugin.handlers.points({ lastSeq: 2 });
+		await settle();
+		await settle();
+		expect(got.map((f) => f.at)).toEqual([1000, 2000]);
+		plugin.stored.push(stored(3));
+		plugin.handlers.points({ lastSeq: 3 });
+		await settle();
+		expect(got.map((f) => f.at)).toEqual([1000, 2000, 3000]);
+		expect(plugin.calls.at(-1)).toBe('after 2');
+	});
+
+	it('says so in plain words when location is refused, and reports the recording as off', async () => {
+		plugin.startError = { code: 'NOT_AUTHORIZED', message: 'x' };
+		await start();
+		expect(errors).toEqual(["Location is off for Spoorsny, so the track can't record. Allow it in the phone's settings."]);
+		expect(stopped).toBe(1);
+	});
+
+	it('passes on a problem the recorder reports', async () => {
+		await start();
+		plugin.handlers.problem({ message: 'The phone has no GPS fix just now.' });
+		expect(errors).toEqual(['The phone has no GPS fix just now.']);
+	});
+
+	it('reports a recording stopped from the notification, at once or when the page next wakes', async () => {
+		await start();
+		plugin.handlers.stopped({});
+		expect(stopped).toBe(1);
+		plugin.recording = false;
+		view('visible');
+		await settle();
+		expect(stopped).toBe(2);
+	});
+
+	it('stops the recorder and stops listening', async () => {
+		const stop = await start();
+		await stop();
+		expect(plugin.calls.at(-1)).toBe('stop');
+		expect(Object.keys(plugin.handlers)).toEqual([]);
+		plugin.stored = [stored(1)];
+		view('visible');
+		await settle();
+		expect(got).toEqual([]);
+	});
+
+	it('changes the step on the running recorder', async () => {
+		await source.setStep!(40);
+		expect(plugin.calls).toEqual(['step 40']);
+	});
+
+	it('clears the stored track and starts counting again from the first point', async () => {
+		plugin.stored = [stored(1), stored(2)];
+		await start();
+		await settle();
+		await source.clear!();
+		plugin.stored = [stored(1)]; // the recorder numbers the new track from 1
+		plugin.handlers.points({ lastSeq: 1 });
+		await settle();
+		expect(got.map((f) => f.at)).toEqual([1000, 2000, 1000]);
+	});
+
+	it('answers whether a recording is on', async () => {
+		plugin.recording = true;
+		expect(await source.recording!()).toBe(true);
+	});
+});

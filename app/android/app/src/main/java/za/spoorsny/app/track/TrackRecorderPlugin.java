@@ -52,6 +52,11 @@ public class TrackRecorderPlugin extends Plugin {
             public void onProblem(String message) {
                 notifyListeners("problem", new JSObject().put("message", message));
             }
+
+            @Override
+            public void onStopped() {
+                notifyListeners("stopped", new JSObject());
+            }
         });
     }
 

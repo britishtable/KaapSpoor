@@ -2,15 +2,17 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { get } from 'svelte/store';
 import 'fake-indexeddb/auto';
-const native = vi.hoisted(() => ({ on: false, shareExport: vi.fn() }));
+const native = vi.hoisted(() => ({ on: false, shareExport: vi.fn(), shareLog: vi.fn() }));
 vi.mock('$lib/native/flag', () => ({ get NATIVE() { return native.on; } }));
 vi.mock('$lib/native/export', () => ({ shareExport: native.shareExport }));
+vi.mock('$lib/native/track-health', () => ({ shareRecordingLog: native.shareLog }));
 import Page from './+page.svelte';
 import { hikes, viewer, replaceAll, logHike } from '$lib/journal/store';
 
 beforeEach(async () => {
   native.on = false;
   native.shareExport.mockReset().mockResolvedValue(undefined);
+  native.shareLog.mockReset().mockResolvedValue(undefined);
   await replaceAll({ hikes: [], routeNotes: [] });
 });
 
@@ -103,8 +105,26 @@ describe('settings', () => {
     expect(JSON.parse(text).hikes.map((x: { id: string }) => x.id)).toEqual(['free']);
   });
 
+  it('offers no recording log on the website, which does not record', () => {
+    render(Page);
+    expect(screen.queryByRole('button', { name: /share recording log/i })).toBeNull();
+  });
+
   describe('in the Android app', () => {
     beforeEach(() => { native.on = true; });
+
+    it('shares the recording log', async () => {
+      render(Page);
+      await fireEvent.click(screen.getByRole('button', { name: 'Share recording log' }));
+      await waitFor(() => expect(native.shareLog).toHaveBeenCalledOnce());
+    });
+
+    it('says so when there is no recording log yet', async () => {
+      native.shareLog.mockRejectedValue({ code: 'NO_LOG' });
+      render(Page);
+      await fireEvent.click(screen.getByRole('button', { name: 'Share recording log' }));
+      await waitFor(() => expect(screen.getByText('There is no recording log yet. Record a track first.')).toBeTruthy());
+    });
 
     it('shares exactly the JSON the download would hold, and does not download', async () => {
       await logHike({ routeId: 'r1', date: '2026-07-01', notes: 'n' });

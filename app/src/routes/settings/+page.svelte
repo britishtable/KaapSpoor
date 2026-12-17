@@ -43,6 +43,21 @@
     URL.revokeObjectURL(url);
   }
 
+  // The Android recorder's own account of the last two recordings: when it started and stopped,
+  // how late each batch of positions came, and the phone's power state. For explaining gaps.
+  let logNote = $state<string | null>(null);
+  async function shareLog() {
+    logNote = null;
+    try {
+      const { shareRecordingLog } = await import('$lib/native/track-health');
+      await shareRecordingLog();
+    } catch (e) {
+      logNote = (e as { code?: string }).code === 'NO_LOG'
+        ? 'There is no recording log yet. Record a track first.'
+        : "Couldn't share the recording log. Try again.";
+    }
+  }
+
   async function onFile(e: Event) {
     error = null;
     const file = (e.currentTarget as HTMLInputElement).files?.[0];
@@ -81,6 +96,15 @@
     {#if error}<p class="error">{error}</p>{/if}
   </section>
 
+  {#if NATIVE}
+    <section>
+      <h2>Track recording</h2>
+      <p class="about">If a recorded track has gaps, the log shows what the phone did during it.</p>
+      <button onclick={shareLog}>Share recording log</button>
+      {#if logNote}<p class="error" role="alert">{logNote}</p>{/if}
+    </section>
+  {/if}
+
   <p><a href="{base}/">Back</a></p>
 </div>
 
@@ -108,4 +132,5 @@
   input[type='radio'] { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: #c2410c; }
   a { color: inherit; }
   .error { margin: 0; color: var(--ks-error); }
+  .about { margin: 0; font-size: 0.92rem; line-height: 1.4; }
 </style>

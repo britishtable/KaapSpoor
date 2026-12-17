@@ -40,6 +40,8 @@
   import { livePosition, startLive, stopLive } from '$lib/position/live';
   import LocateButton from './LocateButton.svelte';
   import TrackButton from './TrackButton.svelte';
+  import RecordCheck from './RecordCheck.svelte';
+  import { needsAttention, type RecordingHealth } from '$lib/track/health';
   import {
     trackState, initTrack, startTrack, stopTrack, clearTrack,
     waypoints, addWaypoint, noteWaypoint, deleteWaypoint, type Waypoint
@@ -912,6 +914,42 @@
    * Marks the hiker's spot (a live fix, or a breadcrumb point under two hours old), or the
    * map's centre with neither, and says which, then opens it for a note.
    */
+  // The check before recording (RecordCheck): shown only when something on the phone could
+  // leave gaps in the track. Loaded in the app only: the website's bundle carries none of it.
+  let recordCheck = $state<RecordingHealth | null>(null);
+  async function phoneHealth(): Promise<typeof import('$lib/native/track-health')> {
+    if (NATIVE) return import('$lib/native/track-health');
+    throw new Error('recording is the phone app\'s');
+  }
+  async function record(): Promise<void> {
+    if (NATIVE) {
+      try {
+        const h = await (await phoneHealth()).trackHealth();
+        if (needsAttention(h)) {
+          recordCheck = h;
+          return;
+        }
+      } catch {
+        // The check must never be what stops a recording.
+      }
+    }
+    await startTrack();
+  }
+  async function recheck(): Promise<void> {
+    if (!recordCheck) return;
+    const h = await (await phoneHealth()).trackHealth().catch(() => null);
+    if (h && recordCheck) recordCheck = h;
+  }
+  async function allowNotifications(): Promise<void> {
+    const m = await phoneHealth();
+    await m.askNotifications().catch(() => {});
+    const h = await m.trackHealth().catch(() => null);
+    if (!h) return;
+    if (recordCheck) recordCheck = h;
+    // Android stops asking after two refusals: then the switch is on Spoorsny's settings page.
+    if (!h.notifications) await m.openAppSettings().catch(() => {});
+  }
+
   async function markSpot(): Promise<void> {
     const best = bestSheetFix($livePosition.fix, lastTrackFix(), Date.now());
     const c = map?.getCenter();
@@ -1812,6 +1850,15 @@
   {#if unavailable}<MapUnavailable regionName={$currentRegion.label} />{/if}
   <GuideStrip fix={$livePosition.fix} {mapBearing} facing={$facing?.deg ?? null} info={dayInfo ?? pointInfo} />
   <InfoCard />
+  {#if recordCheck}
+    <RecordCheck
+      health={recordCheck}
+      onrecord={() => { recordCheck = null; void startTrack(); }}
+      oncancel={() => (recordCheck = null)}
+      onallow={() => void allowNotifications()}
+      onbattery={() => void phoneHealth().then((m) => m.openAppSettings()).catch(() => {})}
+      onrecheck={() => void recheck()} />
+  {/if}
   <EmergencySheet fix={sheet?.fix ?? null} recorded={sheet?.recorded ?? false} shelters={shelterList} exits={exits.exits} />
   <div class="locate-slot" class:under-card={!!$infoCard}>
     <!-- Recording is the phone's: nobody carries a computer on a hike. -->
@@ -1823,7 +1870,7 @@
         recording={$trackState.recording}
         points={$trackState.points}
         problem={$trackState.problem}
-        onstart={() => void startTrack()}
+        onstart={() => void record()}
         onstop={() => void stopTrack()}
         onexport={() => void exportTrack().catch((e) => console.warn('track export failed', e))}
         onclear={() => void clearTrack()} />

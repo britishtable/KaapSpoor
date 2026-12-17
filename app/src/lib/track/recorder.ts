@@ -13,7 +13,19 @@ import { acceptFix, MIN_STEP_M, type TrackPoint } from './track';
 /** Where fixes come from: the Android background service, or the browser. */
 export interface TrackSource {
   /** Starts delivering fixes; resolves to a function that stops them. */
-  start(onFix: (f: TrackPoint) => void, onError: (message: string) => void, stepM?: number): Promise<() => Promise<void>>;
+  start(
+    onFix: (f: TrackPoint) => void,
+    onError: (message: string) => void,
+    stepM?: number,
+    /** Called when the recording was stopped outside the page (the notification's Stop). */
+    onStopped?: () => void
+  ): Promise<() => Promise<void>>;
+  /** A source that keeps its own copy of the track (Android's recorder) empties it. */
+  clear?(): Promise<void>;
+  /** Changes the step of a running recording, where the source can without restarting. */
+  setStep?(m: number): Promise<void>;
+  /** Whether the source is recording by itself: it, not the page's note, knows. */
+  recording?(): Promise<boolean>;
 }
 
 /** A spot the hiker marked, with an optional note. */
@@ -103,6 +115,13 @@ function onError(message: string): void {
   state.update((s) => ({ ...s, problem: message }));
 }
 
+/** The recording was stopped outside the page: there is no watch left to stop. */
+function onStopped(): void {
+  stop = null;
+  state.update((s) => ({ ...s, recording: false }));
+  writes = writes.then(async () => (await db()).put('meta', false, 'recording')).catch(() => {});
+}
+
 // The GPS start in flight: a second start while Android's permission dialog is open must
 // not open a second watch.
 let starting: Promise<void> | null = null;
@@ -110,7 +129,7 @@ let starting: Promise<void> | null = null;
 function beginWatch(): Promise<void> {
   if (!source || stop) return Promise.resolve();
   const s = source;
-  starting ??= s.start(onFix, onError, stepM).then((stopFn) => {
+  starting ??= s.start(onFix, onError, stepM, onStopped).then((stopFn) => {
     stop = stopFn;
     starting = null;
   }, (e) => {
@@ -127,6 +146,11 @@ export async function setTrackStep(m: number): Promise<void> {
   // A watch still starting was asked for the old step: wait for it, then restart it.
   if (starting) await starting.catch(() => {});
   if (!stop) return;
+  if (source?.setStep) {
+    // The Android recorder changes its step as it runs: no gap, and one log for the walk.
+    await source.setStep(m).catch(() => {});
+    return;
+  }
   const s = stop;
   stop = null;
   try {
@@ -143,7 +167,14 @@ export async function initTrack(s: TrackSource): Promise<void> {
   source = s;
   const d = await db();
   points = await d.getAll('points');
-  const recording = (await d.get('meta', 'recording')) === true;
+  let recording = (await d.get('meta', 'recording')) === true;
+  if (s.recording) {
+    // A source that records by itself knows better than the page's note: it may have been
+    // stopped from its notification, or be running still, while the page was not.
+    const really = await s.recording().catch(() => recording);
+    if (really !== recording) await d.put('meta', really, 'recording');
+    recording = really;
+  }
   state.set({ recording, points, problem: null });
   await loadWaypoints();
   if (recording) await beginWatch();
@@ -166,6 +197,7 @@ export async function stopTrack(): Promise<void> {
 /** Empties the track. Recording, if on, carries on into the empty track. */
 export async function clearTrack(): Promise<void> {
   await writes;
+  await source?.clear?.().catch(() => {});
   await (await db()).clear('points');
   points = [];
   state.update((s) => ({ ...s, points }));

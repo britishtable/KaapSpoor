@@ -183,3 +183,77 @@ describe('battery saver while recording', () => {
     expect(get(mod.trackState).recording).toBe(true);
   });
 });
+
+describe('a source that records by itself (the Android recorder)', () => {
+  function ownSource(nativeRecording: boolean | null = null) {
+    const s = {
+      emit: null as Emit | null,
+      stopped: null as (() => void) | null,
+      starts: 0, stops: 0, clears: 0, steps: [] as number[],
+      async start(onFix: Emit, _e: unknown, _step?: number, onStopped?: () => void) {
+        s.starts++; s.emit = onFix; s.stopped = onStopped ?? null;
+        return async () => { s.stops++; };
+      },
+      async clear() { s.clears++; },
+      async setStep(m: number) { s.steps.push(m); },
+      ...(nativeRecording === null ? {} : { recording: async () => nativeRecording })
+    };
+    return s;
+  }
+
+  it('clears the source’s own store with the track, or old points would come back', async () => {
+    const src = ownSource();
+    await mod.initTrack(src);
+    await mod.startTrack();
+    src.emit!(p(-33.48, 1));
+    await mod.clearTrack();
+    expect(src.clears).toBe(1);
+    expect(get(mod.trackState).points).toEqual([]);
+  });
+
+  it('changes the step without stopping the recording', async () => {
+    const src = ownSource();
+    await mod.initTrack(src);
+    await mod.startTrack();
+    await mod.setTrackStep(40);
+    expect(src.steps).toEqual([40]);
+    expect(src.starts).toBe(1);
+    expect(src.stops).toBe(0);
+  });
+
+  it('shows the recording as off when it was stopped outside the page', async () => {
+    const src = ownSource();
+    await mod.initTrack(src);
+    await mod.startTrack();
+    src.stopped!();
+    await mod.flushTrack();
+    expect(get(mod.trackState).recording).toBe(false);
+    // and it stays off after a restart
+    vi.resetModules();
+    const again = await import('./recorder');
+    const src2 = ownSource();
+    await again.initTrack(src2);
+    expect(get(again.trackState).recording).toBe(false);
+    // tapping Record again starts a fresh watch
+    await again.startTrack();
+    expect(src2.starts).toBe(1);
+  });
+
+  it('believes the source, not its own note, about whether a recording is on at start-up', async () => {
+    const src = ownSource();
+    await mod.initTrack(src);
+    await mod.startTrack(); // the page's note now says recording
+    vi.resetModules();
+    const again = await import('./recorder');
+    const off = ownSource(false); // but it was stopped from the notification while the page slept
+    await again.initTrack(off);
+    expect(get(again.trackState).recording).toBe(false);
+    expect(off.starts).toBe(0);
+    vi.resetModules();
+    const third = await import('./recorder');
+    const on = ownSource(true);
+    await third.initTrack(on);
+    expect(get(third.trackState).recording).toBe(true);
+    expect(on.starts).toBe(1);
+  });
+});

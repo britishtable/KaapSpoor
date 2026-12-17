@@ -45,6 +45,9 @@ public class TrackRecorderService extends Service {
         void onPoints(long lastSeq);
 
         void onProblem(String message);
+
+        /** The recording ended, from the app or from the notification's Stop. */
+        void onStopped();
     }
 
     static final String ACTION_START = "za.spoorsny.app.track.START";
@@ -101,7 +104,10 @@ public class TrackRecorderService extends Service {
 
         @Override
         public void onLocationAvailability(LocationAvailability availability) {
-            log.event("availability", availability.isLocationAvailable() ? "on" : "off");
+            boolean on = availability.isLocationAvailable();
+            log.event("availability", on ? "on" : "off");
+            // Cleared by the page when the next point arrives.
+            if (!on) problem("The phone has no GPS fix just now. The track carries on when it gets one.");
         }
     };
 
@@ -225,6 +231,8 @@ public class TrackRecorderService extends Service {
         log.event("stop", "points=" + store.count());
         stopForeground(true);
         stopSelf();
+        Listener l = listener;
+        if (l != null) new Handler(getMainLooper()).post(l::onStopped);
     }
 
     private void stopWatching() {
@@ -273,6 +281,9 @@ public class TrackRecorderService extends Service {
         PendingIntent open = PendingIntent.getActivity(this, 0,
                 new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent stop = PendingIntent.getService(this, 1,
+                new Intent(this, TrackRecorderService.class).setAction(ACTION_STOP),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         int points = store.count();
         return new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_track)
@@ -281,6 +292,7 @@ public class TrackRecorderService extends Service {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setContentIntent(open)
+                .addAction(0, "Stop recording", stop)
                 .setCategory(NotificationCompat.CATEGORY_SERVICE)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .build();
