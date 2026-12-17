@@ -448,6 +448,7 @@
       liftedId={$selection.hoveredId}
       dotColor={insideArea?.color ?? null}
       places={mapPlaces}
+      quiet={purposeDef?.landmarks ?? null}
     />
     <MapToolbar />
     <!-- On the map, not in the panel: the tuned map is never taken for the whole one, even
@@ -519,6 +520,8 @@
           onback={() => leaveTo(null)}
           onclear={() => choosePurpose(null)}
           onplace={goToPlace}
+          elsewhere={elsewhere[purposeDef.id] ?? null}
+          onregion={(r) => void purposeRegion(r, purposeDef!.id)}
         />
       {:else if level.kind === 'top'}
         {#if topAreas.length}

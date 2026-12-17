@@ -10,7 +10,7 @@
   import { FULL_RANGE, PURPOSES } from '../data/purposes';
   import RouteRow from './RouteRow.svelte';
 
-  let { label, rows = [], doneIds = new Set<string>(), area, regionName, onback, onclear, count, empty, children }: {
+  let { label, rows = [], doneIds = new Set<string>(), area, regionName, onback, onclear, count, empty, children, elsewhere = null, onregion }: {
     label: string;
     rows?: RouteIndexEntry[];
     doneIds?: Set<string>;
@@ -24,6 +24,9 @@
     empty?: string;
     /** The rows, for a purpose whose rows are not routes. */
     children?: Snippet;
+    /** With nothing here: the region that has some, offered as the picker offers it. */
+    elsewhere?: { regionId: string; regionName: string; count: number } | null;
+    onregion?: (regionId: string) => void;
   } = $props();
 
   let where = $derived(area ? area.name : regionName);
@@ -46,6 +49,9 @@
   {/if}
 {:else}
   <p class="empty">{emptyLine}</p>
+  {#if !area && elsewhere && onregion}
+    <button type="button" class="region" onclick={() => onregion(elsewhere.regionId)}>{elsewhere.count} in {elsewhere.regionName}</button>
+  {/if}
   {#if !area}
     <button type="button" class="clear" onclick={onclear}>Show everything</button>
   {/if}
@@ -75,6 +81,14 @@
     }
   }
   .empty { margin: 0.5rem 0 0.75rem; padding-inline: var(--ks-inset, 0.5rem); }
+  /* The other region, as the picker's own line under a greyed purpose: the way on, so it leads. */
+  .region {
+    display: inline-flex; align-items: center; min-height: 48px; margin-left: var(--ks-inset, 0.5rem); padding: 0 1rem;
+    border: 0; border-radius: 8px; background: var(--ks-page-ink); color: var(--ks-page);
+    font: inherit; font-weight: 600;
+  }
+  @media (hover: hover) { .region:hover { background: color-mix(in srgb, var(--ks-page-ink) 88%, var(--ks-page)); } }
+  .region:active { background: color-mix(in srgb, var(--ks-page-ink) 80%, var(--ks-page)); }
   .clear {
     display: inline-flex; align-items: center; min-height: 48px; margin-left: var(--ks-inset, 0.5rem); padding: 0 1rem;
     border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--ks-page-outline);

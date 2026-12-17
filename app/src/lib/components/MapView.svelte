@@ -104,7 +104,8 @@
     trailNames = {},
     liftedId = null,
     dotColor = null,
-    places = null
+    places = null,
+    quiet
   }: {
     entries: RouteIndexEntry[];
     /** What the opening view frames, and what a fit to no area returns to.
@@ -150,7 +151,11 @@
     /** Given (Explore is on): these written-up places draw in a layer of their own, and the
      *  base map's other landmarks fade. */
     places?: Landmark[] | null;
+    /** The purpose's way with the base map's landmarks: null leaves them be, else all but `keep`
+     *  fade. Left out, they fade exactly while `places` is given (Explore). */
+    quiet?: { keep: string[] } | null;
   } = $props();
+  let quieting = $derived(quiet !== undefined ? quiet : places !== null ? { keep: [] } : null);
 
   let container: HTMLDivElement;
   let map: MapLibreMap | undefined;
@@ -439,7 +444,7 @@
 
       // A new style starts with every layer visible and no terrain: both go on again.
       applyVisibility(map, $layerVisibility);
-      quietLandmarks(map, places !== null);
+      quietLandmarks(map, quieting !== null, quieting?.keep);
       // The style's own starting zooms, before "Show details" moves any of them.
       detailBase = minzoomsOf(map);
       applyDetail(map, detailBase, $detail);
@@ -670,9 +675,10 @@
   // (a region switch) has them added again in addRuntimeLayers.
   $effect(() => {
     const list = places;
+    const q = quieting;
     if (!map || !loaded) return;
     (map.getSource(EXPLORE_SOURCE) as GeoJSONSource | undefined)?.setData(exploreFeatures(list ?? []));
-    quietLandmarks(map, list !== null);
+    quietLandmarks(map, q !== null, q?.keep);
   });
 
   // A place picked in the search: go there and open its card, as a tap on it would. It waits

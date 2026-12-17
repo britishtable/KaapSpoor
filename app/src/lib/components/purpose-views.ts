@@ -6,11 +6,12 @@
 import type { Component } from 'svelte';
 import type { AreaDef } from '$lib/data/area-map';
 import type { GradeRange } from '$lib/data/grade';
-import type { PurposeId, PurposeState } from '$lib/data/purposes';
+import type { Elsewhere, PurposeId, PurposeState } from '$lib/data/purposes';
 import type { RouteIndexEntry } from '$lib/data/types';
 import type { Landmark } from '$lib/map/landmarks';
 import ScramblesView from './ScramblesView.svelte';
 import ExploreView from './ExploreView.svelte';
+import MultiDayView from './MultiDayView.svelte';
 
 export interface PurposeViewProps {
   purpose: PurposeState;
@@ -33,9 +34,13 @@ export interface PurposeViewProps {
   onclear: () => void;
   /** A place chosen: go there and open its card. */
   onplace: (place: Landmark) => void;
+  /** With none in the open region: the region with the most, and the way there with the purpose kept. */
+  elsewhere?: Elsewhere | null;
+  onregion?: (regionId: string) => void;
 }
 
 export const PURPOSE_VIEWS: Record<PurposeId, Component<PurposeViewProps>> = {
+  'multi-day': MultiDayView,
   scrambles: ScramblesView,
   explore: ExploreView
 };

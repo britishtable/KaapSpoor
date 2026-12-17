@@ -4,7 +4,8 @@
   import { summariseGrade } from '../data/grade';
   import { selection, setHovered, setSelected } from '../map/selection';
   // `lead: 'grade'` puts the grade first, in a fixed-width cell, for a list sorted by grade.
-  let { route, done, lead }: { route: RouteIndexEntry; done: boolean; lead?: 'grade' } = $props();
+  // `detail` is a second line under the title: what the list it sits in is about (a hike's days).
+  let { route, done, lead, detail }: { route: RouteIndexEntry; done: boolean; lead?: 'grade'; detail?: string } = $props();
   let leading = $derived(summariseGrade(route.grade));
   // Read aloud as words: "3 ***" is "3, three stars", not three asterisks.
   const STAR_WORDS = ['one', 'two', 'three', 'four', 'five'];
@@ -49,7 +50,11 @@
   {#if lead === 'grade'}
     <span class="lead" data-testid="row-grade">{leading.level ?? ''}{#if leading.stars}{' '}<span aria-hidden="true">{leading.stars}</span><span class="visually-hidden">, {starsSpoken}</span>{/if}</span>
   {/if}
-  <span class="title">{route.title}</span>
+  {#if detail}
+    <span class="title">{route.title}<span class="detail">{detail}</span></span>
+  {:else}
+    <span class="title">{route.title}</span>
+  {/if}
   <!-- The grade at the end, unless it already leads the row. -->
   {#if lead !== 'grade'}
     {#if route.grade}<span class="grade">{route.grade.split(' ')[0]}</span>
@@ -84,6 +89,7 @@
      the way to its routes on a phone, so its rows must be easy to hit. */
   @media (pointer: coarse) { .row { min-height: 48px; } }
   .title { flex: 1; }
+  .detail { display: block; font-size: 0.85em; color: var(--ks-page-muted); font-variant-numeric: tabular-nums; }
   .lead {
     position: relative; flex: none; width: 3.8rem; white-space: nowrap; font-variant-numeric: tabular-nums;
     font-size: 0.9em; font-weight: 600; color: color-mix(in srgb, currentColor 85%, transparent);
