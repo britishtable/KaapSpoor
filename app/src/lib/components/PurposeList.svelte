@@ -1,32 +1,51 @@
 <script lang="ts">
-  /** Under a purpose the panel is one flat list: the region's, or the area entered. */
+  /**
+   * Under a purpose the panel is one flat list: the region's, or the area entered. This is the
+   * frame every purpose shares (heading, count, the way back, the empty line); a purpose that lists
+   * something other than routes passes its own rows as children, with their count.
+   */
+  import type { Snippet } from 'svelte';
   import type { RouteIndexEntry } from '../data/types';
   import type { AreaDef } from '../data/area-map';
+  import { FULL_RANGE, PURPOSES } from '../data/purposes';
   import RouteRow from './RouteRow.svelte';
 
-  let { label, rows, doneIds, area, regionName, onback, onclear }: {
+  let { label, rows = [], doneIds = new Set<string>(), area, regionName, onback, onclear, count, empty, children }: {
     label: string;
-    rows: RouteIndexEntry[];
-    doneIds: Set<string>;
+    rows?: RouteIndexEntry[];
+    doneIds?: Set<string>;
     area: AreaDef | null;
     regionName: string;
     onback: () => void;
     onclear: () => void;
+    /** How many the children list; the routes' count without them. */
+    count?: number;
+    /** The line for nothing to show; the purpose's own, as its definition words it, without it. */
+    empty?: string;
+    /** The rows, for a purpose whose rows are not routes. */
+    children?: Snippet;
   } = $props();
 
   let where = $derived(area ? area.name : regionName);
+  let n = $derived(count ?? rows.length);
+  let def = $derived(PURPOSES.find((p) => p.label === label));
+  let emptyLine = $derived(empty ?? def?.empty(where, { id: def.id, grades: FULL_RANGE }) ?? `Nothing in ${where}.`);
 </script>
 
 {#if area}
   <button type="button" class="back" onclick={onback}>← All of {regionName}</button>
 {/if}
-{#if rows.length > 0}
-  <h2 class="list-head">{label} in {where} <span class="n">· {rows.length}</span></h2>
-  {#each rows as route (route.id)}
-    <RouteRow {route} done={doneIds.has(route.id)} lead="grade" />
-  {/each}
+{#if n > 0}
+  <h2 class="list-head">{label} in {where} <span class="n">· {n}</span></h2>
+  {#if children}
+    {@render children()}
+  {:else}
+    {#each rows as route (route.id)}
+      <RouteRow {route} done={doneIds.has(route.id)} lead="grade" />
+    {/each}
+  {/if}
 {:else}
-  <p class="empty">No scrambles at this grade in {where}.</p>
+  <p class="empty">{emptyLine}</p>
   {#if !area}
     <button type="button" class="clear" onclick={onclear}>Show everything</button>
   {/if}

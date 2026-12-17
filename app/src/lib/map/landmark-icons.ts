@@ -39,7 +39,10 @@ export const ICON_KINDS: Record<string, { colour: string; path: string }> = {
   },
   // A roof on two posts: a shelter that is not a hut.
   shelter: { colour: '#9c6644', path: 'M4.5 11 12 6l7.5 5v1.8L12 8.2l-7.5 4.6zM7 12h2v6H7zM15 12h2v6h-2z' },
-  info: { colour: '#2f6690', path: 'M10.8 10h2.4v8h-2.4zM12 5.5a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z' }
+  info: { colour: '#2f6690', path: 'M10.8 10h2.4v8h-2.4zM12 5.5a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z' },
+  // A written-up place of a kind with no icon of its own (a kloof, a river, a named place): a ring,
+  // in the named places' brown. Drawn only by Explore (explore-layer.ts).
+  mark: { colour: '#5a5040', path: 'M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4z' }
 };
 
 export function iconId(kind: string): string {
