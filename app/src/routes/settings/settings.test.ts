@@ -142,12 +142,13 @@ describe('settings', () => {
   it('shows no downloaded maps on the website, and lists them first in the app', async () => {
     const view = render(Page);
     expect(screen.queryByRole('heading', { name: 'Downloaded maps' })).toBeNull();
-    const { configureRegionPacks } = await import('$lib/map/region-packs');
+    const { configureRegionPacks, checkRegionPack } = await import('$lib/map/region-packs');
     const nothing = async () => null;
     configureRegionPacks(
       { exists: nothing, size: nothing, readText: nothing, download: async () => '', remove: async () => {}, toUrl: (u) => u, writeText: async () => {}, removeDir: async () => {}, moveDir: async () => {} },
       { regions: [{ id: 'cederberg', bytes: 29_426_618, version: 'v', files: [] }] }
     );
+    await checkRegionPack('cederberg');
     const maps = await screen.findByRole('heading', { name: 'Downloaded maps' });
     const headings = screen.getAllByRole('heading', { level: 2 });
     expect(headings[0]).toBe(maps);

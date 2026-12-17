@@ -24,6 +24,9 @@
   let offered = $derived($offeredRegions.find((r) => r.id === regionId));
   let size = $derived(offered ? mb(offered.bytes) : '');
   let onPhone = $derived(!!st?.version);
+  // Until start-up has looked on the phone, nothing is known: offering a download would be wrong
+  // for a region that is there.
+  let known = $derived(!!st && st.status !== 'unknown');
   let asking = $state(false);
   let noSignal = $state(false);
 
@@ -52,14 +55,16 @@
           <span role="status">Downloading… {Math.round(st.progress * 100)}%</span>
         {:else if onPhone}
           On this phone · {mb(st?.bytes ?? offered.bytes)}
-        {:else}
+        {:else if known}
           Not downloaded
+        {:else}
+          Checking…
         {/if}
       </span>
     </div>
     {#if st?.status === 'downloading'}
       <progress max="1" value={st.progress} aria-label="Downloading {regionById(regionId).label}"></progress>
-    {:else}
+    {:else if known}
       {#if st?.error}<p class="err" role="status">Download failed: {st.error}</p>{/if}
       {#if noSignal}<p class="err" role="status">No signal. Connect to download this map.</p>{/if}
       {#if asking}

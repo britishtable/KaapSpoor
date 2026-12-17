@@ -4,7 +4,8 @@ import type { RegionPackStatus } from './region-packs';
  * Whether to tell the hiker the map cannot be shown: in the app only, for a region that is
  * not on the phone, when there is no connection, or the phone claims one but three reads of
  * the map failed and none came through (a dead signal that still reports itself connected).
- * Never while the map is in fact loading from the site.
+ * Never while the map is in fact loading from the site, nor before the phone has been searched
+ * for a downloaded copy.
  */
 export function mapUnavailable(input: {
   native: boolean;
@@ -14,6 +15,8 @@ export function mapUnavailable(input: {
   tilesLoaded: number;
 }): boolean {
   if (!input.native || input.packStatus === 'ready') return false;
+  // Not yet searched for on the phone: a downloaded region is about to load, so say nothing.
+  if (input.packStatus === undefined || input.packStatus === 'unknown') return false;
   return !input.online || (input.tileErrors >= 3 && input.tilesLoaded === 0);
 }
 

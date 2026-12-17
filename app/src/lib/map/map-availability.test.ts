@@ -12,8 +12,12 @@ describe('mapUnavailable', () => {
   });
   it('is true with no connection and no download', () => {
     expect(mapUnavailable({ ...base, online: false })).toBe(true);
-    expect(mapUnavailable({ ...base, online: false, packStatus: undefined })).toBe(true);
     expect(mapUnavailable({ ...base, online: false, packStatus: 'downloading' })).toBe(true);
+  });
+  it('says nothing until the phone has been searched: a downloaded region is about to load', () => {
+    expect(mapUnavailable({ ...base, online: false, packStatus: undefined })).toBe(false);
+    expect(mapUnavailable({ ...base, online: false, packStatus: 'unknown' })).toBe(false);
+    expect(mapUnavailable({ ...base, packStatus: undefined, tileErrors: 5 })).toBe(false);
   });
   it('is true when the phone claims a connection but three reads failed and none came through', () => {
     expect(mapUnavailable({ ...base, tileErrors: 3 })).toBe(true);

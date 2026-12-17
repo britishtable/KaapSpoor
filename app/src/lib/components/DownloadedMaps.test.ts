@@ -49,6 +49,7 @@ beforeEach(() => {
 
 describe('DownloadedMaps', () => {
   it('lists every region the manifest offers, with its size', () => {
+    set('packs', { 'cape-town': { status: 'absent', progress: 0 }, 'hex-river': { status: 'absent', progress: 0 } });
     render(DownloadedMaps, { connection: async () => 'wifi' as const });
     expect(screen.getByRole('heading', { name: 'Downloaded maps' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Download (11 MB)' })).toBeTruthy();

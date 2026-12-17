@@ -84,6 +84,20 @@ beforeEach(() => {
   flag.native = false;
 });
 
+// Start-up has looked on the phone and found no downloaded region.
+async function searched() {
+  const { configureRegionPacks, checkRegionPack } = await import('$lib/map/region-packs');
+  const { currentRegion } = await import('$lib/map/region');
+  const { get } = await import('svelte/store');
+  const id = get(currentRegion).id;
+  const nothing = async () => null;
+  configureRegionPacks(
+    { exists: nothing, size: nothing, readText: nothing, download: async () => '', remove: async () => {}, toUrl: (u) => u, writeText: async () => {}, removeDir: async () => {}, moveDir: async () => {} },
+    { regions: [{ id, bytes: 1, version: 'v', files: [] }] }
+  );
+  await checkRegionPack(id);
+}
+
 describe('MapView controls', () => {
   it("has one locate button, the app's own, on the web", () => {
     render(MapView, { entries: [] });
@@ -133,8 +147,9 @@ describe('MapView region switch', () => {
     expect(screen.queryByText(/No signal, and the/)).toBeNull();
   });
 
-  it('in the app, with no connection and no download, says why the map is empty', () => {
+  it('in the app, with no connection and no download, says why the map is empty', async () => {
     flag.native = true;
+    await searched();
     const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     render(MapView, { entries: [] });
     expect(screen.getByText(/No signal, and the .+ map is not on this phone\./)).toBeTruthy();
@@ -144,6 +159,7 @@ describe('MapView region switch', () => {
 
   it('draws the map again when the signal comes back: a failed first read is never retried on its own', async () => {
     flag.native = true;
+    await searched();
     const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     render(MapView, { entries: [] });
     const before = styles.length;

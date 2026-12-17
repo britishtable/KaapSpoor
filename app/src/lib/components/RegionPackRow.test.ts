@@ -44,6 +44,15 @@ describe('RegionPackRow', () => {
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
   });
 
+  it('offers nothing until the phone has been searched, so a region on it never reads as not downloaded', () => {
+    put(undefined);
+    show();
+    expect(screen.getByText('Cape Winelands')).toBeTruthy();
+    expect(screen.getByText('Checking…')).toBeTruthy();
+    expect(screen.queryByText('Not downloaded')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
   it('starts at once on Wi-Fi', async () => {
     show('wifi');
     await fireEvent.click(screen.getByRole('button', { name: 'Download (46 MB)' }));
