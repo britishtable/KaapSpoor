@@ -17,8 +17,14 @@ describe('createTileProtocol (native)', () => {
     const urls = Object.values(style.sources)
       .map((s) => ('url' in s ? s.url : undefined))
       .filter((u): u is string => !!u && u.startsWith('pmtiles://'));
-    expect(urls).toHaveLength(3);
-    for (const u of urls) expect(u).toMatch(/^pmtiles:\/\/https:\/\/spoorsny\.app\/tiles\/[a-z]+-hex-river\.pmtiles$/);
+    const ofTheRegion = urls.filter((u) => u.endsWith('-hex-river.pmtiles'));
+    expect(ofTheRegion).toHaveLength(3);
+    for (const u of ofTheRegion) expect(u).toMatch(/^pmtiles:\/\/https:\/\/spoorsny\.app\/tiles\/[a-z]+-hex-river\.pmtiles$/);
+    // The country backdrop is the one map the app does carry: read from inside it.
+    expect(urls.filter((u) => !ofTheRegion.includes(u)).sort()).toEqual([
+      'pmtiles:///tiles/backdrop-relief-za.pmtiles',
+      'pmtiles:///tiles/backdrop-za.pmtiles'
+    ]);
   });
 
   it('registers nothing up front: no map is inside the app', async () => {

@@ -37,9 +37,9 @@ describe('route lines and named paths', () => {
     expect(layers.indexOf('route-line-casing')).toBeGreaterThan(layers.indexOf('paths'));
     expect(layers.indexOf('route-line')).toBeGreaterThan(layers.indexOf('route-line-casing'));
     expect(layers.indexOf('route-line')).toBeLessThan(layers.indexOf('paths-named'));
-    // region-mask paints over anything below it, and that bug class has hit
-    // this map before.
-    expect(layers.indexOf('route-line')).toBeLessThan(layers.indexOf('region-mask'));
+    // The floor is paper over the whole region: anything of the region's drawn below it
+    // is not seen.
+    expect(layers.indexOf('route-line')).toBeGreaterThan(layers.indexOf('region-floor'));
   });
 
   it('starts with no route line drawn', () => {
@@ -54,7 +54,7 @@ describe('route lines and named paths', () => {
     const layers = ids();
     expect(layers).toContain('route-line-arrows');
     expect(layers.indexOf('route-line-arrows')).toBeGreaterThan(layers.indexOf('route-line'));
-    expect(layers.indexOf('route-line-arrows')).toBeLessThan(layers.indexOf('region-mask'));
+    expect(layers.indexOf('route-line-arrows')).toBeGreaterThan(layers.indexOf('region-floor'));
   });
 
   it('starts with no arrows drawn', () => {
@@ -250,10 +250,11 @@ describe('zoom scoping', () => {
     expect(layer('paths')?.minzoom).toBe(12);
   });
 
-  it('never hides trunk and primary roads — they orient you at region scale', () => {
-    // roads-major deliberately carries no minzoom: hiding it entirely is the
-    // defect this fix corrects, so this must stay undefined, not merely low.
-    expect(layer('roads-major')?.minzoom).toBeUndefined();
+  it("draws the region's main roads from where the region begins; below it the backdrop's orient you", () => {
+    // roads-major once carried no minzoom, because nothing else oriented the overview. The
+    // country backdrop now draws trunk and primary roads everywhere below the region's own map.
+    expect(layer('roads-major')?.minzoom).toBe(9);
+    expect(buildStyle('selfhosted', '').layers.map((l) => l.id)).toContain('backdrop-roads-trunk');
   });
 
   it('holds minor roads back until you are looking for a trailhead', () => {
@@ -288,7 +289,9 @@ describe('zoom scoping', () => {
     // Playwright viewport, 10.3 in a desktop browser, lower on a phone. A
     // headline minzoom inside that range leaves some viewports with no peak
     // label at all, which is the defect this tier exists to fix. 8 clears it.
-    expect(layer('peaks-headline')?.minzoom).toBe(8);
+    // 9 since the country backdrop: nothing of a region is drawn below its own floor, and
+    // every region opens at 9 or more (e2e/backdrop.spec.ts holds that on a phone too).
+    expect(layer('peaks-headline')?.minzoom).toBe(9);
     expect(layer('peaks-major')?.minzoom).toBe(12);
     expect(layer('peaks-minor')?.minzoom).toBe(14);
   });
@@ -369,9 +372,11 @@ describe('zoom scoping', () => {
     // plausible opening zoom, not just one measurement. roads-major and
     // peaks-headline are the two layers meant to survive it; if either
     // regains a minzoom above 8, some viewport's overview goes blank again.
+    // Since the country backdrop the floor is 9, the zoom every region's own map begins at;
+    // below it the backdrop is what draws. Neither may rise past it.
     const minzoomOrZero = (id: string) => layer(id)?.minzoom ?? 0;
-    expect(minzoomOrZero('roads-major')).toBeLessThanOrEqual(8);
-    expect(minzoomOrZero('peaks-headline')).toBeLessThanOrEqual(8);
+    expect(minzoomOrZero('roads-major')).toBeLessThanOrEqual(9);
+    expect(minzoomOrZero('peaks-headline')).toBeLessThanOrEqual(9);
   });
 
   it('declares hillshade as a raster source at the archive zoom range', () => {
@@ -390,9 +395,10 @@ describe('zoom scoping', () => {
   it('draws hillshade underneath the terrain it shades', () => {
     const ids = style.layers.map((l) => l.id);
     expect(ids).toContain('hillshade');
-    // Under contours and water, above only the background: shading is a
-    // backdrop, not a layer competing with the lines that carry the detail.
-    expect(ids.indexOf('hillshade')).toBe(1);
+    // Under contours and water, and the first thing of the region's own: straight onto its
+    // floor and the sea. Shading is a backdrop, not a layer competing with the lines that
+    // carry the detail.
+    expect(ids.indexOf('hillshade')).toBe(ids.indexOf('backdrop-ocean') + 1);
     expect(ids.indexOf('hillshade')).toBeLessThan(ids.indexOf('contours-index'));
     expect(ids.indexOf('hillshade')).toBeLessThan(ids.indexOf('water'));
   });
@@ -504,7 +510,8 @@ describe('zoom scoping', () => {
     const settlement = style.layers.find((l) => l.id === 'places-settlement') as {
       minzoom?: number;
     };
-    expect(settlement.minzoom).toBe(7);
+    // 9 since the country backdrop, which names the towns below that.
+    expect(settlement.minzoom).toBe(9);
   });
 
   it('splits places so the two tiers cannot both draw the same feature', () => {
@@ -538,99 +545,55 @@ describe('zoom scoping', () => {
   });
 });
 
-describe('region mask', () => {
-  // planetiler's --bounds decides which tiles are built, not where their
-  // features end -- an edge tile still carries whole roads and place labels
-  // past SHIPPED_REGION, which then render on bare background. The mask
-  // covers the rest of the world so the region reads as the whole map.
-  const style = buildStyle('selfhosted', '');
-  const maskLayer = style.layers[style.layers.length - 1] as {
-    id: string; type: string; source: string; paint?: Record<string, unknown>;
-  };
-  const maskSource = style.sources['region-mask'] as {
-    type: string; data: { geometry: { type: string; coordinates: number[][][] } };
-  };
+describe('a region on the country backdrop', () => {
+  // Each region was once a sealed map: a grey mask over everything outside its box, a dashed
+  // edge, and a camera held inside. It is now drawn on a sparse map of the whole country.
+  // The region's archives are cut at its box when they are built (tools/tiles/clip-archive.sh),
+  // so nothing needs hiding.
+  describe.each(REGIONS.map((r) => [r.id, r] as const))('%s', (_, region) => {
+    const built = buildStyle('selfhosted', '', region);
+    const ids = built.layers.map((l) => l.id);
 
-  it('is the last layer, so it draws over every basemap layer including leaking labels', () => {
-    expect(maskLayer.id).toBe('region-mask');
-    // Belt-and-braces: also confirm nothing else in the array claims the id,
-    // i.e. this really is the layer at the tail, not a coincidental match.
-    expect(style.layers.filter((l) => l.id === 'region-mask')).toHaveLength(1);
-  });
+    it('has no mask and no edge line', () => {
+      expect(ids).not.toContain('region-mask');
+      expect(ids).not.toContain('region-edge');
+      expect(built.sources['region-mask']).toBeUndefined();
+    });
 
-  it('is a fill layer painted 20 points darker than the #f4f1ea background', () => {
-    expect(maskLayer.type).toBe('fill');
-    expect(maskLayer.source).toBe('region-mask');
-    expect(maskLayer.paint?.['fill-color']).toBe('#e0dbd0');
-  });
-
-  it("derives the hole from SHIPPED_REGION.bbox, so a region change can't desync it", () => {
-    const { west, south, east, north } = SHIPPED_REGION.bbox;
-    const [outer, hole] = maskSource.data.geometry.coordinates;
-    expect(maskSource.data.geometry.type).toBe('Polygon');
-    // Outer ring: the whole world.
-    expect(outer[0]).toEqual([-180, -85]);
-    expect(outer).toContainEqual([180, 85]);
-    // Hole: exactly the shipped region's bbox corners.
-    const holeLons = hole.map((c) => c[0]);
-    const holeLats = hole.map((c) => c[1]);
-    expect(Math.min(...holeLons)).toBe(west);
-    expect(Math.max(...holeLons)).toBe(east);
-    expect(Math.min(...holeLats)).toBe(south);
-    expect(Math.max(...holeLats)).toBe(north);
-  });
-
-  it('winds the outer ring counter-clockwise and the hole clockwise, per RFC 7946', () => {
-    // Shoelace formula: positive signed area is counter-clockwise, negative
-    // is clockwise, for coordinates given as (lon, lat).
-    const signedArea = (ring: number[][]): number => {
-      let sum = 0;
-      for (let i = 0; i < ring.length - 1; i++) {
-        const [x0, y0] = ring[i];
-        const [x1, y1] = ring[i + 1];
-        sum += x0 * y1 - x1 * y0;
+    it('draws the backdrop first, then the floor, then the sea, then the region', () => {
+      const land = ['backdrop-parks', 'backdrop-relief', 'backdrop-provinces', 'backdrop-countries',
+        'backdrop-water', 'backdrop-rivers', 'backdrop-roads-primary', 'backdrop-roads-trunk'];
+      expect(ids[0]).toBe('background');
+      expect(ids.slice(1, 1 + land.length)).toEqual(land);
+      const floor = ids.indexOf('region-floor');
+      expect(floor).toBeGreaterThan(ids.indexOf('backdrop-roads-trunk'));
+      // The sea is the backdrop's, over the floor: a region's archive carries no sea, and
+      // paper inside the box against blue outside it would draw the box on the water.
+      expect(ids.indexOf('backdrop-ocean')).toBe(floor + 1);
+      for (const l of built.layers as { id: string; source?: string }[]) {
+        if (l.source === 'trails' || l.source === 'contours' || l.source === 'hillshade') {
+          expect(ids.indexOf(l.id), l.id).toBeGreaterThan(floor + 1);
+        }
       }
-      return sum / 2;
-    };
-    const [outer, hole] = maskSource.data.geometry.coordinates;
-    expect(signedArea(outer)).toBeGreaterThan(0);
-    expect(signedArea(hole)).toBeLessThan(0);
-  });
+    });
 
-  it('closes both rings, since GeoJSON requires the first and last position to match', () => {
-    const [outer, hole] = maskSource.data.geometry.coordinates;
-    expect(outer[0]).toEqual(outer[outer.length - 1]);
-    expect(hole[0]).toEqual(hole[hole.length - 1]);
-  });
-});
+    it("begins every layer of the region's own archives at zoom 9 or later", () => {
+      for (const l of built.layers as { id: string; source?: string; minzoom?: number }[]) {
+        if (l.source === 'trails' || l.source === 'contours' || l.source === 'hillshade') {
+          expect(l.minzoom ?? 0, l.id).toBeGreaterThanOrEqual(9);
+        }
+      }
+    });
 
-describe('region edge', () => {
-  // The mask alone reads as blank land: a hike framed near the edge (Arangieskop's trailhead is 120 m
-  // inside the Hex River's south edge) looked like it was drawn over empty country. A neat line says
-  // the map ends there.
-  const style = buildStyle('selfhosted', '', regionById('hex-river'));
-  const ids = style.layers.map((l) => l.id);
-  const edge = style.layers.find((l) => l.id === 'region-edge') as {
-    type: string; source: string; paint: Record<string, unknown>;
-  };
+    it("names the country's towns and cities above everything of the region", () => {
+      expect(ids).toContain('backdrop-towns');
+      expect(ids).toContain('backdrop-cities');
+      expect(ids.indexOf('backdrop-towns')).toBeGreaterThan(ids.indexOf('places-suburb'));
+    });
 
-  it('is a line round the mask, drawn over every basemap layer and just under the mask', () => {
-    expect(edge.type).toBe('line');
-    expect(edge.source).toBe('region-mask');
-    expect(ids.indexOf('region-edge')).toBe(ids.indexOf('region-mask') - 1);
-  });
-
-  it('sits wholly inside the region, so the mask over it hides none of it', () => {
-    // MapLibre rewinds a GeoJSON polygon to vector-tile winding, where on screen a hole runs
-    // counter-clockwise: left of travel, a negative offset, is inside. (Measured: a positive offset
-    // drew the line outside, under the mask, and it could not be seen.)
-    const width = edge.paint['line-width'] as number;
-    expect(edge.paint['line-offset']).toBe(-width / 2);
-  });
-
-  it('is dashed and darker than the mask, so it reads as the edge of the map, not a road', () => {
-    expect(edge.paint['line-dasharray']).toBeDefined();
-    expect(edge.paint['line-color']).toBe('#8a8172');
+    it('carries the two backdrop sources and the floor', () => {
+      expect(Object.keys(built.sources)).toEqual(expect.arrayContaining(['backdrop', 'backdrop-relief', 'region-floor']));
+    });
   });
 });
 
@@ -641,11 +604,11 @@ describe('buildStyle per region', () => {
     const trails = style.sources.trails as { url: string };
     expect(trails.url).toBe('pmtiles:///b/tiles/trails-hex-river.pmtiles');
   });
-  it("cuts the mask's hole to the region's bbox", () => {
-    const mask = style.sources['region-mask'] as { data: { geometry: { coordinates: number[][][] } } };
-    const hole = mask.data.geometry.coordinates[1];
-    expect(hole[0]).toEqual([hex.bbox.west, hex.bbox.south]);
-    expect(hole[2]).toEqual([hex.bbox.east, hex.bbox.north]);
+  it("lays the floor over the region's own box", () => {
+    const floor = style.sources['region-floor'] as { data: { geometry: { coordinates: number[][][] } } };
+    const ring = floor.data.geometry.coordinates[0];
+    expect(ring[0]).toEqual([hex.bbox.west, hex.bbox.south]);
+    expect(ring[2]).toEqual([hex.bbox.east, hex.bbox.north]);
   });
 });
 

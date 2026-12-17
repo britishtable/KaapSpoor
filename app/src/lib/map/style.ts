@@ -5,6 +5,7 @@ import type {
   FilterSpecification, LayerSpecification, RasterDEMSourceSpecification, StyleSpecification
 } from 'maplibre-gl';
 import { SHIPPED_REGION, REGIONS, type Region } from './region';
+import { REGION_FROM_ZOOM, backdropLayers, backdropLabels, backdropSources, regionFloor } from './backdrop';
 import { iconId } from './landmark-icons';
 import {
   routeLineFilter, routeLinePaint, routeLineCasingPaint,
@@ -162,7 +163,28 @@ function openTopo(base: string): StyleSpecification {
   };
 }
 
+/** The sources that are a region's own archives: their layers begin where the region does. */
+const REGION_ARCHIVE_SOURCES = new Set(['trails', 'contours', 'hillshade']);
+
+/**
+ * Holds every layer of the region's own archives back to REGION_FROM_ZOOM. Below it the
+ * country backdrop is the map, and the region's box has no floor to draw on: a region layer
+ * showing there would sit on the backdrop's own roads and names.
+ */
+function fromWhereTheRegionBegins(layers: LayerSpecification[]): LayerSpecification[] {
+  return layers.map((l) =>
+    'source' in l && typeof l.source === 'string' && REGION_ARCHIVE_SOURCES.has(l.source)
+      ? { ...l, minzoom: Math.max(l.minzoom ?? 0, REGION_FROM_ZOOM) }
+      : l
+  );
+}
+
 function selfHosted(base: string, region: Region): StyleSpecification {
+  // Each region is drawn on the country backdrop (backdrop.ts). There is no mask over the
+  // rest of the world and no edge line: the region's archives are cut at its box when they
+  // are built (tools/tiles/clip-archive.sh), so nothing of it trails past the floor.
+  const floor = regionFloor(region);
+  const country = backdropLayers();
   return {
     version: 8,
     glyphs: glyphs(base),
@@ -208,47 +230,16 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         maxzoom: 13,
         attribution: ATTRIBUTION_SELF
       },
-      'region-mask': {
-        type: 'geojson',
-        // planetiler's --bounds decides which tiles are built, not where their
-        // features end: an edge tile still carries whole roads and place
-        // labels past the region, which then render on bare background. This
-        // masks everything outside SHIPPED_REGION so the region reads as the
-        // whole map, not a rectangle with debris around it.
-        data: {
-          type: 'Feature',
-          properties: {},
-          geometry: {
-            type: 'Polygon',
-            coordinates: [
-              // Exterior ring: the whole world, wound counter-clockwise per
-              // RFC 7946.
-              [
-                [-180, -85],
-                [180, -85],
-                [180, 85],
-                [-180, 85],
-                [-180, -85]
-              ],
-              // Hole: the shipped region, wound clockwise (the opposite of
-              // the exterior) so it reads as a hole rather than a second
-              // filled ring. Derived from region.bbox, never
-              // hard-coded, so a region change cannot desynchronise the mask
-              // from the tiles it was built for.
-              [
-                [region.bbox.west, region.bbox.south],
-                [region.bbox.west, region.bbox.north],
-                [region.bbox.east, region.bbox.north],
-                [region.bbox.east, region.bbox.south],
-                [region.bbox.west, region.bbox.south]
-              ]
-            ]
-          }
-        }
-      }
+      ...backdropSources(base),
+      'region-floor': floor.source
     },
-    layers: [
+    layers: fromWhereTheRegionBegins([
       { id: 'background', type: 'background', paint: { 'background-color': '#f4f1ea' } },
+      // The country, then paper over this region's box, then the sea over both: a region's
+      // archive carries no sea, so the backdrop's is the one sea inside the box and outside.
+      ...country.filter((l) => l.id !== 'backdrop-ocean'),
+      floor.layer,
+      ...country.filter((l) => l.id === 'backdrop-ocean'),
       {
         // A backdrop, not a feature layer: it gives the mountain its shape at a
         // glance while the 20 m contours stay the thing you actually read
@@ -392,8 +383,8 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         }
       },
       {
-        // Never hidden: the national routes are how you orient yourself at
-        // region scale, and hiding them entirely left the opening view blank.
+        // From where the region begins (fromWhereTheRegionBegins): below that the
+        // country backdrop draws the national routes that orient you.
         // Only trunk and primary draw here — a few hundred features rather
         // than the 5,180 that made the overview unreadable.
         id: 'roads-major',
@@ -787,33 +778,9 @@ function selfHosted(base: string, region: Region): StyleSpecification {
           'text-halo-width': 1.4
         }
       },
-      {
-        // The edge of the map, as a printed map's neat line: the mask alone reads as blank land, and
-        // a hike framed near the edge (Arangieskop, 120 m inside the Hex River's south edge) looked
-        // drawn over empty country. It strokes the mask's rings. MapLibre rewinds the polygon to
-        // vector-tile winding, where the hole runs counter-clockwise on screen, so a negative offset of
-        // half the width keeps the line wholly inside the region, where the mask above cannot cover
-        // it (measured: a positive one hid it). The world ring it also strokes is never in view (maxBounds).
-        id: 'region-edge',
-        type: 'line',
-        source: 'region-mask',
-        paint: { 'line-color': '#8a8172', 'line-width': 1.5, 'line-offset': -0.75, 'line-dasharray': [4, 3] }
-      },
-      {
-        // Last, so it draws over every basemap layer above -- including the
-        // roads and place labels that leak past the region on an edge tile.
-        // Route pins are added by MapView.svelte at runtime via addLayer(),
-        // which always appends to the end of the current layer stack, so they
-        // land above this and are never covered by it.
-        id: 'region-mask',
-        type: 'fill',
-        source: 'region-mask',
-        // 20 points darker than the #f4f1ea background: distinct enough to
-        // read as deliberate letterboxing, not heavy enough to look like a
-        // separate map.
-        paint: { 'fill-color': '#e0dbd0' }
-      }
-    ]
+      // The country's towns and cities, above everything of the region.
+      ...backdropLabels(region)
+    ])
   };
 }
 

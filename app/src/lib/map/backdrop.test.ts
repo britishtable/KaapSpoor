@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import {
+  BACKDROP_BOUNDS, REGION_FROM_ZOOM, BACKDROP_ARCHIVES,
+  backdropArchiveUrl, backdropSources, backdropLayers, backdropLabels, regionFloor
+} from './backdrop';
+import { REGIONS, regionById } from './region';
+
+/** A zoom-interpolated paint value at one zoom: ['interpolate', ['linear'], ['zoom'], z0, v0, z1, v1, ...]. */
+function at(value: unknown, zoom: number): number {
+  if (typeof value === 'number') return value;
+  const stops = (value as unknown[]).slice(3) as number[];
+  if (zoom <= stops[0]) return stops[1];
+  for (let i = 2; i < stops.length; i += 2) {
+    if (zoom <= stops[i]) {
+      const t = (zoom - stops[i - 2]) / (stops[i] - stops[i - 2]);
+      return stops[i - 1] + t * (stops[i + 1] - stops[i - 1]);
+    }
+  }
+  return stops[stops.length - 1];
+}
+
+describe('the country backdrop', () => {
+  it('covers the box its archives are built for', () => {
+    // tools/tiles/build-backdrop.sh builds exactly this box: the camera is held to it, so a
+    // wider box here would show where the data ends.
+    const script = readFileSync('../tools/tiles/build-backdrop.sh', 'utf-8');
+    expect(script).toContain('W=14; S=-37; E=35.5; N=-20.5');
+    expect(BACKDROP_BOUNDS).toEqual({ west: 14, south: -37, east: 35.5, north: -20.5 });
+  });
+
+  it("begins a region's own map at zoom 9, where the backdrop's detail ends", () => {
+    expect(REGION_FROM_ZOOM).toBe(9);
+    expect(backdropSources('').backdrop).toMatchObject({ type: 'vector', maxzoom: 9 });
+  });
+
+  it('reads its two archives from the same address on the website and in the app', () => {
+    expect(BACKDROP_ARCHIVES).toEqual(['backdrop', 'backdrop-relief']);
+    expect(backdropArchiveUrl('backdrop', '/base')).toBe('/base/tiles/backdrop-za.pmtiles');
+    expect(backdropArchiveUrl('backdrop-relief', '')).toBe('/tiles/backdrop-relief-za.pmtiles');
+    const s = backdropSources('/base');
+    expect(s.backdrop).toMatchObject({ url: 'pmtiles:///base/tiles/backdrop-za.pmtiles' });
+    expect(s['backdrop-relief']).toMatchObject({
+      type: 'raster', url: 'pmtiles:///base/tiles/backdrop-relief-za.pmtiles', tileSize: 256, maxzoom: 8
+    });
+  });
+
+  it('draws only what the backdrop archive carries', () => {
+    // The layers tools/tiles/profile/backdrop-profile.yml writes.
+    const built = ['ocean', 'countries', 'provinces', 'water', 'rivers', 'roads', 'places', 'parks'];
+    const region = regionById('cape-town');
+    for (const l of [...backdropLayers(), ...backdropLabels(region)] as { id: string; source?: string; 'source-layer'?: string }[]) {
+      if (l.source === 'backdrop') expect(built, l.id).toContain(l['source-layer']);
+      else expect(l.source, l.id).toBe('backdrop-relief');
+    }
+  });
+
+  it('names its layers, in the order they are drawn', () => {
+    expect(backdropLayers().map((l) => l.id)).toEqual([
+      'backdrop-parks', 'backdrop-relief', 'backdrop-provinces', 'backdrop-countries',
+      'backdrop-water', 'backdrop-rivers', 'backdrop-roads-primary', 'backdrop-roads-trunk',
+      'backdrop-ocean'
+    ]);
+  });
+
+  it('draws the sea over the border lines, which run out across territorial water', () => {
+    const ids = backdropLayers().map((l) => l.id);
+    expect(ids.indexOf('backdrop-ocean')).toBeGreaterThan(ids.indexOf('backdrop-provinces'));
+    expect(ids.indexOf('backdrop-ocean')).toBeGreaterThan(ids.indexOf('backdrop-countries'));
+  });
+
+  it('fades its relief out by zoom 11, where zoom-8 shading is only a smear', () => {
+    const relief = backdropLayers().find((l) => l.id === 'backdrop-relief') as { paint: Record<string, unknown> };
+    expect(at(relief.paint['raster-opacity'], 5)).toBeGreaterThan(0);
+    expect(at(relief.paint['raster-opacity'], 8)).toBeGreaterThan(0);
+    expect(at(relief.paint['raster-opacity'], 11)).toBe(0);
+    expect(at(relief.paint['raster-opacity'], 14)).toBe(0);
+  });
+
+  it('keeps every line visibly on where it starts, not a sub-pixel hairline', () => {
+    for (const l of backdropLayers() as { id: string; type: string; minzoom?: number; paint: Record<string, unknown> }[]) {
+      if (l.type === 'line') expect(at(l.paint['line-width'], l.minzoom ?? 0), l.id).toBeGreaterThanOrEqual(0.8);
+    }
+  });
+
+  it("names towns and cities, but not inside the region on screen once its own names are drawn", () => {
+    const region = regionById('hex-river');
+    const { west, south, east, north } = region.bbox;
+    const labels = backdropLabels(region) as { id: string; filter: unknown[] }[];
+    expect(labels.map((l) => l.id)).toEqual(['backdrop-towns', 'backdrop-cities']);
+    const outsideOrZoomedOut = [
+      'any',
+      ['<', ['zoom'], REGION_FROM_ZOOM],
+      ['!', ['within', { type: 'Polygon', coordinates: [[[west, south], [east, south], [east, north], [west, north], [west, south]]] }]]
+    ];
+    for (const l of labels) expect(JSON.stringify(l.filter), l.id).toContain(JSON.stringify(outsideOrZoomedOut));
+  });
+});
+
+describe("the floor under a region's own map", () => {
+  it.each(REGIONS.map((r) => [r.id, r] as const))('is exactly the box of %s, in the paper colour', (_, region) => {
+    const { source, layer } = regionFloor(region);
+    const { west, south, east, north } = region.bbox;
+    expect(source).toEqual({
+      type: 'geojson',
+      data: {
+        type: 'Feature', properties: {},
+        geometry: { type: 'Polygon', coordinates: [[[west, south], [east, south], [east, north], [west, north], [west, south]]] }
+      }
+    });
+    expect(layer).toMatchObject({ id: 'region-floor', type: 'fill', source: 'region-floor' });
+    expect((layer as { paint: Record<string, unknown> }).paint['fill-color']).toBe('#f4f1ea');
+  });
+
+  it('is clear at zoom 8.5 and solid by zoom 9, so the backdrop gives way as the region begins', () => {
+    const { layer } = regionFloor(regionById('cape-town'));
+    const opacity = (layer as { paint: Record<string, unknown> }).paint['fill-opacity'];
+    expect(at(opacity, 8.5)).toBe(0);
+    expect(at(opacity, 8.75)).toBeGreaterThan(0);
+    expect(at(opacity, REGION_FROM_ZOOM)).toBe(1);
+    expect(at(opacity, 14)).toBe(1);
+  });
+});
