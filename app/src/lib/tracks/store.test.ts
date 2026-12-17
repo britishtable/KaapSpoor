@@ -96,7 +96,7 @@ describe('the saved tracks', () => {
   it('turns a recording into a track: its points, heights, times and marked spots', () => {
     const t = mod.fromRecording(
       [{ lon: 19.3, lat: -33.4, at: 1000, accuracy: 5, alt: 900 }, { lon: 19.3, lat: -33.401, at: 2000, accuracy: 5 }],
-      [{ lon: 19.3, lat: -33.4005, at: 1500, note: '' }, { lon: 19.3, lat: -33.4006, at: 1600, note: 'Water' }],
+      [{ lon: 19.3, lat: -33.4005, note: '' }, { lon: 19.3, lat: -33.4006, note: 'Water' }],
       'Track 17 Dec 2026'
     );
     expect(t).toEqual({

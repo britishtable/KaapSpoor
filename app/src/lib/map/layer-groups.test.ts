@@ -8,6 +8,8 @@ describe('LAYER_GROUPS', () => {
     const ids = new Set(buildStyle('selfhosted', '', region).layers.map((l) => l.id));
     for (const [group, layers] of Object.entries(LAYER_GROUPS)) {
       if (group !== 'allRoutes') expect(layers.length, group).toBeGreaterThan(0);
+      // My tracks' layers are added by the page, not the style: tracks/layer.test.ts holds them to their group.
+      if (group === 'myTracks') continue;
       for (const id of layers) expect(ids.has(id), `${group}: ${id}`).toBe(true);
     }
   });

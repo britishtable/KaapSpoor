@@ -53,6 +53,9 @@
   import { landmarkFor, landmarkPopup, type Landmark } from '$lib/map/landmarks';
   import { EXPLORE_LAYER, EXPLORE_SOURCE, exploreFeatures, exploreLayer, quietLandmarks } from '$lib/map/explore-layer';
   import { placeRequest, placeFate } from '$lib/map/place-request';
+  import { savedTracks, loadTracks, segmentCoords, setTrackVisible, trackLine as savedTrackLine, type SavedTrack } from '$lib/tracks/store';
+  import { MY_TRACKS_SOURCE, myTrackLayers, trackRegion, tracksGeoJson } from '$lib/tracks/layer';
+  import { trackRequest } from '$lib/tracks/request';
   import { drawnByDay, hikeDays, loadHikeDays, openHike } from '$lib/map/multi-day-state';
   import { HIKE_ALL_SOURCE, HIKE_LINE_SOURCE, HIKE_POINT_SOURCE, dayBounds, dayLayers, dayLineFeatures, hikeOverviewFeatures, hikePointFeatures, overviewLayers } from '$lib/map/multi-day-layer';
   import { climb, dayDistance, type DayCollection } from '$lib/data/multi-day';
@@ -436,6 +439,10 @@
       map.addSource(HIKE_POINT_SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       for (const layer of dayLayers()) map.addLayer(layer);
 
+      // Saved tracks (My tracks), under the track being recorded.
+      map.addSource(MY_TRACKS_SOURCE, { type: 'geojson', data: tracksGeoJson($savedTracks) });
+      for (const layer of myTrackLayers()) map.addLayer(layer);
+
       // The breadcrumb track, under the hiker's dot: a white casing so it reads over any line.
       map.addSource('track', { type: 'geojson', data: trackLine($trackState.points) });
       map.addLayer({
@@ -787,6 +794,44 @@
     quietLandmarks(map, q !== null, q?.keep);
   });
 
+  // My tracks: read once from the device, redrawn whenever one is added, hidden or deleted.
+  void loadTracks().catch(() => {});
+  $effect(() => {
+    const tracks = $savedTracks;
+    if (!map || !loaded) return;
+    (map.getSource(MY_TRACKS_SOURCE) as GeoJSONSource | undefined)?.setData(tracksGeoJson(tracks));
+  });
+
+  /** A saved track's card: what it is, its height profile, and what can be done with it. */
+  function openTrackCard(t: SavedTrack, at?: [number, number]): void {
+    const coords = t.segments.flatMap(segmentCoords);
+    open({
+      title: t.name, sub: savedTrackLine(t), at,
+      profile: t.ascentM !== null ? { points: profilePoints(coords) } : undefined,
+      link: { href: `${base}/tracks?id=${t.id}`, label: 'Details' },
+      actions: [{ label: 'Hide', run: () => { closeCard(); void setTrackVisible(t.id, false); } }]
+    });
+  }
+
+  // "Show on map" in My tracks: frame the track, in its own region's map. A track in another
+  // region switches to it first, and this runs again once that map is up.
+  $effect(() => {
+    const req = $trackRequest;
+    const t = req ? $savedTracks.find((x) => x.id === req.id) : null;
+    if (!req || !t || !map || !loaded) return;
+    const region = trackRegion(t);
+    untrack(() => {
+      if (!region) { trackRequest.set(null); return; }
+      if (region.id !== $currentRegion.id) { currentRegion.set(region); return; }
+      if (region.id !== shownRegion.id) return;
+      trackRequest.set(null);
+      // Showing the track is the whole action: the next GPS fix must not take the map back.
+      following = false;
+      map!.fitBounds([[t.bbox[0], t.bbox[1]], [t.bbox[2], t.bbox[3]]], { padding: 64, maxZoom: 15, animate: false });
+      openTrackCard(t);
+    });
+  });
+
   // A place picked in the search: go there and open its card, as a tap on it would. It waits
   // for that region's landmarks, which load after its map does, so a pick in another region
   // lands once the switch has finished.
@@ -1058,7 +1103,7 @@
         closeCard();
         // Route, trip and hike lines, pins and marks answer for themselves (their own handlers), where
         // they are drawn under the finger; anything else drawn from the map data says what it is.
-        const owned = ['trip-line', ...POINTER_OWNERS, ...TRAIL_LAYERS].filter((id) => map!.getLayer(id));
+        const owned = ['trip-line', 'my-tracks-line', ...POINTER_OWNERS, ...TRAIL_LAYERS].filter((id) => map!.getLayer(id));
         if (map!.queryRenderedFeatures(e.point, { layers: owned }).length) return;
         const box = [[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]] as [[number, number], [number, number]];
         const plain = ['paths', 'waterways', 'cliffs', 'cliffs-teeth'].filter((id) => map!.getLayer(id));
@@ -1090,6 +1135,14 @@
             ...(end ? [{ label: 'Navigate to the end', run: () => navigateTo(`End of ${t.title}`, end[0], end[1]) }] : [])
           ]
         });
+      });
+      // A saved track says what it is. A route or trip line on top of it answers instead.
+      map.on('click', 'my-tracks-line', (e) => {
+        if (nearTook(e)) return;
+        const above = ['trip-line', ...TRAIL_LAYERS].filter((id) => map!.getLayer(id));
+        if (map!.queryRenderedFeatures(e.point, { layers: above }).length) return;
+        const t = $savedTracks.find((x) => x.id === e.features?.[0]?.properties?.id);
+        if (t) openTrackCard(t, [e.lngLat.lng, e.lngLat.lat]);
       });
       // A day of the open multi-day hike: its figures and profile, and the way to either end.
       map.on('click', 'hike-day-line', (e) => {
