@@ -67,7 +67,34 @@ describe('My tracks', () => {
     await pick(GPX);
     await waitFor(() => expect(get(savedTracks).map((t) => [t.name, t.source])).toEqual([['From a watch', 'imported']]));
     await waitFor(() => expect((screen.getByLabelText('Track name') as HTMLInputElement).value).toBe('From a watch'));
-    expect(screen.getByText('No heights in this track')).toBeTruthy();
+    // Asked of the map first; here it has none to give.
+    expect(await screen.findByText('No heights in this track')).toBeTruthy();
+  });
+
+  it('asks the map for the heights of a track that came without any, and shows them', async () => {
+    const [t] = await addTracks([plan], 'imported');
+    const { giveHeights } = await import('$lib/tracks/store');
+    const heights = vi.fn(async (id: string) => {
+      const size = 2;
+      const data = new Uint8ClampedArray(16);
+      [250, 400, 250, 400].forEach((m, i) => { const v = (m + 10000) * 10; data.set([(v >> 16) & 255, (v >> 8) & 255, v & 255, 255], i * 4); });
+      await giveHeights(id, async () => ({ size, data }));
+    });
+    history.replaceState(null, '', `/tracks?id=${t.id}`);
+    render(Page, { heights });
+    await waitFor(() => expect(screen.getByText('Heights read from the map: the file had none.')).toBeTruthy());
+    expect(heights).toHaveBeenCalledWith(t.id);
+    expect(screen.getByText(/m up/)).toBeTruthy();
+    expect(screen.queryByText('No heights in this track')).toBeNull();
+  });
+
+  it('does not ask the map about a track with heights of its own', async () => {
+    const [t] = await addTracks([climb], 'imported');
+    const heights = vi.fn(async () => {});
+    history.replaceState(null, '', `/tracks?id=${t.id}`);
+    render(Page, { heights });
+    await waitFor(() => expect((screen.getByLabelText('Track name') as HTMLInputElement).value).toBe('Hex day 2'));
+    expect(heights).not.toHaveBeenCalled();
   });
 
   it('says how many it imported when a file holds several, and stays on the list', async () => {

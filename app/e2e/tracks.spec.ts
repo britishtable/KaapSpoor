@@ -63,6 +63,20 @@ test.describe('My tracks', () => {
     await expect(page.getByRole('button', { name: 'Follow this track' })).toBeVisible();
   });
 
+  test('a track without heights gets them from the map', async ({ page }) => {
+    await page.goto('tracks');
+    // Up Platteklip Gorge, as a planner would export it: no heights, no times.
+    const plan = `<gpx><rte><name>Planned climb</name><rtept lat="-33.9520" lon="18.4130"/><rtept lat="-33.9560" lon="18.4080"/><rtept lat="-33.9600" lon="18.4040"/><rtept lat="-33.9630" lon="18.4030"/></rte></gpx>`;
+    await page.getByLabel('Import GPX file').setInputFiles({ name: 'plan.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(plan) });
+    await expect(page.getByLabel('Track name')).toHaveValue('Planned climb');
+    await expect(page.getByText('Heights read from the map: the file had none.')).toBeVisible({ timeout: 15_000 });
+    // From the lower cable station's height to the top of the gorge: several hundred metres.
+    const line = await page.getByText(/^Imported · .* m up$/).textContent();
+    const up = Number(line!.match(/· ([\d,]+) m up/)![1].replace(',', ''));
+    expect(up).toBeGreaterThan(400);
+    expect(up).toBeLessThan(900);
+  });
+
   test('a file that is not GPX is refused in a sentence', async ({ page }) => {
     await page.goto('tracks');
     await page.getByLabel('Import GPX file').setInputFiles({ name: 'notes.gpx', mimeType: 'text/plain', buffer: Buffer.from('hello') });

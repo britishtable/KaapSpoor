@@ -10,12 +10,13 @@
   import RouteProfile from '$lib/components/RouteProfile.svelte';
   import { GpxError, parseGpx } from '$lib/tracks/gpx';
   import {
-    addTracks, deleteTrack, loadTracks, renameTrack, savedTracks, segmentCoords, setTrackVisible, trackGpx, trackLine
+    addTracks, deleteTrack, giveHeights, loadTracks, renameTrack, savedTracks, segmentCoords, setTrackVisible, trackGpx, trackLine
   } from '$lib/tracks/store';
   import { trackRequest } from '$lib/tracks/request';
   import { trackRegion } from '$lib/tracks/layer';
   import { guidance } from '$lib/map/guidance';
   import { openedTrack } from '$lib/tracks/opened';
+  import { terrainReader } from '$lib/tracks/terrain-reader';
 
   let ready = $state(false);
   let openId = $state<string | null>(null);
@@ -35,6 +36,23 @@
     await loadTracks().catch(() => {});
     openId = new URLSearchParams(location.search).get('id');
     ready = true;
+  });
+
+  // A track that came without heights (a planner's route) gets them from the map's terrain,
+  // where the map covers it. Tried when the track is opened; with no signal and no downloaded
+  // map it simply stays without, and is tried again next time.
+  let { heights = heightsFromMap }: { heights?: (id: string) => Promise<void> } = $props();
+  async function heightsFromMap(id: string): Promise<void> {
+    const t = $savedTracks.find((x) => x.id === id);
+    const region = t ? trackRegion(t) : null;
+    if (t && region && t.ascentM === null) await giveHeights(id, terrainReader(region));
+  }
+  let reading = $state<string | null>(null);
+  $effect(() => {
+    const id = open?.id;
+    if (!id || open?.ascentM != null) return;
+    reading = id;
+    void heights(id).catch(() => {}).finally(() => { if (reading === id) reading = null; });
   });
 
   // A file opened from another app (in the Android app): show what became of it, once.
@@ -140,6 +158,9 @@
     <p class="line">{trackLine(open)}</p>
     {#if hasHeights}
       <div class="profile"><RouteProfile {coords} /></div>
+      {#if open.heightsFrom === 'map'}<p class="muted">Heights read from the map: the file had none.</p>{/if}
+    {:else if reading === open.id}
+      <p class="muted">Reading heights from the map…</p>
     {:else}
       <p class="muted">No heights in this track</p>
     {/if}

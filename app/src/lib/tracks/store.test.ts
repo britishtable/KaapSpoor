@@ -106,6 +106,37 @@ describe('the saved tracks', () => {
     });
   });
 
+  it('gives a track without heights the map’s, once, and leaves a track with its own alone', async () => {
+    const read = vi.fn(async () => {
+      // Every pixel 250 m, but the east half 400 m: a climb for a line running east.
+      const size = 2;
+      const data = new Uint8ClampedArray(size * size * 4);
+      [250, 400, 250, 400].forEach((m, i) => { const v = (m + 10000) * 10; data.set([(v >> 16) & 255, (v >> 8) & 255, v & 255, 255], i * 4); });
+      return { size, data };
+    });
+    const [plain] = await mod.addTracks([{ name: 'Plan', segments: [[[18.37, -33.95, null, null], [18.41, -33.95, null, null]]], marks: [] }], 'imported');
+    await mod.giveHeights(plain.id, read);
+    const got = get(mod.savedTracks)[0];
+    expect(got.heightsFrom).toBe('map');
+    expect(got.ascentM).toBeGreaterThan(50);
+    expect(got.segments[0].every((p) => p[2] !== null)).toBe(true);
+    const calls = read.mock.calls.length;
+    await mod.giveHeights(plain.id, read); // already has them
+    expect(read.mock.calls.length).toBe(calls);
+
+    const [own] = await mod.addTracks([climb], 'imported');
+    await mod.giveHeights(own.id, read);
+    expect(get(mod.savedTracks).find((t) => t.id === own.id)!.heightsFrom).toBeUndefined();
+    expect(read.mock.calls.length).toBe(calls);
+  });
+
+  it('leaves a track as it is when the terrain cannot be read', async () => {
+    const [plain] = await mod.addTracks([flat], 'imported');
+    await mod.giveHeights(plain.id, async () => { throw new Error('no signal'); });
+    expect(get(mod.savedTracks)[0]).toMatchObject({ ascentM: null });
+    expect(get(mod.savedTracks)[0].heightsFrom).toBeUndefined();
+  });
+
   it('says what a track is in one line', async () => {
     const [a] = await mod.addTracks([climb], 'imported');
     expect(mod.trackLine(a)).toBe('Imported · 334 m · 110 m up · 4 min');

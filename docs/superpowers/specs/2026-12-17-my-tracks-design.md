@@ -182,3 +182,14 @@ tests for import, map drawing, following, region switching and deleting; on the 
 (API 36), a GPX opened with the app while running and shared to it from a cold start. A bug
 the browser test caught: a filter on `MultiLineString` drew nothing for one-segment tracks.
 Not yet proven: the owner's phone, and real file apps (Files, WhatsApp, email).
+
+### Heights from the map (the owner's note, 2026-12-17)
+
+The design left a track without heights with no ascent and no profile. The owner pointed out
+that the map has the heights: the ground under a walked line is the height that was walked.
+So a track that came with no heights at all, and lies in a mapped region, has them read from
+that region's terrain archive when its page is opened (`tracks/heights.ts`,
+`tracks/terrain-reader.ts`), is stored with them, and says "Heights read from the map: the
+file had none." With no signal and no downloaded map it stays without and is tried again on
+the next opening. A track with heights of its own, even some, is never changed. Proven in the
+browser: a planned line up Platteklip Gorge reads between 400 and 900 m of climb.

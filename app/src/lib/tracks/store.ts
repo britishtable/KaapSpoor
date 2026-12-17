@@ -3,6 +3,7 @@ import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { formatDistance, totalAscentM, totalDistanceM, type Point3 } from '$lib/map/profile';
 import type { TrackPoint } from '$lib/track/track';
 import type { ParsedTrack, TrackPt } from './gpx';
+import { withMapHeights, type TileReader } from './heights';
 
 /**
  * My tracks: the tracks kept on this device, imported from GPX files or saved from a
@@ -24,6 +25,8 @@ export interface SavedTrack extends ParsedTrack {
   bbox: [number, number, number, number];
   /** Whether it is drawn on the map. */
   visible: boolean;
+  /** Set when the track came without heights and they were read from the map's terrain. */
+  heightsFrom?: 'map';
 }
 
 interface TracksDB extends DBSchema {
@@ -113,6 +116,18 @@ async function change(id: string, patch: Partial<SavedTrack>): Promise<void> {
   const next = { ...t, ...patch };
   await d.put('tracks', next);
   list.update((all) => all.map((x) => (x.id === id ? next : x)));
+}
+
+/**
+ * Gives a track that came without heights the map's, so it has a climb and a profile. Does
+ * nothing for a track with heights of its own, and nothing when the terrain cannot be read
+ * (no signal and the region not downloaded): asking again later is harmless.
+ */
+export async function giveHeights(id: string, read: TileReader): Promise<void> {
+  const t = await (await db()).get('tracks', id);
+  if (!t || t.ascentM !== null) return;
+  const filled = await withMapHeights(t, read);
+  if (filled) await change(id, { segments: filled.segments, ...measure(filled), heightsFrom: 'map' });
 }
 
 export async function renameTrack(id: string, name: string): Promise<void> {

@@ -60,6 +60,15 @@ export function registerArchive(key: string, fileUrl: string): void {
   for (const p of live) p.add(new PMTiles(source));
 }
 
+/**
+ * An archive to read tiles from directly (a track's heights from the terrain): the phone's
+ * copy when the region is downloaded, else its address, read by ranges.
+ */
+export function openArchive(key: string): PMTiles {
+  const onPhone = extra.find((s) => s.getKey() === key);
+  return onPhone ? new PMTiles(onPhone) : new PMTiles(key);
+}
+
 /** Forgets a downloaded archive and its loaded bytes; maps already open stop reading it. */
 export function unregisterArchive(key: string): void {
   const at = extra.findIndex((s) => s.getKey() === key);
