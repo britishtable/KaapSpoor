@@ -14,6 +14,15 @@ export interface MultiDayPermit { who: string; url: string; email?: string; phon
 /** A day's distance as a cited page gives it, when that differs from what its line measures. */
 export interface DayPublished { distanceM: number; source: MultiDaySource }
 
+/**
+ * A closure or restriction on the hike, in the managing body's own words, with the date of the notice
+ * that says it: shown before anything else about the hike, and on its row in the list.
+ */
+export interface MultiDayClosure { text: string; source: MultiDaySource; date: string }
+
+/** What a cited page says about one day, in its words (a range of distances, say, that is no single figure). */
+export interface DayNote { text: string; source: MultiDaySource | null }
+
 export interface DayPart { basis: 'walked' | 'osm' | 'track' | 'approximate'; network?: string; distanceM: number }
 
 export interface MultiDayDay {
@@ -22,6 +31,8 @@ export interface MultiDayDay {
   basis: 'mapped' | 'approximate'; parts: DayPart[];
   /** The published distance, shown in place of the measured one; null when nothing was published. */
   published: DayPublished | null;
+  /** What a cited page says about the day, in its words; null when nothing is said. */
+  note: DayNote | null;
 }
 
 export interface MultiDayWaypoint {
@@ -45,6 +56,8 @@ export interface MultiDaySummary {
   publishedDistancesM: number[] | null;
   /** The kind every night's place shares (`hut`), or null when they differ or there are none. */
   sleepKind: string | null;
+  /** A closure or restriction in force by the managing body's notice, or null. */
+  closure: MultiDayClosure | null;
 }
 
 /** The whole hike: on routes/<id>.json. */
@@ -106,6 +119,13 @@ export function hikeLine(s: MultiDaySummary): string {
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** "Closure notice of 27 May 2026": a closure named by the date of the notice that says it. */
+export function closureLabel(c: MultiDayClosure): string {
+  const m = c.date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const month = m ? MONTHS[Number(m[2]) - 1] : undefined;
+  return m && month ? `Closure notice of ${Number(m[3])} ${month} ${m[1]}` : 'Closure notice';
+}
 
 /** "walked December 2026" for `2026-12`: the month, never the dates. */
 export function walkedLabel(walked: string | null): string | null {

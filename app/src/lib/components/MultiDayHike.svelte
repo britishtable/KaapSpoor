@@ -10,7 +10,7 @@
    * night's place opens its card on the map. The page passes neither: it has no main map.
    */
   import { base } from '$app/paths';
-  import { climb, dayDistance, farFromLine, hikeDistance, walkedLabel, type DayCollection, type MultiDayHike, type MultiDaySource } from '../data/multi-day';
+  import { climb, closureLabel, dayDistance, farFromLine, hikeDistance, walkedLabel, type DayCollection, type MultiDayHike, type MultiDaySource } from '../data/multi-day';
   import type { Landmark } from '../map/landmarks';
   import { dayColour } from '../map/multi-day-layer';
   import { miniProfile } from '../map/mini-profile';
@@ -80,6 +80,15 @@
 </script>
 
 <section class="hike" aria-label="The hike, day by day">
+  {#if hike.closure}
+    {@const label = closureLabel(hike.closure)}
+    <!-- First, before any number: a closed or restricted trail must never read as open. -->
+    <div class="closure" role="note" aria-label={label}>
+      <p class="closure-head">{label}</p>
+      <p class="closure-text">{hike.closure.text}</p>
+      <p class="from">From <a href={hike.closure.source.url} target="_blank" rel="noopener">{hike.closure.source.title}</a></p>
+    </div>
+  {/if}
   <p class="summary">{summary}</p>
 
   <h3>Days</h3>
@@ -108,6 +117,12 @@
           </button>
         {:else}
           <div class="pick">{@render body()}</div>
+        {/if}
+        {#if d.note}
+          <p class="day-note">
+            {d.note.text}
+            {#if d.note.source}<span class="from">From <a href={d.note.source.url} target="_blank" rel="noopener">{d.note.source.title}</a></span>{/if}
+          </p>
         {/if}
         {#if d.sleep}
           <p class="sleep">
@@ -218,7 +233,15 @@
   .profile .area { fill: color-mix(in srgb, currentColor 18%, transparent); }
   .profile .line { fill: none; stroke: currentColor; stroke-width: 1.4; }
 
-  .sleep { margin: 0 0 0.4rem calc(8px + 24px + 0.6rem); font-size: 0.88rem; line-height: 1.45; }
+  .sleep, .day-note { margin: 0 0 0.4rem calc(8px + 24px + 0.6rem); font-size: 0.88rem; line-height: 1.45; }
+  /* A closure: set apart by its colour, a rule down its side and its own heading, as a warning is. */
+  .closure {
+    margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; border-left: 3px solid var(--ks-error);
+    background: color-mix(in srgb, var(--ks-error) 8%, transparent); border-radius: 0 6px 6px 0;
+  }
+  .closure p { margin: 0; line-height: 1.45; }
+  .closure-head { font-weight: 700; color: var(--ks-error); }
+  .closure .closure-text { margin: 0.2rem 0; font-size: 0.92rem; }
   .label { color: var(--ks-page-muted); }
   .place {
     display: inline; min-height: 0; padding: 0; border: 0; background: none; color: var(--ks-accent-text); font: inherit;

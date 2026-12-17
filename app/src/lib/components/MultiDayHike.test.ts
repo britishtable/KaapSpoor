@@ -149,3 +149,33 @@ describe('MultiDayHike: Arangieskop', () => {
     expect(screen.queryByRole('heading', { name: 'On the ground' })).toBeNull();
   });
 });
+
+describe('MultiDayHike: a closure and what a page says of a day', () => {
+  const notice = { title: 'Post flood updates, May 2026 - CapeNature', url: 'https://example.org/notice.pdf' };
+  const closure = { text: "Area B, 'Closed for day and overnight hiking until December 2026.'", date: '2026-05-27', source: notice };
+  const article = { title: 'An article', url: 'https://example.org/article' };
+
+  it("says a closure first, in the managing body's words, with its notice's date and source", () => {
+    mount({ ...traverse, closure }, 'hex-river--hex-traverse');
+    const box = screen.getByRole('note', { name: 'Closure notice of 27 May 2026' });
+    expect(box.textContent).toContain("Area B, 'Closed for day and overnight hiking until December 2026.'");
+    expect(box.querySelector('a')?.getAttribute('href')).toBe(notice.url);
+    // Before the summary and the days: nothing about the hike is read before it.
+    const daysHeading = screen.getByRole('heading', { name: 'Days' });
+    expect(box.compareDocumentPosition(daysHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(box.compareDocumentPosition(screen.getByText(/^4 days · /)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('says nothing of a closure when there is none', () => {
+    mount(traverse, 'hex-river--hex-traverse');
+    expect(screen.queryByRole('note', { name: /^Closure notice/ })).toBeNull();
+  });
+
+  it("gives a day's note in its source's words, with the source", () => {
+    const dayList = traverse.dayList.map((d) => (d.day === 2 ? { ...d, note: { text: '(14–17.5km; 7 hours)', source: article } } : d));
+    mount({ ...traverse, dayList }, 'hex-river--hex-traverse');
+    const note = screen.getByText('(14–17.5km; 7 hours)');
+    expect(note.closest('li')?.textContent).toContain('Thomas Hut to Perry Refuge');
+    expect(screen.getByRole('link', { name: 'An article' }).getAttribute('href')).toBe(article.url);
+  });
+});

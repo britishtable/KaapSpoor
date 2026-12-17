@@ -37,6 +37,7 @@ what a list row reads ("4 days - 26.1 km - 3 nights": `days`, `distanceM`, `slee
 | `basis` | `walked` (a line someone walked), `osm` (mapped OpenStreetMap ways) or `approximate`. |
 | `walked` | `YYYY-MM` for a walked line, else `null`. Show it as "walked December 2026", never the dates. |
 | `publishedDistancesM` | Each day's `published.distanceM`, in order, when every day has one, else `null`. Shown in place of `distanceM` as "9.5 + 11.4 km published": never summed, since a sum of published figures is not itself published. A climb beside them is said as approximate ("↑ ≈1,245 m"). |
+| `closure` | `{text, source: {title, url}, date}` or `null`: a closure or restriction in the managing body's own words, with the date (`YYYY-MM-DD`) of the notice that says it. The list row says "Closure notice of 27 May 2026" as a warning, and the hike's panel shows the whole text first, before the summary and the days. |
 | `sleepKind` | The `kind` every night's place shares (`hut`), else `null`: the row says "3 huts" or "3 nights". The traverse's is `null`: Perry Refuge is a `shelter`, as its write-up says. A day's `sleep` is taken from the hand-kept file, not from its copy on the built line. |
 
 A standalone hike's `coords` are its line's halfway point; `area` is the smallest area shape holding that point, else
@@ -71,7 +72,8 @@ one waypoint:
 - `dayList[]`: in order. `published` is `{distanceM, source: {title, url}}` or `null`: the day's distance as a cited
   page states it, hand-kept on the day in `data/multi-day-<region>.json` (only a figure the page itself gives) and carried
   by the transform (the build tool cuts geometry and ignores it). Where it is set the page shows it, labelled published
-  with its source, and not the measured `distanceM`. `sleep` is `{name, kind, lon, lat}` or `null` (always `null` on the last day). A sleep's
+  with its source, and not the measured `distanceM`. `note` is `{text, source}` or `null`: what a cited page says about the day, in its
+  words, shown under the day with its source (a range of distances such as "14–17.5km" goes here, never in `published`). `sleep` is `{name, kind, lon, lat}` or `null` (always `null` on the last day). A sleep's
   `name` is exactly a `name` in `landmarks-<region>.json` when that place has a write-up (all four today: Thomas Hut,
   Perry Refuge, Hoare Hut, Arangieskop hut); the card's first sentence and link come from there. `basis` is the
   route-lines meaning: `approximate` draws dashed, `mapped` solid. `parts` says what the day is drawn from, in order:

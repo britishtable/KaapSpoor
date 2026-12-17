@@ -168,6 +168,24 @@ describe('multi-day hikes', () => {
     expect(hikeOf('hex-river', s, mixed).sleepKind).toBeNull();
   });
 
+  it("carries a closure in the managing body's words to the hike and its list entry, and none when there is none", () => {
+    const closure = { text: "Area B, 'Closed for day and overnight hiking until December 2026.'", date: '2026-05-27',
+      source: { title: 'Post flood updates, May 2026 - CapeNature', url: 'https://example.org/notice.pdf' } };
+    expect(hikeOf('hex-river', spec(), days).closure).toBeNull();
+    expect(hikeOf('hex-river', spec({ closure }), days).closure).toEqual(closure);
+    const got = withMultiDay({
+      index: [], content: [], lines: [], shapes,
+      regions: [{ regionId: 'hex-river', file: { region: 'hex-river', hikes: [spec({ closure })] }, days: { type: 'FeatureCollection', features: days } }]
+    });
+    expect(got.index[0].multiDay?.closure).toEqual(closure);
+  });
+
+  it("carries a day's note in its source's words, and none on a day without one", () => {
+    const src = { title: 'Page', url: 'https://example.org/' };
+    const s = spec({ days: [{ ...spec().days[0], note: { text: '(14–17.5km; 7 hours)', source: src } }, spec().days[1]] });
+    expect(hikeOf('hex-river', s, days).dayList.map((d) => d.note)).toEqual([{ text: '(14–17.5km; 7 hours)', source: src }, null]);
+  });
+
   it('puts the new summary fields on the index entry', () => {
     const got = withMultiDay({
       index: [], content: [], lines: [], shapes,

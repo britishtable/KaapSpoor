@@ -6,7 +6,7 @@ import { FULL_RANGE } from '../data/purposes';
 import type { MultiDaySummary } from '../data/multi-day';
 
 const summary = (over: Partial<MultiDaySummary> = {}): MultiDaySummary => ({
-  hike: 'h', days: 4, distanceM: 26064, ascentM: 2462, sleeps: 3, basis: 'walked', walked: '2026-12', publishedDistancesM: null, sleepKind: 'hut', ...over
+  hike: 'h', days: 4, distanceM: 26064, ascentM: 2462, sleeps: 3, basis: 'walked', walked: '2026-12', publishedDistancesM: null, sleepKind: 'hut', closure: null, ...over
 });
 const at = { coords: { lat: -33.5, lon: 19.4, zoom: 12 }, coordsSource: 'line' as const };
 const hikes = [
@@ -48,5 +48,19 @@ describe('MultiDayView', () => {
   it('offers no region when none has any', () => {
     mount({ routes: [], regionName: 'Cape Town' });
     expect(screen.queryByRole('button', { name: /^\d+ in / })).toBeNull();
+  });
+
+  it("marks a hike under a closure notice on its row, by the notice's date", () => {
+    const closure = { text: 'Closed.', date: '2026-05-27', source: { title: 'Notice', url: 'https://example.org/n.pdf' } };
+    const closed = entry('cederberg--c', ['cederberg'], { ...at, title: 'Circuit', multiDay: summary({ days: 5, closure }) });
+    mount({ routes: [closed] });
+    const row = screen.getByTestId('route-link');
+    expect(row.textContent).toContain('Closure notice of 27 May 2026');
+    expect(row.querySelector('.caveat')?.textContent).toBe('Closure notice of 27 May 2026');
+  });
+
+  it('marks no row whose hike has no closure', () => {
+    mount();
+    expect(screen.queryByText(/Closure notice/)).toBeNull();
   });
 });
