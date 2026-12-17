@@ -18,7 +18,9 @@ import {
   M_PER_PX_AT_Z0,
   MAX_UNCERTAINTY_PX,
   PIN_COLOR_DONE,
-  PIN_COLOR_TODO
+  PIN_COLOR_TODO,
+  CLUSTER_RADIUS_PX,
+  clusterCountLayout
 } from './pins';
 
 /** Walks an expression tree looking for any occurrence of `["zoom"]`. */
@@ -272,6 +274,29 @@ describe('open dots inside an area', () => {
       version: 8,
       sources: { s: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
       layers: [{ id: 'l', type: 'circle', source: 's', paint: open }]
+    } as unknown as StyleSpecification;
+    expect(validateStyleMin(style).map((e) => e.message)).toEqual([]);
+  });
+});
+
+describe('clusterCountLayout', () => {
+  it('always draws the count, but takes its place so area names step aside', () => {
+    const layout = clusterCountLayout();
+    // Dropped in collision, a count left a blank disc (measured).
+    expect(layout['text-allow-overlap']).toBe(true);
+    // In the collision index: ignore-placement would let an area name print over it.
+    expect(layout['text-ignore-placement']).toBeUndefined();
+    // Padded out to roughly the disc, so a name clears the disc, not just the digits.
+    const halfText = (layout['text-size'] as number) * 0.6;
+    expect(halfText + (layout['text-padding'] as number)).toBeGreaterThanOrEqual(CLUSTER_RADIUS_PX - 1);
+  });
+
+  it('is accepted by the real MapLibre style validator', () => {
+    const style = {
+      version: 8,
+      glyphs: 'https://example.invalid/{fontstack}/{range}.pbf',
+      sources: { s: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
+      layers: [{ id: 'c', type: 'symbol', source: 's', layout: clusterCountLayout() }]
     } as unknown as StyleSpecification;
     expect(validateStyleMin(style).map((e) => e.message)).toEqual([]);
   });

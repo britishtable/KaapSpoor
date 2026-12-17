@@ -1,4 +1,4 @@
-import type { CircleLayerSpecification, ExpressionSpecification } from 'maplibre-gl';
+import type { CircleLayerSpecification, ExpressionSpecification, SymbolLayerSpecification } from 'maplibre-gl';
 
 /**
  * How a route's position is drawn.
@@ -74,6 +74,30 @@ export function pinsPaint(dotColor: string | null = null): NonNullable<CircleLay
     // basemap -- invisible, and the honesty signal lost with it.
     'circle-stroke-color': ['case', IS_APPROX, ROUTE_COLOR, '#fff'],
     'circle-stroke-width': ['case', IS_APPROX, 2, 1.5]
+  };
+}
+
+/** A cluster disc's radius, in pixels. */
+export const CLUSTER_RADIUS_PX = 16;
+
+const CLUSTER_COUNT_SIZE = 12;
+
+/**
+ * A cluster's count. Always drawn (allow-overlap): in collision a count under
+ * an area name was dropped, leaving a blank disc. But it does take its place
+ * in the collision index (no ignore-placement), with its box padded out to
+ * the disc, so the area names placed after it step beside the disc instead
+ * of printing over the number (area-style's areaLabelLayout).
+ */
+export function clusterCountLayout(): NonNullable<SymbolLayerSpecification['layout']> {
+  return {
+    'text-field': ['get', 'point_count_abbreviated'],
+    'text-font': ['Open Sans Regular'],
+    'text-size': CLUSTER_COUNT_SIZE,
+    'text-allow-overlap': true,
+    // The text box is about one line high (~7 px from centre); the padding
+    // takes it out to the disc's edge.
+    'text-padding': CLUSTER_RADIUS_PX - Math.round(CLUSTER_COUNT_SIZE * 0.6)
   };
 }
 

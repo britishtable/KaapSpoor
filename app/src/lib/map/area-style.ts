@@ -162,6 +162,18 @@ export function areaLinePaint(
   };
 }
 
+/** Where an area's name may go, in the order tried: its middle, then a near ring, then a far one (ems). */
+function anchorRing(r: number): (string | [number, number])[] {
+  const d = Math.round(r * 0.7 * 10) / 10;
+  return [
+    'top', [0, r], 'bottom', [0, -r], 'left', [r, 0], 'right', [-r, 0],
+    'top-left', [d, d], 'top-right', [-d, d], 'bottom-left', [d, -d], 'bottom-right', [-d, -d]
+  ];
+}
+export const AREA_LABEL_ANCHORS = [
+  'center', [0, 0], ...anchorRing(1.1), ...anchorRing(2.6), ...anchorRing(4)
+] as unknown as ExpressionSpecification;
+
 /**
  * The area's name, set in its middle.
  *
@@ -186,7 +198,19 @@ export function areaLabelLayout(
     // opening zoom. At the opening level the names ARE the map, so they draw
     // regardless, over the basemap's own labels if need be (the halo keeps
     // them legible).
-    'text-allow-overlap': true
+    'text-allow-overlap': true,
+    // Beside a cluster's disc, not on it. With variable anchors MapLibre first
+    // tries every anchor without overlap, and only then falls back to the
+    // first one with overlap (placement.ts): so a name still always draws,
+    // but moves off a cluster count where there is room. The counts are
+    // placed before the names for this (area-layers moves them above), with
+    // a box padded out to the disc. Measured before this: at the opening
+    // zoom of /?for=scrambles, Table Mountain, Chapman's Peak, Silvermine
+    // and Simon's Town were each printed over a count, and neither read.
+    // Two rings: just beside the disc first, then further out, which Table
+    // Mountain needs at 1440 px wide, where five discs sit around its middle.
+    'text-variable-anchor-offset': AREA_LABEL_ANCHORS,
+    'text-justify': 'auto'
   };
 }
 

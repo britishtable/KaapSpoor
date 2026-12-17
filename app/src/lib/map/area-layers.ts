@@ -152,6 +152,12 @@ export function addAreaLayers(map: MapLibreMap, opts: AreaLayerOptions): void {
   // Nothing route-shaped is drawn while they are: the washes fade out at
   // the level's threshold, which is where pins and lines begin to show.
   map.moveLayer('area-label');
+  // Except the cluster counts, which go above the names. Symbols are placed
+  // top layer first, so a count placed first takes its spot (padded out to
+  // its disc), and a name's variable anchor then steps it beside the disc
+  // instead of on it (area-style's areaLabelLayout). Drawn above too, so
+  // where no anchor clears, the count still wins on its own disc.
+  if (map.getLayer('pins-cluster-count')) map.moveLayer('pins-cluster-count');
 }
 
 /**

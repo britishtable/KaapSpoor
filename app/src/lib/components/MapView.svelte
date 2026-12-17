@@ -27,7 +27,7 @@
   import { areaAt } from '$lib/map/area-at';
   import type { FeatureCollection, LineString, MultiLineString, Polygon } from 'geojson';
   import { routesToGeoJSON, boundsOf } from '$lib/map/geojson';
-  import { pinsPaint, uncertaintyPaint, uncertaintyBounds } from '$lib/map/pins';
+  import { pinsPaint, uncertaintyPaint, uncertaintyBounds, clusterCountLayout, CLUSTER_RADIUS_PX } from '$lib/map/pins';
   import { summariseGrade } from '$lib/data/grade';
   import { selection, setHovered, setSelected, clearSelection } from '$lib/map/selection';
   import { doneRouteIds } from '$lib/journal/store';
@@ -302,7 +302,7 @@
           // a cluster says "several routes here", which is a different claim
           // from "you have done this one". Sharing a colour made green ambiguous.
           'circle-color': '#55606b',
-          'circle-radius': 16,
+          'circle-radius': CLUSTER_RADIUS_PX,
           'circle-opacity': 0.85
         }
       });
@@ -311,15 +311,10 @@
         type: 'symbol',
         source: 'routes',
         filter: ['has', 'point_count'],
-        // Always drawn, and never in the way of other labels: the area names overlap freely
-        // (area-style), so in collision a count under a name was dropped, leaving a blank disc.
-        layout: {
-          'text-field': ['get', 'point_count_abbreviated'],
-          'text-font': ['Open Sans Regular'],
-          'text-size': 12,
-          'text-allow-overlap': true,
-          'text-ignore-placement': true
-        },
+        // Always drawn: in collision a count under an area name was dropped, leaving a blank
+        // disc. It does take its place, padded out to the disc's size, so labels placed after
+        // it (the area names, moved below it in area-layers) step beside the disc, not onto it.
+        layout: clusterCountLayout(),
         paint: { 'text-color': '#fff' }
       });
       map.addLayer({
