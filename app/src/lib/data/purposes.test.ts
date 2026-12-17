@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { entry } from '../components/area-fixtures.test-helpers';
 import type { RouteIndexEntry } from './types';
+import type { Landmark } from '$lib/map/landmarks';
 import {
   FULL_RANGE,
+  PURPOSES,
   homeHref,
   isScramble,
   purposeCount,
@@ -114,5 +116,55 @@ describe('stepUp', () => {
     expect(stepUp([])).toBeNull();
     expect(stepUp([r('a', null)])).toBeNull();
     expect(stepUp([r('a', '5')])).toBeNull();
+  });
+});
+
+describe('explore', () => {
+  const lm = (name: string, kind: string): Landmark => ({ name, kind, lon: 0, lat: 0, text: 'x', sources: [] });
+  const at = (q: string) => purposeFromUrl(new URL(`https://x.test/${q}`));
+
+  it('is a purpose in the address, with no kinds hidden by default', () =>
+    expect(at('?for=explore')).toEqual({ id: 'explore', grades: FULL_RANGE, hidden: [] }));
+  it('reads the kinds turned off, sorted and once each', () =>
+    expect(at('?for=explore&hide=peak,cave,peak').hidden).toEqual(['cave', 'peak']));
+  it.each(['?for=explore&hide=', '?for=explore&hide=,,', '?for=explore&hide=PEAK;drop%20table', '?for=explore&hide=1,2'])(
+    '%s hides nothing it cannot name', (q) => expect(at(q).hidden).toEqual([]));
+  it('ignores grades under Explore and a hide under Scrambles', () => {
+    expect(at('?for=explore&grades=2-3').grades).toEqual(FULL_RANGE);
+    expect(at('?for=scrambles&hide=cave')).toEqual({ id: 'scrambles', grades: FULL_RANGE });
+  });
+  it('writes the kinds hidden after the purpose, and nothing when none are', () => {
+    expect(homeHref('', { area: null, purpose: { id: 'explore', grades: FULL_RANGE, hidden: [] } })).toBe('/?for=explore');
+    expect(homeHref('', { area: 'a', purpose: { id: 'explore', grades: FULL_RANGE, hidden: ['cave', 'peak'] } }))
+      .toBe('/?area=a&for=explore&hide=cave%2Cpeak');
+  });
+  it('round-trips', () => {
+    const p = { id: 'explore' as const, grades: FULL_RANGE, hidden: ['history'] };
+    expect(purposeFromUrl(new URL('https://x.test' + homeHref('', { area: null, purpose: p })))).toEqual(p);
+  });
+  it('lists no routes, so the map pins none', () =>
+    expect(purposeRows([r('a', '2'), r('b', null)], { id: 'explore', grades: FULL_RANGE })).toEqual([]));
+  it('counts the write-ups, and only them', () => {
+    expect(purposeCount([r('a', '2')], 'explore', [lm('A', 'cave'), lm('B', 'hut')])).toBe(2);
+    expect(purposeCount([r('a', '2')], 'explore')).toBe(0);
+    expect(purposeCount([r('a', '2')], 'scrambles', [lm('A', 'cave')])).toBe(1);
+  });
+  it('lists the places of the kinds not hidden', () => {
+    const def = PURPOSES.find((p) => p.id === 'explore')!;
+    const list = [lm('A', 'cave'), lm('B', 'hut'), lm('C', 'cave')];
+    expect(def.places(list, { id: 'explore', grades: FULL_RANGE, hidden: ['cave'] }).map((p) => p.name)).toEqual(['B']);
+    expect(def.places(list, { id: 'explore', grades: FULL_RANGE }).map((p) => p.name)).toEqual(['A', 'B', 'C']);
+  });
+  it('offers the region with the most write-ups when the open one has none', () => {
+    const region = (id: string, places: Landmark[]) => ({ id, label: id.toUpperCase(), entries: [], places });
+    expect(purposeElsewhere([region('here', []), region('a', [lm('x', 'cave')]), region('b', [lm('y', 'hut'), lm('z', 'cave')])], 'here'))
+      .toEqual({ explore: { regionId: 'b', regionName: 'B', count: 2 } });
+  });
+  it('says what it has nothing of, and why', () => {
+    const def = PURPOSES.find((p) => p.id === 'explore')!;
+    expect(def.empty('Cape Town', { id: 'explore', grades: FULL_RANGE })).toBe('No places with a write-up in Cape Town.');
+    expect(def.empty('Cape Town', { id: 'explore', grades: FULL_RANGE, hidden: ['cave'] })).toBe('No places of the kinds chosen in Cape Town.');
+    const scr = PURPOSES.find((p) => p.id === 'scrambles')!;
+    expect(scr.empty("Lion's Head", { id: 'scrambles', grades: FULL_RANGE })).toBe("No scrambles at this grade in Lion's Head.");
   });
 });

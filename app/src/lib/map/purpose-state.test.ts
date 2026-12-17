@@ -9,4 +9,16 @@ describe('purposeState', () => {
     resetPurposeState();
     expect(get(purposeState)).toEqual({ id: null, grades: { lo: 1, hi: 5 } });
   });
+
+  it("takes a change in Explore's hidden kinds, and keeps the same state for the same kinds", () => {
+    setPurposeState({ id: 'explore', grades: { lo: 1, hi: 5 }, hidden: ['cave'] });
+    const first = get(purposeState);
+    setPurposeState({ id: 'explore', grades: { lo: 1, hi: 5 }, hidden: ['cave'] });
+    expect(get(purposeState)).toBe(first);
+    setPurposeState({ id: 'explore', grades: { lo: 1, hi: 5 }, hidden: ['cave', 'peak'] });
+    expect(get(purposeState).hidden).toEqual(['cave', 'peak']);
+    setPurposeState({ id: 'explore', grades: { lo: 1, hi: 5 }, hidden: [] });
+    expect(get(purposeState).hidden).toEqual([]);
+    resetPurposeState();
+  });
 });

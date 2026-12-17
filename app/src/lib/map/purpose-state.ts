@@ -8,8 +8,10 @@ const state = writable<PurposeState>({ id: null, grades: FULL_RANGE });
 // Read-only for consumers, as with areaState: the address is the one way to change it.
 export const purposeState: Readable<PurposeState> = { subscribe: state.subscribe };
 
+const sameKinds = (a: string[] = [], b: string[] = []) => a.length === b.length && a.every((k, i) => k === b[i]);
+
 export function setPurposeState(p: PurposeState): void {
-  state.update((s) => (s.id === p.id && s.grades.lo === p.grades.lo && s.grades.hi === p.grades.hi ? s : p));
+  state.update((s) => (s.id === p.id && s.grades.lo === p.grades.lo && s.grades.hi === p.grades.hi && sameKinds(s.hidden, p.hidden) ? s : p));
 }
 
 /** Back to Everything: the home page calls this as it goes, so no purpose waits in the store for its next render. */
