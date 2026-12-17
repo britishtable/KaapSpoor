@@ -315,11 +315,12 @@
       : null
   );
   // The purpose's places before its own choice (Explore's kinds): the region's, or the area's; null while loading.
-  let purposePlaceList = $derived(
-    !purposeDef?.listsPlaces || placesHere === null ? (purposeDef?.listsPlaces ? null : [])
-    : purposeArea ? (areaRings ? placesInShape(placesHere, areaRings) : null)
-    : placesHere
-  );
+  let purposePlaceList = $derived.by(() => {
+    if (!purposeDef?.listsPlaces) return [];
+    if (placesHere === null) return null;
+    if (!purposeArea) return placesHere;
+    return areaRings ? placesInShape(placesHere, areaRings) : null;
+  });
   // What the map draws for a purpose of places: the region's, its own choice applied. Null otherwise,
   // which leaves the base map's landmarks as the reader has them.
   let mapPlaces = $derived(purposeDef?.listsPlaces ? purposePlaces(placesHere ?? [], purpose) : null);
