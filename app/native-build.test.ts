@@ -17,15 +17,14 @@ function files(dir: string): string[] {
 describe('the native build', () => {
   it('is a single page app with the bundled content', () => {
     if (!existsSync(native)) return;
-    for (const f of [
-      'index.html',
-      'data/routes-index.json',
-      'tiles/trails-cape-town.pmtiles',
-      'tiles/contours-cape-town.pmtiles',
-      'tiles/hillshade-cape-town.pmtiles'
-    ]) {
+    for (const f of ['index.html', 'data/routes-index.json', 'data/tile-regions.json']) {
       expect(existsSync(resolve(native, f)), f).toBe(true);
     }
+  });
+
+  it('carries no maps: they are read from the site, or downloaded by region', () => {
+    if (!existsSync(native)) return;
+    expect(files(native).filter((f) => f.endsWith('.pmtiles'))).toEqual([]);
   });
 
   it('has no route editor and no prerendered route pages', () => {

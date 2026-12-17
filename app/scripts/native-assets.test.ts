@@ -12,25 +12,10 @@ function put(rel: string, bytes = 1) {
   writeFileSync(p, Buffer.alloc(bytes));
 }
 
-// Just over each floor in deploy.yml, and 101 glyph files.
+// 101 glyph files, the content the app carries, and the list of maps it can download.
 function complete() {
-  put('tiles/trails-cape-town.pmtiles', 4041843);
-  put('tiles/contours-cape-town.pmtiles', 780114);
-  put('tiles/hillshade-cape-town.pmtiles', 1468007);
-  put('tiles/terrain-cape-town.pmtiles', 500001);
-  put('tiles/trails-hex-river.pmtiles', 2000001);
-  put('tiles/contours-hex-river.pmtiles', 5000001);
-  put('tiles/hillshade-hex-river.pmtiles', 5000001);
-  put('tiles/terrain-hex-river.pmtiles', 5000001);
-  put('tiles/trails-cape-winelands.pmtiles', 7000001);
-  put('tiles/contours-cape-winelands.pmtiles', 5000001);
-  put('tiles/hillshade-cape-winelands.pmtiles', 6000001);
-  put('tiles/terrain-cape-winelands.pmtiles', 3000001);
-  put('tiles/trails-cederberg.pmtiles', 1500001);
-  put('tiles/contours-cederberg.pmtiles', 5000001);
-  put('tiles/hillshade-cederberg.pmtiles', 5000001);
-  put('tiles/terrain-cederberg.pmtiles', 3000001);
   for (let i = 0; i < 101; i++) put(`fonts/Open Sans Regular/${i}.pbf`);
+  put('data/tile-regions.json');
   put('data/routes-index.json');
   put('data/route-lines.geojson');
   put('data/network-hex-river.geojson');
@@ -44,20 +29,18 @@ beforeEach(() => {
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 describe('missingAssets', () => {
+  it('asks for no map files: the app reads them from the site or from downloaded regions', () => {
+    complete();
+    expect(missingAssets(dir).filter((m) => m.includes('.pmtiles'))).toEqual([]);
+  });
+
   it('is empty for a complete folder', () => {
     complete();
     expect(missingAssets(dir)).toEqual([]);
   });
 
   it.each([
-    ['tiles/trails-cape-town.pmtiles', 'trails-cape-town.pmtiles'],
-    ['tiles/contours-cape-town.pmtiles', 'contours-cape-town.pmtiles'],
-    ['tiles/hillshade-cape-town.pmtiles', 'hillshade-cape-town.pmtiles'],
-    ['tiles/terrain-cape-town.pmtiles', 'terrain-cape-town.pmtiles'],
-    ['tiles/trails-hex-river.pmtiles', 'trails-hex-river.pmtiles'],
-    ['tiles/contours-hex-river.pmtiles', 'contours-hex-river.pmtiles'],
-    ['tiles/hillshade-hex-river.pmtiles', 'hillshade-hex-river.pmtiles'],
-    ['tiles/terrain-hex-river.pmtiles', 'terrain-hex-river.pmtiles'],
+    ['data/tile-regions.json', 'tile-regions.json'],
     ['data/routes-index.json', 'routes-index.json'],
     ['data/route-lines.geojson', 'route-lines.geojson'],
     ['data/network-hex-river.geojson', 'network-hex-river.geojson'],
@@ -80,13 +63,6 @@ describe('missingAssets', () => {
     expect(missing[0]).toContain('fonts');
   });
 
-  it('names a truncated tile file', () => {
-    complete();
-    put('tiles/trails-cape-town.pmtiles', 100);
-    const missing = missingAssets(dir);
-    expect(missing).toHaveLength(1);
-    expect(missing[0]).toContain('trails-cape-town.pmtiles');
-  });
 });
 
 describe('nativeEnv', () => {

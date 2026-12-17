@@ -2,8 +2,18 @@
 
 The website, bundled into an app by Capacitor. Run the commands from `app/`.
 
-Needs Android Studio, for its JDK 21 and the Android SDK (platform 36), and the map tiles, fonts and
-route data in `app/static/`. `npm run android` stops and says so when something is missing.
+Needs Android Studio, for its JDK 21 and the Android SDK (platform 36), and the fonts, route data and
+map tiles in `app/static/`. `npm run android` stops and says so when something is missing.
+
+## Maps are not inside the app
+
+The app carries routes and write-ups but no maps, which keeps it near 11 MB. With signal it reads each
+region's map from `https://spoorsny.app/tiles/`. A hiker downloads the regions they want under
+Settings, Downloaded maps; those are kept in the app's own storage and work with no signal. The
+build still needs the tiles in `app/static/tiles/`, only to write `data/tile-regions.json`, the list
+of each region's files, sizes and version (`npm run tiles:manifest`). The site publishes the same
+list, and a downloaded region whose version differs from the site's is offered an update. A region
+must therefore be on the site before an app that lists it is released.
 
 ## The signing key
 

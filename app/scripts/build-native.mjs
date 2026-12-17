@@ -1,6 +1,7 @@
 // The Android web build: same code, run-time route data, no server address.
 // Run as `npm run build:native`; output goes to build-native/.
 import { spawnSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { missingAssets, nativeEnv } from './native-assets.mjs';
@@ -22,9 +23,13 @@ run(npm, ['run', 'tiles:manifest']);
 
 const missing = missingAssets(resolve(app, 'static'));
 if (missing.length > 0) {
-  console.error('Not building: the app would install but fail offline. Missing:');
+  console.error('Not building: the app would install but be broken. Missing:');
   for (const m of missing) console.error(`  - ${m}`);
   process.exit(1);
 }
 
 run(process.execPath, [resolve(app, 'node_modules/vite/bin/vite.js'), 'build'], nativeEnv(process.env));
+
+// The app carries no maps: it reads them from the site, or from the regions its user
+// downloaded (src/lib/map/region-packs.ts). Vite copies all of static/, so they are taken out.
+rmSync(resolve(app, 'build-native', 'tiles'), { recursive: true, force: true });
