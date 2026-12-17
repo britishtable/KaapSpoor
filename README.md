@@ -4,7 +4,7 @@
 Every niche route, written up by people who've walked it, on a map built to work with no signal.
 
 > **Status:** in active development. The early web preview is live at
-> **[britishtable.github.io/KaapSpoor](https://britishtable.github.io/KaapSpoor/)**: the 133 routes around
+> **[spoorsny.app](https://spoorsny.app/)**: the 133 routes around
 > Cape Town (184 catalogued across the Western Cape). Accounts, offline maps and Android/iOS builds are in progress for Release 1.
 
 <p align="center">

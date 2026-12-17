@@ -68,15 +68,16 @@ jobs:
       # (npm test above is jsdom, no WebGL). It runs after the tiles/fonts are
       # in place — its own webServer builds the site same as the deploy build
       # below — and twice: once at base '' and once at BASE_PATH=/KaapSpoor
-      # (see playwright.subpath.config.ts), which is what production actually
-      # serves under. Every URL this branch fixed (the maplibre worker,
+      # (see playwright.subpath.config.ts), which is what production served
+      # under before it had its own address. Every URL this branch fixed (the maplibre worker,
       # pmtiles, fonts, in-app links) was base-path dependent, so only testing
       # base '' would let that exact class of bug back through.
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      # The site is served from the root of its own address, spoorsny.app, so
+      # the deploy build has no base path. The subpath e2e run above stays: it
+      # is what keeps the app working if it is ever served under a path again.
       - run: npm run build
-        env:
-          BASE_PATH: /KaapSpoor
       - run: node scripts/check-size.mjs build
       - uses: actions/upload-pages-artifact@v3
         with:
