@@ -1,0 +1,93 @@
+import { describe, it, expect, vi } from 'vitest';
+import type { Landmark } from '$lib/map/landmarks';
+import { exploreGroups, firstSentence, kindPlural, loadWriteUps, placesInShape, toggleKind, shapeCentre } from './explore';
+
+const place = (name: string, kind: string, lon = 0, lat = 0, text = `${name} is here.`): Landmark => ({
+  name, kind, lon, lat, text, sources: [{ title: 't', url: 'https://x.test/' }]
+});
+
+describe('exploreGroups', () => {
+  it('groups by kind with history first, then caves, waterfalls and the rest in their order', () => {
+    const groups = exploreGroups(
+      [place('P', 'peak'), place('C', 'cave'), place('H', 'history'), place('W', 'waterfall'), place('U', 'hut')],
+      [0, 0]
+    );
+    expect(groups.map((g) => g.kind)).toEqual(['history', 'cave', 'waterfall', 'hut', 'peak']);
+    expect(groups.map((g) => g.label)).toEqual(['History', 'Caves', 'Waterfalls', 'Huts', 'Peaks']);
+  });
+
+  it('orders a kind nearest the centre first, then by name', () => {
+    const groups = exploreGroups(
+      [place('Far', 'cave', 0.3, 0), place('Near', 'cave', 0.01, 0), place('B', 'cave', 0.1, 0), place('A', 'cave', -0.1, 0)],
+      [0, 0]
+    );
+    expect(groups[0].places.map((p) => p.name)).toEqual(['Near', 'A', 'B', 'Far']);
+  });
+
+  it('puts a kind it has no order for after the known ones, and still names it', () => {
+    const groups = exploreGroups([place('X', 'spaceport'), place('H', 'history')], [0, 0]);
+    expect(groups.map((g) => g.kind)).toEqual(['history', 'spaceport']);
+    expect(groups[1].label).toBe('Other places');
+  });
+
+  it('is empty for no places', () => expect(exploreGroups([], [0, 0])).toEqual([]));
+});
+
+describe('kindPlural', () => {
+  it.each([
+    ['history', 'History'], ['cave', 'Caves'], ['hut', 'Huts'], ['pass', 'Passes'], ['camp', 'Campsites'],
+    ['place', 'Named places'], ['water', 'Water'], ['nonsense', 'Other places']
+  ])('%s is %s', (k, label) => expect(kindPlural(k)).toBe(label));
+});
+
+describe('placesInShape', () => {
+  const square = [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]];
+  it('keeps only the places inside any of the rings', () => {
+    const inside = place('In', 'cave', 0.5, 0.5);
+    const outside = place('Out', 'cave', 1.5, 0.5);
+    const second = place('Second', 'cave', 5.5, 5.5);
+    const rings = [...square, [[5, 5], [6, 5], [6, 6], [5, 6], [5, 5]]];
+    expect(placesInShape([inside, outside, second], rings)).toEqual([inside, second]);
+  });
+  it('with no rings, keeps nothing', () => expect(placesInShape([place('In', 'cave', 0.5, 0.5)], [])).toEqual([]));
+});
+
+describe('toggleKind', () => {
+  it('turns a shown kind off and a hidden one back on, kept sorted', () => {
+    expect(toggleKind([], 'peak')).toEqual(['peak']);
+    expect(toggleKind(['peak'], 'cave')).toEqual(['cave', 'peak']);
+    expect(toggleKind(['cave', 'peak'], 'peak')).toEqual(['cave']);
+  });
+});
+
+describe('firstSentence', () => {
+  it.each([
+    ['A ruined fort. Built in 1781 by the Dutch.', 'A ruined fort.'],
+    ['One sentence only', 'One sentence only'],
+    ['Named for St. James, the saint. More here.', 'Named for St. James, the saint.'],
+    ['Built c. 1890 by farmers. Later restored.', 'Built c. 1890 by farmers.'],
+    ['  Padded.   Next one.', 'Padded.'],
+    ['Ends with a question? Yes it does.', 'Ends with a question?'],
+    ['', '']
+  ])('%j -> %j', (text, want) => expect(firstSentence(text)).toBe(want));
+});
+
+describe('shapeCentre', () => {
+  it('is the middle of the rings given', () => expect(shapeCentre([[[0, 0], [2, 0], [2, 4], [0, 4]]])).toEqual([1, 2]));
+  it('is null for none', () => expect(shapeCentre([])).toBeNull());
+});
+
+describe('loadWriteUps', () => {
+  it("reads each region's file, and a file that cannot be read is an empty list", async () => {
+    const fetchFn = vi.fn(async (url: string) => {
+      if (url.includes('hex-river')) throw new Error('offline');
+      if (url.includes('cederberg')) return new Response('nope', { status: 404 });
+      return new Response(JSON.stringify({ landmarks: [place('A', 'cave')] }));
+    });
+    const out = await loadWriteUps(fetchFn as unknown as typeof fetch, '/b', ['cape-town', 'hex-river', 'cederberg']);
+    expect(fetchFn).toHaveBeenCalledWith('/b/data/landmarks-cape-town.json');
+    expect(out['cape-town'].map((p) => p.name)).toEqual(['A']);
+    expect(out['hex-river']).toEqual([]);
+    expect(out.cederberg).toEqual([]);
+  });
+});

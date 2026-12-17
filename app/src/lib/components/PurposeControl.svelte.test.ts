@@ -116,4 +116,92 @@ describe('PurposeControl', () => {
     await fireEvent.click(screen.getByRole('button', { expanded: true }));
     expect(screen.queryByRole('menuitemradio')).toBeNull();
   });
+
+  it('lists Explore once its count is known, with its blurb and count', async () => {
+    mount({ counts: { scrambles: 97, explore: 67 } });
+    await open();
+    expect(screen.getAllByRole('menuitemradio')).toHaveLength(3);
+    expect(screen.getByText('Places with a story: huts, ruins, caves, wrecks, waterfalls')).toBeTruthy();
+    expect(screen.getByText('67')).toBeTruthy();
+  });
+
+  it('closed with Explore chosen, says Explore', () => {
+    mount({ value: 'explore', counts: { scrambles: 97, explore: 67 } });
+    expect(toggle().textContent?.trim()).toBe('Explore');
+  });
+});
+
+describe('PurposeControl from the keyboard', () => {
+  const items = () => [...screen.getByRole('menu').querySelectorAll<HTMLElement>('button')];
+  const key = (k: string) => fireEvent.keyDown(document.activeElement!, { key: k });
+
+  it('opening puts focus on the row already chosen', async () => {
+    mount({ value: 'scrambles', counts: { scrambles: 97, explore: 67 } });
+    await open();
+    expect(document.activeElement).toBe(screen.getByRole('menuitemradio', { name: /Scrambles/ }));
+  });
+
+  it('Down and Up move between the rows, and wrap at the ends', async () => {
+    mount({ counts: { scrambles: 97, explore: 67 } });
+    await open();
+    const [every, scr, exp] = items();
+    expect(document.activeElement).toBe(every);
+    await key('ArrowDown');
+    expect(document.activeElement).toBe(scr);
+    await key('ArrowDown');
+    expect(document.activeElement).toBe(exp);
+    await key('ArrowDown');
+    expect(document.activeElement).toBe(every);
+    await key('ArrowUp');
+    expect(document.activeElement).toBe(exp);
+  });
+
+  it('Home and End go to the first and the last row', async () => {
+    mount({ counts: { scrambles: 97, explore: 67 } });
+    await open();
+    const all = items();
+    await key('End');
+    expect(document.activeElement).toBe(all[all.length - 1]);
+    await key('Home');
+    expect(document.activeElement).toBe(all[0]);
+  });
+
+  it('passes over a row that cannot be chosen, and stops on the line to the region that has some', async () => {
+    mount({
+      counts: { scrambles: 0, explore: 33 },
+      elsewhere: { scrambles: { regionId: 'cape-town', regionName: 'Cape Town', count: 97 } }
+    });
+    await open();
+    await key('ArrowDown');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: '97 in Cape Town' }));
+    await key('ArrowDown');
+    expect(document.activeElement).toBe(screen.getByRole('menuitemradio', { name: /Explore/ }));
+  });
+
+  it('Down on the closed control opens it on the first row', async () => {
+    mount({ counts: { scrambles: 97, explore: 67 } });
+    toggle().focus();
+    await key('ArrowDown');
+    expect(screen.getAllByRole('menuitemradio')).toHaveLength(3);
+    expect(document.activeElement).toBe(screen.getByRole('menuitemradio', { name: /Everything/ }));
+  });
+
+  it('Up on the closed control opens it on the last row', async () => {
+    mount({ counts: { scrambles: 97, explore: 67 } });
+    toggle().focus();
+    await key('ArrowUp');
+    expect(document.activeElement).toBe(screen.getByRole('menuitemradio', { name: /Explore/ }));
+  });
+
+  it('Enter and Space on a row choose it, as a click does', async () => {
+    const { onchoose } = mount({ counts: { scrambles: 97, explore: 67 } });
+    await open();
+    await key('End');
+    await key('Enter');
+    expect(onchoose).toHaveBeenCalledWith('explore');
+    await open();
+    await key('Home');
+    await key(' ');
+    expect(onchoose).toHaveBeenLastCalledWith(null);
+  });
 });
