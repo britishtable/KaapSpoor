@@ -4,7 +4,7 @@
    * The arrow turns with the phone when it knows which way the phone faces, else with the map.
    */
   import { onDestroy } from 'svelte';
-  import { bearingDeg, guidance, pointReadout } from '$lib/map/guidance';
+  import { bearingDeg, guideStripHeight, guidance, pointReadout } from '$lib/map/guidance';
   import type { Fix } from '$lib/position/source';
 
   let { fix, mapBearing = 0, facing = null, info = null }: {
@@ -27,10 +27,16 @@
   const tick = setInterval(() => (now = Date.now()), 15_000);
   onDestroy(() => clearInterval(tick));
   let staleMin = $derived(fix ? Math.floor((now - fix.at) / 60_000) : 0);
+
+  // Its height, for what shares the top left of the map (the purpose chip goes below it). It grows
+  // and shrinks with its lines, so it is measured, not assumed.
+  let height = $state(0);
+  $effect(() => guideStripHeight.set($guidance ? height : 0));
+  onDestroy(() => guideStripHeight.set(0));
 </script>
 
 {#if $guidance}
-  <div class="strip" role="status">
+  <div class="strip" role="status" bind:clientHeight={height}>
     <div class="arrow" data-testid="guide-arrow" style="transform: rotate({arrowDeg ?? 0}deg)" class:idle={arrowDeg === null}>
       <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2 19 21l-7-4-7 4z" fill="currentColor" /></svg>
     </div>

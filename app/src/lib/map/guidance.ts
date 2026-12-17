@@ -47,6 +47,12 @@ guidance.subscribe((g) => {
   }
 });
 
+/**
+ * How tall the guidance strip is on screen, 0 while there is none. The strip has the top left of
+ * the map; what else sits there (the purpose chip) goes below it by this much.
+ */
+export const guideStripHeight = writable(0);
+
 /** The first point of a line as drawn, of either kind. */
 export function lineStart(g: { type: string; coordinates: unknown }): number[] | null {
   if (g.type === 'LineString') return (g.coordinates as number[][])[0] ?? null;

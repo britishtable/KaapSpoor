@@ -288,6 +288,38 @@ test.describe('on a phone', () => {
   });
 });
 
+// Navigate here's strip keeps its place at the top left; the chip must not be hidden under it.
+for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+  test.describe(`guiding at ${viewport.width} px`, () => {
+    test.use({ viewport });
+
+    test('the chip sits below the Navigate-here strip, whole, and its × is the thing a tap hits', async ({ page }) => {
+      await page.addInitScript(() => {
+        localStorage.setItem('kaapspoor.guidance', JSON.stringify({ kind: 'point', name: 'Maclear Beacon', lon: 18.4116, lat: -33.9667 }));
+      });
+      await ready(page, '?for=scrambles');
+      const strip = page.getByRole('status').filter({ hasText: 'Maclear Beacon' });
+      await expect(strip).toBeVisible();
+      await expect(chipButton(page)).toBeVisible();
+      await expect(async () => {
+        const s = (await strip.boundingBox())!;
+        const c = (await chipButton(page).locator('..').boundingBox())!;
+        expect(c.y, 'chip top against strip bottom').toBeGreaterThanOrEqual(s.y + s.height);
+        expect(c.y + c.height).toBeLessThanOrEqual(viewport.height);
+      }).toPass({ timeout: 10_000 });
+      // Nothing over the ×: the element at its centre is the button itself.
+      const hit = await chipButton(page).evaluate((b) => {
+        const r = b.getBoundingClientRect();
+        const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return at === b || b.contains(at);
+      });
+      expect(hit).toBe(true);
+      await chipButton(page).click();
+      await expect(page).not.toHaveURL(/for=/);
+    });
+  });
+}
+
 test('the Filter still applies under a purpose: nothing done, so nothing listed', async ({ page }) => {
   await ready(page, '?for=scrambles');
   await page.getByRole('button', { name: 'Filter', exact: true }).click();
