@@ -225,6 +225,24 @@ export function ownersAt(map: MapLibreMap, point: { x: number; y: number }): str
   return map.queryRenderedFeatures([point.x, point.y], { layers }).map((f) => f.layer.id);
 }
 
+/**
+ * Makes a tap's decision once however many handlers ask: every click handler that fires for one tap
+ * (the map's own, and each layer's under it: up to about 25) asks who answers, and each asking ran some
+ * twenty rendered-feature queries. Each handler gets its own event object, but all of them carry the one
+ * DOM event, so the answer is kept against that; a call with none behind it is decided afresh.
+ */
+export function oncePerTap<R>(decide: (p: { x: number; y: number }) => R): (e: TapEvent) => R {
+  const decided = new WeakMap<object, R>();
+  return (e) => {
+    const key = e.originalEvent;
+    if (!key) return decide(e.point);
+    if (decided.has(key)) return decided.get(key)!;
+    const r = decide(e.point);
+    decided.set(key, r);
+    return r;
+  };
+}
+
 /** True when something that owns the pointer over a trail is drawn at this point. */
 export function onDot(map: MapLibreMap, point: { x: number; y: number }): boolean {
   const layers = POINTER_OWNERS.filter((l) => map.getLayer(l));

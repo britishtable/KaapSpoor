@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NEAR_TARGETS, onDot, ownersAt, POINTER_OWNERS, TAP_ORDER, tapTaker, wireAreaEvents } from './area-layers';
+import { NEAR_TARGETS, onDot, oncePerTap, ownersAt, POINTER_OWNERS, TAP_ORDER, tapTaker, wireAreaEvents } from './area-layers';
 
 /** A map whose style has `layers`, and whose drawn features at any point are on `hit`. */
 const fakeMap = (layers: string[], hit: string[]) =>
@@ -113,6 +113,30 @@ describe('what is drawn under the finger', () => {
   it('asks only about layers the style has', () => {
     expect(ownersAt(fakeMap(['pins'], ['pins']), { x: 0, y: 0 })).toEqual(['pins']);
     expect(ownersAt(fakeMap([], []), { x: 0, y: 0 })).toEqual([]);
+  });
+});
+
+describe('one decision per tap', () => {
+  it('is reached once however many handlers ask about the same tap', () => {
+    let asked = 0;
+    const decide = oncePerTap((p: { x: number; y: number }) => {
+      asked++;
+      return p.x > 0 ? 'pins' : null;
+    });
+    const tap = { point: { x: 5, y: 5 }, originalEvent: {} };
+    // A layer-scoped handler gets its own event object, round the same DOM event.
+    for (let i = 0; i < 25; i++) expect(decide({ point: { ...tap.point }, originalEvent: tap.originalEvent })).toBe('pins');
+    expect(asked).toBe(1);
+    expect(decide({ point: { x: -1, y: 0 }, originalEvent: {} })).toBeNull();
+    expect(asked).toBe(2);
+  });
+
+  it('is asked afresh for a call with no DOM event behind it', () => {
+    let asked = 0;
+    const decide = oncePerTap(() => ++asked);
+    decide({ point: { x: 0, y: 0 } });
+    decide({ point: { x: 0, y: 0 } });
+    expect(asked).toBe(2);
   });
 });
 
