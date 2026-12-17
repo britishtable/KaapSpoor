@@ -112,7 +112,7 @@ describe('LayersSheet', () => {
     expect(screen.queryByText('Not downloaded')).toBeNull();
     const nothing = async () => null;
     configureRegionPacks(
-      { exists: nothing, size: nothing, readText: nothing, download: async () => '', remove: async () => {}, toUrl: (u) => u, writeText: async () => {}, removeDir: async () => {}, moveDir: async () => {} },
+      { exists: nothing, size: nothing, readText: nothing, download: async () => '', remove: async () => {}, toUrl: (u) => u, writeText: async () => {}, removeDir: async () => {}, moveDir: async () => {}, listDir: async () => [] },
       { regions: [{ id: 'hex-river', bytes: 56_901_465, version: 'v', files: [] }] }
     );
     await checkRegionPack('hex-river');

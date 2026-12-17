@@ -21,6 +21,8 @@ export interface PackFs {
   writeText(path: string, text: string): Promise<void>;
   /** Removes a folder and all in it; no error if it is not there. */
   removeDir(path: string): Promise<void>;
+  /** The names of what is directly inside a folder; none if it is not there. */
+  listDir(path: string): Promise<string[]>;
   /** Renames a folder. `to` must not exist. */
   moveDir(from: string, to: string): Promise<void>;
 }

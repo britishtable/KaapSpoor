@@ -66,6 +66,13 @@ export const nativePackFs: PackFs = {
 			/* not there */
 		});
 	},
+	async listDir(path) {
+		try {
+			return (await Filesystem.readdir({ path, directory: Directory.Data })).files.map((f) => f.name);
+		} catch {
+			return [];
+		}
+	},
 	async moveDir(from, to) {
 		await Filesystem.rename({ from, to, directory: Directory.Data, toDirectory: Directory.Data });
 	}

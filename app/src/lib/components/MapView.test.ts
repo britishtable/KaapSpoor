@@ -92,7 +92,7 @@ async function searched() {
   const id = get(currentRegion).id;
   const nothing = async () => null;
   configureRegionPacks(
-    { exists: nothing, size: nothing, readText: nothing, download: async () => '', remove: async () => {}, toUrl: (u) => u, writeText: async () => {}, removeDir: async () => {}, moveDir: async () => {} },
+    { exists: nothing, size: nothing, readText: nothing, download: async () => '', remove: async () => {}, toUrl: (u) => u, writeText: async () => {}, removeDir: async () => {}, moveDir: async () => {}, listDir: async () => [] },
     { regions: [{ id, bytes: 1, version: 'v', files: [] }] }
   );
   await checkRegionPack(id);

@@ -23,7 +23,7 @@ const V2 = manifestOf('2222222222222222', [11, 21, 31, 41]);
 const KEY = (n: string) => `https://spoorsny.app/tiles/${n}-hex-river.pmtiles`;
 
 /** An in-memory phone: path → size (files) or text. */
-function fakeFs(opts: { failOn?: string; short?: string } = {}) {
+function fakeFs(opts: { failOn?: string; short?: string; failMoveFrom?: string } = {}) {
   const files = new Map<string, number | string>();
   const fs: PackFs = {
     exists: async (p) => (files.has(p) ? `file://${p}` : null),
@@ -51,7 +51,11 @@ function fakeFs(opts: { failOn?: string; short?: string } = {}) {
     removeDir: async (dir) => {
       for (const k of [...files.keys()]) if (k.startsWith(`${dir}/`)) files.delete(k);
     },
+    listDir: async (dir) => [
+      ...new Set([...files.keys()].filter((k) => k.startsWith(`${dir}/`)).map((k) => k.slice(dir.length + 1).split('/')[0]))
+    ],
     moveDir: async (from, to) => {
+      if (opts.failMoveFrom === from) throw new Error('storage full');
       for (const k of [...files.keys()]) {
         if (k.startsWith(`${from}/`)) {
           files.set(`${to}/${k.slice(from.length + 1)}`, files.get(k)!);
@@ -247,6 +251,90 @@ describe('region packs', () => {
     expect(get(mod.usedBytes)).toBe(100);
     await mod.deleteRegionPack('hex-river');
     expect(get(mod.usedBytes)).toBe(0);
+  });
+
+  it('puts the old copy back, still served, when the new one cannot take its place', async () => {
+    const opts: { failMoveFrom?: string } = {};
+    const { fs, files, serve } = fakeFs(opts);
+    mod.configureRegionPacks(fs, V1);
+    await mod.downloadRegionPack('hex-river');
+    mod.useSiteManifest(V2);
+    serve(V2);
+    opts.failMoveFrom = 'packs/map-hex-river.new';
+    registerArchive.mockClear();
+    await mod.downloadRegionPack('hex-river');
+    expect(state()).toMatchObject({ status: 'ready', version: '1111111111111111', updateTo: '2222222222222222', error: 'storage full' });
+    expect(files.get('packs/map-hex-river/trails.pmtiles')).toBe(10);
+    expect([...files.keys()].some((k) => k.includes('.new') || k.includes('.old'))).toBe(false);
+    // The old copy was let go of for the swap, so it is taken up again.
+    expect(registerArchive).toHaveBeenCalledWith(KEY('trails'), 'https://localhost/_f/packs/map-hex-river/trails.pmtiles');
+  });
+
+  it('leaves nothing behind once an update is in place', async () => {
+    const { fs, files, serve } = fakeFs();
+    mod.configureRegionPacks(fs, V1);
+    await mod.downloadRegionPack('hex-river');
+    mod.useSiteManifest(V2);
+    serve(V2);
+    await mod.downloadRegionPack('hex-river');
+    expect([...files.keys()].some((k) => k.includes('.old'))).toBe(false);
+  });
+
+  it('finds the old copy again when the app was closed in the middle of a swap', async () => {
+    const { fs, files } = fakeFs();
+    mod.configureRegionPacks(fs, V1);
+    await mod.downloadRegionPack('hex-river');
+    // Closed between the two moves: the old copy set aside, the new one not yet in its place.
+    await fs.moveDir('packs/map-hex-river', 'packs/map-hex-river.old');
+    files.set('packs/map-hex-river.new/trails.pmtiles', 11);
+    registerArchive.mockClear();
+    await mod.checkRegionPack('hex-river');
+    expect(state()).toMatchObject({ status: 'ready', version: '1111111111111111' });
+    expect(registerArchive).toHaveBeenCalledTimes(4);
+    expect([...files.keys()].some((k) => k.includes('.new') || k.includes('.old'))).toBe(false);
+  });
+
+  it('clears away a set-aside copy when the new one did take its place', async () => {
+    const { fs, files } = fakeFs();
+    mod.configureRegionPacks(fs, V1);
+    await mod.downloadRegionPack('hex-river');
+    files.set('packs/map-hex-river.old/trails.pmtiles', 9);
+    await mod.checkRegionPack('hex-river');
+    expect(state()).toMatchObject({ status: 'ready', version: '1111111111111111' });
+    expect([...files.keys()].some((k) => k.includes('.old'))).toBe(false);
+  });
+
+  it('keeps a downloaded region listed, and deletable, when the site stops offering it', async () => {
+    const { fs, files } = fakeFs();
+    mod.configureRegionPacks(fs, V1);
+    await mod.downloadRegionPack('hex-river');
+    mod.useSiteManifest({ regions: [] });
+    expect(get(mod.offeredRegions)).toEqual([]);
+    expect(state()).toMatchObject({ status: 'ready', version: '1111111111111111', bytes: 100 });
+    expect(get(mod.usedBytes)).toBe(100);
+    await mod.deleteRegionPack('hex-river');
+    expect(state().status).toBe('absent');
+    expect(files.size).toBe(0);
+    expect(unregisterArchive).toHaveBeenCalledWith(KEY('trails'));
+  });
+
+  it('finds a map left on the phone by an older app, for a region no list names', async () => {
+    const { fs, files } = fakeFs();
+    files.set('packs/map-old-place/trails.pmtiles', 70);
+    files.set('packs/map-old-place/pack.json', JSON.stringify({ version: '0000000000000000', bytes: 70 }));
+    files.set('packs/map-broken/trails.pmtiles', 5);
+    files.set('packs/satellite-hex-river.pmtiles', 500);
+    mod.configureRegionPacks(fs, V1);
+    await mod.findLeftoverPacks();
+    const all = get(mod.regionPacks);
+    expect(all['old-place']).toMatchObject({ status: 'ready', version: '0000000000000000', bytes: 70 });
+    // A folder with no finishing note is counted by what is in it, so it can still be cleared.
+    expect(all['broken']).toMatchObject({ status: 'ready', bytes: 5 });
+    expect(all['hex-river']).toBeUndefined();
+    expect(get(mod.usedBytes)).toBe(75);
+    await mod.deleteRegionPack('old-place');
+    expect([...files.keys()].some((k) => k.startsWith('packs/map-old-place'))).toBe(false);
+    expect(files.has('packs/satellite-hex-river.pmtiles')).toBe(true);
   });
 
   it('ignores a region the manifest does not list', async () => {

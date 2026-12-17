@@ -16,7 +16,8 @@ vi.mock('@capacitor/app', () => ({
 const regionPacks = vi.hoisted(() => ({
 	configureRegionPacks: vi.fn(),
 	checkRegionPack: vi.fn(async () => {}),
-	refreshManifest: vi.fn(async () => {})
+	refreshManifest: vi.fn(async () => {}),
+	findLeftoverPacks: vi.fn(async () => {})
 }));
 vi.mock('../map/region-packs', () => regionPacks);
 const tiles = vi.hoisted(() => ({ archivesFound: vi.fn(), registerArchive: vi.fn(), unregisterArchive: vi.fn() }));
@@ -143,6 +144,9 @@ it('startNative looks for every downloaded region, then asks the site what is ne
 	vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(BUNDLED))));
 	await startNative();
 	await vi.waitFor(() => expect(regionPacks.refreshManifest).toHaveBeenCalled());
+	// Maps of regions no longer listed are looked for last, once the site has said what it offers.
+	await vi.waitFor(() => expect(regionPacks.findLeftoverPacks).toHaveBeenCalled());
+	expect(regionPacks.findLeftoverPacks.mock.invocationCallOrder[0]).toBeGreaterThan(regionPacks.refreshManifest.mock.invocationCallOrder[0]);
 	// Maps wait for this before their first read, so a downloaded region is never read from the site.
 	expect(tiles.archivesFound).toHaveBeenCalled();
 	expect(regionPacks.configureRegionPacks.mock.calls[0][1]).toEqual(BUNDLED);

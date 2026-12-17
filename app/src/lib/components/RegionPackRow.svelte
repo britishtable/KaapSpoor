@@ -3,9 +3,10 @@
    * One region's map: download it to the phone, see it is there, update it, delete it.
    * Wi-Fi starts a download at once; on mobile data, or when the phone cannot say which it is
    * on, the hiker is asked first. Renders nothing on the website, which has no downloads.
+   * A region that is on the phone but no longer offered keeps its row, to be deleted from.
    */
   import { regionPacks, regionPacksOn, offeredRegions, downloadRegionPack, deleteRegionPack } from '$lib/map/region-packs';
-  import { regionById } from '$lib/map/region';
+  import { REGIONS } from '$lib/map/region';
   import type { Connection } from '$lib/native/connection';
 
   import { NATIVE } from '$lib/native/flag';
@@ -24,6 +25,10 @@
   let offered = $derived($offeredRegions.find((r) => r.id === regionId));
   let size = $derived(offered ? mb(offered.bytes) : '');
   let onPhone = $derived(!!st?.version);
+  // A map kept from an older app may be of a region this one no longer knows by name.
+  let label = $derived(
+    REGIONS.find((r) => r.id === regionId)?.label ?? regionId.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase())
+  );
   // Until start-up has looked on the phone, nothing is known: offering a download would be wrong
   // for a region that is there.
   let known = $derived(!!st && st.status !== 'unknown');
@@ -46,15 +51,15 @@
   }
 </script>
 
-{#if $regionPacksOn && offered}
+{#if $regionPacksOn && (offered || onPhone)}
   <div class="row" data-region={regionId}>
     <div class="head">
-      <span class="name">{regionById(regionId).label}</span>
+      <span class="name">{label}</span>
       <span class="state">
         {#if st?.status === 'downloading'}
           <span role="status">Downloading… {Math.round(st.progress * 100)}%</span>
         {:else if onPhone}
-          On this phone · {mb(st?.bytes ?? offered.bytes)}
+          On this phone · {mb(st?.bytes ?? offered?.bytes ?? 0)}
         {:else if known}
           Not downloaded
         {:else}
@@ -63,7 +68,7 @@
       </span>
     </div>
     {#if st?.status === 'downloading'}
-      <progress max="1" value={st.progress} aria-label="Downloading {regionById(regionId).label}"></progress>
+      <progress max="1" value={st.progress} aria-label="Downloading {label}"></progress>
     {:else if known}
       {#if st?.error}<p class="err" role="status">Download failed: {st.error}</p>{/if}
       {#if noSignal}<p class="err" role="status">No signal. Connect to download this map.</p>{/if}
@@ -75,7 +80,9 @@
         </div>
       {:else}
         <div class="acts">
-          {#if onPhone && st?.updateTo}
+          {#if !offered}
+            <!-- Nothing to download or update: only the space to give back. -->
+          {:else if onPhone && st?.updateTo}
             <button type="button" class="get" onclick={start}>{st?.error ? 'Try again' : 'Update'} ({size})</button>
           {:else if !onPhone}
             <button type="button" class="get" onclick={start}>{st?.error ? 'Try again' : 'Download'} ({size})</button>
@@ -84,7 +91,8 @@
             <button type="button" class="link" onclick={() => void deleteRegionPack(regionId)}>Delete</button>
           {/if}
         </div>
-        {#if onPhone && st?.updateTo}<p class="help">A newer map is available. The one on this phone stays in use until the new one has downloaded.</p>{/if}
+        {#if !offered}<p class="help">This map is no longer offered. Delete it to free the space.</p>{/if}
+        {#if offered && onPhone && st?.updateTo}<p class="help">A newer map is available. The one on this phone stays in use until the new one has downloaded.</p>{/if}
       {/if}
     {/if}
   </div>
@@ -99,10 +107,15 @@
   .err { font-size: 0.8rem; color: var(--ks-error, #b3261e); }
   progress { width: 100%; height: 6px; accent-color: var(--ks-ink, #22201c); }
   .acts { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  /* An outline, not a block of ink: four of these stack in Settings, and none is the page's
+     one thing to do. 44 px to hit, 36 px to look at. */
   .get {
-    min-height: 44px; padding: 0 1.05rem; border: 0; border-radius: 999px;
-    background: var(--ks-ink, #22201c); color: #fff; font: inherit; font-size: 0.85rem; font-weight: 600;
+    position: relative; min-height: 36px; margin: 4px 0; padding: 0 0.95rem;
+    border: 1px solid var(--ks-page-outline, #8a857d); border-radius: 999px;
+    background: none; color: inherit; font: inherit; font-size: 0.85rem; font-weight: 600;
   }
+  .get::after { content: ''; position: absolute; inset: -5px 0; }
+  .get:active { background: color-mix(in srgb, currentColor 8%, transparent); }
   .link {
     min-height: 44px; padding: 0 0.2rem; border: 0; background: none; color: var(--ks-link, #2f6f9f);
     font: inherit; font-size: 0.85rem; text-decoration: underline;

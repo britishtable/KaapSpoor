@@ -23,7 +23,10 @@ function fakeFs(present = false) {
     async readText() { return null; },
     async writeText() {},
     async removeDir() {},
-    async moveDir() {}
+    async moveDir() {},
+    async listDir() {
+      return [];
+    }
   };
 }
 

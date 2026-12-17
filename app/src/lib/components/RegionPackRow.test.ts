@@ -136,4 +136,22 @@ describe('RegionPackRow', () => {
     const { container } = render(RegionPackRow, { regionId: 'cederberg', connection: async () => 'wifi' as const });
     expect(container.textContent?.trim()).toBe('');
   });
+
+  it('keeps a region that is on the phone but no longer offered, to be deleted and nothing else', async () => {
+    h.stores.packs.set({ cederberg: { status: 'ready', progress: 1, version: 'v1', bytes: 29_426_618, updateTo: 'v2' } });
+    render(RegionPackRow, { regionId: 'cederberg', connection: async () => 'wifi' as const });
+    expect(screen.getByText('Cederberg')).toBeTruthy();
+    expect(screen.getByText('On this phone · 29 MB')).toBeTruthy();
+    expect(screen.getByText('This map is no longer offered. Delete it to free the space.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Download|Update|Try again/ })).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(h.remove).toHaveBeenCalledWith('cederberg');
+  });
+
+  it('names a map kept from an older app by its folder when the app no longer knows the region', () => {
+    h.stores.packs.set({ 'old-place': { status: 'ready', progress: 1, version: 'unknown', bytes: 70_000_000 } });
+    render(RegionPackRow, { regionId: 'old-place', connection: async () => 'wifi' as const });
+    expect(screen.getByText('Old place')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeTruthy();
+  });
 });

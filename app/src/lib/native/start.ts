@@ -7,7 +7,7 @@ import { configurePacks, checkPack } from '../map/packs';
 import { PACKS } from '../map/imagery';
 import { nativePackFs } from './pack-fs';
 import { base } from '$app/paths';
-import { configureRegionPacks, checkRegionPack, refreshManifest } from '../map/region-packs';
+import { configureRegionPacks, checkRegionPack, findLeftoverPacks, refreshManifest } from '../map/region-packs';
 import { parseManifest, TILE_MANIFEST_URL } from '../map/tile-manifest';
 import { archivesFound } from '../map/tiles';
 import { goto } from '$app/navigation';
@@ -37,6 +37,8 @@ async function findRegionMaps(): Promise<void> {
 	// Maps have been waiting for this (tiles.ts): a downloaded region is read from the phone.
 	archivesFound();
 	await refreshManifest();
+	// After the site's list, so a region it still offers is not taken for a leftover.
+	await findLeftoverPacks().catch(() => {});
 }
 
 /** What the Android app sets up as it starts. Loaded only there, so the website bundles none of it. */

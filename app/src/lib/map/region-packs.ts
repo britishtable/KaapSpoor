@@ -11,6 +11,9 @@ import { registerArchive, unregisterArchive } from './tiles';
  * so the map reads the phone's copy and works with no signal. Nothing here downloads by
  * itself. A region is on the phone only when all four files are whole and the finishing note
  * (pack.json, written last) is there, so a download that died never looks ready.
+ *
+ * A region stays in the list for as long as it is on the phone, whether or not it is still
+ * offered: what takes space can always be seen and deleted.
  */
 export type RegionPackStatus = 'unknown' | 'absent' | 'downloading' | 'ready' | 'error';
 
@@ -44,6 +47,9 @@ const busy = new Set<string>();
 const dirOf = (id: string) => `packs/map-${id}`;
 const fileOf = (dir: string, name: string) => `${dir}/${name}.pmtiles`;
 const noteOf = (dir: string) => `${dir}/pack.json`;
+/** Where the copy in use waits while a newer one takes its place, so it can be put back. */
+const asideOf = (dir: string) => `${dir}.old`;
+const PACKS_DIR = 'packs';
 
 let current: Record<string, RegionPackState> = {};
 store.subscribe((all) => (current = all));
@@ -127,10 +133,28 @@ async function onPhone(id: string, region: TileRegion): Promise<{ version: strin
   return { version: note.version, bytes: note.bytes, uris };
 }
 
+/**
+ * Tidies what a swap left behind if the app was closed in the middle of one: with no whole
+ * copy in place, the one set aside goes back; with one in place, the one set aside goes.
+ * A half-downloaded newer copy goes either way.
+ */
+async function settle(regionId: string): Promise<void> {
+  const dir = dirOf(regionId);
+  const aside = asideOf(dir);
+  await fs!.removeDir(`${dir}.new`);
+  if ((await fs!.readText(noteOf(aside))) !== null && (await fs!.readText(noteOf(dir))) === null) {
+    await fs!.removeDir(dir);
+    await fs!.moveDir(aside, dir);
+  } else {
+    await fs!.removeDir(aside);
+  }
+}
+
 /** Looks for a downloaded region and serves it if it is whole. Never downloads. */
 export async function checkRegionPack(regionId: string): Promise<void> {
   const region = regionOf(regionId);
   if (!fs || !region || busy.has(regionId)) return;
+  await settle(regionId).catch(() => {});
   const found = await onPhone(regionId, region);
   if (!found) {
     set(regionId, { status: 'absent', progress: 0 });
@@ -141,9 +165,39 @@ export async function checkRegionPack(regionId: string): Promise<void> {
 }
 
 /**
+ * Maps on the phone for regions no list names any more (an older app's, or a region since
+ * withdrawn): found so they are listed with their size and can be deleted. They are not
+ * served, since nothing says what their files are.
+ */
+export async function findLeftoverPacks(): Promise<void> {
+  if (!fs) return;
+  const known = new Set(manifest().regions.map((r) => r.id));
+  for (const name of await fs.listDir(PACKS_DIR)) {
+    const id = /^map-(.+?)(?:\.new|\.old)?$/.exec(name)?.[1];
+    if (!id || known.has(id) || busy.has(id) || current[id]?.version) continue;
+    const dir = dirOf(id);
+    await settle(id).catch(() => {});
+    let note: { version?: unknown; bytes?: unknown } = {};
+    try {
+      note = JSON.parse((await fs.readText(noteOf(dir))) ?? '{}');
+    } catch {
+      /* no note that can be read: counted from the files below */
+    }
+    let bytes = typeof note.bytes === 'number' ? note.bytes : 0;
+    if (!bytes) for (const f of await fs.listDir(dir)) bytes += (await fs.size(`${dir}/${f}`)) ?? 0;
+    if (!bytes) {
+      await fs.removeDir(dir);
+      continue;
+    }
+    set(id, { status: 'ready', progress: 1, version: typeof note.version === 'string' ? note.version : 'unknown', bytes });
+  }
+}
+
+/**
  * Downloads a region, or its newer map: only ever called from the hiker's own tap. The new
- * files go to a folder beside the old one and take its place only when all four are whole,
- * so a failure leaves whatever was there before, still served.
+ * files go to a folder beside the old one and take its place only when all four are whole.
+ * For the swap itself the old copy is set aside, not deleted, and goes back if the new one
+ * cannot take its place: a failure at any point leaves whatever was there before, still served.
  */
 export async function downloadRegionPack(regionId: string): Promise<void> {
   if (!fs || busy.has(regionId) || !regionOf(regionId)) return;
@@ -173,24 +227,41 @@ export async function downloadRegionPack(regionId: string): Promise<void> {
       done += f.bytes;
     }
     await fs.writeText(noteOf(fresh), JSON.stringify({ version: region.version, bytes: region.bytes }));
-    // The swap: from here the old copy is gone, and the new one is whole.
+    // The swap. The map lets go of the old copy, which waits aside until the new one is in
+    // place and reads back whole; only then is it deleted.
+    const aside = asideOf(dir);
+    const hadWhole = (await fs.readText(noteOf(dir))) !== null;
     for (const f of region.files) unregisterIfServed(regionId, f.name, before);
-    await fs.removeDir(dir);
-    await fs.moveDir(fresh, dir);
-    const found = await onPhone(regionId, region);
-    if (!found) throw new Error('The downloaded map could not be read back');
+    await fs.removeDir(aside);
+    if (hadWhole) await fs.moveDir(dir, aside);
+    else await fs.removeDir(dir);
+    let found: Awaited<ReturnType<typeof onPhone>>;
+    try {
+      await fs.moveDir(fresh, dir);
+      found = await onPhone(regionId, region);
+      if (!found) throw new Error('The downloaded map could not be read back');
+    } catch (e) {
+      if (hadWhole) {
+        await fs.removeDir(dir);
+        await fs.moveDir(aside, dir);
+      }
+      throw e;
+    }
     serve(regionId, region, found.uris);
     set(regionId, withUpdate(regionId, { status: 'ready', progress: 1, version: found.version, bytes: found.bytes }));
+    await fs.removeDir(aside).catch(() => {});
   } catch (e) {
     const error = e instanceof Error ? e.message : String(e);
     await fs.removeDir(fresh).catch(() => {});
     // An update that failed leaves the old copy in use; a first download leaves nothing.
-    set(
-      regionId,
-      before?.version && (await stillThere(regionId))
-        ? withUpdate(regionId, { status: 'ready', progress: 1, version: before.version, bytes: before.bytes, error })
-        : { status: 'error', progress: 0, error }
-    );
+    const old = before?.version ? await oldCopy(regionId).catch(() => null) : null;
+    if (old) {
+      // Served again whether or not the swap had let go of it: registering twice is harmless.
+      serve(regionId, old.region, old.found.uris);
+      set(regionId, withUpdate(regionId, { status: 'ready', progress: 1, version: old.found.version, bytes: old.found.bytes, error }));
+    } else {
+      set(regionId, { status: 'error', progress: 0, error });
+    }
   } finally {
     busy.delete(regionId);
   }
@@ -200,9 +271,11 @@ function unregisterIfServed(regionId: string, name: string, before: RegionPackSt
   if (before?.version) unregisterArchive(tileFileUrl(name, regionId));
 }
 
-async function stillThere(regionId: string): Promise<boolean> {
+/** The copy that was on the phone before an update, if it is whole. */
+async function oldCopy(regionId: string) {
   const region = regionOf(regionId) ?? bundled.regions.find((r) => r.id === regionId);
-  return !!region && (await onPhone(regionId, region)) !== null;
+  const found = region ? await onPhone(regionId, region) : null;
+  return region && found ? { region, found } : null;
 }
 
 export async function deleteRegionPack(regionId: string): Promise<void> {
@@ -211,5 +284,6 @@ export async function deleteRegionPack(regionId: string): Promise<void> {
   for (const f of region?.files ?? []) unregisterArchive(tileFileUrl(f.name, regionId));
   await fs.removeDir(dirOf(regionId));
   await fs.removeDir(`${dirOf(regionId)}.new`);
+  await fs.removeDir(asideOf(dirOf(regionId)));
   set(regionId, { status: 'absent', progress: 0 });
 }

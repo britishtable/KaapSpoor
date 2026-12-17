@@ -57,6 +57,17 @@ describe('DownloadedMaps', () => {
     expect(screen.getByText('Nothing downloaded yet')).toBeTruthy();
   });
 
+  it('lists a region that is on the phone but no longer offered, after the offered ones', () => {
+    set('packs', {
+      'cape-town': { status: 'absent', progress: 0 },
+      cederberg: { status: 'ready', progress: 1, version: 'v1', bytes: 29_426_618 }
+    });
+    render(DownloadedMaps, { connection: async () => 'wifi' as const });
+    const rows = [...document.querySelectorAll('[data-region]')].map((r) => r.getAttribute('data-region'));
+    expect(rows).toEqual(['cape-town', 'hex-river', 'cederberg']);
+    expect(screen.getByText(/no longer offered/)).toBeTruthy();
+  });
+
   it('adds up what is on the phone, maps and satellite imagery', () => {
     set('used', 56_901_465);
     set('sat', { 'hex-river': { state: 'ready', progress: 1 } });

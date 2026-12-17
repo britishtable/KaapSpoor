@@ -3,7 +3,7 @@
    * Settings' list of what is kept on the phone: each region's map, and under a region that
    * has one, its satellite pack. Renders nothing on the website.
    */
-  import { regionPacksOn, offeredRegions, usedBytes } from '$lib/map/region-packs';
+  import { regionPacks, regionPacksOn, offeredRegions, usedBytes } from '$lib/map/region-packs';
   import { packs, packsAvailable, downloadPack, deletePack } from '$lib/map/packs';
   import { imagery, PACKS } from '$lib/map/imagery';
   import type { Connection } from '$lib/native/connection';
@@ -16,6 +16,15 @@
     Object.entries($packs).reduce((n, [id, s]) => n + (s.state === 'ready' ? (PACKS[id]?.bytes ?? 0) : 0), 0)
   );
   let used = $derived($usedBytes + satBytes);
+
+  // What is offered, then anything still on the phone that no longer is: it takes space, so it
+  // is shown and can be deleted.
+  let rows = $derived([
+    ...$offeredRegions.map((r) => r.id),
+    ...Object.entries($regionPacks)
+      .filter(([id, s]) => s.version && !$offeredRegions.some((r) => r.id === id))
+      .map(([id]) => id)
+  ]);
 
   function deleteSatellite(id: string) {
     if ($imagery === 'sat-offline') imagery.set('map');
@@ -31,22 +40,22 @@
     </p>
     <p class="used">{used > 0 ? `Using ${mb(used)} on this phone` : 'Nothing downloaded yet'}</p>
     <ul>
-      {#each $offeredRegions as r (r.id)}
+      {#each rows as id (id)}
         <li>
-          <RegionPackRow regionId={r.id} {connection} />
-          {#if PACKS[r.id] && packsAvailable()}
-            {@const sat = $packs[r.id]}
+          <RegionPackRow regionId={id} {connection} />
+          {#if PACKS[id] && packsAvailable()}
+            {@const sat = $packs[id]}
             <div class="sat">
               <span class="name">Satellite imagery</span>
               {#if sat?.state === 'downloading'}
                 <span class="state" role="status">Downloading… {Math.round(sat.progress * 100)}%</span>
               {:else if sat?.state === 'ready'}
-                <span class="state">On this phone · {mb(PACKS[r.id]!.bytes)}</span>
-                <button type="button" class="link" onclick={() => deleteSatellite(r.id)}>Delete satellite imagery</button>
+                <span class="state">On this phone · {mb(PACKS[id]!.bytes)}</span>
+                <button type="button" class="link" onclick={() => deleteSatellite(id)}>Delete satellite imagery</button>
               {:else}
                 {#if sat?.state === 'error'}<span class="state err" role="status">Download failed: {sat.error}</span>{/if}
-                <button type="button" class="link" onclick={() => void downloadPack(r.id)}>
-                  {sat?.state === 'error' ? 'Try again' : 'Download satellite imagery'} ({mb(PACKS[r.id]!.bytes)})
+                <button type="button" class="link" onclick={() => void downloadPack(id)}>
+                  {sat?.state === 'error' ? 'Try again' : 'Download satellite imagery'} ({mb(PACKS[id]!.bytes)})
                 </button>
               {/if}
             </div>

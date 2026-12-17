@@ -165,7 +165,7 @@ describe('settings', () => {
     const { configureRegionPacks, checkRegionPack } = await import('$lib/map/region-packs');
     const nothing = async () => null;
     configureRegionPacks(
-      { exists: nothing, size: nothing, readText: nothing, download: async () => '', remove: async () => {}, toUrl: (u) => u, writeText: async () => {}, removeDir: async () => {}, moveDir: async () => {} },
+      { exists: nothing, size: nothing, readText: nothing, download: async () => '', remove: async () => {}, toUrl: (u) => u, writeText: async () => {}, removeDir: async () => {}, moveDir: async () => {}, listDir: async () => [] },
       { regions: [{ id: 'cederberg', bytes: 29_426_618, version: 'v', files: [] }] }
     );
     await checkRegionPack('cederberg');
