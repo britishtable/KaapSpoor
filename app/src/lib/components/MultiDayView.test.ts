@@ -6,11 +6,11 @@ import { FULL_RANGE } from '../data/purposes';
 import type { MultiDaySummary } from '../data/multi-day';
 
 const summary = (over: Partial<MultiDaySummary> = {}): MultiDaySummary => ({
-  hike: 'h', days: 4, distanceM: 26064, ascentM: 2462, sleeps: 3, basis: 'walked', walked: '2026-12', publishedDistanceM: null, sleepKind: 'hut', ...over
+  hike: 'h', days: 4, distanceM: 26064, ascentM: 2462, sleeps: 3, basis: 'walked', walked: '2026-12', publishedDistancesM: null, sleepKind: 'hut', ...over
 });
 const at = { coords: { lat: -33.5, lon: 19.4, zoom: 12 }, coordsSource: 'line' as const };
 const hikes = [
-  entry('osm-14139322', ['hex-river'], { ...at, title: 'Arangieskop Trail', multiDay: summary({ days: 2, sleeps: 1, distanceM: 17174, publishedDistanceM: 20900 }) }),
+  entry('osm-14139322', ['hex-river'], { ...at, title: 'Arangieskop Trail', multiDay: summary({ days: 2, sleeps: 1, distanceM: 17174, publishedDistancesM: [9500, 11400] }) }),
   entry('hex-river--hex-traverse', ['hex-river'], { ...at, title: 'Hex traverse: Fairy Glen to Waaihoek', multiDay: summary() })
 ];
 
@@ -30,7 +30,7 @@ describe('MultiDayView', () => {
     expect(screen.getByRole('heading', { name: 'Multi-day hikes in Hex River · 2' })).toBeTruthy();
     const rows = screen.getAllByTestId('route-link');
     expect(rows.map((r) => r.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
-      'Arangieskop Trail2 days · 20.9 km published · 1 hut',
+      'Arangieskop Trail2 days · 9.5 + 11.4 km published · 1 hut',
       'Hex traverse: Fairy Glen to Waaihoek4 days · 26.1 km · 3 huts'
     ]);
     expect(rows[1].getAttribute('href')).toBe('/route/hex-river--hex-traverse');

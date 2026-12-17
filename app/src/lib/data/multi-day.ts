@@ -37,8 +37,11 @@ export interface MultiDaySummary {
   /** Nights spent somewhere named: days with a `sleep`. */
   sleeps: number;
   basis: 'walked' | 'osm' | 'approximate'; walked: string | null;
-  /** The days' published distances summed, when every day has one; else null. */
-  publishedDistanceM: number | null;
+  /**
+   * Each day's published distance, in order, when every day has one; else null. Never summed: a sum
+   * of published figures is not itself a published figure.
+   */
+  publishedDistancesM: number[] | null;
   /** The kind every night's place shares (`hut`), or null when they differ or there are none. */
   sleepKind: string | null;
 }
@@ -80,9 +83,24 @@ export function sleepWord(kind: string | null, n: number): string {
   return `${n} ${n === 1 ? 'night' : 'nights'}`;
 }
 
-/** A list row's line: "4 days · 26.1 km · 3 huts". A published total is said as published. */
+/** The hike's distance: what its line measures, or each day's published figure, said as published. */
+export function hikeDistance(s: Pick<MultiDaySummary, 'distanceM' | 'publishedDistancesM'>): string {
+  return s.publishedDistancesM
+    ? `${s.publishedDistancesM.map((m) => (m / 1000).toFixed(1)).join(' + ')} km published`
+    : km(s.distanceM);
+}
+
+/**
+ * A climb: what the line measures from the 30 m elevation model, said as approximate beside a
+ * published distance (as the stats strip says it), so a measured figure never passes for a published one.
+ */
+export function climb(m: number, besidePublished: boolean): string {
+  return `↑ ${besidePublished ? '≈' : ''}${Math.round(m).toLocaleString('en-US')} m`;
+}
+
+/** A list row's line: "4 days · 26.1 km · 3 huts". Published distances are said as published. */
 export function hikeLine(s: MultiDaySummary): string {
-  const distance = s.publishedDistanceM !== null ? `${km(s.publishedDistanceM)} published` : km(s.distanceM);
+  const distance = hikeDistance(s);
   return [`${s.days} ${s.days === 1 ? 'day' : 'days'}`, distance, sleepWord(s.sleepKind, s.sleeps)].filter(Boolean).join(' · ');
 }
 

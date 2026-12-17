@@ -12,7 +12,7 @@ and Arangieskop (merged into the existing OSM route entry `osm-14139322`, title 
 ## 1. `routes-index.json`: `multiDay` on an entry
 
 An entry is a multi-day hike exactly when it has `multiDay`. That is the test for the Multi-day purpose, and it is
-what a list row reads ("4 days - 26.1 km - 3 huts": `days`, `distanceM`, `sleeps`).
+what a list row reads ("4 days - 26.1 km - 3 nights": `days`, `distanceM`, `sleeps`, `sleepKind`).
 
 ```json
 {"id":"hex-river--hex-traverse","title":"Hex traverse: Fairy Glen to Waaihoek","area":["hex-river"],
@@ -20,7 +20,7 @@ what a list row reads ("4 days - 26.1 km - 3 huts": `days`, `distanceM`, `sleeps
  "mentionedPaths":[],"hasLine":true,"grade":null,"gradeSource":null,"graded":false,"time":null,"heightGain":null,
  "isFullEntry":false,"source":"kaapspoor","difficulty":null,
  "multiDay":{"hike":"hex-traverse","days":4,"distanceM":26064,"ascentM":2462,"sleeps":3,"basis":"walked","walked":"2026-12",
-  "publishedDistanceM":null,"sleepKind":"hut"}}
+  "publishedDistancesM":null,"sleepKind":null}}
 ```
 
 | Field | Meaning |
@@ -31,8 +31,8 @@ what a list row reads ("4 days - 26.1 km - 3 huts": `days`, `distanceM`, `sleeps
 | `sleeps` | Days that end with a `sleep` (named overnight place). |
 | `basis` | `walked` (a line someone walked), `osm` (mapped OpenStreetMap ways) or `approximate`. |
 | `walked` | `YYYY-MM` for a walked line, else `null`. Show it as "walked December 2026", never the dates. |
-| `publishedDistanceM` | The days' `published.distanceM` summed when every day has one, else `null`. Shown in place of `distanceM`, said as published. |
-| `sleepKind` | The `kind` every night's place shares (`hut`), else `null`: the row says "3 huts" or "3 nights". |
+| `publishedDistancesM` | Each day's `published.distanceM`, in order, when every day has one, else `null`. Shown in place of `distanceM` as "9.5 + 11.4 km published": never summed, since a sum of published figures is not itself published. A climb beside them is said as approximate ("↑ ≈1,245 m"). |
+| `sleepKind` | The `kind` every night's place shares (`hut`), else `null`: the row says "3 huts" or "3 nights". The traverse's is `null`: Perry Refuge is a `shelter`, as its write-up says. A day's `sleep` is taken from the hand-kept file, not from its copy on the built line. |
 
 A standalone hike's `coords` are its line's halfway point; `area` is the smallest area shape holding that point, else
 just the region (the Hex has no areas). A merged hike keeps its entry's own `id`, `title`, `coords` and `area`.
@@ -80,7 +80,7 @@ one waypoint:
 - `sources[]`: `{title, url}`, pages read in full. `permits[]`: `{who, url, email?, phone?}`. `variants`: `{text,
   source}`, `source` `null` when the words are the walker's.
 
-Arangieskop's `multiDay` (summary): 2 days, 17,174 m measured, 20,900 m published (days 9,500 and 11,400 m, Robertson
+Arangieskop's `multiDay` (summary): 2 days, 17,174 m measured, published days 9,500 and 11,400 m (Robertson
 Tourism: "The up route ... is approximately 9.5km long ... and the down route ... is about 11,4 km"), +1,614 m, 1 sleep
 (Arangieskop hut), basis `osm`; one permit
 `{"who": "Langeberg Municipality trail bookings", "url": "https://www.robertsonr62.com/product-page/arangieskop-hiking-trail",

@@ -94,9 +94,9 @@ describe('MultiDayHike: the Hex traverse', () => {
 describe('MultiDayHike: Arangieskop', () => {
   it('shows the published distances, said as published and with their source, and not the measured ones', () => {
     mount(arangieskop, 'osm-14139322');
-    expect(screen.getByText('2 days · 20.9 km published · ↑ 1,614 m · line mapped on OpenStreetMap')).toBeTruthy();
-    expect(days().map((b) => b.querySelector('.fig')?.textContent)).toEqual(['9.5 km published · ↑ 1,245 m', '11.4 km published · ↑ 369 m']);
-    expect(screen.queryByText(/8\.0 km|9\.2 km|17\.2 km/)).toBeNull();
+    expect(screen.getByText('2 days · 9.5 + 11.4 km published · ↑ ≈1,614 m · line mapped on OpenStreetMap')).toBeTruthy();
+    expect(days().map((b) => b.querySelector('.fig')?.textContent)).toEqual(['9.5 km published · ↑ ≈1,245 m', '11.4 km published · ↑ ≈369 m']);
+    expect(screen.queryByText(/8\.0 km|9\.2 km|17\.2 km|20\.9/)).toBeNull();
     const by = screen.getByText(/Day distances as published by/);
     expect(by.querySelector('a')?.getAttribute('href')).toBe('https://www.robertsonr62.com/product-page/arangieskop-hiking-trail');
   });

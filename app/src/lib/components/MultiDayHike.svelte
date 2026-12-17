@@ -10,7 +10,7 @@
    * night's place opens its card on the map. The page passes neither: it has no main map.
    */
   import { base } from '$app/paths';
-  import { dayDistance, farFromLine, firstSentence, km, walkedLabel, type DayCollection, type MultiDayHike, type MultiDaySource } from '../data/multi-day';
+  import { climb, dayDistance, farFromLine, hikeDistance, firstSentence, walkedLabel, type DayCollection, type MultiDayHike, type MultiDaySource } from '../data/multi-day';
   import type { Landmark } from '../map/landmarks';
   import { dayColour } from '../map/multi-day-layer';
   import { miniProfile } from '../map/mini-profile';
@@ -25,14 +25,13 @@
     onplace?: (place: Landmark) => void;
   } = $props();
 
-  const metres = (m: number) => `${Math.round(m).toLocaleString('en-US')} m`;
 
   let walked = $derived(walkedLabel(hike.walked));
   let summary = $derived(
     [
       `${hike.days} ${hike.days === 1 ? 'day' : 'days'}`,
-      hike.publishedDistanceM !== null ? `${km(hike.publishedDistanceM)} published` : km(hike.distanceM),
-      `↑ ${metres(hike.ascentM)}`,
+      hikeDistance(hike),
+      climb(hike.ascentM, hike.publishedDistancesM !== null),
       walked ?? (hike.basis === 'osm' ? 'line mapped on OpenStreetMap' : hike.basis === 'approximate' ? 'line approximate' : null)
     ].filter(Boolean).join(' · ')
   );
@@ -95,7 +94,7 @@
           <span class="what">
             <span class="n">Day {d.day}</span>
             <span class="way">{d.from} to {d.to}</span>
-            <span class="fig"><span class="nw">{dist.text}</span>{' · '}<span class="nw">↑ {metres(d.ascentM)}</span>{#if d.basis === 'approximate'}{' · '}<span class="approx">approximate line</span>{/if}</span>
+            <span class="fig"><span class="nw">{dist.text}</span>{' · '}<span class="nw">{climb(d.ascentM, d.published !== null)}</span>{#if d.basis === 'approximate'}{' · '}<span class="approx">approximate line</span>{/if}</span>
           </span>
           {#if profile}
             <svg class="profile" viewBox="0 0 {PROFILE_W} {PROFILE_H}" width={PROFILE_W} height={PROFILE_H} aria-hidden="true">

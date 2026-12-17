@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { dayDistance, farFromLine, firstSentence, hikeLine, km, sleepWord, walkedLabel, type MultiDayDay, type MultiDaySummary } from './multi-day';
+import { climb, dayDistance, farFromLine, firstSentence, hikeLine, km, sleepWord, walkedLabel, type MultiDayDay, type MultiDaySummary } from './multi-day';
 
 const summary = (over: Partial<MultiDaySummary> = {}): MultiDaySummary => ({
   hike: 'hex-traverse', days: 4, distanceM: 26064, ascentM: 2462, sleeps: 3, basis: 'walked', walked: '2026-12',
-  publishedDistanceM: null, sleepKind: 'hut', ...over
+  publishedDistancesM: null, sleepKind: 'hut', ...over
 });
 const day = (over: Partial<MultiDayDay> = {}): MultiDayDay => ({
   day: 1, from: 'A', to: 'B', sleep: null, distanceM: 8040, ascentM: 1245, descentM: 121, basis: 'mapped', parts: [],
@@ -16,8 +16,19 @@ describe('a multi-day hike in words', () => {
     expect(hikeLine(summary())).toBe('4 days · 26.1 km · 3 huts');
   });
 
-  it('gives the published total, said as published, in place of the measured one', () => {
-    expect(hikeLine(summary({ days: 2, distanceM: 17174, publishedDistanceM: 20900, sleeps: 1 }))).toBe('2 days · 20.9 km published · 1 hut');
+  it('gives the published day figures, each as published, and never a sum of them as if it were published', () => {
+    const line = hikeLine(summary({ days: 2, distanceM: 17174, publishedDistancesM: [9500, 11400], sleeps: 1 }));
+    expect(line).toBe('2 days · 9.5 + 11.4 km published · 1 hut');
+    expect(line).not.toContain('20.9');
+    expect(line).not.toContain('17.2');
+  });
+
+  it('reads a night in places of different kinds as nights', () =>
+    expect(hikeLine(summary({ sleepKind: null }))).toBe('4 days · 26.1 km · 3 nights'));
+
+  it("says a climb beside a published distance is approximate, and the line's own as measured", () => {
+    expect(climb(1245, true)).toBe('↑ ≈1,245 m');
+    expect(climb(952, false)).toBe('↑ 952 m');
   });
 
   it('names nights in places of more than one kind as nights', () => {

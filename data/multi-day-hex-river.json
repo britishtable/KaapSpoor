@@ -78,7 +78,7 @@
           },
           "sleep": {
             "name": "Perry Refuge",
-            "kind": "hut",
+            "kind": "shelter",
             "lon": 19.38486,
             "lat": -33.49599
           }

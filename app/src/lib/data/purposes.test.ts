@@ -172,7 +172,7 @@ describe('explore', () => {
 describe('multi-day hikes', () => {
   const md = (id: string, title = id): RouteIndexEntry => ({
     ...r(id, null, 'kaapspoor', title),
-    multiDay: { hike: id, days: 2, distanceM: 1000, ascentM: 10, sleeps: 1, basis: 'walked', walked: null, publishedDistanceM: null, sleepKind: 'hut' }
+    multiDay: { hike: id, days: 2, distanceM: 1000, ascentM: 10, sleeps: 1, basis: 'walked', walked: null, publishedDistancesM: null, sleepKind: 'hut' }
   });
   const at = (q: string) => purposeFromUrl(new URL(`https://x.test/${q}`));
   const def = PURPOSES.find((p) => p.id === 'multi-day')!;

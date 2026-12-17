@@ -53,7 +53,7 @@
   import { placeRequest, placeFate } from '$lib/map/place-request';
   import { openHike } from '$lib/map/multi-day-state';
   import { HIKE_LINE_SOURCE, HIKE_POINT_SOURCE, dayBounds, dayLayers, dayLineFeatures, hikePointFeatures } from '$lib/map/multi-day-layer';
-  import { dayDistance, type DayCollection } from '$lib/data/multi-day';
+  import { climb, dayDistance, type DayCollection } from '$lib/data/multi-day';
   import { featureInfo } from '$lib/map/feature-info';
   import InfoCard from './InfoCard.svelte';
   import GuideStrip from './GuideStrip.svelte';
@@ -1090,7 +1090,7 @@
     const dist = dayDistance(d);
     open({
       title: `Day ${n}: ${d.from} to ${d.to}`,
-      sub: `${dist.text} · ↑ ${Math.round(d.ascentM).toLocaleString('en-US')} m`,
+      sub: `${dist.text} · ${climb(d.ascentM, d.published !== null)}`,
       lines: [
         ...(dist.published ? [{ text: `Distance as published by ${dist.published.title}.`, tone: 'muted' as const }] : []),
         ...(d.basis === 'approximate' ? [{ text: 'Approximate line: a guess at the way, not a mapped path.', tone: 'warn' as const }] : []),

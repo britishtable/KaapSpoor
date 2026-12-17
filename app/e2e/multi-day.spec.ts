@@ -83,8 +83,8 @@ test('picking Multi-day hikes in the Hex River lists both hikes with their days,
   await pickMultiDay(page);
   await expect(listHeading(page)).toHaveText('Multi-day hikes in Hex River · 2');
   await expect(rows(page)).toHaveCount(2);
-  await expect(rows(page).filter({ hasText: TRAVERSE })).toContainText('4 days · 26.1 km · 3 huts');
-  await expect(rows(page).filter({ hasText: ARANGIESKOP })).toContainText('2 days · 20.9 km published · 1 hut');
+  await expect(rows(page).filter({ hasText: TRAVERSE })).toContainText('4 days · 26.1 km · 3 nights');
+  await expect(rows(page).filter({ hasText: ARANGIESKOP })).toContainText('2 days · 9.5 + 11.4 km published · 1 hut');
   await expect(chipButton(page)).toBeVisible();
 });
 
@@ -151,7 +151,7 @@ test('Arangieskop shows its published day distances with their source, its sourc
   await expect(day(page, 1)).toBeVisible({ timeout: 20_000 });
   await expect(day(page, 1)).toContainText('9.5 km published');
   await expect(day(page, 2)).toContainText('11.4 km published');
-  await expect(preview(page)).not.toContainText(/\b(8\.0|9\.2|17\.2) km/);
+  await expect(preview(page)).not.toContainText(/\b(8\.0|9\.2|17\.2|20\.9) km/);
   await expect(preview(page).getByText(/^Day distances as published by/).getByRole('link')).toHaveText('Arangieskop Hiking Trail - Robertson Tourism');
   const sources = preview(page).getByRole('heading', { name: 'Sources' }).locator('xpath=following-sibling::ul[1]');
   await expect(sources.getByRole('link')).toHaveCount(3);
@@ -199,7 +199,7 @@ test('Multi-day hikes are not remembered: opening the app afresh is Everything',
 test("the hike's page lists its days and huts too, with no measured total that contradicts them", async ({ page }) => {
   await page.goto('route/osm-14139322');
   await expect(page.getByRole('heading', { level: 1, name: ARANGIESKOP })).toBeVisible();
-  await expect(page.getByText('9.5 km published · ↑ 1,245 m')).toBeVisible();
+  await expect(page.getByText('9.5 km published · ↑ ≈1,245 m')).toBeVisible();
   await expect(page.getByText(/^The overnight hut of the two-day Arangieskop Hiking Trail/)).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('main')).not.toContainText(/\b(8\.0|9\.2|17\.2) km/);
 });
