@@ -233,6 +233,13 @@ def test_the_circuit_says_its_closure_first_and_never_reads_as_leave_to_camp_whe
     assert 'Checked 17 December 2026' in c['text']
     # No night at the Arch, the Cross or the Cracks, and no word of camping there.
     assert not any(d['sleep'] and ('Wolfberg' in d['sleep']['name'] or 'Maltese' in d['sleep']['name']) for d in hike['days'])
+    # The Arch and the Cross are warnings, with the notice's words and its date and the no-camping rule.
+    marks = {w['name']: w for w in hike['waypoints'] if w['name'] in ('Wolfberg Arch', 'Maltese Cross')}
+    assert len(marks) == 2
+    for w in marks.values():
+        assert w['warning'] is True
+        assert "27 May 2026: 'Closed pending flood damage assessments. Planned re-opening 1 July'" in w['note']
+        assert 'No Camping at Wolfberg Arch or Maltese Cross' in w['note']
     words = json.dumps(hike, ensure_ascii=False).lower()
     assert 'optional camping' not in words
     # A range is said in the day's note, never as one published figure.

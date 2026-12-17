@@ -241,7 +241,8 @@
           "name": "Wolfberg Arch",
           "lon": 19.25388,
           "lat": -32.44346,
-          "note": "No Camping at Wolfberg Arch or Maltese Cross (CapeNature's hiking rules)."
+          "note": "CapeNature's flood notice of 27 May 2026: 'Closed pending flood damage assessments. Planned re-opening 1 July'. No Camping at Wolfberg Arch or Maltese Cross (CapeNature's hiking rules).",
+          "warning": true
         },
         {
           "name": "Wide Crack (Wolfberg Cracks)",
@@ -257,7 +258,8 @@
           "name": "Maltese Cross",
           "lon": 19.1772,
           "lat": -32.51234,
-          "note": "No Camping at Wolfberg Arch or Maltese Cross (CapeNature's hiking rules)."
+          "note": "CapeNature's flood notice of 27 May 2026: 'Closed pending flood damage assessments. Planned re-opening 1 July'. No Camping at Wolfberg Arch or Maltese Cross (CapeNature's hiking rules).",
+          "warning": true
         }
       ],
       "text": "Hiking South Africa's suggested itinerary, not CapeNature's: \"The standard 5-day route is a 72km circuit and can be done as suggested here or in reverse.\" The article says \"You will have to be fully self-sufficient and carry tents for shelter\", and that \"It is essential to have the Slingsby Hike the Cederberg maps and be able to navigate with it. All trail references and distances shown here are taken from the maps.\" On this map the days are the article's, except that the third night is at the Sanddrif campsite, reached down the Wide Crack and through the Valley of the Red Gods, and the last day ends where the Duiwelsgat path meets the Uitkyk Pass road.",
