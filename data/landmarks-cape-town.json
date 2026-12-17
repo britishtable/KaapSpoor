@@ -795,19 +795,6 @@
    ]
   },
   {
-   "name": "Ascension Buttress",
-   "kind": "peak",
-   "lon": 18.42868,
-   "lat": -33.96632,
-   "text": "A buttress on the Newlands side of Table Mountain that ends in a sheer 300 m cliff. The Ascension traverse crosses grass ledges below that cliff, between Ascension Ravine and the Saddle Knife Edge, at two levels about 60 to 90 m apart; each takes about an hour. Crossing the Grassy and Fir Tree ravines on the way can be wet and dangerous.",
-   "sources": [
-    {
-     "title": "Ascension Traverse - Mountain Meanders",
-     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/newlands-east/ascension-traverse"
-    }
-   ]
-  },
-  {
    "name": "Noordhoek Peak",
    "kind": "peak",
    "lon": 18.38016,
@@ -2177,19 +2164,6 @@
     {
      "title": "Route: Simon's Town Historical Mile - Wesgro",
      "url": "https://wesgro.co.za/travel/blog/route-simons-town-historical-mile"
-    }
-   ]
-  },
-  {
-   "name": "Cobra Camp",
-   "kind": "history",
-   "lon": 18.32459,
-   "lat": -34.14807,
-   "text": "Cobra was the codename of the Second World War forward observation post at Slangkop. It was one of six such posts built on the promontory once much of the newly proclaimed Cape Point Reserve had been closed to the public for military use, and all six were operational by 1942.",
-   "sources": [
-    {
-     "title": "Cape of Soldiers: Cape Point's military history - Cape Point",
-     "url": "https://capepoint.co.za/cape-of-soldiers-cape-points-military-history/"
     }
    ]
   },
