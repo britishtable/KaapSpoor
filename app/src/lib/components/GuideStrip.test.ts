@@ -4,6 +4,14 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import GuideStrip from './GuideStrip.svelte';
 import { bearingDeg, guidance } from '$lib/map/guidance';
 
+// The strip measures its own height for the purpose chip; jsdom has no ResizeObserver, and
+// nothing here depends on a size.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
+
 beforeEach(() => guidance.set(null));
 
 describe('GuideStrip', () => {
