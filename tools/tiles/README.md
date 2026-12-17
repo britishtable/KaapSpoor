@@ -75,6 +75,18 @@ The search finds peaks, kloofs, streams, crags and landmarks by the names in the
 rebuilding a region's trails archive, run `npm run names` in `app/` and commit the changed
 `data/map-names-<region>.json`: the app searches that list, not the tiles.
 
+### A region ends at its box
+
+`build-trails.sh` cuts the finished archive at the region's own box (`clip-archive.sh`, which
+runs `clip_to_region.py` over every tile). The tile builders choose which tiles exist, not
+where their features end, so an edge tile used to carry roads and landcover up to 19 degrees
+past the region; the app drew a grey mask over it. On the country backdrop there is no mask.
+Contours and the rasters come from heights GDAL already cut to the box and need nothing.
+`verify-layers.sh` fails an archive with anything outside its box.
+
+The cut needs a Python environment at `$WORK/venv` (see the header of `clip-archive.sh`).
+Tests: `$WORK/venv/bin/pytest test_clip_to_region.py`.
+
 ### The country backdrop
 
 `./build-backdrop.sh` (no region argument) builds the sparse map of all South Africa, with

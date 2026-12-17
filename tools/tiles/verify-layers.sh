@@ -69,6 +69,47 @@ if [ "$target" = all ] || [ "$target" = trails ]; then
   done
 fi
 
+# Nothing may lie outside the region's own box: the app draws each region on the country
+# backdrop with no mask to hide an overflow. The lowest-zoom tile is the test, since a tile
+# there covers the most ground. 0.001 degrees allows for the tile grid's rounding there...
+# at zoom 0 one tile unit is 0.09 degrees, so the allowance is one unit of the tile checked.
+within_box() {
+  local archive=$1
+  local box
+  box=$(jq -r --arg id "$REGION" '.regions[] | select(.id == $id) | .bbox | "\(.west) \(.south) \(.east) \(.north)"' regions.json)
+  local z
+  z=$(pmtiles show "$archive" 2>/dev/null | sed -n 's/^min zoom: *//p' || true)
+  if (set +o pipefail; tippecanoe-decode -z "${z:-0}" -Z "${z:-0}" "$archive" 2>/dev/null | python3 -c '
+import json, sys
+west, south, east, north, zoom = (float(v) for v in sys.argv[1:6])
+slack = max(0.001, 360.0 / 2 ** zoom / 4096 * 2)
+worst = 0.0
+def walk(c):
+    global worst
+    if isinstance(c[0], (int, float)):
+        worst = max(worst, west - c[0], c[0] - east, south - c[1], c[1] - north)
+    else:
+        for part in c:
+            walk(part)
+def features(node):
+    for f in node.get("features", []):
+        if f.get("type") == "FeatureCollection":
+            yield from features(f)
+        elif f.get("geometry"):
+            yield f
+for f in features(json.load(sys.stdin)):
+    walk(f["geometry"]["coordinates"])
+print(f"  furthest outside the box: {max(worst, 0):.4f} degrees (allowed {slack:.4f})")
+sys.exit(1 if worst > slack else 0)
+' $box "${z:-0}"); then
+    echo "$(basename "$archive") ends at the region box."
+  else
+    echo "  OVERFLOW: $(basename "$archive") carries features past the region box" >&2; fail=1
+  fi
+}
+if [ "$target" = all ] || [ "$target" = trails ]; then within_box "$TILES/trails-$REGION.pmtiles"; fi
+if [ "$target" = all ] || [ "$target" = contours ]; then within_box "$TILES/contours-$REGION.pmtiles"; fi
+
 if [ "$target" = all ] || [ "$target" = contours ]; then
   check "$TILES/contours-$REGION.pmtiles" contours
   # style.ts weights the indexed 100 m lines on ele, so it must be present.

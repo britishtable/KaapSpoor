@@ -60,6 +60,10 @@ java -Xmx4g -jar "$PLANETILER_JAR" \
 # build-pois.sh joins them in and writes trails-$REGION.pmtiles.
 "$REPO_TILES_DIR/build-pois.sh" "$REGION"
 
+# The archive ends at the region's own box: on the country backdrop nothing hides what an
+# edge tile carries past it (clip-archive.sh).
+"$REPO_TILES_DIR/clip-archive.sh" "$WORK/work/trails-$REGION.pmtiles" "$REGION"
+
 cp "$WORK/work/trails-$REGION.pmtiles" "$REPO_TILES_DIR/../../app/static/tiles/trails-$REGION.pmtiles"
 echo "trails-$REGION.pmtiles built."
 
