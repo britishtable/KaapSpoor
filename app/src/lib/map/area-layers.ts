@@ -181,6 +181,45 @@ export function setWashThreshold(map: MapLibreMap, maxZoom: number): void {
  */
 export const POINTER_OWNERS = ['pins', 'pins-cluster', 'hike-day-line', 'hike-warning', 'hike-night', 'hike-waypoint', 'hike-all-line'];
 
+/**
+ * The small targets that also answer a tap near them, from a box round it (MapView's waypointAt, 12 px,
+ * and landmarkAt, 10 px): a trip's marked spot and a landmark, whose labels and dots are hard to hit.
+ */
+export const NEAR_TARGETS = ['trip-waypoint', 'landmark'] as const;
+
+/**
+ * Who answers a tap where several things are drawn under it, top first: a trip's marked spot, an open
+ * hike's marks (night over warning over waypoint, as they are drawn), a landmark, the hike's day line, a
+ * pin or cluster, and a listed hike's whole line. The pointer owners are layer ids; the near targets
+ * stand for their layers.
+ */
+export const TAP_ORDER = ['trip-waypoint', 'hike-night', 'hike-warning', 'hike-waypoint', 'landmark', 'hike-day-line', 'pins', 'pins-cluster', 'hike-all-line'];
+
+/**
+ * The one thing that answers a tap, so that each tap gets exactly one answer: whatever is drawn under
+ * the finger itself (`at`, each layer with its own hit radius), the highest in TAP_ORDER; failing that, a
+ * near target found only in its box round the tap (`near`); failing that, nobody, and the tap is a blank
+ * click (or goes to a trail or area under it, which answer for themselves). A near target never takes a
+ * tap from something under the finger: the thing under the finger would yield to it, or both answer.
+ */
+export function tapTaker(at: Iterable<string>, near: Iterable<string> = []): string | null {
+  const drawn = new Set(at);
+  const close = new Set(near);
+  return TAP_ORDER.find((id) => drawn.has(id)) ?? NEAR_TARGETS.find((id) => close.has(id)) ?? null;
+}
+
+/**
+ * The pointer owners drawn at this point. Asked of the point itself, with each layer's own hit radius (a
+ * circle's radius and stroke, a line's width), never a box round it: a box would find a mark beside the
+ * finger whose own click never fires, and leave the pin under the finger yielding to it, so the tap would
+ * get no answer at all.
+ */
+export function ownersAt(map: MapLibreMap, point: { x: number; y: number }): string[] {
+  const layers = POINTER_OWNERS.filter((l) => map.getLayer(l));
+  if (!layers.length) return [];
+  return map.queryRenderedFeatures([point.x, point.y], { layers }).map((f) => f.layer.id);
+}
+
 /** True when something that owns the pointer over a trail is drawn at this point. */
 export function onDot(map: MapLibreMap, point: { x: number; y: number }): boolean {
   const layers = POINTER_OWNERS.filter((l) => map.getLayer(l));
