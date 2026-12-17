@@ -295,6 +295,103 @@ test("a tapped night mark opens its hut's card with Navigate here, and a warning
   await expect(card).toContainText('Marked as a warning');
 });
 
+/**
+ * A point on a route pin, off a night/waypoint/warning mark of the open hike but within 8 px of its
+ * circle (where a box round the tap would have found the mark), with nothing else answering there; with
+ * the pin's route. The camera zooms in on the nearest pin and mark until such a point is in view.
+ * With no purpose on, every Hex River route has a line, so the one pin drawn is the open hike's own,
+ * about 50 m from the Perry Refuge night.
+ */
+async function pinBesideMark(page: Page): Promise<{ x: number; y: number; title: string } | null> {
+  for (let tries = 0; tries < 8; tries++) {
+    const r = await onMap(page, (map) => {
+      const c = map.getCanvas().getBoundingClientRect();
+      const marks = ['hike-night', 'hike-waypoint', 'hike-warning'].filter((l) => map.getLayer(l));
+      // Nothing else drawn under the finger. (The Perry Refuge hut's label is within its 10 px box
+      // there: it must not answer, since the pin is under the finger and the label is not.)
+      const others = map.getStyle().layers.map((l) => l.id)
+        .filter((id) => /^(pois-|peaks|landmark-places|explore|waypoints|hike-day-line$|pins-cluster$)/.test(id));
+      const inView = (p: { x: number; y: number }) => p.x > 40 && p.y > 120 && p.x < c.width - 60 && p.y < c.height - 80;
+      const pins = map.queryRenderedFeatures(undefined, { layers: ['pins'] });
+      const drawnMarks = map.queryRenderedFeatures(undefined, { layers: marks });
+      let nearest: { d: number; at: [number, number] } | null = null;
+      for (const pin of pins) {
+        const pc = (pin.geometry as GeoJSON.Point).coordinates as [number, number];
+        const pp = map.project(pc);
+        for (const mark of drawnMarks) {
+          const mc = (mark.geometry as GeoJSON.Point).coordinates as [number, number];
+          const mp = map.project(mc);
+          const d = Math.hypot(pp.x - mp.x, pp.y - mp.y);
+          if (d < 0.5 || !inView(pp)) continue;
+          if (!nearest || d < nearest.d) nearest = { d, at: [(pc[0] + mc[0]) / 2, (pc[1] + mc[1]) / 2] };
+          if (d > 22) continue;
+          // Walk from the pin's far side towards the mark, a pixel at a time.
+          const ux = (mp.x - pp.x) / d, uy = (mp.y - pp.y) / d;
+          for (let s = -10; s <= d; s += 1) {
+            for (const off of [0, -2, 2, -4, 4]) {
+              const x = Math.round(pp.x + ux * s - uy * off), y = Math.round(pp.y + uy * s + ux * off);
+              // So holds a pixel and a half round it: a click lands on whole pixels.
+              const around = [[0, 0], [-1.5, 0], [1.5, 0], [0, -1.5], [0, 1.5]].map(([dx, dy]) => [x + dx, y + dy] as [number, number]);
+              const good = around.every((q) =>
+                map.queryRenderedFeatures(q, { layers: ['pins'] }).some((f) => f.properties?.id === pin.properties?.id)
+                && map.queryRenderedFeatures(q, { layers: marks }).length === 0
+                && map.queryRenderedFeatures([[q[0] - 8, q[1] - 8], [q[0] + 8, q[1] + 8]], { layers: marks }).length > 0
+                && map.queryRenderedFeatures(q, { layers: others }).length === 0);
+              if (good) return { found: { x: c.left + x, y: c.top + y, title: String(pin.properties?.title) } };
+            }
+          }
+        }
+      }
+      return { nearest: nearest?.at ?? null, zoom: map.getZoom() };
+    });
+    if ('found' in r) return r.found ?? null;
+    if (!r.nearest || r.zoom >= 17) return null;
+    await onMap(page, (map, a: { at: [number, number]; zoom: number }) => map.jumpTo({ center: a.at, zoom: a.zoom + 1 }), { at: r.nearest, zoom: r.zoom });
+  }
+  return null;
+}
+
+test("a tap on a pin just beside one of the open hike's marks selects the pin's route: no dead zone", async ({ page }) => {
+  await openTraverseEverything(page);
+  const p = await pinBesideMark(page);
+  expect(p, "a pin within 20 px of the hike's night or waypoint mark").not.toBeNull();
+  await page.mouse.click(p!.x, p!.y);
+  // One answer, the pin's: its card, and its route the one selected.
+  const card = page.getByRole('dialog', { name: p!.title });
+  await expect(card).toBeVisible({ timeout: 10_000 });
+  await expect(card.getByRole('link', { name: 'Open route' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await expect(preview(page).getByRole('heading', { level: 2 })).toHaveText(p!.title, { timeout: 10_000 });
+});
+
+test.describe('on a phone, the open hike', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("a tapped night mark opens its hut's card with Navigate here, and the hike's sheet stays", async ({ page }) => {
+    await openTraverseEverything(page);
+    const night = await pointOn(page, 'hike-night');
+    expect(night, 'a night mark in view').not.toBeNull();
+    await page.touchscreen.tap(night!.x, night!.y);
+    const hut = page.getByRole('dialog', { name: /^(Thomas Hut|Perry Refuge|Hoare Hut)$/ });
+    await expect(hut).toBeVisible({ timeout: 10_000 });
+    await expect(hut.getByRole('button', { name: 'Navigate here' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^(Show|Hide) Hex traverse/ })).toBeVisible();
+  });
+
+  test("a tapped warning opens a card with the walker's exact words, which stays up", async ({ page }) => {
+    await openTraverseEverything(page);
+    const warning = await pointOn(page, 'hike-warning');
+    expect(warning, 'a warning in view').not.toBeNull();
+    await page.touchscreen.tap(warning!.x, warning!.y);
+    const card = page.getByRole('dialog', { name: /^(Don't go here by mistake!|Stay at correct altitude here or you won't get right traverse line)$/ });
+    await expect(card).toBeVisible({ timeout: 10_000 });
+    await expect(card.getByRole('heading')).toHaveText(/^(Don't go here by mistake!|Stay at correct altitude here or you won't get right traverse line)$/);
+    await page.waitForTimeout(1500);
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('Marked as a warning');
+  });
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
