@@ -1,0 +1,200 @@
+package za.spoorsny.app.track;
+
+import android.Manifest;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.PowerManager;
+import android.provider.Settings;
+import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.FileProvider;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+
+/**
+ * The page's way to the track recorder: start and stop it, read the points it has stored, and
+ * ask what on the phone could disturb a recording. The points themselves are written by the
+ * service, whether or not the page is awake to hear of them.
+ */
+@CapacitorPlugin(
+        name = "TrackRecorder",
+        permissions = {
+            @Permission(alias = "location", strings = { Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION }),
+            @Permission(alias = "notifications", strings = { "android.permission.POST_NOTIFICATIONS" })
+        }
+)
+public class TrackRecorderPlugin extends Plugin {
+    private TrackStore store() {
+        return TrackStore.shared(TrackRecorderService.dir(getContext()));
+    }
+
+    @Override
+    public void load() {
+        TrackRecorderService.setListener(new TrackRecorderService.Listener() {
+            @Override
+            public void onPoints(long lastSeq) {
+                notifyListeners("points", new JSObject().put("lastSeq", lastSeq));
+            }
+
+            @Override
+            public void onProblem(String message) {
+                notifyListeners("problem", new JSObject().put("message", message));
+            }
+        });
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        TrackRecorderService.setListener(null);
+    }
+
+    @PluginMethod
+    public void start(PluginCall call) {
+        if (getPermissionState("location") != PermissionState.GRANTED) {
+            requestPermissionForAlias("location", call, "locationAnswered");
+            return;
+        }
+        begin(call);
+    }
+
+    @PermissionCallback
+    private void locationAnswered(PluginCall call) {
+        if (getPermissionState("location") != PermissionState.GRANTED) {
+            call.reject("Location is not allowed for Spoorsny", "NOT_AUTHORIZED");
+            return;
+        }
+        begin(call);
+    }
+
+    private void begin(PluginCall call) {
+        try {
+            TrackRecorderService.start(getContext(), call.getDouble("stepM", 15.0));
+            call.resolve();
+        } catch (RuntimeException e) {
+            call.reject("The recording could not start: " + e.getMessage(), "NOT_STARTED");
+        }
+    }
+
+    @PluginMethod
+    public void stop(PluginCall call) {
+        try {
+            TrackRecorderService.stop(getContext());
+        } catch (RuntimeException ignored) {
+            // The service is not running: the recording is already off.
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void setStep(PluginCall call) {
+        try {
+            TrackRecorderService.setStep(getContext(), call.getDouble("stepM", 15.0));
+        } catch (RuntimeException ignored) {
+            // Kept in the state all the same; the service reads it when it next starts.
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void status(PluginCall call) {
+        TrackStore s = store();
+        call.resolve(new JSObject()
+                .put("recording", new TrackState(getContext()).recording())
+                .put("count", s.count())
+                .put("lastSeq", s.lastSeq()));
+    }
+
+    @PluginMethod
+    public void pointsAfter(PluginCall call) {
+        long seq = call.getLong("seq", 0L);
+        JSArray points = new JSArray();
+        for (Point p : store().readAfter(seq)) {
+            JSObject o = new JSObject().put("seq", p.seq).put("at", p.timeMs).put("lat", p.lat).put("lon", p.lon).put("accuracy", (double) p.accuracy);
+            if (p.altitude != null) o.put("alt", p.altitude);
+            points.put(o);
+        }
+        call.resolve(new JSObject().put("points", points));
+    }
+
+    @PluginMethod
+    public void clear(PluginCall call) {
+        store().clear();
+        call.resolve();
+    }
+
+    /** What on the phone could disturb a recording. */
+    @PluginMethod
+    public void health(PluginCall call) {
+        Context c = getContext();
+        PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+        call.resolve(new JSObject()
+                .put("notifications", NotificationManagerCompat.from(c).areNotificationsEnabled())
+                .put("batteryUnrestricted", pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName()))
+                .put("powerSave", pm != null && pm.isPowerSaveMode())
+                .put("location", getPermissionState("location") == PermissionState.GRANTED ? "granted" : "denied"));
+    }
+
+    @PluginMethod
+    public void requestNotifications(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 33 || getPermissionState("notifications") == PermissionState.GRANTED) {
+            call.resolve();
+            return;
+        }
+        requestPermissionForAlias("notifications", call, "notificationsAnswered");
+    }
+
+    @PermissionCallback
+    private void notificationsAnswered(PluginCall call) {
+        call.resolve();
+    }
+
+    /** Opens Spoorsny's page in the phone's settings, where battery use is set. */
+    @PluginMethod
+    public void openBatterySettings(PluginCall call) {
+        Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getContext().getPackageName(), null))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(i);
+        call.resolve();
+    }
+
+    /** Shares the log of the current recording and the one before, as one text file. */
+    @PluginMethod
+    public void shareLog(PluginCall call) {
+        Context c = getContext();
+        File[] logs = new TrackLog(TrackRecorderService.dir(c)).files();
+        if (logs.length == 0) {
+            call.reject("There is no recording log yet", "NO_LOG");
+            return;
+        }
+        File out = new File(c.getCacheDir(), "spoorsny-recording-log.txt");
+        try (FileOutputStream stream = new FileOutputStream(out, false)) {
+            for (int i = logs.length - 1; i >= 0; i--) {
+                stream.write(("== " + logs[i].getName() + "\n").getBytes("UTF-8"));
+                try (FileInputStream in = new FileInputStream(logs[i])) {
+                    byte[] buffer = new byte[8192];
+                    for (int n; (n = in.read(buffer)) > 0; ) stream.write(buffer, 0, n);
+                }
+            }
+        } catch (IOException e) {
+            call.reject("The log could not be read: " + e.getMessage());
+            return;
+        }
+        Uri uri = FileProvider.getUriForFile(c, c.getPackageName() + ".fileprovider", out);
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        getActivity().startActivity(Intent.createChooser(send, "Share recording log"));
+        call.resolve();
+    }
+}

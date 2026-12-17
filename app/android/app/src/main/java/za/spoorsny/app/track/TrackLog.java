@@ -1,0 +1,54 @@
+package za.spoorsny.app.track;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.TimeZone;
+
+/**
+ * What the recorder saw, one line per event: when it started, resumed and stopped, each batch
+ * of fixes and how late it came, and the phone's power state. Kept for the current recording
+ * and the one before, so a track with gaps can be explained. Never throws: a log that cannot
+ * be written must not stop a recording.
+ */
+public final class TrackLog {
+    private final File current;
+    private final File previous;
+    private final SimpleDateFormat time = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
+
+    public TrackLog(File dir) {
+        if (!dir.isDirectory()) dir.mkdirs();
+        current = new File(dir, "log.txt");
+        previous = new File(dir, "log.prev.txt");
+        time.setTimeZone(TimeZone.getTimeZone("UTC"));
+    }
+
+    public synchronized void event(String kind, String detail) {
+        String line = time.format(new Date()) + " " + kind + (detail == null || detail.isEmpty() ? "" : " " + detail) + "\n";
+        try (FileOutputStream out = new FileOutputStream(current, true)) {
+            out.write(line.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException ignored) {
+            // nothing to do: the recording matters more than its log
+        }
+    }
+
+    /** A new recording begins: its log starts empty, and the last one's is kept beside it. */
+    public synchronized void rotate() {
+        if (!current.exists()) return;
+        if (previous.exists()) previous.delete();
+        current.renameTo(previous);
+    }
+
+    public synchronized File[] files() {
+        List<File> out = new ArrayList<>();
+        if (current.isFile()) out.add(current);
+        if (previous.isFile()) out.add(previous);
+        return out.toArray(new File[0]);
+    }
+}

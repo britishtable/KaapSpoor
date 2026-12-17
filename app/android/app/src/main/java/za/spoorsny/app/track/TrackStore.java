@@ -25,6 +25,14 @@ public final class TrackStore {
     /** Whether the file ends part-way through a line, so the next write must start a new one. */
     private boolean torn;
 
+    private static TrackStore shared;
+
+    /** The one store the service and the plugin both use: two would disagree on the numbering. */
+    public static synchronized TrackStore shared(File dir) {
+        if (shared == null) shared = new TrackStore(dir);
+        return shared;
+    }
+
     public TrackStore(File dir) {
         if (!dir.isDirectory() && !dir.mkdirs() && !dir.isDirectory()) {
             throw new IllegalStateException("Cannot make " + dir);

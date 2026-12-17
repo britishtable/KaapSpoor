@@ -1,0 +1,288 @@
+package za.spoorsny.app.track;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.ServiceInfo;
+import android.location.Location;
+import android.os.Build;
+import android.os.Handler;
+import android.os.HandlerThread;
+import android.os.IBinder;
+import android.os.PowerManager;
+import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationAvailability;
+import com.google.android.gms.location.LocationCallback;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
+import java.io.File;
+import java.io.IOException;
+import java.util.List;
+import za.spoorsny.app.MainActivity;
+import za.spoorsny.app.R;
+
+/**
+ * Records the track. A foreground service, so Android keeps it running with the screen off,
+ * that judges every fix it is given and writes each new point to the phone's storage itself.
+ * Nothing here waits on the app's page: the page reads the stored points when it is awake.
+ *
+ * Android delivers fixes late and several at a time with the screen off. Every fix of a batch
+ * is judged, in time order, so the walk between two batches is not lost.
+ */
+public class TrackRecorderService extends Service {
+    public interface Listener {
+        /** New points are stored, up to this number. */
+        void onPoints(long lastSeq);
+
+        void onProblem(String message);
+    }
+
+    static final String ACTION_START = "za.spoorsny.app.track.START";
+    static final String ACTION_STOP = "za.spoorsny.app.track.STOP";
+    static final String ACTION_STEP = "za.spoorsny.app.track.STEP";
+    static final String EXTRA_STEP = "stepM";
+    private static final String CHANNEL = "track";
+    private static final int NOTIFICATION_ID = 7310;
+    /** A fix every 2 s, allowed to arrive up to 20 s late in a batch: the phone can sleep between. */
+    private static final long INTERVAL_MS = 2000;
+    private static final long MAX_DELAY_MS = 20000;
+
+    private static volatile Listener listener;
+
+    public static void setListener(Listener l) {
+        listener = l;
+    }
+
+    public static File dir(Context context) {
+        return new File(context.getApplicationContext().getFilesDir(), "track");
+    }
+
+    public static void start(Context context, double stepM) {
+        Intent i = new Intent(context, TrackRecorderService.class).setAction(ACTION_START).putExtra(EXTRA_STEP, stepM);
+        ContextCompat.startForegroundService(context, i);
+    }
+
+    public static void stop(Context context) {
+        new TrackState(context).end();
+        context.startService(new Intent(context, TrackRecorderService.class).setAction(ACTION_STOP));
+    }
+
+    public static void setStep(Context context, double stepM) {
+        TrackState state = new TrackState(context);
+        state.setStep(stepM);
+        if (state.recording()) {
+            context.startService(new Intent(context, TrackRecorderService.class).setAction(ACTION_STEP).putExtra(EXTRA_STEP, stepM));
+        }
+    }
+
+    private TrackState state;
+    private TrackStore store;
+    private TrackLog log;
+    private FusedLocationProviderClient client;
+    private HandlerThread thread;
+    private boolean watching;
+    private volatile double stepM = 15;
+
+    private final LocationCallback callback = new LocationCallback() {
+        @Override
+        public void onLocationResult(LocationResult result) {
+            onBatch(result.getLocations());
+        }
+
+        @Override
+        public void onLocationAvailability(LocationAvailability availability) {
+            log.event("availability", availability.isLocationAvailable() ? "on" : "off");
+        }
+    };
+
+    private final BroadcastReceiver power = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            logPower();
+        }
+    };
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        state = new TrackState(this);
+        log = new TrackLog(dir(this));
+        store = TrackStore.shared(dir(this));
+        client = LocationServices.getFusedLocationProviderClient(this);
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        String action = intent == null ? null : intent.getAction();
+        if (ACTION_STOP.equals(action)) {
+            end();
+            return START_NOT_STICKY;
+        }
+        if (ACTION_STEP.equals(action)) {
+            stepM = intent.getDoubleExtra(EXTRA_STEP, stepM);
+            log.event("step", "stepM=" + stepM);
+            return START_STICKY;
+        }
+        if (ACTION_START.equals(action)) {
+            stepM = intent.getDoubleExtra(EXTRA_STEP, 15);
+            if (!state.recording()) log.rotate();
+            boolean resumed = state.recording();
+            state.begin(stepM);
+            begin(resumed ? "resume" : "start", "by=app");
+            return START_STICKY;
+        }
+        // Restarted by Android after it killed the process, with no instructions: carry on the
+        // same track if one was recording.
+        if (!state.recording()) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        stepM = state.stepM();
+        begin("resume", "by=android");
+        return START_STICKY;
+    }
+
+    private void begin(String kind, String how) {
+        log.event(kind, how + " stepM=" + stepM + " points=" + store.count());
+        logPower();
+        try {
+            Notification n = notification();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+            } else {
+                startForeground(NOTIFICATION_ID, n);
+            }
+        } catch (RuntimeException e) {
+            // Android refuses a location service started while the app is not in view (a restart
+            // after a kill can be one). The recording carries on when the app is next opened.
+            log.event("refused", e.getClass().getSimpleName() + ": " + e.getMessage());
+            problem("Recording was interrupted by the phone. It carries on now the app is open again.");
+            stopSelf();
+            return;
+        }
+        if (watching) return;
+        thread = new HandlerThread("track-recorder");
+        thread.start();
+        LocationRequest request = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, INTERVAL_MS)
+                .setMinUpdateIntervalMillis(INTERVAL_MS / 2)
+                .setMaxUpdateDelayMillis(MAX_DELAY_MS)
+                .build();
+        try {
+            client.requestLocationUpdates(request, callback, thread.getLooper());
+            watching = true;
+            registerReceiver(power, new IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED));
+        } catch (SecurityException e) {
+            log.event("refused", "location permission: " + e.getMessage());
+            problem("Location is off for Spoorsny, so the track can't record. Allow it in the phone's settings.");
+            end();
+        }
+    }
+
+    /** One delivery from Android: every fix in it is judged, oldest first. */
+    private void onBatch(List<Location> fixes) {
+        long now = System.currentTimeMillis();
+        int kept = 0;
+        long oldestAge = 0;
+        long newestAge = 0;
+        for (int i = 0; i < fixes.size(); i++) {
+            Location l = fixes.get(i);
+            long age = now - l.getTime();
+            if (i == 0) oldestAge = age;
+            newestAge = age;
+            Point fix = new Point(0, l.getTime(), l.getLatitude(), l.getLongitude(),
+                    l.hasAccuracy() ? l.getAccuracy() : Float.MAX_VALUE, l.hasAltitude() ? l.getAltitude() : null);
+            if (!TrackFilter.accept(store.last(), fix, stepM)) continue;
+            try {
+                store.append(fix.timeMs, fix.lat, fix.lon, fix.accuracy, fix.altitude);
+                kept++;
+            } catch (IOException e) {
+                log.event("write-failed", String.valueOf(e.getMessage()));
+                problem("The track couldn't be saved: the phone's storage refused it.");
+            }
+        }
+        log.event("batch", "size=" + fixes.size() + " oldestAgeMs=" + oldestAge + " newestAgeMs=" + newestAge + " kept=" + kept);
+        if (kept > 0) {
+            Listener l = listener;
+            if (l != null) l.onPoints(store.lastSeq());
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm != null) nm.notify(NOTIFICATION_ID, notification());
+        }
+    }
+
+    private void end() {
+        state.end();
+        stopWatching();
+        log.event("stop", "points=" + store.count());
+        stopForeground(true);
+        stopSelf();
+    }
+
+    private void stopWatching() {
+        if (!watching) return;
+        watching = false;
+        client.removeLocationUpdates(callback);
+        try {
+            unregisterReceiver(power);
+        } catch (IllegalArgumentException ignored) {
+            // not registered
+        }
+        if (thread != null) thread.quitSafely();
+    }
+
+    @Override
+    public void onDestroy() {
+        if (watching) log.event("destroyed", "while recording");
+        stopWatching();
+        super.onDestroy();
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+
+    private void problem(String message) {
+        Listener l = listener;
+        if (l != null) new Handler(getMainLooper()).post(() -> l.onProblem(message));
+    }
+
+    private void logPower() {
+        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        if (pm == null) return;
+        log.event("power", "saveMode=" + pm.isPowerSaveMode() + " unrestricted=" + pm.isIgnoringBatteryOptimizations(getPackageName())
+                + " idle=" + pm.isDeviceIdleMode());
+    }
+
+    private Notification notification() {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm != null && nm.getNotificationChannel(CHANNEL) == null) {
+            NotificationChannel channel = new NotificationChannel(CHANNEL, "Track recording", NotificationManager.IMPORTANCE_LOW);
+            channel.setDescription("Shown while Spoorsny records your track");
+            nm.createNotificationChannel(channel);
+        }
+        PendingIntent open = PendingIntent.getActivity(this, 0,
+                new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        int points = store.count();
+        return new NotificationCompat.Builder(this, CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat_track)
+                .setContentTitle("Recording your track")
+                .setContentText(points == 1 ? "1 point saved" : points + " points saved")
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setContentIntent(open)
+                .setCategory(NotificationCompat.CATEGORY_SERVICE)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .build();
+    }
+}
