@@ -41,5 +41,13 @@
   @media (hover: hover) { .chip[aria-pressed='false']:hover { color: var(--ks-page-ink); background: color-mix(in srgb, currentColor 8%, transparent); } }
   .chip:active { filter: brightness(0.92); }
   @media (pointer: coarse) { .chip { min-height: 44px; padding: 0 0.85rem; } }
+  /* In the phone's sheet, one row that scrolls sideways: wrapped, the kinds took three rows of the
+     sheet before the first place. A little room above and below for the focus ring. */
+  @media (max-width: 48rem) {
+    .kinds { align-items: center; }
+    .chips { flex-wrap: nowrap; min-width: 0; overflow-x: auto; padding: 3px 2px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: none; }
+  }
   @media (prefers-reduced-motion: reduce) { .chip { transition: none; } }
 </style>
