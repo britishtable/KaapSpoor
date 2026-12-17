@@ -425,7 +425,7 @@
   let hoveredArea = $derived(canHover ? $areaState.hoveredAreaId : ($areaState.cardAreaId ?? $areaState.hoveredAreaId));
 </script>
 
-<h1 class="visually-hidden">KaapSpoor</h1>
+<h1 class="visually-hidden">Spoorsny</h1>
 
 <div class="split">
   <div class="map-pane" bind:clientWidth={paneWidth} bind:clientHeight={paneHeight}>

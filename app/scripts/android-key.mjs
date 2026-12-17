@@ -1,4 +1,4 @@
-// Create the one key every KaapSpoor test build is signed with, as
+// Create the one key every Spoorsny test build is signed with, as
 // `npm run android:key`. It never overwrites anything, and refuses while a key
 // is recorded in android/signing-cert.sha256: a second key could not update an
 // app installed with the first.
@@ -60,7 +60,7 @@ function main() {
   if (unknown.length > 0) fail(`Unknown option ${unknown.join(' ')}. The only one is ${REPLACE}.`);
   if (existsSync(recordFile) && !args.includes(REPLACE)) {
     fail(
-      'KaapSpoor already has a signing key, recorded in android/signing-cert.sha256, so none was created. ' +
+      'Spoorsny already has a signing key, recorded in android/signing-cert.sha256, so none was created. ' +
         'Restore the key and its properties from your backup.\n' +
         'Only if that key is lost for good and no phone has the app: ' +
         `npm run android:key -- ${REPLACE}`

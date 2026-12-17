@@ -84,7 +84,7 @@ describe('sign in', () => {
 		configureSession({ storage: memoryStorage(), fetch: (async () => { throw new TypeError('fail'); }) as typeof fetch, baseUrl: BASE });
 		const err = await signIn('a@b.c', 'x').catch((e) => e);
 		expect(err).toBeInstanceOf(SessionError);
-		expect(err.message).toBe("Can't reach KaapSpoor right now. Check your signal and try again.");
+		expect(err.message).toBe("Can't reach Spoorsny right now. Check your signal and try again.");
 	});
 });
 

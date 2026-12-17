@@ -87,7 +87,7 @@
     if (!inArea(p)) {
       fix = null;
       where = null;
-      whereError = "That spot is outside the area KaapSpoor covers, so it wasn't marked.";
+      whereError = "That spot is outside the area Spoorsny covers, so it wasn't marked.";
       return;
     }
     const hit = nearestOnLine(lineCoords, p);

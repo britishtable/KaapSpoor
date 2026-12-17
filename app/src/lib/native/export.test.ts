@@ -12,20 +12,20 @@ vi.mock('@capacitor/share', () => ({ Share: { share: share.share } }));
 import { shareExport, shareFile } from './export';
 
 beforeEach(() => {
-	fs.writeFile.mockReset().mockResolvedValue({ uri: 'file:///cache/kaapspoor-data.json' });
+	fs.writeFile.mockReset().mockResolvedValue({ uri: 'file:///cache/spoorsny-data.json' });
 	share.share.mockReset().mockResolvedValue({});
 });
 
 it('writes the text as UTF-8 to the cache directory and shares that file', async () => {
 	await shareExport('{"a":"é"}');
 	expect(fs.writeFile).toHaveBeenCalledWith({
-		path: 'kaapspoor-data.json',
+		path: 'spoorsny-data.json',
 		data: '{"a":"é"}',
 		directory: 'CACHE',
 		encoding: 'utf8'
 	});
 	expect(share.share).toHaveBeenCalledWith(
-		expect.objectContaining({ files: ['file:///cache/kaapspoor-data.json'] })
+		expect.objectContaining({ files: ['file:///cache/spoorsny-data.json'] })
 	);
 });
 
@@ -47,7 +47,7 @@ it('a write failure rejects and shares nothing', async () => {
 
 it('shares any named file, such as a GPX track', async () => {
 	fs.writeFile.mockResolvedValue({ uri: 'file:///cache/track.gpx' });
-	await shareFile('track.gpx', '<gpx/>', 'KaapSpoor track');
+	await shareFile('track.gpx', '<gpx/>', 'Spoorsny track');
 	expect(fs.writeFile).toHaveBeenCalledWith(expect.objectContaining({ path: 'track.gpx', data: '<gpx/>' }));
-	expect(share.share).toHaveBeenCalledWith({ title: 'KaapSpoor track', files: ['file:///cache/track.gpx'] });
+	expect(share.share).toHaveBeenCalledWith({ title: 'Spoorsny track', files: ['file:///cache/track.gpx'] });
 });

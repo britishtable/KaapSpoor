@@ -44,7 +44,7 @@ describe('toGpx', () => {
   it('writes a GPX 1.1 track with times', () => {
     const gpx = toGpx([p(19.32, -33.48, Date.UTC(2026, 11, 9, 6, 0))], 'Hex <trip>');
     expect(gpx).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>/);
-    expect(gpx).toContain('<gpx version="1.1" creator="KaapSpoor"');
+    expect(gpx).toContain('<gpx version="1.1" creator="Spoorsny"');
     expect(gpx).toContain('<name>Hex &lt;trip&gt;</name>');
     expect(gpx).toContain('<trkpt lat="-33.48" lon="19.32"><time>2026-12-09T06:00:00.000Z</time></trkpt>');
   });

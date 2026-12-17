@@ -1,4 +1,4 @@
-package za.kaapspoor.app;
+package za.spoorsny.app;
 
 import com.getcapacitor.BridgeActivity;
 

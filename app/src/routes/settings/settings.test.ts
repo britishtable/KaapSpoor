@@ -32,7 +32,7 @@ describe('settings', () => {
     expect(h).toMatchObject({ routeId: 'r1', date: '2026-07-01', pending: true, owner: null });
   });
 
-  it('exports version 2 under kaapspoor-data.json', async () => {
+  it('exports version 2 under spoorsny-data.json', async () => {
     await logHike({ routeId: 'r1', date: '2026-07-01', notes: 'n' });
     let blob: Blob | undefined;
     URL.createObjectURL = vi.fn((b: Blob) => { blob = b; return 'blob:x'; });
@@ -43,7 +43,7 @@ describe('settings', () => {
     });
     render(Page);
     await fireEvent.click(screen.getByRole('button', { name: /export my data/i }));
-    expect(names).toEqual(['kaapspoor-data.json']);
+    expect(names).toEqual(['spoorsny-data.json']);
     const text = await new Promise<string>((resolve) => {
       const r = new FileReader();
       r.onload = () => resolve(r.result as string);

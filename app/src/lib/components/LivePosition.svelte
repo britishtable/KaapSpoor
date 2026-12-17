@@ -14,10 +14,10 @@
 
   const PROBLEMS: Record<PositionProblem, string> = {
     denied: NATIVE
-      ? "Location is off for KaapSpoor. You can turn it on in your phone's settings."
+      ? "Location is off for Spoorsny. You can turn it on in your phone's settings."
       : "Location is off for this site. You can turn it on in your browser's settings.",
     approximate:
-      "KaapSpoor only has your approximate location. Allow precise location in your phone's settings to see where you are on the route.",
+      "Spoorsny only has your approximate location. Allow precise location in your phone's settings to see where you are on the route.",
     off: 'Location is off on this phone. Turn it on in Settings.',
     unavailable: "Couldn't get your location just now. It will keep trying.",
     insecure: 'Location needs a secure (https) page.'

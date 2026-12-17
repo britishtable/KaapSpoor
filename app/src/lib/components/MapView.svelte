@@ -1232,11 +1232,11 @@
   async function exportTrack(): Promise<void> {
     const pts = $trackState.points;
     const day = new Date(pts[0]?.at ?? Date.now()).toISOString().slice(0, 10);
-    const name = `kaapspoor-track-${day}.gpx`;
-    const gpx = toGpx(pts, `KaapSpoor track ${day}`, $waypoints);
+    const name = `spoorsny-track-${day}.gpx`;
+    const gpx = toGpx(pts, `Spoorsny track ${day}`, $waypoints);
     if (NATIVE) {
       const { shareFile } = await import('$lib/native/export');
-      await shareFile(name, gpx, 'KaapSpoor track');
+      await shareFile(name, gpx, 'Spoorsny track');
     } else {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([gpx], { type: 'application/gpx+xml' }));

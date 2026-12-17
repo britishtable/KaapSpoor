@@ -106,8 +106,8 @@ describe('v2 serialize / parse', () => {
 
   it('rejects junk with the friendly messages', () => {
     expect(() => parse('not json')).toThrow('Not valid JSON.');
-    expect(() => parse('null')).toThrow('Not a KaapSpoor export.');
-    expect(() => parse('{"nope":1}')).toThrow('Not a KaapSpoor export.');
+    expect(() => parse('null')).toThrow('Not a Spoorsny export.');
+    expect(() => parse('{"nope":1}')).toThrow('Not a Spoorsny export.');
   });
 });
 

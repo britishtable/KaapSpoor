@@ -187,7 +187,7 @@ public class ReportService {
         }
         Position p = w.position();
         if (p != null && !(p.lon() >= MIN_LON && p.lon() <= MAX_LON && p.lat() >= MIN_LAT && p.lat() <= MAX_LAT)) {
-            throw new BadRequestException("That spot is outside the area KaapSpoor covers.");
+            throw new BadRequestException("That spot is outside the area Spoorsny covers.");
         }
         // Any of the caller's own hikes holds the report, whatever route it is on: someone mid-hike who
         // reports on another route is still out there. One message for every refusal, so nothing can be probed.

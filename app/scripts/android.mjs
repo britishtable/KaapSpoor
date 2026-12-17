@@ -45,7 +45,7 @@ function parseProps(propsText) {
 export function keyProblem(propsText, storeExists) {
   if (propsText === null) {
     return (
-      'There is no keystore.properties. If KaapSpoor is already installed on a phone, restore the ' +
+      'There is no keystore.properties. If Spoorsny is already installed on a phone, restore the ' +
       'key and its properties from your backup: a new key cannot update it. ' +
       'For a first key, run npm run android:key.'
     );
@@ -73,7 +73,7 @@ export function keyProblem(propsText, storeExists) {
 export function fingerprintProblem(recorded, actual) {
   if (recorded === null || recorded.trim() === actual) return null;
   return (
-    'This is not the key KaapSpoor is signed with, and the build will refuse it.\n' +
+    'This is not the key Spoorsny is signed with, and the build will refuse it.\n' +
     `  recorded in android/signing-cert.sha256: ${recorded.trim()}\n` +
     `  this new key:                            ${actual}\n` +
     'If you have the old key, restore it from your backup instead. ' +

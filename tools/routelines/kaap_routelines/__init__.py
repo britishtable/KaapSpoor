@@ -1,1 +1,1 @@
-"""Derive each KaapSpoor route's own line from OpenStreetMap ways."""
+"""Derive each Spoorsny route's own line from OpenStreetMap ways."""

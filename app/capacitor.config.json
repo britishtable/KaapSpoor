@@ -1,5 +1,5 @@
 {
-  "appId": "za.kaapspoor.app",
-  "appName": "KaapSpoor",
+  "appId": "za.spoorsny.app",
+  "appName": "Spoorsny",
   "webDir": "build-native"
 }

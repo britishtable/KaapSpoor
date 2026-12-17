@@ -65,7 +65,7 @@ export function toGpx(
     .map((p) => `<trkpt lat="${p.lat}" lon="${p.lon}">${p.alt != null ? `<ele>${Math.round(p.alt)}</ele>` : ''}<time>${new Date(p.at).toISOString()}</time></trkpt>`)
     .join('\n      ');
   return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="KaapSpoor" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="Spoorsny" xmlns="http://www.topografix.com/GPX/1/1">
   ${wpts}
   <trk>
     <name>${esc(name)}</name>

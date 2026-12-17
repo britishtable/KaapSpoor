@@ -15,7 +15,7 @@ export const nativeTrackSource: TrackSource = {
 	async start(onFix, onError, stepM = MIN_STEP_M) {
 		const id = await BackgroundGeolocation.addWatcher(
 			{
-				backgroundTitle: 'KaapSpoor',
+				backgroundTitle: 'Spoorsny',
 				backgroundMessage: 'Recording your track',
 				requestPermissions: true,
 				stale: false,
@@ -25,7 +25,7 @@ export const nativeTrackSource: TrackSource = {
 				if (error) {
 					onError(
 						error.code === 'NOT_AUTHORIZED'
-							? "Location is off for KaapSpoor, so the track can't record. Allow it in the phone's settings."
+							? "Location is off for Spoorsny, so the track can't record. Allow it in the phone's settings."
 							: `The track couldn't get a fix: ${error.message}`
 					);
 					return;

@@ -39,7 +39,7 @@ const lone: RouteIndexEntry = { ...entries[0], id: 'osm-4', title: 'Sea Point Pr
 describe('library page', () => {
   it("opens on the area list, with each area's route count", () => {
     render(Page, { data: { entries, areas } });
-    expect(screen.getByRole('heading', { name: /KaapSpoor/i })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Spoorsny/i })).toBeTruthy();
     // Top-level areas only: a side is reached through Table Mountain.
     expect(screen.getByRole('button', { name: 'Table Mountain, 1 route' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Twelve Apostles/ })).toBeNull();

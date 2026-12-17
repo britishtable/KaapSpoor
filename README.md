@@ -1,4 +1,4 @@
-# KaapSpoor
+# Spoorsny
 
 **A hiking app for the Western Cape, built to stay open on the trail, not just while planning.**
 Every niche route, written up by people who've walked it, on a map built to work with no signal.
@@ -12,7 +12,7 @@ Every niche route, written up by people who've walked it, on a map built to work
 </p>
 <p align="center">
   <img src="docs/images/profile.png" width="72%" alt="Elevation profile for Platteklip Gorge: 2.1 km, 717 m of climb" />
-  <img src="docs/images/phone.png" width="24%" alt="KaapSpoor on a phone: route clusters over Cape Town and the route list" />
+  <img src="docs/images/phone.png" width="24%" alt="Spoorsny on a phone: route clusters over Cape Town and the route list" />
 </p>
 
 ## Why this exists
@@ -23,7 +23,7 @@ Western Cape hikers already have two options, and neither works on the mountain:
   the night before, not halfway up a ravine with one bar of signal.
 - **AllTrails** misses the niche routes, its descriptions are thin, and there's no local community.
 
-KaapSpoor's edge is **regional depth**: every route, written by people who've walked it, on a map
+Spoorsny's edge is **regional depth**: every route, written by people who've walked it, on a map
 you can trust in the field, with patchy signal, harsh sun, one free hand and a battery to protect.
 
 ## What it does today

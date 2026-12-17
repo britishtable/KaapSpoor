@@ -1,1 +1,1 @@
-"""Locate KaapSpoor routes that the crawl left without coordinates."""
+"""Locate Spoorsny routes that the crawl left without coordinates."""

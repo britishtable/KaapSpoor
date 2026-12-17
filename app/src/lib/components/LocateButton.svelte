@@ -16,7 +16,7 @@
 
   const PROBLEMS: Record<PositionProblem, string> = {
     denied: NATIVE
-      ? "Location is off for KaapSpoor. Turn it on in your phone's settings."
+      ? "Location is off for Spoorsny. Turn it on in your phone's settings."
       : "Location is off for this site. Turn it on in your browser's settings.",
     approximate: "Only your approximate location is allowed. Allow precise location in your phone's settings.",
     off: 'Location is off on this phone. Turn it on in Settings.',

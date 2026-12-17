@@ -17,7 +17,7 @@ export interface TokenStorage {
 }
 
 const KEY = 'kaapspoor.session';
-const NETWORK_MESSAGE = "Can't reach KaapSpoor right now. Check your signal and try again.";
+const NETWORK_MESSAGE = "Can't reach Spoorsny right now. Check your signal and try again.";
 const FALLBACK_MESSAGE = 'Something went wrong. Try again.';
 const REFRESH_MARGIN_MS = 30_000;
 

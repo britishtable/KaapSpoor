@@ -15,7 +15,7 @@ test('a started and finished hike, and a past hike with no date, persist across 
     timeout: 15_000
   });
 
-  // open the first route in the area's list (not a nav link like "KaapSpoor" or "Settings")
+  // open the first route in the area's list (not a nav link like "Spoorsny" or "Settings")
   await page.getByTestId('route-link').first().click();
   // Since Phase 4c a row click previews the route in the panel rather than
   // navigating. The hike log lives on the full route page, which the

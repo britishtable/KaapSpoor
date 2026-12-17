@@ -5,7 +5,7 @@ import { openDB } from 'idb';
 import { getAllHikes, resetDbForTests } from '../journal/db';
 import UpgradeBanner from './UpgradeBanner.svelte';
 
-const LINE = 'Close other KaapSpoor tabs to finish updating.';
+const LINE = 'Close other Spoorsny tabs to finish updating.';
 
 beforeEach(async () => {
   await resetDbForTests();

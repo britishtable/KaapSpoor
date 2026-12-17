@@ -46,7 +46,7 @@ export function smsHref(fix: Fix, near: string | null, now = Date.now()): string
   const lat = fix.lat.toFixed(5);
   const lon = fix.lon.toFixed(5);
   const body = [
-    `My location (KaapSpoor): ${lat}, ${lon} (±${Math.round(fix.accuracy)} m) at ${hhmm}.`,
+    `My location (Spoorsny): ${lat}, ${lon} (±${Math.round(fix.accuracy)} m) at ${hhmm}.`,
     toDMS(fix.lat, fix.lon) + '.',
     near ? `Near ${near.replace(/ \(.*\)$/, '')}.` : '',
     `https://maps.google.com/?q=${lat},${lon}`

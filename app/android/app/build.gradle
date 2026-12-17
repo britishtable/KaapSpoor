@@ -18,14 +18,14 @@ def buildNumber = (versionCodeOverride ?: providers.exec {
 }.standardOutput.asText.get().trim()).toInteger()
 
 android {
-    namespace = "za.kaapspoor.app"
+    namespace = "za.spoorsny.app"
     compileSdk = rootProject.ext.compileSdkVersion
 
     // These override the signing config below for every variant, whatever it
     // says. Android Studio's "Generate Signed" wizard works through them.
     if (!providers.gradlePropertiesPrefixedBy('android.injected.signing.').get().isEmpty()) {
         throw new GradleException("Not building: android.injected.signing.* properties (Android Studio's Generate " +
-                "Signed App Bundle or APK) would sign with a key other than KaapSpoor's. Use npm run android, which " +
+                "Signed App Bundle or APK) would sign with a key other than Spoorsny's. Use npm run android, which " +
                 "signs with the right one.")
     }
 
@@ -37,7 +37,7 @@ android {
             def keystorePropertiesFile = file(System.getenv('KAAPSPOOR_KEYSTORE_PROPERTIES') ?:
                     "${System.getProperty('user.home')}/.kaapspoor/keystore.properties")
             if (!keystorePropertiesFile.exists()) {
-                throw new GradleException("Not building: ${keystorePropertiesFile} is missing. If KaapSpoor is already " +
+                throw new GradleException("Not building: ${keystorePropertiesFile} is missing. If Spoorsny is already " +
                         "installed on a phone, restore the key and its properties from your backup: a new key cannot " +
                         "update it. For a first key, run npm run android:key.")
             }
@@ -80,7 +80,7 @@ android {
             }
             def fingerprint = MessageDigest.getInstance('SHA-256').digest(certificate.encoded).encodeHex().toString()
             if (fingerprint != fingerprintFile.text.trim()) {
-                throw new GradleException("Not building: this is not the key KaapSpoor is signed with. An APK signed " +
+                throw new GradleException("Not building: this is not the key Spoorsny is signed with. An APK signed " +
                         "with it could not update the app on a phone without deleting the hikes there. Restore the " +
                         "right key from your backup.")
             }
@@ -92,7 +92,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "za.kaapspoor.app"
+        applicationId "za.spoorsny.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode buildNumber

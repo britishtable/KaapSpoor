@@ -95,7 +95,7 @@ export function parse(json: string): Data {
   } catch {
     throw new Error('Not valid JSON.');
   }
-  if (typeof data !== 'object' || data === null) throw new Error('Not a KaapSpoor export.');
+  if (typeof data !== 'object' || data === null) throw new Error('Not a Spoorsny export.');
   const obj = data as { version?: unknown; entries?: unknown; hikes?: unknown; routeNotes?: unknown };
 
   if (obj.version === 1 && Array.isArray(obj.entries)) {
@@ -109,7 +109,7 @@ export function parse(json: string): Data {
     }
     return { hikes: hikes as Hike[], routeNotes: notes as RouteNotes[] };
   }
-  throw new Error('Not a KaapSpoor export.');
+  throw new Error('Not a Spoorsny export.');
 }
 
 function newer<T extends { updatedAt: string }>(a: T | undefined, b: T): T {

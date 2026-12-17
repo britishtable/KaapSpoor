@@ -322,7 +322,7 @@ class ReportFilingApiTest {
         String a = register("A");
         ObjectNode n = body("FIRE", seen());
         n.putObject("position").put("lon", 30.0).put("lat", -33.0);
-        assertEquals("That spot is outside the area KaapSpoor covers.", bad(a, n));
+        assertEquals("That spot is outside the area Spoorsny covers.", bad(a, n));
         n = body("FIRE", seen());
         n.putObject("position").put("lon", 18.0).put("lat", -29.0);
         bad(a, n);

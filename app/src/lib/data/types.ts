@@ -12,7 +12,7 @@ export interface Coords { lat: number; lon: number; zoom: number; }
  */
 export type CoordsSource = 'crawl' | 'curated' | 'osm-match' | 'area-approx' | 'line';
 
-/** Where a route comes from: the Mountain Meanders guide, a named OpenStreetMap route, or a line KaapSpoor built by hand. */
+/** Where a route comes from: the Mountain Meanders guide, a named OpenStreetMap route, or a line Spoorsny built by hand. */
 export type RouteSource = 'mountain-meanders' | 'openstreetmap' | 'kaapspoor';
 
 export interface OsmRef { type: string; id: number; name: string; }

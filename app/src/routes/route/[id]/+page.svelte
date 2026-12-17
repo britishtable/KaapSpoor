@@ -249,7 +249,7 @@
     {:else if r.source === 'openstreetmap'}
       Line: <a href={r.sourceUrl}>OpenStreetMap</a> contributors, ODbL.
     {:else}
-      Line built by KaapSpoor; its sources are listed above.
+      Line built by Spoorsny; its sources are listed above.
     {/if}
   </p>
   </div>

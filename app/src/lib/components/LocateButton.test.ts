@@ -23,6 +23,6 @@ describe('LocateButton', () => {
 
   it('says why there is no dot', () => {
     render(LocateButton, { on: true, following: true, problem: 'denied', elsewhere: null, ontoggle: vi.fn(), onswitch: vi.fn() });
-    expect(screen.getByRole('status').textContent).toMatch(/Location is off for KaapSpoor|Location is off for this site/);
+    expect(screen.getByRole('status').textContent).toMatch(/Location is off for Spoorsny|Location is off for this site/);
   });
 });

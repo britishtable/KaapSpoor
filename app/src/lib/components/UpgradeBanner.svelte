@@ -4,7 +4,7 @@
 
 <!-- Shown while this tab's database update waits on another tab still running an older build. -->
 {#if $upgradeBlocked}
-  <p class="upgrade" role="status">Close other KaapSpoor tabs to finish updating.</p>
+  <p class="upgrade" role="status">Close other Spoorsny tabs to finish updating.</p>
 {/if}
 
 <style>

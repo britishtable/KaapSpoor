@@ -1,4 +1,4 @@
-# KaapSpoor server
+# Spoorsny server
 
 Spring Boot 3.5 / Java 21 API backed by PostgreSQL with PostGIS. It serves `/api/v1/**`, with the
 OpenAPI spec at `/v3/api-docs` and its committed snapshot in `openapi.json`.

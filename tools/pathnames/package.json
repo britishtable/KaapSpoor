@@ -1,5 +1,5 @@
 {
-  "name": "kaapspoor-pathnames",
+  "name": "spoorsny-pathnames",
   "private": true,
   "type": "module",
   "description": "Extracts named paths from the shipped trails PMTiles archive.",

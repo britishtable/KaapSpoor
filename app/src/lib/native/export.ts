@@ -1,14 +1,14 @@
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
-const FILE = 'kaapspoor-data.json';
+const FILE = 'spoorsny-data.json';
 
 /**
  * Writes the export to the app's cache directory and opens the phone's share sheet on it.
  * Closing the sheet without sharing is not a failure; anything else is.
  */
 export async function shareExport(json: string): Promise<void> {
-	await shareFile(FILE, json, 'KaapSpoor data');
+	await shareFile(FILE, json, 'Spoorsny data');
 }
 
 /** Writes `data` to the cache as `name` and opens the share sheet on it. */

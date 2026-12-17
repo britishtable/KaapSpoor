@@ -1,4 +1,4 @@
-# KaapSpoor for Android
+# Spoorsny for Android
 
 The website, bundled into an app by Capacitor. Run the commands from `app/`.
 
@@ -7,7 +7,7 @@ route data in `app/static/`. `npm run android` stops and says so when something 
 
 ## The signing key
 
-KaapSpoor has one signing key, in two files outside the repo:
+Spoorsny has one signing key, in two files outside the repo:
 
 - `~/.kaapspoor/kaapspoor-test.jks`, the key
 - `~/.kaapspoor/keystore.properties`, where the key is and its password
@@ -41,6 +41,15 @@ To restore: put both files back in `~/.kaapspoor/`. If the home folder has moved
 
 It builds the app and installs it over the one already there, keeping its hikes. With no phone, or
 several, it prints where the APK is instead. If the install fails, don't uninstall the app to get round it.
+
+## From KaapSpoor to Spoorsny
+
+The app was called KaapSpoor, with the id `za.kaapspoor.app`; it is now Spoorsny, `za.spoorsny.app`.
+Android treats a new id as a new app, so the first Spoorsny build installs beside KaapSpoor, not over it,
+and starts with nothing logged. KaapSpoor keeps its hikes and its recorded track until it is uninstalled.
+To carry the journal across, use Settings, Export my data in KaapSpoor, then Settings, Import in Spoorsny.
+A recorded track can only be exported, as a GPX file; Spoorsny cannot load one back. The signing key, its
+folder `~/.kaapspoor/` and `KAAPSPOOR_KEYSTORE_PROPERTIES` keep their names.
 
 ## Send the APK by hand
 

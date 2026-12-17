@@ -14,10 +14,10 @@
         : 'From a named route in OpenStreetMap.'
       : source === 'kaapspoor'
         ? trail.basis === 'osm'
-          ? 'Line built by KaapSpoor along paths mapped in OpenStreetMap.'
+          ? 'Line built by Spoorsny along paths mapped in OpenStreetMap.'
           : trail.basis === 'mixed'
-            ? 'Line built by KaapSpoor: on mapped paths, approximate in places.'
-            : 'Line built by KaapSpoor: approximate, placed from route descriptions and the terrain, not a mapped path.'
+            ? 'Line built by Spoorsny: on mapped paths, approximate in places.'
+            : 'Line built by Spoorsny: approximate, placed from route descriptions and the terrain, not a mapped path.'
         : trail.lineFromOsm
           ? "Also a named route in OpenStreetMap: its line here is OpenStreetMap's."
           : trail.osmRelation != null

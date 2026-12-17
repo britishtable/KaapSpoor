@@ -17,7 +17,7 @@ DATA = HERE.parent.parent / "data"
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Locate KaapSpoor routes.")
+    parser = argparse.ArgumentParser(description="Locate Spoorsny routes.")
     parser.add_argument("--routes", type=Path, default=DATA / "routes.json")
     parser.add_argument("--features", type=Path, default=HERE / "work" / "named-features.geojsonl")
     parser.add_argument("--overrides", type=Path, default=DATA / "geocode-overrides.json")

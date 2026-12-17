@@ -90,7 +90,7 @@ describe('LivePosition', () => {
   it('approximate and off each show their copy', async () => {
     const { rerender } = render(LivePosition, { ...base, problem: 'approximate' });
     expect(screen.getByRole('status').textContent).toBe(
-      "KaapSpoor only has your approximate location. Allow precise location in your phone's settings to see where you are on the route."
+      "Spoorsny only has your approximate location. Allow precise location in your phone's settings to see where you are on the route."
     );
     await rerender({ ...base, problem: 'off' });
     expect(screen.getByRole('status').textContent).toBe('Location is off on this phone. Turn it on in Settings.');
@@ -100,7 +100,7 @@ describe('LivePosition', () => {
     flag.native = true;
     render(LivePosition, { ...base, problem: 'denied' });
     expect(screen.getByRole('status').textContent).toBe(
-      "Location is off for KaapSpoor. You can turn it on in your phone's settings."
+      "Location is off for Spoorsny. You can turn it on in your phone's settings."
     );
   });
 
