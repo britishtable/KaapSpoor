@@ -311,7 +311,15 @@
         type: 'symbol',
         source: 'routes',
         filter: ['has', 'point_count'],
-        layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Open Sans Regular'], 'text-size': 12 },
+        // Always drawn, and never in the way of other labels: the area names overlap freely
+        // (area-style), so in collision a count under a name was dropped, leaving a blank disc.
+        layout: {
+          'text-field': ['get', 'point_count_abbreviated'],
+          'text-font': ['Open Sans Regular'],
+          'text-size': 12,
+          'text-allow-overlap': true,
+          'text-ignore-placement': true
+        },
         paint: { 'text-color': '#fff' }
       });
       map.addLayer({
