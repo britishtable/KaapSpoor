@@ -8,6 +8,11 @@ them there). `RouteIndexEntry.multiDay` is the summary and `RouteContent.multiDa
 
 Today there are two hikes, both in the Hex River region: the Hex traverse (its own entry, `hex-river--hex-traverse`)
 and Arangieskop (merged into the existing OSM route entry `osm-14139322`, title "Arangieskop Trail").
+The Cape Winelands has one: the Boland Hiking Trail's Sphinx Route (`data/multi-day-cape-winelands.json`), merged into
+the network route `cape-winelands--boland-sphinx`. Its two legs (`boland-sphinx-1`, `-2`) were added to
+`network-cape-winelands.geojson` with `build_network.py --add` from `tools/network/cape-winelands-multi-day-routes.json`:
+OpenStreetMap ways fetched from the Overpass API, the route as CapeNature's Hottentots Holland map draws it. Measured
+10.5 and 7.7 km; published 12 and about 8 km (CapeNature), shown as published.
 
 ## 1. `routes-index.json`: `multiDay` on an entry
 

@@ -97,6 +97,20 @@ describe('multi-day hikes', () => {
     expect(got.dayLines.get('hex-river')!.features[0].properties.routeId).toBe('osm-1');
   });
 
+  it('keeps each region its own hikes and day lines, a hike outside the Hex included', () => {
+    const got = withMultiDay({
+      index: [], content: [], lines: [], shapes,
+      regions: [
+        { regionId: 'hex-river', file: { region: 'hex-river', hikes: [] }, days: { type: 'FeatureCollection', features: [] } },
+        { regionId: 'cape-winelands', file: { region: 'cape-winelands', hikes: [spec()] }, days: { type: 'FeatureCollection', features: days } }
+      ]
+    });
+    expect(got.index.map((e) => [e.id, e.area])).toEqual([['cape-winelands--trek', ['cape-winelands']]]);
+    expect((got.content[0] as RouteContent & { multiDay: { region: string } }).multiDay.region).toBe('cape-winelands');
+    expect(got.dayLines.get('hex-river')!.features).toEqual([]);
+    expect(got.dayLines.get('cape-winelands')!.features.map((f) => f.properties.routeId)).toEqual(['cape-winelands--trek', 'cape-winelands--trek']);
+  });
+
   it('fails on a route that does not exist', () => {
     expect(() => withMultiDay({
       index: [], content: [], lines: [], shapes,
