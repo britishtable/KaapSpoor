@@ -8,10 +8,15 @@
   import { regionById } from '$lib/map/region';
   import type { Connection } from '$lib/native/connection';
 
-  let {
-    regionId,
-    connection = async () => (await import('$lib/native/connection')).connection()
-  }: { regionId: string; connection?: () => Promise<Connection> } = $props();
+  import { NATIVE } from '$lib/native/flag';
+
+  // The phone's own answer, loaded in the app only: behind NATIVE the website's bundle drops it.
+  async function phoneConnection(): Promise<Connection> {
+    if (NATIVE) return (await import('$lib/native/connection')).connection();
+    return 'unknown';
+  }
+
+  let { regionId, connection = phoneConnection }: { regionId: string; connection?: () => Promise<Connection> } = $props();
 
   const mb = (b: number) => `${Math.round(b / 1_000_000)} MB`;
 
