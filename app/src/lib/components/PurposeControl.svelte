@@ -3,14 +3,18 @@
    * What the reader came for, behind one pill. Closed, it still says what the map is tuned to:
    * outlined for Everything, filled while a purpose is on. A purpose with nothing in the open
    * region stays listed but disabled, and points to the nearest region that has some rather
-   * than vanishing.
+   * than vanishing. A purpose whose count is not known yet (its data still loading) is not offered.
+   *
+   * From the keyboard: Up and Down move between the rows (wrapping), Home and End go to the ends,
+   * Enter and Space choose, Escape closes; focus goes back to the pill whenever the list closes.
    */
+  import { tick } from 'svelte';
   import { PURPOSES, EVERYTHING, type PurposeId } from '../data/purposes';
 
   let { value, counts, elsewhere, regionName, onchoose, onregion }: {
     value: PurposeId | null;
-    /** Count of matches in the open region, per purpose. */
-    counts: Record<PurposeId, number>;
+    /** Count of matches in the open region, per purpose; a purpose missing here is not listed. */
+    counts: Partial<Record<PurposeId, number>>;
     /** For a purpose with none here: the nearest other region that has some. */
     elsewhere: Partial<Record<PurposeId, { regionId: string; regionName: string; count: number }>>;
     regionName: string;
@@ -20,7 +24,9 @@
 
   let open = $state(false);
   let toggle: HTMLButtonElement | undefined = $state();
+  let menu: HTMLElement | undefined = $state();
   let label = $derived(PURPOSES.find((p) => p.id === value)?.label ?? EVERYTHING.label);
+  let offered = $derived(PURPOSES.filter((p) => counts[p.id] !== undefined));
 
   /** Closing the list, by a choice or by Escape, hands focus back to the pill that opened it. */
   function close() {
@@ -32,24 +38,58 @@
     close();
     onchoose(id);
   }
+
+  /** The rows a key can land on, in order: every enabled choice and every line to another region. */
+  const rows = () => [...(menu?.querySelectorAll<HTMLElement>('button') ?? [])];
+
+  /** Opens the list with focus on a row: the one chosen, or the first or last. */
+  async function openAt(where: 'chosen' | 'first' | 'last') {
+    open = true;
+    await tick();
+    const all = rows();
+    const chosen = all.find((b) => b.getAttribute('aria-checked') === 'true');
+    (where === 'last' ? all[all.length - 1] : where === 'chosen' ? (chosen ?? all[0]) : all[0])?.focus();
+  }
+
+  function onToggleKey(e: KeyboardEvent) {
+    if (open || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    e.preventDefault();
+    void openAt(e.key === 'ArrowDown' ? 'first' : 'last');
+  }
+
+  function onMenuKey(e: KeyboardEvent) {
+    const all = rows();
+    const at = all.indexOf(document.activeElement as HTMLElement);
+    if (at < 0 || !all.length) return;
+    const go = (i: number) => { e.preventDefault(); all[(i + all.length) % all.length].focus(); };
+    if (e.key === 'ArrowDown') go(at + 1);
+    else if (e.key === 'ArrowUp') go(at - 1);
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(all.length - 1);
+    else if (e.key === 'Enter' || e.key === ' ') {
+      // Said here rather than left to the button, so a held key never chooses twice.
+      e.preventDefault();
+      all[at].click();
+    }
+  }
 </script>
 
 <!-- `display: contents`: the pill sits in the panel's controls row beside Filter, and the open
      list takes a line of its own under that row (the parent's flex order), so opening it never
      pushes Filter down. -->
 <div class="purpose" role="presentation" onkeydown={(e) => { if (e.key === 'Escape' && open) close(); }}>
-  <button type="button" class="toggle" class:on={value !== null} aria-expanded={open} bind:this={toggle} onclick={() => (open = !open)}>
+  <button type="button" class="toggle" class:on={value !== null} aria-expanded={open} bind:this={toggle} onkeydown={onToggleKey} onclick={() => { if (open) open = false; else void openAt('chosen'); }}>
     {label}<svg class="caret" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
   </button>
   {#if open}
     <div class="menu">
       <h2 class="head">What are you here for?</h2>
-      <div role="menu" aria-label="What are you here for?">
+      <div role="menu" aria-label="What are you here for?" tabindex="-1" bind:this={menu} onkeydown={onMenuKey}>
         <button type="button" role="menuitemradio" aria-checked={value === null} class="item" onclick={() => choose(null)}>
           <span class="ck" aria-hidden="true">{value === null ? '✓' : ''}</span>
           <span class="tx"><span class="label">{EVERYTHING.label}</span><span class="blurb">{EVERYTHING.blurb}</span></span>
         </button>
-        {#each PURPOSES as p (p.id)}
+        {#each offered as p (p.id)}
           {@const count = counts[p.id] ?? 0}
           {@const there = elsewhere[p.id]}
           {#if count > 0}
