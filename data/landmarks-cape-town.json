@@ -1173,6 +1173,479 @@
      "url": "https://en.wikipedia.org/wiki/List_of_Berlin_Wall_segments"
     }
    ]
+  },
+  {
+   "name": "Devil's Pit",
+   "kind": "cave",
+   "lon": 18.4366,
+   "lat": -34.11791,
+   "text": "A cave on Cave Peak, known for its dangerous shaft near the main path along the top of the peak; a barbed-wire fence was put up around it, probably before the 1970s. John Meyer found and named it on 24 August 1933, after the shape of a large rock on the slope above, on which he painted eyes and a mouth. The weathered rock around the shaft must be assumed unstable, and its top is smooth and slippery: a number of people have been rescued after falling down the hole. The whole system is a little over 100 m long.",
+   "sources": [
+    {
+     "title": "Devil's Pit Cave - Darklife",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Devils_Pit_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Egyptian Cave",
+   "kind": "cave",
+   "lon": 18.43543,
+   "lat": -34.11363,
+   "text": "A single chamber about 20 m long and 6 m wide, with a level floor and an arched roof 5 m high; it probably formed where a vertical joint met a bedding plane. Its entrance was opened by the collapse that formed the JohJoh Spelonk gully, and the cave may once have been a side chamber of a much larger cave.",
+   "sources": [
+    {
+     "title": "Egyptian Cave - Darklife",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Egyptian_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Erica Cave",
+   "kind": "cave",
+   "lon": 18.44338,
+   "lat": -34.11517,
+   "text": "Erica Cave and Jubilee Grotto are two entrances to the same cave, which developed along a network of joints, its many entrances opening as the cliff receded. Cavers have made voice contact between the two, but the passage between them is too narrow for a person. A perennial stream comes out of a crack in the cave.",
+   "sources": [
+    {
+     "title": "Erica Cave - Darklife",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Erica_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Jubilee Cave",
+   "kind": "cave",
+   "lon": 18.44311,
+   "lat": -34.11517,
+   "text": "Jubilee Grotto and Erica Cave are two entrances to the same cave, which developed along a network of joints, its many entrances opening as the cliff receded; voice contact has been made between them, but the passage is too narrow for a person. The grotto faces south and is sheltered, and a perennial stream runs in it.",
+   "sources": [
+    {
+     "title": "Erica Cave - Darklife",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Erica_Cave/index.html"
+    },
+    {
+     "title": "Jubilee Grotto Cave - Darklife",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Jubliee_Grotto_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Sunbeam Cave",
+   "kind": "cave",
+   "lon": 18.4352,
+   "lat": -34.11457,
+   "text": "A water-worn crack about 19 m deep and 40 m long, below the level of the Amphitheatre and running down towards the top of Echo Valley; fallen boulders roof most of it, and the gaps between them form several entrances. John Meyer found it in November 1933 and named it Sunbeam Cavern when a sunbeam came through a hole in the roof as he painted its name patch; the main chamber is not completely dark. He first needed a rope ladder to get in, and in November 1937 he and a companion opened another entrance through the boulders that needs none.",
+   "sources": [
+    {
+     "title": "Sunbeam Cavern Cave - Darklife",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Sunbeam_Cavern_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Prism Cave",
+   "kind": "cave",
+   "lon": 18.44052,
+   "lat": -34.11433,
+   "text": "A small cave in a rocky valley, named for its flat southern wall, which leans in at an angle so that being inside is like being inside a prism.",
+   "sources": [
+    {
+     "title": "Prism Cave - Darklife",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Prism_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Wolf Cave",
+   "kind": "cave",
+   "lon": 18.4419,
+   "lat": -34.11622,
+   "text": "A cave on the north-facing side of Ridge Peak, previously known as Crystal Water Cave.",
+   "sources": [
+    {
+     "title": "Wolf Cave - Darklife",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Wolf_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Ystervark Cave",
+   "kind": "cave",
+   "lon": 18.42695,
+   "lat": -34.10901,
+   "text": "A small cave on Kleintuinkop Ridge, found by a farmer looking for the den of a porcupine that raided his farm in the valley below. Its entrance, at the base of the cliffs, is low and narrow, and a small stream runs inside.",
+   "sources": [
+    {
+     "title": "Ystervark Cave - Darklife",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Ystervark_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Adullam Cave",
+   "kind": "cave",
+   "lon": 18.44596,
+   "lat": -34.09328,
+   "text": "A small cave formed by a high, wide T-shaped joint in the corner of a quartzite block, with a narrow passage running beside the main one along a bedding plane. Its surveyor called it a pleasant place to have tea.",
+   "sources": [
+    {
+     "title": "Adullam Cave - Darklife",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Adullam_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Broken Pot Grotto",
+   "kind": "cave",
+   "lon": 18.43051,
+   "lat": -34.11224,
+   "text": "A small cave named after the broken iron pot at its entrance, which was still there in 2019. Its passage links to Commemoration Hall Cave, and another small passage runs towards JohAlvin Cave.",
+   "sources": [
+    {
+     "title": "Broken Pot Grotto Cave - Darklife",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Kalk_Bay/Broken_Pot_Grotto_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Rendezvous Cave",
+   "kind": "cave",
+   "lon": 18.39167,
+   "lat": -33.97334,
+   "text": "A low, horizontal, L-shaped cave running through one of the many karren on Postern Buttress. A large pile of rocks against its eastern wall seems to have been moved aside to make the passage easier.",
+   "sources": [
+    {
+     "title": "Rendezvous Cave - Darklife",
+     "url": "https://darklife.co.za/Caves/Western_Cape/Table_Mountain/Rendezvous_Cave/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Barrier Cave",
+   "kind": "cave",
+   "lon": 18.39334,
+   "lat": -33.96672,
+   "text": "A built-up cave at the base of Barrier Buttress on the Twelve Apostles: a natural rock overhang closed off by a wall of stacked rocks, of the kind early mountaineers used for nights on the mountain and for brewing tea before and after a climb. It ranks as one of the oldest and most used of the mountain's built-up caves.",
+   "sources": [
+    {
+     "title": "Table Mountain's built-up caves - Hike Table Mountain",
+     "url": "https://hiketablemountain.co.za/table-mountain-hikes-built-up-caves/"
+    }
+   ]
+  },
+  {
+   "name": "Block House 1",
+   "kind": "history",
+   "lon": 18.4467,
+   "lat": -34.2098,
+   "text": "One of two blockhouses still standing above Oatlands Point, at the spot known as Blockhouse Gap; a third survives inside Scala Barracks. They are the survivors of 32 blockhouses that a Royal Engineers survey recorded at Simon's Town's batteries and at Blockhouse Gap in March 1915, and are much later than the Martello Tower at South Point. When the Simon's Town Historical Society described them in 2013, research to date them precisely was still to be done.",
+   "sources": [
+    {
+     "title": "Blockhouses at Simon's Town - Simon's Town Historical Society Bulletin, July 2013",
+     "url": "https://simonstown.org/wp-content/uploads/2022/06/July-2013_WM.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Block House 2",
+   "kind": "history",
+   "lon": 18.44515,
+   "lat": -34.21081,
+   "text": "One of two blockhouses still standing above Oatlands Point, at the spot known as Blockhouse Gap; a third survives inside Scala Barracks. They are the survivors of 32 blockhouses that a Royal Engineers survey recorded at Simon's Town's batteries and at Blockhouse Gap in March 1915, and are much later than the Martello Tower at South Point. When the Simon's Town Historical Society described them in 2013, research to date them precisely was still to be done.",
+   "sources": [
+    {
+     "title": "Blockhouses at Simon's Town - Simon's Town Historical Society Bulletin, July 2013",
+     "url": "https://simonstown.org/wp-content/uploads/2022/06/July-2013_WM.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Old Cableway Pylon",
+   "kind": "history",
+   "lon": 18.42702,
+   "lat": -34.19396,
+   "text": "A pylon of the old Simon's Town aerial ropeway, which from 1904 carried patients and equipment between the West Dockyard, the new Naval Hospital on the mid-slope and the Sanatorium on the Red Hill plateau. It was the South Peninsula's only people-carrying cableway, and may have been the first in South Africa. The ropeway was 762 m long, strung between 17 pylons with a change of course at the Angle Pylon, and the trip to the top took about 15 minutes. Its first pylons were tarred wood; in 1913 they were replaced by steel structures because of the danger from bush fires.",
+   "sources": [
+    {
+     "title": "Kalk Bay Historical Association Bulletin 17, p. 107",
+     "url": "https://www.kbha.co.za/BULLETINS/17/files/basic-html/page107.html"
+    },
+    {
+     "title": "Kalk Bay Historical Association Bulletin 17, p. 108",
+     "url": "https://www.kbha.co.za/BULLETINS/17/files/basic-html/page108.html"
+    },
+    {
+     "title": "Route: Simon's Town Historical Mile - Wesgro",
+     "url": "https://wesgro.co.za/travel/blog/route-simons-town-historical-mile"
+    }
+   ]
+  },
+  {
+   "name": "Cobra Camp",
+   "kind": "history",
+   "lon": 18.32459,
+   "lat": -34.14807,
+   "text": "Cobra was the codename of the Second World War forward observation post at Slangkop. It was one of six such posts built on the promontory once much of the newly proclaimed Cape Point Reserve had been closed to the public for military use, and all six were operational by 1942.",
+   "sources": [
+    {
+     "title": "Cape of Soldiers: Cape Point's military history - Cape Point",
+     "url": "https://capepoint.co.za/cape-of-soldiers-cape-points-military-history/"
+    }
+   ]
+  },
+  {
+   "name": "WW 2 Lookout Bunker",
+   "kind": "history",
+   "lon": 18.49386,
+   "lat": -34.35532,
+   "text": "A Second World War lookout post at Cape Point. Before radar was widely available, the coast was watched from observation posts: once much of the newly proclaimed Cape Point Reserve had been closed to the public for military use, six forward observation posts were built on the promontory, among them Vasco at Cape Point and Diaz overlooking False Bay, and all were operational by 1942. As radar came into use in the 1940s, purpose-built radar stations replaced the observation posts. Wartime posts and bunkers, now somewhat dilapidated, are still visible.",
+   "sources": [
+    {
+     "title": "Cape of Soldiers: Cape Point's military history - Cape Point",
+     "url": "https://capepoint.co.za/cape-of-soldiers-cape-points-military-history/"
+    },
+    {
+     "title": "One for the war and history buffs: Cape Point in the 20th century - Cape Point",
+     "url": "https://capepoint.co.za/one-for-the-war-and-history-buffs-cape-point-in-the-20th-century/"
+    }
+   ]
+  },
+  {
+   "name": "WW2 Lookout Bunker",
+   "kind": "history",
+   "lon": 18.49247,
+   "lat": -34.35457,
+   "text": "A Second World War lookout post at Cape Point. Before radar was widely available, the coast was watched from observation posts: once much of the newly proclaimed Cape Point Reserve had been closed to the public for military use, six forward observation posts were built on the promontory, among them Vasco at Cape Point and Diaz overlooking False Bay, and all were operational by 1942. As radar came into use in the 1940s, purpose-built radar stations replaced the observation posts. Wartime posts and bunkers, now somewhat dilapidated, are still visible.",
+   "sources": [
+    {
+     "title": "Cape of Soldiers: Cape Point's military history - Cape Point",
+     "url": "https://capepoint.co.za/cape-of-soldiers-cape-points-military-history/"
+    },
+    {
+     "title": "One for the war and history buffs: Cape Point in the 20th century - Cape Point",
+     "url": "https://capepoint.co.za/one-for-the-war-and-history-buffs-cape-point-in-the-20th-century/"
+    }
+   ]
+  },
+  {
+   "name": "Lower East Fort Gun Battery",
+   "kind": "history",
+   "lon": 18.36337,
+   "lat": -34.05544,
+   "text": "Part of East Fort, one of four coastal fortifications built in Hout Bay between 1781 and 1806, when the bay was seen as the soft underbelly of Cape Town; Chapman's Peak Drive now cuts through the 6.4 ha site. The fort's battery of eight 18-pounder guns has been restored, proofed and licensed by the Hout Bay and Llandudno Heritage Association, whose gunners have fired them on many special occasions. On 15 September 1795 the fort's guns fired on the British sloop HMS Echo, which withdrew from the bay.",
+   "sources": [
+    {
+     "title": "East Fort Hout Bay - The Heritage Portal",
+     "url": "https://www.theheritageportal.co.za/thread/east-fort-hout-bay"
+    }
+   ]
+  },
+  {
+   "name": "CPMC Hut",
+   "kind": "hut",
+   "lon": 18.39763,
+   "lat": -33.97375,
+   "text": "The hut of the Cape Province Mountain Club, on the Back Table near the Mountain Club of South Africa's Table Mountain Hut, the Scout Hut and the SANParks People's Trail Hut. The CPMC was founded in mid-1931 as a mountain club for Cape Town's coloured climbers, whom the MCSA would not admit, and first met at St Mark's School in District Six. Under apartheid its members' lower wages meant the club could not charge the high subscriptions needed to improve its mountain hut.",
+   "sources": [
+    {
+     "title": "Table Mountain Hut - MCSA Cape Town",
+     "url": "https://www.mcsacapetown.co.za/access-properties/table-mountain-hut/"
+    },
+    {
+     "title": "A century of mountaineering: race, class and the politics of climbing Table Mountain, 1890-1990 - Acta Academica",
+     "url": "https://journals.ufs.ac.za/index.php/aa/article/download/3662/3428/6883"
+    }
+   ]
+  },
+  {
+   "name": "The People's Trail Hut",
+   "kind": "hut",
+   "lon": 18.39976,
+   "lat": -33.97374,
+   "text": "The SANParks hut of the People's Trail, on the Back Table near the Mountain Club's Table Mountain Hut, the Scout Hut and the Cape Province Mountain Club Hut. Table Mountain National Park opened the People's Trail in 2005 as the first of its four Hoerikwaggo Trails: a two-night hike designed first of all to give disadvantaged young people the chance to explore the mountain and spend nights on it.",
+   "sources": [
+    {
+     "title": "Table Mountain Hut - MCSA Cape Town",
+     "url": "https://www.mcsacapetown.co.za/access-properties/table-mountain-hut/"
+    },
+    {
+     "title": "Table Mountain: Ain't no mountain high enough - Cape Town Magazine",
+     "url": "https://www.capetownmagazine.com/table-mountain-aint-no-mountain-high-enough/0_22_35"
+    }
+   ]
+  },
+  {
+   "name": "Old Silvermine tented camp",
+   "kind": "camp",
+   "lon": 18.40737,
+   "lat": -34.07757,
+   "text": "The site of Table Mountain National Park's Silvermine Tented Camp, one of the park's four tented camps. It was closed after it burned down in 2015.",
+   "sources": [
+    {
+     "title": "Only one Table Mountain National Park tented camp still open due to crime - Cape Times (IOL)",
+     "url": "https://www.iol.co.za/capetimes/news/only-one-table-mountain-national-park-tented-camp-still-open-due-to-crime-40674830"
+    }
+   ]
+  },
+  {
+   "name": "Newlands Spring",
+   "kind": "water",
+   "lon": 18.45778,
+   "lat": -33.9747,
+   "text": "One of the fresh-water springs of Newlands, which are locally renowned for the quality of their water; Capetonians still come to the springs to collect it. The springs have long served the brewing industry: South Africa's first licensed brewery was set up in the area, at Papenboom, in 1694, and from the mid-1800s their water also powered water mills.",
+   "sources": [
+    {
+     "title": "Newlands, Cape Town - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Newlands,_Cape_Town"
+    }
+   ]
+  },
+  {
+   "name": "Newlands Spring",
+   "kind": "water",
+   "lon": 18.46425,
+   "lat": -33.97247,
+   "text": "One of the fresh-water springs of Newlands, which are locally renowned for the quality of their water; Capetonians still come to the springs to collect it. The springs have long served the brewing industry: South Africa's first licensed brewery was set up in the area, at Papenboom, in 1694, and from the mid-1800s their water also powered water mills.",
+   "sources": [
+    {
+     "title": "Newlands, Cape Town - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Newlands,_Cape_Town"
+    }
+   ]
+  },
+  {
+   "name": "Liesbeeck River",
+   "kind": "river",
+   "lon": 18.47429,
+   "lat": -33.93525,
+   "text": "The Liesbeek, less than 9 km long, rises on the eastern slopes of Table Mountain above Kirstenbosch and runs through Newlands and Rondebosch, much of it in canals, to meet the Black River at Observatory; below the confluence the river is the Salt River. Named after a small river in the Netherlands and first called the Amstel or Versse Rivier, it was the first river Jan van Riebeeck named, and in 1657 the first free burghers of the Dutch East India Company were granted land to farm along it. Two Rivers Urban Park lies between the Liesbeek and the Black River.",
+   "sources": [
+    {
+     "title": "Liesbeek River - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Liesbeek_River"
+    }
+   ]
+  },
+  {
+   "name": "Liesbeeck Canal",
+   "kind": "river",
+   "lon": 18.47766,
+   "lat": -33.93041,
+   "text": "The canalised lower Liesbeek, close to where it meets the Black River at Observatory; below the confluence the river is the Salt River, which reaches Table Bay at Paarden Eiland. From Rondebosch down, large sections of the Liesbeek run in canals, and the short stretches left natural are eroded by the faster flow from the canalised sections.",
+   "sources": [
+    {
+     "title": "Liesbeek River - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Liesbeek_River"
+    }
+   ]
+  },
+  {
+   "name": "Black River",
+   "kind": "river",
+   "lon": 18.48519,
+   "lat": -33.94168,
+   "text": "The Black River, or Swartrivier, rises in Arderne Gardens and flows partly underground and partly in canals through Claremont and Rondebosch, then in an open bed through Mowbray, Observatory and Maitland. At Observatory it meets the Liesbeek, and below the confluence it becomes the Salt River. The city has canalised 58% of it.",
+   "sources": [
+    {
+     "title": "Black River (Cape Town) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Black_River_(Cape_Town)"
+    },
+    {
+     "title": "Liesbeek River - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Liesbeek_River"
+    }
+   ]
+  },
+  {
+   "name": "Salt River",
+   "kind": "river",
+   "lon": 18.47864,
+   "lat": -33.91873,
+   "text": "Formed where the Liesbeek and Black rivers meet at Observatory, the Salt River runs in a canal into Table Bay between Paarden Eiland and Brooklyn. The suburb of Salt River is named after it, a translation of the Dutch Soutrivier; in 1510 the area was the scene of the Battle of Salt River between the Portuguese and the Goringhaiqua.",
+   "sources": [
+    {
+     "title": "Salt River, Cape Town - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Salt_River,_Cape_Town"
+    },
+    {
+     "title": "Liesbeek River - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Liesbeek_River"
+    }
+   ]
+  },
+  {
+   "name": "Silvermine River",
+   "kind": "river",
+   "lon": 18.41851,
+   "lat": -34.10402,
+   "text": "The Silvermine River starts in the Silvermine section of Table Mountain National Park and runs to Clovelly. It is the only river on the Cape Peninsula that runs its whole course without going through a developed area.",
+   "sources": [
+    {
+     "title": "Silvermine Nature Reserve - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Silvermine_Nature_Reserve"
+    }
+   ]
+  },
+  {
+   "name": "Keysers River",
+   "kind": "river",
+   "lon": 18.46274,
+   "lat": -34.07356,
+   "text": "The Keysers River rises on Constantiaberg as a series of small streams, chief among them the Grootbosch, Spaanschemat and Prinskasteel rivers, and is one of the three river systems that bring Zandvlei most of its fresh water. It meets the Westlake River at the railway bridge between Steenberg and Lakeside stations. Like Zandvlei itself, it has been affected and modified by urban development.",
+   "sources": [
+    {
+     "title": "Geography - The Zandvlei Trust",
+     "url": "https://zandvleitrust.org.za/the-zandvlei/geography/"
+    },
+    {
+     "title": "Zandvlei Catchment Rivers - The Zandvlei Trust",
+     "url": "https://zandvleitrust.org.za/the-zandvlei/zandvlei-management/zcmf/zandvlei-catchment-rivers/"
+    }
+   ]
+  },
+  {
+   "name": "Westlake River",
+   "kind": "river",
+   "lon": 18.45751,
+   "lat": -34.08258,
+   "text": "The Westlake River rises on the lower slopes of the Steenberg and flows through the Steenberg Estate, Pollsmoor Prison and the Kirstenhof Wetlands into Zandvlei; with the Keysers and Sand rivers it brings the estuary most of its fresh water. At Lakeside it passes under the Main Road at what is often called Thirteen Mile Bridge, after a stone about 100 m to the north that marks 13 miles from the Town House in central Cape Town.",
+   "sources": [
+    {
+     "title": "Geography - The Zandvlei Trust",
+     "url": "https://zandvleitrust.org.za/the-zandvlei/geography/"
+    },
+    {
+     "title": "Zandvlei Catchment Rivers - The Zandvlei Trust",
+     "url": "https://zandvleitrust.org.za/the-zandvlei/zandvlei-management/zcmf/zandvlei-catchment-rivers/"
+    }
+   ]
+  },
+  {
+   "name": "Disa River",
+   "kind": "river",
+   "lon": 18.38342,
+   "lat": -34.01405,
+   "text": "One of the five streams that flow off Table Mountain, the Disa River comes out of Orange Kloof and runs south-west. It made it possible for farmers to settle in the Hout Bay valley, where Peter van der Westhuizen and William van Deaden began farming in 1681.",
+   "sources": [
+    {
+     "title": "Table Mountain water supply - South African History Online",
+     "url": "https://www.sahistory.org.za/place/table-mountain-water-supply"
+    }
+   ]
+  },
+  {
+   "name": "Upper Disa River",
+   "kind": "river",
+   "lon": 18.41233,
+   "lat": -33.97294,
+   "text": "The upper reaches of the Disa River, which flows out through Orange Kloof. Even before the Woodhead Tunnel was finished in 1891, it was clear that without a reservoir it would be limited to the low summer flow of the Disa Stream, so in 1890 work began on the Woodhead Reservoir across Disa Gorge. Wynberg, then an independent municipality, built its Victoria and Alexandra reservoirs on a tributary of the Disa River that drains into Orange Kloof.",
+   "sources": [
+    {
+     "title": "Table Mountain water supply - South African History Online",
+     "url": "https://www.sahistory.org.za/place/table-mountain-water-supply"
+    }
+   ]
   }
  ]
 }
