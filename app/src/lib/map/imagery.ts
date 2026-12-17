@@ -16,7 +16,7 @@ export const ESRI_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/
 /** Downloadable offline imagery, per region: Copernicus Sentinel-2, 10 m, z10-15. */
 export const PACKS: Partial<Record<string, { url: string; bytes: number; year: number }>> = {
   'hex-river': {
-    url: 'https://github.com/britishtable/KaapSpoor/releases/download/satellite-hex-river-v1/satellite-hex-river.pmtiles',
+    url: 'https://github.com/britishtable/Spoorsny/releases/download/satellite-hex-river-v1/satellite-hex-river.pmtiles',
     bytes: 60_340_232,
     // Scenes from 2024-11-30 to 2026-03-15.
     year: 2026
