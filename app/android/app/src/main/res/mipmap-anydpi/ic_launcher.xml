@@ -1,19 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 7 (API 24 and 25), which has no adaptive icons: kaapspoor.svg as drawn, rounded square and all. -->
+<!-- Made by npm run icons from app/branding/spoorsny-icon-rounded.svg: do not edit by hand. Android 7, which has no adaptive icons: the icon as drawn. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"
     android:viewportWidth="512"
     android:viewportHeight="512">
-    <path
-        android:fillColor="@color/ic_launcher_background"
-        android:pathData="M112,0h288a112,112 0,0 1,112 112v288a112,112 0,0 1,-112 112h-288a112,112 0,0 1,-112 -112v-288a112,112 0,0 1,112 -112z" />
-    <group>
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M64,392L150,230L196,286L232,214L360,214L448,392Z" />
-        <path
-            android:fillColor="@color/ic_launcher_background"
-            android:pathData="M268,372m-11,0a11,11 0,1 1,22,0a11,11 0,1 1,-22,0M300,350m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M276,322m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M246,300m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M272,274m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M300,252m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M300,226m-13,0a13,13 0,1 1,26,0a13,13 0,1 1,-26,0" />
+    <path android:fillColor="#FFB85A34" android:pathData="M112,0h288a112,112 0,0 1,112,112v288a112,112 0,0 1,-112,112h-288a112,112 0,0 1,-112,-112v-288a112,112 0,0 1,112,-112Z" />
+    <group android:scaleX="0.96" android:scaleY="0.96" android:translateX="12.16" android:translateY="8.32">
+        <path android:strokeColor="#FFFFFDF9" android:strokeWidth="38" android:strokeLineCap="round" android:pathData="M338 172 C300 118 180 128 180 204 C180 262 332 250 332 318" />
+        <!-- the dotted tail: stroke-dasharray="0 47" as circles -->
+        <path android:fillColor="#FFFFFDF9" android:pathData="M317,318a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM299.02,359.89a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM256.65,378.67a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM209.95,377a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM167.45,357.8a15,15 0,1 1,30,0a15,15 0,1 1,-30,0Z" />
+        <path android:fillColor="#FFB85A34" android:pathData="M303,172a35,35 0,1 1,70,0a35,35 0,1 1,-70,0Z" />
+        <path android:fillColor="#FF22201C" android:pathData="M313,172a25,25 0,1 1,50,0a25,25 0,1 1,-50,0Z" />
     </group>
 </vector>

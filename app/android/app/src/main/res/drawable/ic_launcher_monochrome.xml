@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by npm run icons from app/branding/android-monochrome.svg: do not edit by hand. The themed icon layer: Android uses only its shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <group android:scaleX="0.8" android:scaleY="0.8" android:translateX="52.8" android:translateY="49.6">
+        <path android:strokeColor="#FF000000" android:strokeWidth="38" android:strokeLineCap="round" android:pathData="M338 172 C300 118 180 128 180 204 C180 262 332 250 332 318" />
+        <!-- the dotted tail: stroke-dasharray="0 47" as circles -->
+        <path android:fillColor="#FF000000" android:pathData="M317,318a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM299.02,359.89a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM256.65,378.67a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM209.95,377a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM167.45,357.8a15,15 0,1 1,30,0a15,15 0,1 1,-30,0Z" />
+        <path android:fillColor="#FF000000" android:pathData="M308,172a30,30 0,1 1,60,0a30,30 0,1 1,-60,0Z" />
+    </group>
+</vector>

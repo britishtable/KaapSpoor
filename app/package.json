@@ -9,6 +9,7 @@
     "build:native": "node scripts/build-native.mjs",
     "android": "node scripts/android.mjs",
     "android:key": "node scripts/android-key.mjs",
+    "icons": "node scripts/icons.mjs",
     "build": "npm run copy:maplibre && npm run build:data && vite build",
     "dev": "npm run copy:maplibre && npm run build:data && vite dev",
     "draw": "node scripts/draw.mjs",

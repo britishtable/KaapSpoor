@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- kaapspoor.svg (repo root): the flat-topped massif and its zig-zag trail. The SVG's 512 square
-     maps onto the adaptive icon's visible 72dp, so the drawing keeps its own margins. -->
+<!-- Made by npm run icons from app/branding/android-foreground.svg: do not edit by hand. The art sits inside the 66dp safe zone of the 108dp canvas. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <group android:translateX="18" android:translateY="18" android:scaleX="0.140625" android:scaleY="0.140625">
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M64,392L150,230L196,286L232,214L360,214L448,392Z" />
-        <path
-            android:fillColor="@color/ic_launcher_background"
-            android:pathData="M268,372m-11,0a11,11 0,1 1,22,0a11,11 0,1 1,-22,0M300,350m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M276,322m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M246,300m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M272,274m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M300,252m-10,0a10,10 0,1 1,20,0a10,10 0,1 1,-20,0M300,226m-13,0a13,13 0,1 1,26,0a13,13 0,1 1,-26,0" />
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <group android:scaleX="0.8" android:scaleY="0.8" android:translateX="52.8" android:translateY="49.6">
+        <path android:strokeColor="#FFFFFDF9" android:strokeWidth="38" android:strokeLineCap="round" android:pathData="M338 172 C300 118 180 128 180 204 C180 262 332 250 332 318" />
+        <!-- the dotted tail: stroke-dasharray="0 47" as circles -->
+        <path android:fillColor="#FFFFFDF9" android:pathData="M317,318a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM299.02,359.89a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM256.65,378.67a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM209.95,377a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM167.45,357.8a15,15 0,1 1,30,0a15,15 0,1 1,-30,0Z" />
+        <path android:fillColor="#FFB85A34" android:pathData="M303,172a35,35 0,1 1,70,0a35,35 0,1 1,-70,0Z" />
+        <path android:fillColor="#FF22201C" android:pathData="M313,172a25,25 0,1 1,50,0a25,25 0,1 1,-50,0Z" />
     </group>
 </vector>
