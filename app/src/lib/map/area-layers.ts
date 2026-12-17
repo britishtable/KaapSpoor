@@ -176,9 +176,10 @@ export function setWashThreshold(map: MapLibreMap, maxZoom: number): void {
 
 /**
  * What owns the pointer over a trail: a pin or cluster, and an open multi-day hike's day lines and
- * marks (multi-day-layer.ts), which draw over the network routes sharing their ground.
+ * marks and, under the purpose, every hike's whole line (multi-day-layer.ts), which draw over the
+ * network routes sharing their ground.
  */
-export const POINTER_OWNERS = ['pins', 'pins-cluster', 'hike-day-line', 'hike-warning', 'hike-night', 'hike-waypoint'];
+export const POINTER_OWNERS = ['pins', 'pins-cluster', 'hike-day-line', 'hike-warning', 'hike-night', 'hike-waypoint', 'hike-all-line'];
 
 /** True when something that owns the pointer over a trail is drawn at this point. */
 export function onDot(map: MapLibreMap, point: { x: number; y: number }): boolean {

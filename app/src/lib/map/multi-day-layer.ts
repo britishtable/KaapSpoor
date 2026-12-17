@@ -101,6 +101,64 @@ export function dayBounds(coords: number[][]): [[number, number], [number, numbe
   return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]];
 }
 
+// ---- Every hike, under the purpose, none open -----------------------------------------------------
+
+/** The source of every listed hike's whole line, drawn while the Multi-day hikes purpose is on. */
+export const HIKE_ALL_SOURCE = 'hike-all';
+/** One day colour for every hike: the name along the line, not the hue, tells them apart. */
+export const OVERVIEW_COLOUR = DAY_COLOURS[0];
+
+export interface HikeOverviewProps {
+  routeId: string;
+  name: string;
+  basis: string;
+}
+
+/** The days of each listed hike, but the one open (which draws day by day), as lines named for their hike. */
+export function hikeOverviewFeatures(
+  all: DayCollection, routeIds: string[], openId: string | null, names: Record<string, string>
+): FeatureCollection<LineString, HikeOverviewProps> {
+  const listed = new Set(routeIds);
+  return {
+    type: 'FeatureCollection',
+    features: all.features
+      .filter((f): f is typeof f & { properties: { routeId: string } } =>
+        f.properties.routeId !== undefined && listed.has(f.properties.routeId) && f.properties.routeId !== openId)
+      .map((f) => ({
+        type: 'Feature' as const,
+        properties: { routeId: f.properties.routeId, name: names[f.properties.routeId] ?? '', basis: f.properties.basis },
+        geometry: { type: 'LineString' as const, coordinates: f.geometry.coordinates.map((c) => [c[0], c[1]]) }
+      }))
+  };
+}
+
+/** Heavier than a trail from the opening zoom: a white casing, the line, its hike's name along it. */
+export function overviewLayers(): LayerSpecification[] {
+  return [
+    {
+      id: 'hike-all-casing', type: 'line', source: HIKE_ALL_SOURCE,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 6, 15, 11] as never, 'line-opacity': 0.95 }
+    },
+    {
+      id: 'hike-all-line', type: 'line', source: HIKE_ALL_SOURCE,
+      layout: { 'line-join': 'round' },
+      paint: {
+        'line-color': OVERVIEW_COLOUR, 'line-dasharray': DASH,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 3.5, 15, 6.5] as never
+      }
+    },
+    {
+      id: 'hike-all-name', type: 'symbol', source: HIKE_ALL_SOURCE,
+      layout: {
+        'symbol-placement': 'line', 'symbol-spacing': 260, 'text-field': ['get', 'name'],
+        'text-font': ['Open Sans Regular'], 'text-size': 12.5, 'text-offset': [0, -1.1], 'text-max-angle': 35
+      },
+      paint: { 'text-color': OVERVIEW_COLOUR, 'text-halo-color': '#ffffff', 'text-halo-width': 1.8 }
+    }
+  ];
+}
+
 const kindIs = (...k: string[]) => ['match', ['get', 'kind'], k, true, false] as never;
 const DASH = ['case', ['==', ['get', 'basis'], 'approximate'], ['literal', [2, 1.5]], ['literal', [1, 0]]] as unknown as NonNullable<LineLayerSpecification['paint']>['line-dasharray'];
 const byEmphasis = (chosen: number, other: number, none: number) => ['match', ['get', 'emphasis'], 'chosen', chosen, 'other', other, none] as never;

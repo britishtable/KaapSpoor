@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DAY_COLOURS, HIKE_LINE_SOURCE, HIKE_POINT_SOURCE, NIGHT_INK, WARNING_COLOUR, dayBounds, dayColour, dayLayers,
+  DAY_COLOURS, HIKE_ALL_SOURCE, HIKE_LINE_SOURCE, HIKE_POINT_SOURCE, NIGHT_INK, OVERVIEW_COLOUR, WARNING_COLOUR, dayBounds, dayColour, dayLayers, hikeOverviewFeatures, overviewLayers,
   dayLineFeatures, hikePointFeatures
 } from './multi-day-layer';
 import type { DayCollection, DayFeature, MultiDayHike } from '$lib/data/multi-day';
@@ -103,5 +103,24 @@ describe('the layers', () => {
   it('dash a guessed day and draw a mapped one solid', () => {
     const line = layers.find((l) => l.id === 'hike-day-line')!;
     expect(JSON.stringify(line.paint)).toContain('approximate');
+  });
+});
+
+describe('every hike, under the purpose', () => {
+  it("draws each listed hike's days as its whole line, named, and leaves out the one open", () => {
+    const got = hikeOverviewFeatures(days, ['r', 'other'], 'other', { r: 'The Trek', other: 'Elsewhere' });
+    expect(got.features.map((f) => [f.properties.routeId, f.properties.name])).toEqual([['r', 'The Trek'], ['r', 'The Trek'], ['r', 'The Trek']]);
+    expect(got.features.map((f) => f.properties.basis)).toEqual(['mapped', 'approximate', 'mapped']);
+  });
+
+  it('draws nothing for no hikes', () => expect(hikeOverviewFeatures(days, [], null, {}).features).toEqual([]));
+
+  it('draws in a day colour on a white casing, named along the line, from the opening zoom', () => {
+    const layers = overviewLayers();
+    expect(layers.map((l) => l.id)).toEqual(['hike-all-casing', 'hike-all-line', 'hike-all-name']);
+    expect(layers.every((l) => (l as { source: string }).source === HIKE_ALL_SOURCE && !('minzoom' in l))).toBe(true);
+    expect(JSON.stringify(layers[1].paint)).toContain(OVERVIEW_COLOUR);
+    expect(DAY_COLOURS).toContain(OVERVIEW_COLOUR);
+    expect(JSON.stringify(layers[2].layout)).toContain('"name"');
   });
 });

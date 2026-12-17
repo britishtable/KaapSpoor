@@ -119,6 +119,10 @@
   // A multi-day hike open in the preview draws day by day (MapView's hike layers), so its one line steps aside.
   let hikeDrawn = $derived($openHike !== null && $openHike.routeId === selectedId ? selectedId : null);
   let trailIds = $derived(trailRouteIds({ level, shown: purposeShown, pastWashes }).filter((id) => id !== hikeDrawn));
+  // Under Multi-day hikes with none open, each listed hike draws whole and named from the opening zoom.
+  let overviewHikes = $derived(
+    purpose.id === 'multi-day' && hikeDrawn === null ? purposeShown.filter((e) => e.multiDay).map((e) => ({ id: e.id, title: e.title })) : []
+  );
   // "All routes, faintly" (Layers): every other lined route, at any zoom.
   let faintIds = $derived(faintRouteIds({ on: $layerVisibility.allRoutes, shown: purposeShown, drawn: trailIds }));
   let routeColors = $derived(trailColors(regional, areaColors));
@@ -452,6 +456,7 @@
       dotColor={insideArea?.color ?? null}
       places={mapPlaces}
       quiet={purposeDef?.landmarks ?? null}
+      hikes={overviewHikes}
     />
     <MapToolbar />
     <!-- On the map, not in the panel: the tuned map is never taken for the whole one, even

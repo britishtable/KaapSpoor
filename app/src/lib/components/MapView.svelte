@@ -52,7 +52,7 @@
   import { EXPLORE_LAYER, EXPLORE_SOURCE, exploreFeatures, exploreLayer, quietLandmarks } from '$lib/map/explore-layer';
   import { placeRequest, placeFate } from '$lib/map/place-request';
   import { openHike } from '$lib/map/multi-day-state';
-  import { HIKE_LINE_SOURCE, HIKE_POINT_SOURCE, dayBounds, dayLayers, dayLineFeatures, hikePointFeatures } from '$lib/map/multi-day-layer';
+  import { HIKE_ALL_SOURCE, HIKE_LINE_SOURCE, HIKE_POINT_SOURCE, dayBounds, dayLayers, dayLineFeatures, hikeOverviewFeatures, hikePointFeatures, overviewLayers } from '$lib/map/multi-day-layer';
   import { climb, dayDistance, type DayCollection } from '$lib/data/multi-day';
   import { featureInfo } from '$lib/map/feature-info';
   import InfoCard from './InfoCard.svelte';
@@ -108,7 +108,8 @@
     liftedId = null,
     dotColor = null,
     places = null,
-    quiet
+    quiet,
+    hikes = []
   }: {
     entries: RouteIndexEntry[];
     /** What the opening view frames, and what a fit to no area returns to.
@@ -157,6 +158,8 @@
     /** The purpose's way with the base map's landmarks: null leaves them be, else all but `keep`
      *  fade. Left out, they fade exactly while `places` is given (Explore). */
     quiet?: { keep: string[] } | null;
+    /** The multi-day hikes listed (the purpose is on, none open): each drawn whole, named, tappable. */
+    hikes?: { id: string; title: string }[];
   } = $props();
   let quieting = $derived(quiet !== undefined ? quiet : places !== null ? { keep: [] } : null);
 
@@ -376,6 +379,11 @@
         washMaxZoom: () => washMaxZoom
       });
       }
+
+      // Every multi-day hike listed, while the purpose is on: drawn whole over the route lines, under
+      // the open hike's days. Empty otherwise.
+      map.addSource(HIKE_ALL_SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      for (const layer of overviewLayers()) map.addLayer(layer);
 
       // The multi-day hike open in the preview: its days, nights and waypoints, over the route
       // lines and under the hiker's own track, marks, guide line and dot. Empty until one is open.
@@ -924,7 +932,7 @@
         // Route and trip lines answer for themselves (their own handlers); anything else
         // drawn from the map data says what it is.
         const box = [[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]] as [[number, number], [number, number]];
-        const owned = ['trip-line', 'hike-day-line', ...HIKE_MARKS, ...TRAIL_LAYERS].filter((id) => map!.getLayer(id));
+        const owned = ['trip-line', 'hike-day-line', 'hike-all-line', ...HIKE_MARKS, ...TRAIL_LAYERS].filter((id) => map!.getLayer(id));
         if (map!.queryRenderedFeatures(box, { layers: owned }).length) return;
         const plain = ['paths', 'waterways', 'cliffs', 'cliffs-teeth'].filter((id) => map!.getLayer(id));
         const f = map!.queryRenderedFeatures(box, { layers: plain })[0];
@@ -969,7 +977,14 @@
           if (f) openHikeMark(f.properties ?? {}, (f.geometry as GeoJSON.Point).coordinates as [number, number]);
         });
       }
-      for (const id of ['hike-day-line', ...HIKE_MARKS]) {
+      // A listed hike's whole line opens it, as its row does. A pin on it answers for itself.
+      map.on('click', 'hike-all-line', (e) => {
+        if (waypointAt(e.point) || landmarkAt(e.point)) return;
+        if (map!.queryRenderedFeatures(e.point, { layers: ['pins', 'pins-cluster'].filter((l) => map!.getLayer(l)) }).length) return;
+        const id = e.features?.[0]?.properties?.routeId;
+        if (typeof id === 'string') setSelected(id);
+      });
+      for (const id of ['hike-day-line', 'hike-all-line', ...HIKE_MARKS]) {
         map.on('mouseenter', id, () => (map!.getCanvas().style.cursor = 'pointer'));
         map.on('mouseleave', id, () => (map!.getCanvas().style.cursor = ''));
       }
@@ -1054,7 +1069,11 @@
     const open = shownHike;
     const days = regionDays;
     if (!map || !loaded) return;
-    if (open && !days) void loadHikeDays($currentRegion.id);
+    if ((open || hikes.length) && !days) void loadHikeDays($currentRegion.id);
+    const names = Object.fromEntries(hikes.map((h) => [h.id, h.title]));
+    (map.getSource(HIKE_ALL_SOURCE) as GeoJSONSource | undefined)?.setData(
+      hikeOverviewFeatures(days ?? NO_DAYS, hikes.map((h) => h.id), open?.routeId ?? null, names)
+    );
     const all = days ?? NO_DAYS;
     const id = open?.routeId ?? null;
     (map.getSource(HIKE_LINE_SOURCE) as GeoJSONSource | undefined)?.setData(dayLineFeatures(all, id, open?.day ?? null));

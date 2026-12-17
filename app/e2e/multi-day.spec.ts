@@ -204,6 +204,24 @@ test("the hike's page lists its days and huts too, with no measured total that c
   await expect(page.locator('main')).not.toContainText(/\b(8\.0|9\.2|17\.2) km/);
 });
 
+test('under the purpose, each hike draws whole and named from the opening zoom, and a tap on its line opens it', async ({ page }) => {
+  await ready(page);
+  await pickMultiDay(page);
+  const overview = () =>
+    onMap(page, async (map) => {
+      const data = (await (map.getSource('hike-all') as unknown as { getData(): Promise<GeoJSON.FeatureCollection> }).getData());
+      return [...new Set(data.features.map((f) => String(f.properties?.name)))].sort();
+    });
+  await expect.poll(overview, { timeout: 30_000 }).toEqual([ARANGIESKOP, TRAVERSE].sort());
+  const p = await pointOn(page, 'hike-all-line');
+  expect(p, 'a hike line in view at the opening zoom').not.toBeNull();
+  await page.mouse.click(p!.x, p!.y);
+  await expect(preview(page).getByRole('heading', { level: 2 })).toHaveText(new RegExp(`^(${TRAVERSE}|${ARANGIESKOP})$`), { timeout: 20_000 });
+  await expect(day(page, 1)).toBeVisible();
+  // Open, the hike draws day by day, and the overview steps aside.
+  await expect.poll(overview, { timeout: 15_000 }).toEqual([]);
+});
+
 // ---- taps on an open hike, with no purpose on: the Hex network's routes share its ground ----------
 
 /** A screen point (page pixels) on one of the open hike's layers, where `under` is drawn too if given. */
@@ -225,7 +243,7 @@ async function pointOn(page: Page, layer: string, under: string[] = []): Promise
           const others = map.getStyle().layers.map((l) => l.id)
             .filter((id) => id !== a.layer && /^(pois-|peaks|landmark-places|pins|explore|waypoints|hike-(warning|night|waypoint)$)/.test(id));
           const box: [[number, number], [number, number]] = [[p.x - 14, p.y - 14], [p.x + 14, p.y + 14]];
-          if (a.layer === 'hike-day-line' && map.queryRenderedFeatures(box, { layers: others }).length) continue;
+          if (a.layer.endsWith('-line') && map.queryRenderedFeatures(box, { layers: others }).length) continue;
           const below = !layers.length || map.queryRenderedFeatures([p.x, p.y], { layers }).length > 0;
           if (here && below) return { x: c.left + p.x, y: c.top + p.y };
         }
