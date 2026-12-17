@@ -224,6 +224,805 @@
    ]
   },
   {
+   "name": "Little Lion's Head",
+   "kind": "peak",
+   "lon": 18.34347,
+   "lat": -34.01679,
+   "text": "A 436 m peak between Llandudno and the Hout Bay valley, also called Klein Leeukop. The road from Hout Bay to Llandudno and Camps Bay crosses the pass between it and Judas Peak, known as Suikerbossie. The usual way up, from parking at the Ruyteplaats gates on the road up to the Suikerbossie restaurant, climbs a gravel path to rock bands with some easy scrambling; the most awkward part is a diagonal chimney, where a rope may be needed. From the trig beacon on top you can go back the same way, or down the south side towards Sandy Bay Nek past rock steps and a traverse beside a big drop.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Hout Bay - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Hout_Bay"
+    },
+    {
+     "title": "Little Lion's Head - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/hout-bay/little-lion-s-head"
+    }
+   ]
+  },
+  {
+   "name": "Houtbaainek",
+   "kind": "pass",
+   "lon": 18.34947,
+   "lat": -34.01094,
+   "text": "The pass between Judas Peak, the southernmost of the Twelve Apostles, and Little Lion's Head, which carries the road from Hout Bay to Llandudno and Camps Bay. It is known as Suikerbossie, and as the toughest hill on the Cape Argus Cycle Race.",
+   "sources": [
+    {
+     "title": "Hout Bay - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Hout_Bay"
+    },
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    }
+   ]
+  },
+  {
+   "name": "Judas Peak",
+   "kind": "peak",
+   "lon": 18.36084,
+   "lat": -34.001,
+   "text": "A 758 m peak, the southernmost in the chain known as the Twelve Apostles on the west side of the peninsula. The road from Hout Bay to Llandudno crosses the Suikerbossie pass between it and Little Lion's Head. The Apostles path along the Back Table, from the top of Kasteelspoort, passes Grootkop and Judas Peak on its way to Llandudno Ravine and down to Suikerbossie.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Hout Bay - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Hout_Bay"
+    },
+    {
+     "title": "Back Table (ie Top) - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/back-table-ie-top"
+    }
+   ]
+  },
+  {
+   "name": "Judas Peak",
+   "kind": "peak",
+   "lon": 18.47234,
+   "lat": -34.2783,
+   "text": "A 319 m peak above the cliffs immediately south of Smitswinkel Bay. Batsata Rock, an exposed granite rock inshore below it, marks the southern limit of the bay. The 14.5 km hike from the Cape Point gate to the visitor centre runs behind Judas Peak, over Die Boer and behind Paulsberg before dropping to the coast at Bordjiesrif.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Hiking to Cape Point - Ralph Pina",
+     "url": "https://ralphpina.com/2016/12/hiking-to-cape-point/"
+    }
+   ]
+  },
+  {
+   "name": "Paulsberg",
+   "kind": "peak",
+   "lon": 18.46315,
+   "lat": -34.29395,
+   "text": "The highest peak overlooking the south side of Smitswinkel Bay. The Krom River drains its western watershed and flows north-west across the Smitswinkelvlakte to join the Klaasjagters River. The 14.5 km hike from the Cape Point gate to the visitor centre passes behind Paulsberg before descending to Bordjiesrif for a walk along the coast.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Hiking to Cape Point - Ralph Pina",
+     "url": "https://ralphpina.com/2016/12/hiking-to-cape-point/"
+    }
+   ]
+  },
+  {
+   "name": "Vasco Dagamapiek",
+   "kind": "peak",
+   "lon": 18.47489,
+   "lat": -34.34567,
+   "text": "Vasco da Gama Peak, also called the Cape Point Highpoint: the highest point nearest the mouth of False Bay on the Cape Peninsula. The 14.5 km hike from the Cape Point gate to the visitor centre, after walking the coast from Bordjiesrif, climbs Vasco da Gama Peak and follows the peninsula's spine to the restaurant.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Hiking to Cape Point - Ralph Pina",
+     "url": "https://ralphpina.com/2016/12/hiking-to-cape-point/"
+    }
+   ]
+  },
+  {
+   "name": "Suther Peak",
+   "kind": "peak",
+   "lon": 18.32761,
+   "lat": -34.03326,
+   "text": "A 614.7 m peak often climbed together with Karbonkelberg: the two are linked by a low saddle that holds a pan after rain. The main route starts on the Rocket road above Sandy Bay, from parking near the end of Helgarde Road on the saddle above Hout Bay; the easiest line goes left around the top cliffs. Suther Peak has two summits: the higher one is easy, but the lower one, with the trig beacon, needs a step across a gap and a B-grade scramble.",
+   "sources": [
+    {
+     "title": "Suther Peak - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/hout-bay/suther-peak-from-hout-bay"
+    }
+   ]
+  },
+  {
+   "name": "Kapteinspiek",
+   "kind": "peak",
+   "lon": 18.33558,
+   "lat": -34.04709,
+   "text": "A 414 m peak to the west of Hout Bay and east of Karbonkelberg; with Little Lion's Head, Karbonkelberg and The Sentinel it borders Hout Bay on the west. On the coastal walk from Hout Bay to Llandudno, a path over the saddle between The Sentinel and Kapteinspiek is a short cut back to Hout Bay.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Hout Bay - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Hout_Bay"
+    },
+    {
+     "title": "Cape Peninsula Coastal Hikes - SouthAfrica.co.za",
+     "url": "https://southafrica.co.za/cape-peninsula-coastal-hikes.html"
+    }
+   ]
+  },
+  {
+   "name": "Kalk Bay Peak",
+   "kind": "peak",
+   "lon": 18.43954,
+   "lat": -34.11236,
+   "text": "The peak above Kalk Bay, also called Kalkbaaiberg. It can be climbed from the Silvermine South parking off Ou Kaapse Weg, or from Kalk Bay or Bailey's Kloof. The main path up runs parallel to a ridge on the peak's north side; following the ridge itself, the Kalk Bay Kam, is an easy scramble through dells, cracks and caves, and passes Spook Cave about two thirds of the way up.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Kalk Bay Kam - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/silvermine/kalk-bay-kam"
+    }
+   ]
+  },
+  {
+   "name": "Muizenberg Peak",
+   "kind": "peak",
+   "lon": 18.45911,
+   "lat": -34.10034,
+   "text": "The peak to the west of Muizenberg, the northernmost one directly overlooking the west side of False Bay. It gives the coastal views you only glimpse from Higher Steenberg Peak, and a longer circuit from Silvermine East takes it in after Wolfkop and Higher Steenberg. From Boyes Drive, a path signposted by SANParks goes up between Muizenberg Peak and Lower Steenberg Peak, and Muizenberg Buttress is a grade 3 scramble of 440 m from the road to the summit, with one exposed pitch where some may want a rope. There are rock-climbing routes on the peak.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Hike to Steenberg Peak - Cape Town Magazine",
+     "url": "https://www.capetownmagazine.com/steenberg-peak"
+    },
+    {
+     "title": "Muizenberg Buttress - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/silvermine/muizenberg-buttress"
+    },
+    {
+     "title": "Steenberg 'B' - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/silvermine/steenberg-buttress"
+    },
+    {
+     "title": "Silvermine Nature Reserve - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Silvermine_Nature_Reserve"
+    }
+   ]
+  },
+  {
+   "name": "St. James Peak",
+   "kind": "peak",
+   "lon": 18.45817,
+   "lat": -34.10832,
+   "text": "A 422 m peak above Boyes Drive with views of False Bay, St James and Muizenberg. The normal path from the top goes to Stonehenge and down Bailey's Kloof to the contour path. St James Buttress, reached from the stone arch at the entrance to Peck's Valley on Boyes Drive, is a cross-country grade 3 scramble from about 70 m to the summit; its first crack can be wet and slippery in winter.",
+   "sources": [
+    {
+     "title": "St Jame's Buttress - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/silvermine/st-james-buttress"
+    }
+   ]
+  },
+  {
+   "name": "Lower Steenberg",
+   "kind": "peak",
+   "lon": 18.44706,
+   "lat": -34.0938,
+   "text": "A peak above Boyes Drive at Lakeside, whose prominent ridge is called Lakeside Ridge. A path from a SANParks sign on Boyes Drive goes up between it and Muizenberg Peak, and a cairned track runs south along the ridge from the summit towards Muizenberg Peak. On the west side a gully leads down past Abduruman's cave to the navy signals masts. The face left of Lakeside Ridge has a scramble route that catches the morning sun and dries quickly in winter.",
+   "sources": [
+    {
+     "title": "Steenberg 'B' - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/silvermine/steenberg-buttress"
+    }
+   ]
+  },
+  {
+   "name": "Higher Steenberg",
+   "kind": "peak",
+   "lon": 18.43619,
+   "lat": -34.09326,
+   "text": "A peak in Silvermine East, the part of the reserve east of Ou Kaapse Weg above Tokai, Muizenberg and Kalk Bay. A circular walk of about three hours from the Gate 2 parking goes clockwise up Wolfkop and on to Higher Steenberg Peak, then over the plateau and down to the gravel road; on the way, a rock overhang known as the Fat Lady Shelter makes a shady picnic spot. The hike gives a view of the mountain range from Tokai to Cape Town, with the city below, and a glimpse of the coastal views that Muizenberg Peak, on a longer circuit, shows in full.",
+   "sources": [
+    {
+     "title": "Hike to Steenberg Peak - Cape Town Magazine",
+     "url": "https://www.capetownmagazine.com/steenberg-peak"
+    }
+   ]
+  },
+  {
+   "name": "Wolfkop",
+   "kind": "peak",
+   "lon": 18.4264,
+   "lat": -34.09281,
+   "text": "A small peak in Silvermine South, a short, easy scramble from the Silvermine South parking that takes about an hour if you come down the shortest way. The clockwise circuit from the Gate 2 parking off Ou Kaapse Weg goes up Wolfkop and on to Higher Steenberg Peak; another way back from Wolfkop circles right into the valley and returns over Maiden's Peak.",
+   "sources": [
+    {
+     "title": "Wolfkop - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/silvermine/wolfkop"
+    },
+    {
+     "title": "Hike to Steenberg Peak - Cape Town Magazine",
+     "url": "https://www.capetownmagazine.com/steenberg-peak"
+    }
+   ]
+  },
+  {
+   "name": "Blokhuiskop",
+   "kind": "peak",
+   "lon": 18.42401,
+   "lat": -34.11305,
+   "text": "A 417 m buttress in Silvermine South, south of Kleintuinkop, projecting out over the Noordhoek valley. It looks nondescript but is full of chimneys, cracks and nooks; a scramble goes round it through a narrow slot to a sheltered dell surrounded by pinnacles. It is approached from the east up Echo Valley or the Trappies path to Arch Rock, or from the west straight up the ridge from the Sunbird Centre.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Blockhuiskop - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/silvermine/blockhuiskop"
+    }
+   ]
+  },
+  {
+   "name": "Klein-Tuinkop",
+   "kind": "peak",
+   "lon": 18.42898,
+   "lat": -34.11046,
+   "text": "A 492 m peak in Silvermine South, north of Blokhuiskop, with a simple walk up from Bertie's Balcony and two scramble routes. The more common, Dassies Kasteel, leaves the valley that leads up to the Amphitheatre, traverses under the main face past Ystervark Cave and climbs a grade 2 break that looks onto Ou Kaapse Weg; it is in shade in winter, when the rock can be slippery with white lichen. The direct line up the face has some grade 3 scrambling near the top and catches the morning sun.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Kleintuinkop - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/silvermine/kleintuinkop"
+    },
+    {
+     "title": "Blockhuiskop - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/silvermine/blockhuiskop"
+    }
+   ]
+  },
+  {
+   "name": "Trappies Kop",
+   "kind": "peak",
+   "lon": 18.44021,
+   "lat": -34.1278,
+   "text": "A 240 m hill above Kalk Bay; its Afrikaans name, Trappieskop, means 'steps hill'. A stepped path starts at a Trappieskop sign at the end of Boyes Drive, in the cul-de-sac Godfrey Road, and the path from the top ends on a broad, flat rock terrace known as the Kalk Bay Lookout. The crags below the top carry many bolted sport routes, short and mostly powerful on hard quartzitic sandstone; most are in the sun for most of the day, which makes it a good winter crag.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Kalk Bay - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Kalk_Bay"
+    },
+    {
+     "title": "Trappies Surprise - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/silvermine/trappies-surprise"
+    },
+    {
+     "title": "Trappieskop - Description - 27 Crags",
+     "url": "https://27crags.com/crags/trappieskop/description"
+    }
+   ]
+  },
+  {
+   "name": "Simonsberg",
+   "kind": "peak",
+   "lon": 18.44058,
+   "lat": -34.20649,
+   "text": "The peak above Simon's Town. A cross-country scramble goes up its front from Jan Smuts Drive, through the Baboon's Armchair and straight up through several rock bands. The ridge runs south from the top down to the Blockhouse Gap, with a sangar above the nek, and north over North Peak towards Just Nuisance's grave.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Simonsberg - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/simonstown/simonsberg"
+    },
+    {
+     "title": "North Peak - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/simonstown/north-peak"
+    }
+   ]
+  },
+  {
+   "name": "North Peak",
+   "kind": "peak",
+   "lon": 18.43578,
+   "lat": -34.2025,
+   "text": "A peak above Jan Smuts Drive in Simon's Town, on the ridge north of Simonsberg; an old lookout point marks its top. The usual way up is an easy cross-country scramble from Jan Smuts Drive along the Smitswinkel path and through the Baboon's Armchair. From the top you can carry on south over Simonsberg to the Blockhouse Gap, or north down the ridge to Just Nuisance's grave and the Klawer Steps into Simon's Town.",
+   "sources": [
+    {
+     "title": "North Peak - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/simonstown/north-peak"
+    }
+   ]
+  },
+  {
+   "name": "Swartkop",
+   "kind": "peak",
+   "lon": 18.45069,
+   "lat": -34.21589,
+   "text": "The highest point on the southern peninsula, above Simon's Town. The normal walk up goes by way of the Blockhouse. The Swartkops traverse follows the range between Simon's Town and the Cape Point reserve above Smitswinkel Bay, partly over private land; it needs a free SANParks permit and cars at both ends, and most parties start at the Smitswinkel end.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Swartkop Left Face - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/simonstown/swartkop-left-face"
+    },
+    {
+     "title": "Swartkops Traverse - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/simonstown/swartkops-traverse"
+    }
+   ]
+  },
+  {
+   "name": "Grootkop",
+   "kind": "peak",
+   "lon": 18.3754,
+   "lat": -33.99228,
+   "text": "An 857 m peak, large, rocky and rounded, that blocks the view of the end of the Twelve Apostles range. The Apostles path along the Back Table passes it on the east side on its way to Judas Peak and Llandudno Ravine. The summit is reached from the vlakte on its north side with some scrambling, and the Yellowwood traverse goes almost all the way round it below the cliffs.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Grootkop + Yellowwood Traverse - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/atlantic-west/grootkop-yellowwood-traverse"
+    },
+    {
+     "title": "Back Table (ie Top) - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/back-table-ie-top"
+    }
+   ]
+  },
+  {
+   "name": "Grootkop",
+   "kind": "peak",
+   "lon": 18.39098,
+   "lat": -34.18463,
+   "text": "A 390 m peak northeast of Scarborough. The Red Hill road, which goes up and over from Simon's Town to Scarborough, is the starting point for walks to Grootkop, the Kleinplas Dam and beyond.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Redhill Direct - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/simonstown/redhill-direct-from-the-sea"
+    }
+   ]
+  },
+  {
+   "name": "Red Hill",
+   "kind": "peak",
+   "lon": 18.41899,
+   "lat": -34.18896,
+   "text": "A peak above Simon's Town whose name is better known for the road over the mountains from Simon's Town to Scarborough. A prominent rock on its front, painted white with a red cross by sailors in 1812, looks like the top from below but is not; the Red Hill beacon is further along the ridge. An old mule track runs in a straight line from the Red Hill road down to Simon's Town, crossing the road twice.",
+   "sources": [
+    {
+     "title": "Redhill Direct - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/simonstown/redhill-direct-from-the-sea"
+    }
+   ]
+  },
+  {
+   "name": "Reserve Peak",
+   "kind": "peak",
+   "lon": 18.41052,
+   "lat": -33.98213,
+   "text": "An 844 m summit on the Back Table of Table Mountain, between the Smuts Track and the dams, one of several minor summits there that make fun ascents. The way up is the ridge from the Smuts Track about 100 m north of the Ash Valley path, scrambling in and out of nooks and crannies before going over and down towards the Hely-Hutchinson Dam. Across Ash Valley to the south is an interesting rock formation called Split Rock.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Reserve, Cleft and Junction Peaks - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/newlands-east/reserve-cleft-and-junction-peaks"
+    },
+    {
+     "title": "Back Table (ie Top) - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/back-table-ie-top"
+    }
+   ]
+  },
+  {
+   "name": "Cleft Peak",
+   "kind": "peak",
+   "lon": 18.41268,
+   "lat": -33.98001,
+   "text": "An 833 m summit on the Back Table of Table Mountain, between the Smuts Track and the dams. A ridge leads up towards it from about 100 m north of where Nursery Ravine meets the Smuts Track; bear right around its face and find a crack to the top. From the top you can go down into well-known grassy dells, with several scrambling routes back out of them.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Reserve, Cleft and Junction Peaks - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/newlands-east/reserve-cleft-and-junction-peaks"
+    }
+   ]
+  },
+  {
+   "name": "Junction Peak",
+   "kind": "peak",
+   "lon": 18.41588,
+   "lat": -33.97383,
+   "text": "A 919 m summit on the Back Table of Table Mountain, one of several minor summits there that make fun ascents. Follow the Aqueduct from the Smuts Track towards Echo Valley; at the nek, an ascending traverse and a scramble lead to the top.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Reserve, Cleft and Junction Peaks - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/newlands-east/reserve-cleft-and-junction-peaks"
+    },
+    {
+     "title": "Back Table (ie Top) - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/back-table-ie-top"
+    }
+   ]
+  },
+  {
+   "name": "Oppelskop",
+   "kind": "peak",
+   "lon": 18.4298,
+   "lat": -33.94909,
+   "text": "The north-west ridge on the front of Devil's Peak, the first ridge left of the Saddle when seen from Cape Town. Oppelskop Ridge is one of the routes up Devil's Peak that does not go by the saddle: a scramble from the contour paths off the Saddle zig-zag path, past the ruin of an old stone fire watcher's shelter, to the path coming up from the Saddle.",
+   "sources": [
+    {
+     "title": "Devil's Peak Oppelskop Ridge 'B' - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/devils-peak/devil-s-peak-oppelskop-ridge-b"
+    },
+    {
+     "title": "Devil's Peak (Cape Town) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Devil%27s_Peak_(Cape_Town)"
+    }
+   ]
+  },
+  {
+   "name": "Minor Peak",
+   "kind": "peak",
+   "lon": 18.4406,
+   "lat": -33.95233,
+   "text": "An 856 m peak on the north flank of Devil's Peak. Mowbray Ridge, one of the most spectacular ridge climbs on the Table Mountain massif, goes up behind the King's Blockhouse past an old outlook hut and along a very exposed knife-edge to finish on it. From there you either climb the upper part of the Eastern Buttress or traverse west to the top of Oppelskop Ridge and the standard path from the Saddle.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Mowbray Ridge - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/devils-peak/mobray-ridge"
+    }
+   ]
+  },
+  {
+   "name": "Die Saal",
+   "kind": "pass",
+   "lon": 18.4338,
+   "lat": -33.95848,
+   "text": "The saddle, or nek, between Table Mountain and Devil's Peak, with Saddle Rock on it. A zig-zag path climbs to it from Tafelberg Road, and Newlands Ravine and Saddle Ravine are popular routes up; from the saddle a straightforward path climbs to the top of Devil's Peak. Burchell's sugarbush had been wiped out on the peninsula by too-frequent fires, but a stand of a dozen or so plants has been rediscovered here.",
+   "sources": [
+    {
+     "title": "Devil's Peak (Cape Town) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Devil%27s_Peak_(Cape_Town)"
+    },
+    {
+     "title": "Saddle Ravine - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/devils-peak/saddle-ravine"
+    },
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    }
+   ]
+  },
+  {
+   "name": "Separation Buttress",
+   "kind": "peak",
+   "lon": 18.36545,
+   "lat": -33.99749,
+   "text": "One of the eighteen peaks of the Twelve Apostles, in the southern part of the range, approached by way of Llandudno Ravine. It is a very remote part of the mountain with few escape routes; a scramble across its south-west face, which uses part of a frontal route climbed in 1916, is only for the very experienced, and a rope is strongly recommended. Myburgh's Waterfall Ravine, close to the buttress, is another way down, but not in winter or after rain.",
+   "sources": [
+    {
+     "title": "Twelve Apostles (mountains) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Twelve_Apostles_(mountains)"
+    },
+    {
+     "title": "Separation Buttress - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/atlantic-west/separation-buttress"
+    }
+   ]
+  },
+  {
+   "name": "Slangolie",
+   "kind": "cliff",
+   "lon": 18.38065,
+   "lat": -33.98049,
+   "text": "Slangolie Buttress, one of the eighteen peaks of the Twelve Apostles, between Spring and Corridor. Corridor Ravine, between it and Corridor Buttress, is an easy, open ravine and the furthest ascent from the Pipe Track that SANParks maintains; the way there passes Slangolie Cave. Slangolie Ravine, which also starts off the Pipe Track, is unstable, with frequent rockfalls, and is signed as dangerous at the bottom and the top.",
+   "sources": [
+    {
+     "title": "Twelve Apostles (mountains) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Twelve_Apostles_(mountains)"
+    },
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Corridor Ravine - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/atlantic-west/corridor-ravine"
+    },
+    {
+     "title": "Slangolie Ravine - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/atlantic-west/slangolie-ravine"
+    }
+   ]
+  },
+  {
+   "name": "Ascension Buttress",
+   "kind": "peak",
+   "lon": 18.42868,
+   "lat": -33.96632,
+   "text": "A buttress on the Newlands side of Table Mountain that ends in a sheer 300 m cliff. The Ascension traverse crosses grass ledges below that cliff, between Ascension Ravine and the Saddle Knife Edge, at two levels about 60 to 90 m apart; each takes about an hour. Crossing the Grassy and Fir Tree ravines on the way can be wet and dangerous.",
+   "sources": [
+    {
+     "title": "Ascension Traverse - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/newlands-east/ascension-traverse"
+    }
+   ]
+  },
+  {
+   "name": "Noordhoek Peak",
+   "kind": "peak",
+   "lon": 18.38016,
+   "lat": -34.07273,
+   "text": "A 764 m peak in the western part of Silvermine. A circuit from the car park near the Silvermine dam goes to the top of Blackburn Ravine, along the Panorama ridge to the summit, and back over Crassula ridge; a saddle links the peak to Chapman's Peak. From 2006 the cliffs below Noordhoek Peak held the only Verreaux's eagle nest left on the peninsula; one of the pair disappeared in 2013, and a pair was seen again in early 2017.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Steenberg Ridge & Panorama - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/silvermine/circuit-of-the-ridges"
+    },
+    {
+     "title": "A short walk to Noordhoek Peak - Ralph Pina",
+     "url": "https://ralphpina.com/2016/07/a-short-walk-to-noordhoek-peak/"
+    }
+   ]
+  },
+  {
+   "name": "Vlakkenberg",
+   "kind": "peak",
+   "lon": 18.39853,
+   "lat": -34.0275,
+   "text": "A mountain on the east side of Hout Bay; the Constantia Nek pass, over to Constantia, lies between it and the back slopes of Table Mountain. A path heads south from Constantia Nek over Vlakkenberg towards Constantiaberg, another runs on to Skoorsteenberg, and the Hoerikwaggo Trail comes down from it to East Fort. A scramble along a ridge of three rocky peaks used to start off Bay Road, but that start is now fenced off and closed, and the ridge is now reached from Blue Valley Avenue.",
+   "sources": [
+    {
+     "title": "Hout Bay - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Hout_Bay"
+    },
+    {
+     "title": "Constantia Nek - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Constantia_Nek"
+    },
+    {
+     "title": "Vlakkenberg 3 Rocky Peaks ridge - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/silvermine/vlakkenberg-3-rocky-peaks-ridge"
+    },
+    {
+     "title": "Skoorsteenkam - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/hout-bay/skoorsteenkam2"
+    }
+   ]
+  },
+  {
+   "name": "Skoorsteenberg",
+   "kind": "peak",
+   "lon": 18.3714,
+   "lat": -34.03235,
+   "text": "Twin peaks above Hout Bay, joined to Vlakkenberg by a path. The names are confused: many maps call the twin peaks Skoorsteenkop, but Skoorsteenkop is properly the small, squat pinnacle lower down to the west, overlooking the Hout Bay valley. Each twin has a short ridge scramble from the top of Andrews Road in Scott Estate, and the quickest way down is east along the Vlakkenberg path to its lowest point, then down a cairned path into Baviaanskloof.",
+   "sources": [
+    {
+     "title": "Skoorsteenkam - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/hout-bay/skoorsteenkam2"
+    },
+    {
+     "title": "Skoorsteenkam sub - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/hout-bay/skoosteenkam"
+    }
+   ]
+  },
+  {
+   "name": "Eagles' Nest",
+   "kind": "peak",
+   "lon": 18.40401,
+   "lat": -34.00709,
+   "text": "An outcrop overlooking Constantia Nek. The Jeep Track from the nek makes a sharp hairpin just below it; a path from the turning circle there leads up to the neck between Eagles Nest and Constantia Corner, the start of a popular short route up the south-east corner of Table Mountain past Camel Rock.",
+   "sources": [
+    {
+     "title": "Constantia Nek - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Constantia_Nek"
+    },
+    {
+     "title": "Constantia Corner - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/newlands-east/constantia-corner"
+    }
+   ]
+  },
+  {
+   "name": "Brakkloofrant",
+   "kind": "peak",
+   "lon": 18.41148,
+   "lat": -34.13894,
+   "text": "A ridge above Fish Hoek with an easy, pleasant walk known for its flowers and views, signposted from the parking near the end of Berg Road and Mountain Road. Its summit beacon is 2 m higher than the one on Elsies Peak.",
+   "sources": [
+    {
+     "title": "Elsies Pk Brakkloofrant - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/simonstown/elsies-pk-brakkloof-ridge"
+    }
+   ]
+  },
+  {
+   "name": "Ridge Peak",
+   "kind": "peak",
+   "lon": 18.43986,
+   "lat": -34.11516,
+   "text": "A 507 m peak, one of the mountains bounding the Fish Hoek valley on the north. The Circuit of the Ridges scramble turns off the Spes Bona path shortly before it enters the forest and follows a line up Ridge Peak to the Amphitheatre, then down the crest of Cave Peak to Arch Rock.",
+   "sources": [
+    {
+     "title": "Cape Peninsula - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cape_Peninsula"
+    },
+    {
+     "title": "Fish Hoek Valley - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Fish_Hoek_Valley"
+    },
+    {
+     "title": "Circuit of the Ridges - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/peninsula/silvermine/circuit-of-the-ridges_1"
+    }
+   ]
+  },
+  {
+   "name": "Kloof Corner",
+   "kind": "viewpoint",
+   "lon": 18.39885,
+   "lat": -33.94912,
+   "text": "The corner at the western end of the Table Mountain cliffs, reached by one of the mountain's easier hikes: about 1.5 km from a sign at the Kloof Nek Water Treatment Plant on Tafelberg Road, much of it up some 215 stone and log stairs, 20 to 40 minutes each way. The stairs reach the Camps Bay end of the Contour Path; turn right around the corner for views of the Twelve Apostles, Camps Bay, Lion's Head, the City Bowl and the Atlantic. It is one of the city's best sunrise and sunset spots, but can be windy; take a torch for the walk down. The steps are the first part of Kloof Corner Ridge, a much harder scramble with chains, exposed pitches and a narrow final crack.",
+   "sources": [
+    {
+     "title": "Kloof Corner Hike - Secret Cape Town",
+     "url": "https://secretcapetown.co.za/kloof-corner-hike/"
+    },
+    {
+     "title": "Kloof Corner: The perfect hike for sunrise and sunset chasers - Cape Town ETC",
+     "url": "https://www.capetownetc.com/things-to-do-cape-town/kloof-corner-the-perfect-hike-for-sunrise-and-sunset-chasers/"
+    },
+    {
+     "title": "Table Mountain - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Table_Mountain"
+    },
+    {
+     "title": "Kloof Corner Ridge - Mountain Meanders",
+     "url": "https://sites.google.com/site/mountainmeanderswiki/Home/Table-Mountain/front-face-north/kloof-corner"
+    }
+   ]
+  },
+  {
+   "name": "Lakeside Pinnacle",
+   "kind": "cliff",
+   "lon": 18.45617,
+   "lat": -34.09163,
+   "text": "A climbing crag above Boyes Drive in Lakeside with short sport routes, popular with beginners; after Silvermine it is the most popular sport crag on the peninsula. Turn up Boyes Drive from the Main Road in Lakeside and park at the roadside about 1.5 km on, shortly after the first long bend; a path climbs the bushy slope to the base of the crag.",
+   "sources": [
+    {
+     "title": "Lakeside Pinnacle - Description - 27 Crags",
+     "url": "https://27crags.com/crags/lakeside-pinnacle/description"
+    },
+    {
+     "title": "Lakeside Pinnacle - Access - 27 Crags",
+     "url": "https://27crags.com/crags/lakeside-pinnacle/access"
+    },
+    {
+     "title": "Silvermine - Access - 27 Crags",
+     "url": "https://www.27crags.com/crags/silvermine/access"
+    }
+   ]
+  },
+  {
+   "name": "Muizenberg Crag",
+   "kind": "cliff",
+   "lon": 18.46117,
+   "lat": -34.09929,
+   "text": "A multi-pitch trad climbing crag above Boyes Drive, just around the corner from Lakeside Pinnacle, with routes of normally four or five pitches from grade 14 to 23. The walk up from the large sandstone boulder beside Boyes Drive takes about 20 minutes. It is in shade in the afternoon and dries out quickly, which makes it a good winter venue, and there are excellent top-rope problems above the tea cave.",
+   "sources": [
+    {
+     "title": "Muizenberg Crag - UKC Logbook",
+     "url": "https://www.ukclimbing.com/logbook/crag.php?id=3727"
+    }
+   ]
+  },
+  {
+   "name": "Silvermine Main Crag",
+   "kind": "cliff",
+   "lon": 18.40261,
+   "lat": -34.07106,
+   "text": "One of the Silvermine crags, the most popular climbing on the peninsula. Main Crag is the most intimidating of them, high and steep, with the best sustained climbing on good, hard sandstone; the smaller Silverminor crag is tucked beneath it. Enter the reserve at the top of Ou Kaapse Weg (entrance fee or Wild Card) and park near the reservoir. The crags go into the shade in the early afternoon.",
+   "sources": [
+    {
+     "title": "Silvermine - Description - 27 Crags",
+     "url": "https://27crags.com/crags/silvermine/description"
+    },
+    {
+     "title": "Silvermine - Access - 27 Crags",
+     "url": "https://www.27crags.com/crags/silvermine/access"
+    },
+    {
+     "title": "Silvermine Crags - UKC Logbook",
+     "url": "https://www.ukclimbing.com/logbook/crag.php?id=3678"
+    }
+   ]
+  },
+  {
+   "name": "Fawlty Towers Crag",
+   "kind": "cliff",
+   "lon": 18.3964,
+   "lat": -34.06823,
+   "text": "The furthest of the Silvermine climbing crags, which usually escapes the crowds found at the others. Its climbing is steeper and roofier than elsewhere at Silvermine, and it has few routes below grade 21. Park near the Silvermine reservoir, through the reserve gate at the top of Ou Kaapse Weg.",
+   "sources": [
+    {
+     "title": "Silvermine - Description - 27 Crags",
+     "url": "https://27crags.com/crags/silvermine/description"
+    },
+    {
+     "title": "Silvermine - Access - 27 Crags",
+     "url": "https://www.27crags.com/crags/silvermine/access"
+    },
+    {
+     "title": "Silvermine Crags - UKC Logbook",
+     "url": "https://www.ukclimbing.com/logbook/crag.php?id=3678"
+    }
+   ]
+  },
+  {
    "name": "Wally's Cave",
    "kind": "cave",
    "lon": 18.38969,
