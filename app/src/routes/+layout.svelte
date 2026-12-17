@@ -25,7 +25,7 @@
 
 <!-- The map page has its own bar (MapToolbar), so it keeps the whole screen. -->
 {#if page.route.id !== '/'}
-  <header><a href="{base}/">Spoorsny</a> · <a href="{base}/settings">Settings</a> · <a href="{base}/account">Account</a></header>
+  <header><a href="{base}/">Spoorsny</a> · <a href="{base}/tracks">My tracks</a> · <a href="{base}/settings">Settings</a> · <a href="{base}/account">Account</a></header>
 {/if}
 <UpgradeBanner />
 <ActiveHikeBanner />

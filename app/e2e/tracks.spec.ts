@@ -47,6 +47,22 @@ test.describe('My tracks', () => {
     await expect(page.getByText(/Import a GPX file from a watch or another app/)).toBeVisible();
   });
 
+  test('showing a track from another region switches the map to that region', async ({ page }) => {
+    await page.goto('tracks');
+    const hex = `<gpx><trk><name>Hex ridge</name><trkseg><trkpt lat="-33.4950" lon="19.3300"/><trkpt lat="-33.4960" lon="19.3400"/><trkpt lat="-33.4970" lon="19.3500"/></trkseg></trk></gpx>`;
+    await page.getByLabel('Import GPX file').setInputFiles({ name: 'hex.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(hex) });
+    await expect(page.getByLabel('Track name')).toHaveValue('Hex ridge');
+    await page.getByRole('button', { name: 'Show on map' }).click();
+    await expect(page.getByRole('button', { name: 'Region: Hex River' })).toBeVisible({ timeout: 30_000 });
+    await expect
+      .poll(() => page.evaluate(() => {
+        const map = (document.querySelector('[data-testid="map"]') as unknown as { __maplibreMap?: import('maplibre-gl').Map }).__maplibreMap;
+        return map?.getLayer('my-tracks-line') ? map.queryRenderedFeatures({ layers: ['my-tracks-line'] }).length : 0;
+      }), { timeout: 30_000 })
+      .toBeGreaterThan(0);
+    await expect(page.getByRole('button', { name: 'Follow this track' })).toBeVisible();
+  });
+
   test('a file that is not GPX is refused in a sentence', async ({ page }) => {
     await page.goto('tracks');
     await page.getByLabel('Import GPX file').setInputFiles({ name: 'notes.gpx', mimeType: 'text/plain', buffer: Buffer.from('hello') });

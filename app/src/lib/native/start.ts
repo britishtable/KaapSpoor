@@ -10,6 +10,9 @@ import { base } from '$app/paths';
 import { configureRegionPacks, checkRegionPack, refreshManifest } from '../map/region-packs';
 import { parseManifest, TILE_MANIFEST_URL } from '../map/tile-manifest';
 import { archivesFound } from '../map/tiles';
+import { goto } from '$app/navigation';
+import { watchOpenedFiles } from './opened-file';
+import { importOpened } from '../tracks/opened';
 
 let backListener: { remove: () => Promise<void> } | null = null;
 
@@ -47,6 +50,8 @@ export async function startNative(): Promise<void> {
 	configurePacks(nativePackFs);
 	for (const id of Object.keys(PACKS)) void checkPack(id).catch(() => {});
 	void findRegionMaps();
+	// A GPX file opened or shared from another app becomes a track in My tracks.
+	void watchOpenedFiles((file) => void importOpened(file, goto)).catch(() => {});
 	await backListener?.remove();
 	// The query counts: a purpose (?for=) and an entered area (?area=) are the home page's query,
 	// so by pathname alone Back would put the app away with either still on. The app always opens

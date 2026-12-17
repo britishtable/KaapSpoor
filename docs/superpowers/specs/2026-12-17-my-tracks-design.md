@@ -1,6 +1,6 @@
 # My tracks: import a GPX, keep recordings, follow either
 
-Date: 2026-12-17. Status: awaiting the owner's approval.
+Date: 2026-12-17. Status: approved by the owner 2026-12-17 and built the same day; see "As built" at the end.
 
 ## Why
 
@@ -159,3 +159,26 @@ it needs testing on the owner's phone.
 - A browser test: import a file on the website, see it listed and drawn, follow it, delete it.
 - On the owner's phone: import from the file picker, save a recording, follow a track, and
   open a GPX from Files and from WhatsApp.
+
+## As built (2026-12-17)
+
+Differences from the design above, each the builder's call:
+
+- **A track outside the mapped regions is kept but not drawn.** The map is held inside the
+  region it shows (its bounds are fixed per region), so it cannot go to a track elsewhere.
+  Such a track's page says so and offers no "Show on map"; it can still be followed (the
+  strip gives distances from GPS) and exported.
+- **The Layers switch is a layer group** ("My tracks", under Lines), like every other switch.
+- **A recording's marks** are the spots marked between its first and last point; the spots
+  themselves stay in the recorder's list.
+- **Android offers Spoorsny for five file types** (`application/gpx+xml`, `application/gpx`,
+  `application/xml`, `text/xml`, `application/octet-stream`), because apps describe GPX files
+  inconsistently. So Spoorsny also appears for other XML and unknown files; one that is not
+  GPX is refused with the usual sentence.
+- **The profile of a track with gaps** runs its segments end to end.
+
+Proven: unit tests for the reader, store, layer, follow, save and opened-file paths; browser
+tests for import, map drawing, following, region switching and deleting; on the emulator
+(API 36), a GPX opened with the app while running and shared to it from a cold start. A bug
+the browser test caught: a filter on `MultiLineString` drew nothing for one-segment tracks.
+Not yet proven: the owner's phone, and real file apps (Files, WhatsApp, email).

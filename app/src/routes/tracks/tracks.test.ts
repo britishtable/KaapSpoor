@@ -12,6 +12,7 @@ import Page from './+page.svelte';
 import { addTracks, deleteTrack, savedTracks, loadTracks } from '$lib/tracks/store';
 import { trackRequest } from '$lib/tracks/request';
 import { guidance } from '$lib/map/guidance';
+import { openedTrack } from '$lib/tracks/opened';
 import type { ParsedTrack } from '$lib/tracks/gpx';
 
 const climb: ParsedTrack = {
@@ -82,6 +83,17 @@ describe('My tracks', () => {
     await pick('<kml/>');
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe("This isn't a GPX file."));
     expect(get(savedTracks)).toEqual([]);
+  });
+
+  it('shows what became of a file opened from another app, even when already on the page', async () => {
+    const [t] = await addTracks([plan], 'imported');
+    render(Page);
+    await screen.findByText('Plan');
+    openedTrack.set({ problem: "This isn't a GPX file." });
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe("This isn't a GPX file."));
+    openedTrack.set({ id: t.id });
+    await waitFor(() => expect((screen.getByLabelText('Track name') as HTMLInputElement).value).toBe('Plan'));
+    expect(get(openedTrack)).toBeNull();
   });
 
   describe('a track', () => {

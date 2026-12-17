@@ -15,6 +15,7 @@
   import { trackRequest } from '$lib/tracks/request';
   import { trackRegion } from '$lib/tracks/layer';
   import { guidance } from '$lib/map/guidance';
+  import { openedTrack } from '$lib/tracks/opened';
 
   let ready = $state(false);
   let openId = $state<string | null>(null);
@@ -34,6 +35,17 @@
     await loadTracks().catch(() => {});
     openId = new URLSearchParams(location.search).get('id');
     ready = true;
+  });
+
+  // A file opened from another app (in the Android app): show what became of it, once.
+  $effect(() => {
+    const o = $openedTrack;
+    if (!o) return;
+    openedTrack.set(null);
+    confirming = false;
+    openId = o.id ?? null;
+    problem = o.problem ?? null;
+    note = o.note ?? null;
   });
 
   async function onFile(e: Event) {
@@ -79,16 +91,23 @@
     await goto(`${base}/`);
   }
 
+  // The phone's share sheet, loaded in the app only. Kept out of any try block: the bundler
+  // leaves code inside one alone, and the website's bundle would then carry the phone's code.
+  async function shareOnPhone(name: string, gpx: string, title: string): Promise<boolean> {
+    if (NATIVE) {
+      const { shareFile } = await import('$lib/native/export');
+      await shareFile(name, gpx, title);
+      return true;
+    }
+    return false;
+  }
+
   async function exportGpx() {
     if (!open) return;
     const name = `${open.name.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'track'}.gpx`;
     const gpx = trackGpx(open);
     try {
-      if (NATIVE) {
-        const { shareFile } = await import('$lib/native/export');
-        await shareFile(name, gpx, open.name);
-        return;
-      }
+      if (await shareOnPhone(name, gpx, open.name)) return;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([gpx], { type: 'application/gpx+xml' }));
       a.download = name;
