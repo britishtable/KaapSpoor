@@ -1,0 +1,63 @@
+import { test, expect } from '@playwright/test';
+
+// A short walk on Table Mountain's front face, with heights, and a waypoint.
+const GPX = `<?xml version="1.0"?>
+<gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1">
+  <wpt lat="-33.9570" lon="18.4040"><name>Rest spot</name></wpt>
+  <trk><name>Platteklip test walk</name><trkseg>
+    <trkpt lat="-33.9540" lon="18.4100"><ele>380</ele></trkpt>
+    <trkpt lat="-33.9560" lon="18.4070"><ele>520</ele></trkpt>
+    <trkpt lat="-33.9580" lon="18.4040"><ele>700</ele></trkpt>
+    <trkpt lat="-33.9600" lon="18.4020"><ele>900</ele></trkpt>
+  </trkseg></trk>
+</gpx>`;
+
+test.describe('My tracks', () => {
+  test('a GPX file is imported, listed, drawn on the map, followed and deleted', async ({ page }) => {
+    await page.goto('tracks');
+    await expect(page.getByText(/Import a GPX file from a watch or another app/)).toBeVisible();
+    await page.getByLabel('Import GPX file').setInputFiles({ name: 'walk.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(GPX) });
+
+    // It opens the new track: its name, its figures, its profile.
+    await expect(page.getByLabel('Track name')).toHaveValue('Platteklip test walk');
+    await expect(page.getByText(/^Imported · \d+ m · 520 m up$/)).toBeVisible();
+    await expect(page.getByText('1 marked spot')).toBeVisible();
+
+    // On the map: framed, drawn, and its card open.
+    await page.getByRole('button', { name: 'Show on map' }).click();
+    await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({ timeout: 30_000 });
+    await expect(page.getByText('Platteklip test walk').first()).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => {
+        const map = (document.querySelector('[data-testid="map"]') as unknown as { __maplibreMap: import('maplibre-gl').Map }).__maplibreMap;
+        return map.getLayer('my-tracks-line') ? map.queryRenderedFeatures({ layers: ['my-tracks-line'] }).length : 0;
+      }), { timeout: 15_000 })
+      .toBeGreaterThan(0);
+
+    // Followed: the strip at the top names it.
+    await page.getByRole('button', { name: 'Follow this track' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Platteklip test walk' })).toBeVisible();
+    await page.getByRole('button', { name: 'Stop guiding' }).click();
+
+    // It is still there after a reload, and deleting it empties the list and the map.
+    await page.goto('tracks');
+    await page.getByRole('button', { name: /^Platteklip test walk/ }).click();
+    await page.getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('button', { name: 'Tap again to delete' }).click();
+    await expect(page.getByText(/Import a GPX file from a watch or another app/)).toBeVisible();
+  });
+
+  test('a file that is not GPX is refused in a sentence', async ({ page }) => {
+    await page.goto('tracks');
+    await page.getByLabel('Import GPX file').setInputFiles({ name: 'notes.gpx', mimeType: 'text/plain', buffer: Buffer.from('hello') });
+    await expect(page.getByRole('alert')).toHaveText("This isn't a GPX file.");
+  });
+
+  test('the menu leads to My tracks', async ({ page }) => {
+    await page.goto('');
+    await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({ timeout: 30_000 });
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('menuitem', { name: 'My tracks' }).click();
+    await expect(page.getByRole('heading', { name: 'My tracks' })).toBeVisible();
+  });
+});

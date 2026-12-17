@@ -46,8 +46,11 @@ export function trackRegion(t: Pick<SavedTrack, 'bbox'>): Region | null {
 }
 
 export function myTrackLayers(): LayerSpecification[] {
-  const lines = ['==', ['geometry-type'], 'MultiLineString'] as never;
-  const points = ['==', ['geometry-type'], 'Point'] as never;
+  // Told apart by what they carry, not by geometry type: once tiled, a track of one segment
+  // reports itself as a LineString and a filter on MultiLineString draws nothing (seen in the
+  // browser test).
+  const lines = ['has', 'name'] as never;
+  const points = ['has', 'mark'] as never;
   return [
     {
       id: 'my-tracks-casing', type: 'line', source: MY_TRACKS_SOURCE, filter: lines,
