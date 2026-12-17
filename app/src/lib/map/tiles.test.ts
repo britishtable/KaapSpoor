@@ -24,6 +24,7 @@ describe('createTileProtocol (native)', () => {
   it('registers nothing up front: no map is inside the app', async () => {
     vi.resetModules();
     const { createTileProtocol } = await import('./tiles');
+    (await import('./tiles')).archivesFound();
     expect(createTileProtocol().get(KEY)).toBeUndefined();
   });
 
@@ -50,6 +51,7 @@ describe('createTileProtocol (native)', () => {
     vi.stubGlobal('fetch', fetchMock);
     vi.resetModules();
     const { createTileProtocol } = await import('./tiles');
+    (await import('./tiles')).archivesFound();
     const protocol = createTileProtocol();
     await jsonRequest(protocol);
     const [url] = fetchMock.mock.calls[0] as unknown as [string];
@@ -63,6 +65,7 @@ describe('createTileProtocol (native)', () => {
     vi.stubGlobal('fetch', fetchMock);
     vi.resetModules();
     const { createTileProtocol, registerArchive } = await import('./tiles');
+    (await import('./tiles')).archivesFound();
     registerArchive(KEY, LOCAL);
     await jsonRequest(createTileProtocol());
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -74,6 +77,7 @@ describe('createTileProtocol (native)', () => {
   it('shares a downloaded source, not the PMTiles, between protocols', async () => {
     vi.resetModules();
     const { createTileProtocol, registerArchive } = await import('./tiles');
+    (await import('./tiles')).archivesFound();
     registerArchive(KEY, LOCAL);
     const a = createTileProtocol().get(KEY)!;
     const b = createTileProtocol().get(KEY)!;
@@ -89,6 +93,7 @@ describe('createTileProtocol (native)', () => {
     vi.stubGlobal('fetch', fetchMock);
     vi.resetModules();
     const { createTileProtocol, registerArchive } = await import('./tiles');
+    (await import('./tiles')).archivesFound();
     registerArchive(KEY, LOCAL);
     await expect(jsonRequest(createTileProtocol())).rejects.toThrow();
     await expect(jsonRequest(createTileProtocol())).resolves.toBeDefined();
@@ -100,6 +105,7 @@ describe('createTileProtocol (native)', () => {
     vi.stubGlobal('fetch', fetchMock);
     vi.resetModules();
     const { createTileProtocol, registerArchive } = await import('./tiles');
+    (await import('./tiles')).archivesFound();
     registerArchive(KEY, LOCAL);
     await jsonRequest(createTileProtocol());
     await jsonRequest(createTileProtocol());
@@ -111,6 +117,7 @@ describe('createTileProtocol (native)', () => {
     vi.stubGlobal('fetch', fetchMock);
     vi.resetModules();
     const { createTileProtocol, registerArchive, releaseRegion } = await import('./tiles');
+    (await import('./tiles')).archivesFound();
     registerArchive(KEY, LOCAL);
     await jsonRequest(createTileProtocol());
     releaseRegion('hex-river');
@@ -124,6 +131,7 @@ describe('createTileProtocol (native)', () => {
   it('goes back to the site once a downloaded archive is forgotten, on maps already open', async () => {
     vi.resetModules();
     const { createTileProtocol, registerArchive, unregisterArchive } = await import('./tiles');
+    (await import('./tiles')).archivesFound();
     const protocol = createTileProtocol();
     registerArchive(KEY, LOCAL);
     expect(protocol.get(KEY)!.source.constructor.name).toBe('WholeFileSource');
@@ -137,10 +145,39 @@ describe('createTileProtocol (native)', () => {
     vi.stubGlobal('fetch', fetchMock);
     vi.resetModules();
     const { createTileProtocol, registerArchive } = await import('./tiles');
+    (await import('./tiles')).archivesFound();
     const protocol = createTileProtocol();
     registerArchive('/packs/satellite-hex-river.pmtiles', 'https://localhost/_capacitor_file_/data/sat.pmtiles');
     expect(protocol.get('/packs/satellite-hex-river.pmtiles')).toBeDefined();
     await protocol.tilev4({ url: 'pmtiles:///packs/satellite-hex-river.pmtiles', type: 'json' } as never, new AbortController() as never);
     expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe('https://localhost/_capacitor_file_/data/sat.pmtiles');
+  });
+
+  it('holds every read until the phone has been searched for downloaded regions', async () => {
+    const fetchMock = vi.fn(async () => new Response(archive(), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.resetModules();
+    const { createTileProtocol, registerArchive, archivesFound } = await import('./tiles');
+    // The map asks at once, before start-up has registered the copy on the phone.
+    const read = jsonRequest(createTileProtocol());
+    await new Promise((r) => setTimeout(r, 20));
+    expect(fetchMock).not.toHaveBeenCalled();
+    registerArchive(KEY, LOCAL);
+    archivesFound();
+    await read;
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe(LOCAL);
+  });
+
+  it('stops waiting after a few seconds if the phone never answers', async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(async () => new Response(archive(), { status: 206 }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.resetModules();
+    const { createTileProtocol } = await import('./tiles');
+    const read = jsonRequest(createTileProtocol());
+    await vi.advanceTimersByTimeAsync(4000);
+    await read;
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe(KEY);
+    vi.useRealTimers();
   });
 });

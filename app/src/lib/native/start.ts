@@ -9,6 +9,7 @@ import { nativePackFs } from './pack-fs';
 import { base } from '$app/paths';
 import { configureRegionPacks, checkRegionPack, refreshManifest } from '../map/region-packs';
 import { parseManifest, TILE_MANIFEST_URL } from '../map/tile-manifest';
+import { archivesFound } from '../map/tiles';
 
 let backListener: { remove: () => Promise<void> } | null = null;
 
@@ -30,6 +31,8 @@ async function findRegionMaps(): Promise<void> {
 	const builtIn = parseManifest(await json(`${base}/data/tile-regions.json`)().catch(() => null)) ?? { regions: [] };
 	configureRegionPacks(nativePackFs, builtIn, json(TILE_MANIFEST_URL));
 	await Promise.all(builtIn.regions.map((r) => checkRegionPack(r.id).catch(() => {})));
+	// Maps have been waiting for this (tiles.ts): a downloaded region is read from the phone.
+	archivesFound();
 	await refreshManifest();
 }
 

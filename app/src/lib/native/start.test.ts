@@ -19,6 +19,8 @@ const regionPacks = vi.hoisted(() => ({
 	refreshManifest: vi.fn(async () => {})
 }));
 vi.mock('../map/region-packs', () => regionPacks);
+const tiles = vi.hoisted(() => ({ archivesFound: vi.fn(), registerArchive: vi.fn(), unregisterArchive: vi.fn() }));
+vi.mock('../map/tiles', () => tiles);
 
 import { nativeSource } from './position';
 import { startNative } from './start';
@@ -141,6 +143,8 @@ it('startNative looks for every downloaded region, then asks the site what is ne
 	vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(BUNDLED))));
 	await startNative();
 	await vi.waitFor(() => expect(regionPacks.refreshManifest).toHaveBeenCalled());
+	// Maps wait for this before their first read, so a downloaded region is never read from the site.
+	expect(tiles.archivesFound).toHaveBeenCalled();
 	expect(regionPacks.configureRegionPacks.mock.calls[0][1]).toEqual(BUNDLED);
 	expect(regionPacks.checkRegionPack.mock.calls.map((c) => (c as unknown as [string])[0])).toEqual(['hex-river']);
 	vi.unstubAllGlobals();

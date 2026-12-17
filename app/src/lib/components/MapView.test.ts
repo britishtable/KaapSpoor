@@ -141,4 +141,15 @@ describe('MapView region switch', () => {
     expect(screen.getByRole('link', { name: 'Downloaded maps' })).toBeTruthy();
     onLine.mockRestore();
   });
+
+  it('draws the map again when the signal comes back: a failed first read is never retried on its own', async () => {
+    flag.native = true;
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    render(MapView, { entries: [] });
+    const before = styles.length;
+    window.dispatchEvent(new Event('online'));
+    await vi.waitFor(() => expect(screen.queryByText(/No signal, and the/)).toBeNull());
+    expect(styles.length).toBe(before + 1);
+    onLine.mockRestore();
+  });
 });

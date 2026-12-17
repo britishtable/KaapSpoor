@@ -1,5 +1,6 @@
 import { base } from '$app/paths';
 import { PMTiles, Protocol } from 'pmtiles';
+import { NATIVE } from '$lib/native/flag';
 import { WholeFileSource } from '$lib/native/tile-source';
 import { tileArchiveUrl, TILE_ARCHIVES } from './style';
 import { regionById } from './region';
@@ -13,8 +14,33 @@ import { regionById } from './region';
 export function createTileProtocol(): Protocol {
   const protocol = new Protocol();
   for (const source of extra) protocol.add(new PMTiles(source));
+  if (NATIVE) {
+    // The map asks for its first tiles before start-up has looked on the phone. Answered then,
+    // a downloaded region would be read from the site: with no signal, a blank map.
+    const read = protocol.tilev4;
+    protocol.tilev4 = async (params, abort) => {
+      await found;
+      return read(params, abort);
+    };
+    // MapLibre calls the protocol in its promise form, which is tilev4.
+    protocol.tile = protocol.tilev4 as typeof protocol.tile;
+  }
   live.add(protocol);
   return protocol;
+}
+
+/** How long a map waits for the phone to be searched before it reads from the site anyway. */
+const FOUND_WITHIN_MS = 4000;
+let markFound: () => void = () => {};
+const found = new Promise<void>((resolve) => {
+  markFound = resolve;
+  if (NATIVE) setTimeout(resolve, FOUND_WITHIN_MS);
+  else resolve();
+});
+
+/** Start-up has registered every region that is on the phone: maps may read now. */
+export function archivesFound(): void {
+  markFound();
 }
 
 // Archives on the phone (a downloaded region, a satellite pack), and the protocols they must reach.

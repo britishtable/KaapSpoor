@@ -215,9 +215,16 @@
     if (now.tileErrors !== mapReads.tileErrors || now.tilesLoaded !== mapReads.tilesLoaded) mapReads = now;
   };
   const wentOnline = () => {
+    // A source whose first read failed is never asked again, so a map that came up empty is
+    // drawn afresh now there is signal.
+    const wasEmpty = unavailable;
     online = true;
     watch.reset();
     noteReads();
+    if (wasEmpty && map) {
+      loaded = false;
+      map.setStyle(buildStyle(basemap, base, shownRegion), { diff: false });
+    }
   };
   const wentOffline = () => (online = false);
   let unavailable = $derived(
