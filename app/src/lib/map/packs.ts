@@ -14,6 +14,15 @@ export interface PackFs {
   remove(path: string): Promise<void>;
   /** A URL the WebView can fetch the file from. */
   toUrl(uri: string): string;
+  /** The file's size in bytes, or null if it is not on the phone. */
+  size(path: string): Promise<number | null>;
+  /** A small text file's contents, or null if it is not on the phone. */
+  readText(path: string): Promise<string | null>;
+  writeText(path: string, text: string): Promise<void>;
+  /** Removes a folder and all in it; no error if it is not there. */
+  removeDir(path: string): Promise<void>;
+  /** Renames a folder. `to` must not exist. */
+  moveDir(from: string, to: string): Promise<void>;
 }
 
 export interface PackState {

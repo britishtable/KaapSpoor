@@ -1,0 +1,258 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { get } from 'svelte/store';
+import type { PackFs } from './packs';
+import type { TileManifest } from './tile-manifest';
+
+const registerArchive = vi.fn();
+const unregisterArchive = vi.fn();
+vi.mock('./tiles', () => ({ registerArchive, unregisterArchive }));
+
+const NAMES = ['trails', 'contours', 'hillshade', 'terrain'] as const;
+const manifestOf = (version: string, sizes = [10, 20, 30, 40]): TileManifest => ({
+  regions: [
+    {
+      id: 'hex-river',
+      bytes: sizes.reduce((a, b) => a + b, 0),
+      version,
+      files: NAMES.map((name, i) => ({ name, bytes: sizes[i], sha256: 'a'.repeat(64) }))
+    }
+  ]
+});
+const V1 = manifestOf('1111111111111111');
+const V2 = manifestOf('2222222222222222', [11, 21, 31, 41]);
+const KEY = (n: string) => `https://spoorsny.app/tiles/${n}-hex-river.pmtiles`;
+
+/** An in-memory phone: path → size (files) or text. */
+function fakeFs(opts: { failOn?: string; short?: string } = {}) {
+  const files = new Map<string, number | string>();
+  const fs: PackFs = {
+    exists: async (p) => (files.has(p) ? `file://${p}` : null),
+    size: async (p) => {
+      const v = files.get(p);
+      return v === undefined ? null : typeof v === 'number' ? v : v.length;
+    },
+    download: async (url, path, onProgress) => {
+      if (opts.failOn && url.includes(opts.failOn)) throw new Error('connection lost');
+      const m = /tiles\/([a-z]+)-/.exec(url)!;
+      const site = (fs as unknown as { site: TileManifest }).site;
+      const bytes = site.regions[0].files.find((f) => f.name === m[1])!.bytes;
+      onProgress(0.5);
+      files.set(path, opts.short && url.includes(opts.short) ? bytes - 1 : bytes);
+      onProgress(1);
+      return `file://${path}`;
+    },
+    remove: async (p) => void files.delete(p),
+    toUrl: (uri) => uri.replace('file://', 'https://localhost/_f/'),
+    readText: async (p) => {
+      const v = files.get(p);
+      return typeof v === 'string' ? v : null;
+    },
+    writeText: async (p, text) => void files.set(p, text),
+    removeDir: async (dir) => {
+      for (const k of [...files.keys()]) if (k.startsWith(`${dir}/`)) files.delete(k);
+    },
+    moveDir: async (from, to) => {
+      for (const k of [...files.keys()]) {
+        if (k.startsWith(`${from}/`)) {
+          files.set(`${to}/${k.slice(from.length + 1)}`, files.get(k)!);
+          files.delete(k);
+        }
+      }
+    }
+  };
+  (fs as unknown as { site: TileManifest }).site = V1;
+  return { fs, files, serve: (m: TileManifest) => ((fs as unknown as { site: TileManifest }).site = m) };
+}
+
+let mod: typeof import('./region-packs');
+beforeEach(async () => {
+  vi.resetModules();
+  registerArchive.mockClear();
+  unregisterArchive.mockClear();
+  mod = await import('./region-packs');
+});
+const state = () => get(mod.regionPacks)['hex-river'];
+
+describe('region packs', () => {
+  it('is unavailable until the app gives it a filesystem', () => {
+    expect(mod.regionPacksAvailable()).toBe(false);
+    mod.configureRegionPacks(fakeFs().fs, V1);
+    expect(mod.regionPacksAvailable()).toBe(true);
+  });
+
+  it('finds nothing on a fresh phone, and registers nothing', async () => {
+    mod.configureRegionPacks(fakeFs().fs, V1);
+    await mod.checkRegionPack('hex-river');
+    expect(state().status).toBe('absent');
+    expect(registerArchive).not.toHaveBeenCalled();
+  });
+
+  it('treats four files without the finishing note as absent', async () => {
+    const { fs, files } = fakeFs();
+    for (const n of NAMES) files.set(`packs/map-hex-river/${n}.pmtiles`, 10);
+    mod.configureRegionPacks(fs, V1);
+    await mod.checkRegionPack('hex-river');
+    expect(state().status).toBe('absent');
+    expect(registerArchive).not.toHaveBeenCalled();
+  });
+
+  it('treats a finishing note with a file missing as absent', async () => {
+    const { fs, files } = fakeFs();
+    for (const n of NAMES.slice(0, 3)) files.set(`packs/map-hex-river/${n}.pmtiles`, 10);
+    files.set('packs/map-hex-river/pack.json', JSON.stringify({ version: 'x', bytes: 100 }));
+    mod.configureRegionPacks(fs, V1);
+    await mod.checkRegionPack('hex-river');
+    expect(state().status).toBe('absent');
+  });
+
+  it('downloads a region: four files, then ready and served under the public addresses', async () => {
+    const { fs, files } = fakeFs();
+    mod.configureRegionPacks(fs, V1);
+    const seen: number[] = [];
+    const stop = mod.regionPacks.subscribe((all) => {
+      const s = all['hex-river'];
+      if (s?.status === 'downloading') seen.push(s.progress);
+    });
+    await mod.downloadRegionPack('hex-river');
+    stop();
+    expect(state()).toMatchObject({ status: 'ready', progress: 1, version: '1111111111111111' });
+    expect(registerArchive.mock.calls.map((c) => c[0])).toEqual(NAMES.map(KEY));
+    expect(registerArchive.mock.calls[0][1]).toBe('https://localhost/_f/packs/map-hex-river/trails.pmtiles');
+    expect(JSON.parse(files.get('packs/map-hex-river/pack.json') as string)).toEqual({ version: '1111111111111111', bytes: 100 });
+    expect([...files.keys()].some((k) => k.includes('.new'))).toBe(false);
+    // By bytes across the four files, never going backwards, ending just under 1 until ready.
+    expect(seen).toEqual([...seen].sort((a, b) => a - b));
+    expect(seen).toContain(0.05);
+    expect(Math.max(...seen)).toBe(1);
+  });
+
+  it('is found ready on the next start', async () => {
+    const { fs } = fakeFs();
+    mod.configureRegionPacks(fs, V1);
+    await mod.downloadRegionPack('hex-river');
+    vi.resetModules();
+    registerArchive.mockClear();
+    mod = await import('./region-packs');
+    mod.configureRegionPacks(fs, V1);
+    await mod.checkRegionPack('hex-river');
+    expect(state()).toMatchObject({ status: 'ready', version: '1111111111111111' });
+    expect(registerArchive).toHaveBeenCalledTimes(4);
+  });
+
+  it('leaves the region absent when a download dies part-way', async () => {
+    const { fs, files } = fakeFs({ failOn: 'hillshade' });
+    mod.configureRegionPacks(fs, V1);
+    await mod.downloadRegionPack('hex-river');
+    expect(state()).toMatchObject({ status: 'error', error: 'connection lost' });
+    expect(registerArchive).not.toHaveBeenCalled();
+    expect(files.size).toBe(0);
+    await mod.checkRegionPack('hex-river');
+    expect(state().status).toBe('absent');
+  });
+
+  it('refuses a file that is not the size the manifest gives', async () => {
+    const { fs, files } = fakeFs({ short: 'contours' });
+    mod.configureRegionPacks(fs, V1);
+    await mod.downloadRegionPack('hex-river');
+    expect(state().status).toBe('error');
+    expect(state().error).toMatch(/contours/);
+    expect(files.size).toBe(0);
+    expect(registerArchive).not.toHaveBeenCalled();
+  });
+
+  it('says when the site has a newer map, and ignores a manifest that is not one', async () => {
+    const { fs } = fakeFs();
+    mod.configureRegionPacks(fs, V1);
+    await mod.downloadRegionPack('hex-river');
+    mod.useSiteManifest({ rubbish: true });
+    expect(state().updateTo).toBeUndefined();
+    expect(mod.manifest()).toEqual(V1);
+    mod.useSiteManifest(V2);
+    expect(state()).toMatchObject({ status: 'ready', version: '1111111111111111', updateTo: '2222222222222222' });
+    expect(mod.manifest()).toEqual(V2);
+  });
+
+  it('updates: the new copy replaces the old only when complete', async () => {
+    const { fs, files, serve } = fakeFs();
+    mod.configureRegionPacks(fs, V1);
+    await mod.downloadRegionPack('hex-river');
+    mod.useSiteManifest(V2);
+    serve(V2);
+    await mod.downloadRegionPack('hex-river');
+    expect(state()).toMatchObject({ status: 'ready', version: '2222222222222222' });
+    expect(state().updateTo).toBeUndefined();
+    expect(files.get('packs/map-hex-river/trails.pmtiles')).toBe(11);
+    expect([...files.keys()].some((k) => k.includes('.new'))).toBe(false);
+  });
+
+  it('keeps the old copy, still served, when an update fails', async () => {
+    const good = fakeFs();
+    mod.configureRegionPacks(good.fs, V1);
+    await mod.downloadRegionPack('hex-river');
+    mod.useSiteManifest(V2);
+    good.serve(V2);
+    const failing = good.fs.download;
+    good.fs.download = async (url, path, p) => {
+      if (url.includes('terrain')) throw new Error('connection lost');
+      return failing(url, path, p);
+    };
+    unregisterArchive.mockClear();
+    await mod.downloadRegionPack('hex-river');
+    expect(state()).toMatchObject({ status: 'ready', version: '1111111111111111', updateTo: '2222222222222222', error: 'connection lost' });
+    expect(good.files.get('packs/map-hex-river/trails.pmtiles')).toBe(10);
+    expect([...good.files.keys()].some((k) => k.includes('.new'))).toBe(false);
+    expect(unregisterArchive).not.toHaveBeenCalled();
+  });
+
+  it('asks the site for its manifest before downloading, and carries on without it', async () => {
+    const { fs, serve } = fakeFs();
+    serve(V2);
+    const fetchSite = vi.fn(async () => V2);
+    mod.configureRegionPacks(fs, V1, fetchSite);
+    await mod.downloadRegionPack('hex-river');
+    expect(fetchSite).toHaveBeenCalledOnce();
+    expect(state()).toMatchObject({ status: 'ready', version: '2222222222222222' });
+
+    vi.resetModules();
+    mod = await import('./region-packs');
+    const second = fakeFs();
+    mod.configureRegionPacks(second.fs, V1, async () => { throw new Error('offline'); });
+    await mod.downloadRegionPack('hex-river');
+    expect(state()).toMatchObject({ status: 'ready', version: '1111111111111111' });
+  });
+
+  it('does nothing when asked to download a region already downloading', async () => {
+    const { fs } = fakeFs();
+    const download = vi.spyOn(fs, 'download');
+    mod.configureRegionPacks(fs, V1);
+    await Promise.all([mod.downloadRegionPack('hex-river'), mod.downloadRegionPack('hex-river')]);
+    expect(download).toHaveBeenCalledTimes(4);
+  });
+
+  it('deletes: the files go, and the map goes back to the site', async () => {
+    const { fs, files } = fakeFs();
+    mod.configureRegionPacks(fs, V1);
+    await mod.downloadRegionPack('hex-river');
+    await mod.deleteRegionPack('hex-river');
+    expect(state().status).toBe('absent');
+    expect(unregisterArchive.mock.calls.map((c) => c[0])).toEqual(NAMES.map(KEY));
+    expect(files.size).toBe(0);
+  });
+
+  it('adds up the space the downloaded regions use', async () => {
+    const { fs } = fakeFs();
+    mod.configureRegionPacks(fs, V1);
+    expect(get(mod.usedBytes)).toBe(0);
+    await mod.downloadRegionPack('hex-river');
+    expect(get(mod.usedBytes)).toBe(100);
+    await mod.deleteRegionPack('hex-river');
+    expect(get(mod.usedBytes)).toBe(0);
+  });
+
+  it('ignores a region the manifest does not list', async () => {
+    const { fs } = fakeFs();
+    mod.configureRegionPacks(fs, V1);
+    await mod.downloadRegionPack('cederberg');
+    expect(get(mod.regionPacks)['cederberg']).toBeUndefined();
+  });
+});

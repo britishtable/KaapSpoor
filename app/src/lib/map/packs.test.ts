@@ -17,7 +17,13 @@ function fakeFs(present = false) {
       onProgress(0.5); files.add(path); return `file:///data/${path}`;
     },
     async remove(path: string) { files.delete(path); },
-    toUrl: (uri: string) => uri.replace('file:///', 'https://localhost/_capacitor_file_/')
+    toUrl: (uri: string) => uri.replace('file:///', 'https://localhost/_capacitor_file_/'),
+    // Only downloaded regions use these (region-packs.ts).
+    async size() { return null; },
+    async readText() { return null; },
+    async writeText() {},
+    async removeDir() {},
+    async moveDir() {}
   };
 }
 
