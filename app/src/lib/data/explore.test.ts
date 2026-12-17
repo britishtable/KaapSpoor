@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { Landmark } from '$lib/map/landmarks';
-import { exploreGroups, firstSentence, kindPlural, loadWriteUps, placesInShape, toggleKind, shapeCentre } from './explore';
+import { areaPlaces, exploreGroups, firstSentence, kindPlural, listedOnce, loadWriteUps, placesInShape, readAreaShapes, toggleKind, shapeCentre } from './explore';
 
 const place = (name: string, kind: string, lon = 0, lat = 0, text = `${name} is here.`): Landmark => ({
   name, kind, lon, lat, text, sources: [{ title: 't', url: 'https://x.test/' }]
@@ -89,5 +89,53 @@ describe('loadWriteUps', () => {
     expect(out['cape-town'].map((p) => p.name)).toEqual(['A']);
     expect(out['hex-river']).toEqual([]);
     expect(out.cederberg).toEqual([]);
+  });
+});
+
+describe('the places listed in an entered area', () => {
+  const here = [place('In', 'hut', 0.5, 0.5), place('Out', 'hut', 5, 5)];
+  const ring = [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]];
+  const area = { id: 'a', name: 'The Area' };
+
+  it("are those inside its shape, under the area's name", () =>
+    expect(areaPlaces(here, area, ring, false)).toEqual({ places: [here[0]], area }));
+
+  it('wait for the shapes, and for the write-ups', () => {
+    expect(areaPlaces(here, area, null, false)).toEqual({ places: null, area });
+    expect(areaPlaces(null, area, ring, false)).toEqual({ places: null, area });
+  });
+
+  it("are the region's, its name dropped from the heading, when the shapes cannot be read", () =>
+    expect(areaPlaces(here, area, null, true)).toEqual({ places: here, area: null }));
+
+  it("are the region's outside an area", () => expect(areaPlaces(here, null, null, false)).toEqual({ places: here, area: null }));
+});
+
+describe('reading the area shapes', () => {
+  const ok = { ok: true, json: async () => ({ type: 'FeatureCollection', features: [] }) } as Response;
+  const bad = { ok: false, status: 500, json: async () => ({}) } as Response;
+
+  it('asks once more after a failure', async () => {
+    const get = vi.fn().mockResolvedValueOnce(bad).mockResolvedValueOnce(ok);
+    expect(await readAreaShapes('u', get)).toEqual({ type: 'FeatureCollection', features: [] });
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives up, with null, after a second failure', async () => {
+    const get = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(bad);
+    expect(await readAreaShapes('u', get)).toBeNull();
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('a place written up twice', () => {
+  it('is listed once when two points share its name and words, and twice when the words differ', () => {
+    const a = place('Cape Point', 'history', 18.48442, -34.35, 'Same words.');
+    const b = place('Cape Point', 'viewpoint', 18.49498, -34.35, 'Same words.');
+    const c = place('Cape Point', 'history', 18.5, -34.35, 'Other words.');
+    expect(listedOnce([a, b])).toEqual([a]);
+    expect(listedOnce([a, b, c])).toEqual([a, c]);
+    const groups = exploreGroups([a, b], [18.48, -34.35]);
+    expect(groups.flatMap((g) => g.places)).toEqual([a]);
   });
 });

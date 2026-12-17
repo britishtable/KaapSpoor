@@ -29,7 +29,7 @@
     FULL_RANGE, PURPOSES, homeHref, purposeCount, purposeDef as defOf, purposeElsewhere, purposeFromUrl, purposePlaces, purposeRows, stepUp,
     type PurposeId, type PurposeState
   } from '$lib/data/purposes';
-  import { loadWriteUps, placesInShape, shapeCentre } from '$lib/data/explore';
+  import { areaPlaces, listedOnce, loadWriteUps, readAreaShapes, shapeCentre } from '$lib/data/explore';
   import type { Landmark } from '$lib/map/landmarks';
   import { placeRequest } from '$lib/map/place-request';
   import { drawnByDay, hikeDays, openHike } from '$lib/map/multi-day-state';
@@ -307,15 +307,17 @@
 
   // An entered area narrows a purpose of places to those inside its shape: they are not filed under
   // areas as routes are. The shapes are read when first needed (the map has them in its cache).
+  // Asked for twice; if both fail the list is the region's (areaPlaces), never a wait without end.
   let areaShapes = $state.raw<FeatureCollection<Polygon, { areaId: string }> | null>(null);
+  let shapesFailed = $state(false);
   let shapesAsked = false;
   $effect(() => {
     if (!browser || !purposeDef?.listsPlaces || purposeArea === null || shapesAsked) return;
     shapesAsked = true;
-    void fetch(`${base}/data/areas.geojson`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((shapes) => (areaShapes = shapes))
-      .catch(() => (shapesAsked = false));
+    void readAreaShapes<FeatureCollection<Polygon, { areaId: string }>>(`${base}/data/areas.geojson`).then((shapes) => {
+      areaShapes = shapes;
+      shapesFailed = shapes === null;
+    });
   });
   let areaRings = $derived(
     purposeArea && areaShapes
@@ -323,17 +325,15 @@
       : null
   );
   // The purpose's places before its own choice (Explore's kinds): the region's, or the area's; null while loading.
-  let purposePlaceList = $derived.by(() => {
-    if (!purposeDef?.listsPlaces) return [];
-    if (placesHere === null) return null;
-    if (!purposeArea) return placesHere;
-    return areaRings ? placesInShape(placesHere, areaRings) : null;
-  });
+  let placesIn = $derived(areaPlaces(placesHere, purposeArea, areaRings, shapesFailed));
+  let purposePlaceList = $derived(purposeDef?.listsPlaces ? placesIn.places : []);
+  // The area the purpose's list is headed with: none when a purpose of places lists the region's instead.
+  let listArea = $derived(purposeDef?.listsPlaces ? placesIn.area : purposeArea);
   // What the map draws for a purpose of places: the region's, its own choice applied. Null otherwise,
   // which leaves the base map's landmarks as the reader has them.
   let mapPlaces = $derived(purposeDef?.listsPlaces ? purposePlaces(placesHere ?? [], purpose) : null);
   // How many the panel lists: the sheet's bar says it.
-  let listedCount = $derived(purposeList.length + (purposePlaceList ? purposePlaces(purposePlaceList, purpose).length : 0));
+  let listedCount = $derived(purposeList.length + (purposePlaceList ? listedOnce(purposePlaces(purposePlaceList, purpose)).length : 0));
 
   // Where "nearest" is measured from: fixed when the list is formed (a purpose chosen, the region
   // changed, an area entered or left), never as the map moves, so the list does not shift under a
@@ -416,7 +416,7 @@
     : sheetCard ? sheetCard.name
     // Under a purpose the bar is the list's title (PurposeList hides its own heading in the sheet),
     // so an entered area is named in it; the region is the toolbar's chip just above.
-    : purposeDef ? `${purposeDef.label}${purposeArea ? ` in ${purposeArea.name}` : ''} · ${listedCount}`
+    : purposeDef ? `${purposeDef.label}${listArea ? ` in ${listArea.name}` : ''} · ${listedCount}`
     : insideArea ? insideArea.name
     : level.kind === 'sides' ? 'Table Mountain'
     : topAreas.length ? 'Hiking areas' : 'Routes'
@@ -521,7 +521,7 @@
           routes={purposeList}
           places={purposePlaceList}
           centre={listCentre}
-          area={purposeArea}
+          area={listArea}
           regionName={$currentRegion.label}
           {doneIds}
           stepUp={stepUpRange}

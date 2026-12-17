@@ -45,10 +45,24 @@ export interface PlaceGroup {
   places: Landmark[];
 }
 
-/** The places by kind, in EXPLORE_KIND_ORDER, nearest `centre` first within a kind, then by name. */
+/**
+ * Each place once: two points with the same name and the same words (one place marked twice on the
+ * map, say its history and its viewpoint) are one row, the first. Both stay on the map.
+ */
+export function listedOnce(places: Landmark[]): Landmark[] {
+  const seen = new Set<string>();
+  return places.filter((p) => {
+    const key = `${p.name}\u0000${p.text}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/** The places by kind, in EXPLORE_KIND_ORDER, nearest `centre` first within a kind, then by name; each place once. */
 export function exploreGroups(places: Landmark[], centre: [number, number]): PlaceGroup[] {
   const byKind = new Map<string, Landmark[]>();
-  for (const p of places) byKind.set(p.kind, [...(byKind.get(p.kind) ?? []), p]);
+  for (const p of listedOnce(places)) byKind.set(p.kind, [...(byKind.get(p.kind) ?? []), p]);
   return [...byKind.entries()]
     .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
     .map(([kind, list]) => ({
@@ -64,6 +78,32 @@ export function exploreGroups(places: Landmark[], centre: [number, number]): Pla
 /** The places inside any of the rings: what an entered area holds, when its things are not filed under it. */
 export function placesInShape(places: Landmark[], rings: number[][][]): Landmark[] {
   return places.filter((p) => rings.some((r) => inRing([p.lon, p.lat], r)));
+}
+
+/**
+ * The places an entered area lists, and the area the list is headed with: those inside its shape;
+ * null while the write-ups or shapes are on their way; the region's, under the region's name, when
+ * the shapes could not be read, rather than waiting for ever.
+ */
+export function areaPlaces<A>(
+  places: Landmark[] | null, area: A | null, rings: number[][][] | null, shapesFailed: boolean
+): { places: Landmark[] | null; area: A | null } {
+  if (!area) return { places, area: null };
+  if (shapesFailed && !rings) return { places, area: null };
+  return { places: places && rings ? placesInShape(places, rings) : null, area };
+}
+
+/** The area shapes (areas.geojson), asked for twice before giving up with null. */
+export async function readAreaShapes<T>(url: string, get: typeof fetch = fetch): Promise<T | null> {
+  for (let i = 0; i < 2; i++) {
+    try {
+      const res = await get(url);
+      if (res.ok) return (await res.json()) as T;
+    } catch {
+      // Asked again below, once.
+    }
+  }
+  return null;
 }
 
 /** The middle of the rings' extent, or null for none. */

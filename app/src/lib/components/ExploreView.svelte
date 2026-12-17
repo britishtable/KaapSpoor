@@ -5,7 +5,7 @@
    */
   import type { PurposeViewProps } from './purpose-views';
   import { purposeDef, purposePlaces } from '../data/purposes';
-  import { EXPLORE_KIND_ORDER, exploreGroups } from '../data/explore';
+  import { EXPLORE_KIND_ORDER, exploreGroups, listedOnce } from '../data/explore';
   import KindChips from './KindChips.svelte';
   import PlaceRow from './PlaceRow.svelte';
   import PurposeList from './PurposeList.svelte';
@@ -13,7 +13,8 @@
   let { purpose, places, centre, area, regionName, onchange, onback, onclear, onplace }: PurposeViewProps = $props();
 
   let hidden = $derived(purpose.hidden ?? []);
-  let shown = $derived(purposePlaces(places ?? [], purpose));
+  // Each place once: a place marked twice on the map with the same words is one row (listedOnce).
+  let shown = $derived(listedOnce(purposePlaces(places ?? [], purpose)));
   let groups = $derived(exploreGroups(shown, centre));
   // The kinds there are here, and any turned off, so a kind can always be turned back on.
   let kinds = $derived.by(() => {
