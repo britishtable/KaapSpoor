@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MY_TRACK_LAYERS, TRACK_COLOUR, trackRegion, tracksGeoJson } from './layer';
+import { MY_TRACK_LAYERS, TRACK_COLOUR, trackOnMap, trackRegion, tracksGeoJson } from './layer';
 import type { SavedTrack } from './store';
 import { LAYER_GROUPS, GROUP_INFO, DEFAULT_VISIBILITY } from '$lib/map/layer-groups';
 import { GUIDE_COLOUR } from '$lib/map/guidance';
@@ -41,6 +41,17 @@ describe('saved tracks on the map', () => {
     expect(trackRegion(track({ bbox: [18.40, -33.98, 18.42, -33.95] }))?.id).toBe('cape-town');
     expect(trackRegion(track({ bbox: [19.30, -33.52, 19.43, -33.48] }))?.id).toBe('hex-river');
     expect(trackRegion(track({ bbox: [28.0, -26.2, 28.1, -26.1] }))).toBeNull();
+  });
+
+  it('says whether the map can show a track at all: anywhere on the country map, by its middle', () => {
+    // The Drakensberg: in no region, on the country map.
+    expect(trackOnMap(track({ bbox: [29.2, -29.1, 29.4, -28.9] }))).toBe(true);
+    expect(trackOnMap(track({ bbox: [18.40, -33.98, 18.42, -33.95] }))).toBe(true);
+    // Namibia, north of the box.
+    expect(trackOnMap(track({ bbox: [16.0, -19.5, 16.2, -19.3] }))).toBe(false);
+    // Its middle inside, a corner outside.
+    expect(trackOnMap(track({ bbox: [34.0, -25.0, 36.0, -24.0] }))).toBe(true);
+    expect(trackOnMap(track({ bbox: [35.0, -25.0, 37.0, -24.0] }))).toBe(false);
   });
 
   it('has its own colour and a switch in Layers, on from the start', () => {

@@ -32,8 +32,7 @@
   import { selection, setHovered, setSelected, clearSelection } from '$lib/map/selection';
   import { doneRouteIds } from '$lib/journal/store';
   import { REGIONS, currentRegion, regionForView, type Region } from '$lib/map/region';
-  import { BACKDROP_BOUNDS, REGION_FROM_ZOOM } from '$lib/map/backdrop';
-  import { regionContaining } from '$lib/map/region';
+  import { BACKDROP_BOUNDS, REGION_FROM_ZOOM, noDetailHere } from '$lib/map/backdrop';
   import { CONE_IMAGE, CONE_TRAVEL_IMAGE, coneImage, POSITION_SOURCE, POSITION_LAYERS, positionFeatures } from '$lib/map/position-layer';
   import { EMIT_MS, SAVER_EMIT_MS, facing, startFacing } from '$lib/position/heading';
   import { onMissingImage } from '$lib/map/landmark-icons';
@@ -56,7 +55,7 @@
   import { placeRequest, placeFate } from '$lib/map/place-request';
   import { followCoords, hops } from '$lib/tracks/follow';
   import { savedTracks, tracksLoaded, loadTracks, segmentCoords, setTrackVisible, trackLine as savedTrackLine, type SavedTrack } from '$lib/tracks/store';
-  import { MY_TRACKS_SOURCE, myTrackLayers, trackRegion, tracksGeoJson } from '$lib/tracks/layer';
+  import { MY_TRACKS_SOURCE, myTrackLayers, trackOnMap, trackRegion, tracksGeoJson } from '$lib/tracks/layer';
   import { trackRequest } from '$lib/tracks/request';
   import { saveRecording } from '$lib/tracks/save-recording';
   import { drawnByDay, hikeDays, loadHikeDays, openHike } from '$lib/map/multi-day-state';
@@ -214,6 +213,14 @@
   // Set when the map itself changed the region, by being moved into it: the camera is
   // already where the hiker put it, so that switch frames nothing.
   let keepCamera = false;
+
+  // Close in on a place no region covers, the backdrop has run out: the map says so.
+  let nothingFiner = $state(false);
+  function noteDetail(): void {
+    if (!map) return;
+    const c = map.getCenter();
+    nothingFiner = noDetailHere({ lon: c.lng, lat: c.lat }, map.getZoom());
+  }
 
   /**
    * Moving the map into another region brings that region up (regionForView has the rules).
@@ -843,20 +850,21 @@
   }
 
   // "Show on map" in My tracks: frame the track, in its own region's map. A track in another
-  // region switches to it first, and this runs again once that map is up.
+  // region switches to it first, and this runs again once that map is up. A track in no
+  // region is framed on the country map, no closer than the backdrop still reads.
   $effect(() => {
     const req = $trackRequest;
     const t = req ? $savedTracks.find((x) => x.id === req.id) : null;
     if (!req || !t || !map || !loaded) return;
     const region = trackRegion(t);
     untrack(() => {
-      if (!region) { trackRequest.set(null); return; }
-      if (region.id !== $currentRegion.id) { currentRegion.set(region); return; }
-      if (region.id !== shownRegion.id) return;
+      if (!region && !trackOnMap(t)) { trackRequest.set(null); return; }
+      if (region && region.id !== $currentRegion.id) { currentRegion.set(region); return; }
+      if (region && region.id !== shownRegion.id) return;
       trackRequest.set(null);
       // Showing the track is the whole action: the next GPS fix must not take the map back.
       following = false;
-      map!.fitBounds([[t.bbox[0], t.bbox[1]], [t.bbox[2], t.bbox[3]]], { padding: 64, maxZoom: 15, animate: false });
+      map!.fitBounds([[t.bbox[0], t.bbox[1]], [t.bbox[2], t.bbox[3]]], { padding: 64, maxZoom: region ? 15 : 12, animate: false });
       openTrackCard(t);
     });
   });
@@ -1225,6 +1233,7 @@
       // The area under the centre, for the panel's one-line offer of it.
       map.on('moveend', reportViewArea);
       map.on('moveend', followView);
+      map.on('moveend', noteDetail);
       // On the country view a region is its box, and a tap on the box goes to it. From
       // where a region's own map begins, the box is fading out and taps belong to the map.
       map.on('click', 'region-outline-fill', (e) => {
@@ -1524,18 +1533,8 @@
     }
     following = true;
     const fix = $livePosition.fix;
-    // A fix in the other region is offered as a switch; panning would only hit the mask.
-    if (fix && map && !elsewhere) map.easeTo({ center: [fix.lon, fix.lat], zoom: Math.max(map.getZoom(), 14) });
+    if (fix && map) map.easeTo({ center: [fix.lon, fix.lat], zoom: Math.max(map.getZoom(), 14) });
   }
-
-  // The region the fix is in, when it is not the one on screen: the camera is
-  // clamped to the shown region, so following would only pan into the mask.
-  let elsewhere = $derived.by(() => {
-    const fix = $livePosition.fix;
-    if (!fix) return null;
-    const r = regionContaining(fix.lon, fix.lat);
-    return r && r.id !== $currentRegion.id ? r : null;
-  });
 
   // The dot and its cone: apart from the camera below, which must not ease on every compass turn.
   $effect(() => {
@@ -1547,7 +1546,7 @@
   $effect(() => {
     const fix = $livePosition.fix;
     if (!map || !loaded) return;
-    if (!fix || !following || elsewhere) return;
+    if (!fix || !following) return;
     if (!centred) {
       centred = true;
       map.easeTo({ center: [fix.lon, fix.lat], zoom: Math.max(map.getZoom(), 14) });
@@ -1983,6 +1982,7 @@
 <div class="wrap">
   <div class="map" bind:this={container} data-testid="map" data-map-ready={loaded}></div>
   {#if unavailable}<MapUnavailable regionName={$currentRegion.label} />{/if}
+  {#if nothingFiner}<p class="no-detail" role="status">No detailed map here yet.</p>{/if}
   <GuideStrip fix={$livePosition.fix} {mapBearing} facing={$facing?.deg ?? null} info={dayInfo ?? pointInfo} />
   <InfoCard />
   {#if recordCheck}
@@ -2015,15 +2015,21 @@
       on={$livePosition.on}
       {following}
       problem={$livePosition.problem}
-      {elsewhere}
-      ontoggle={toggleLocate}
-      onswitch={(r) => { centred = false; following = true; currentRegion.set(r); }} />
+      ontoggle={toggleLocate} />
   </div>
 </div>
 
 <style>
   .wrap { position: relative; width: 100%; height: 100%; }
   .map { width: 100%; height: 100%; min-height: 20rem; }
+  /* Under the toolbar, out of the way of the controls in the corners; it takes no taps. */
+  .no-detail {
+    position: absolute; left: 50%; top: 5.25rem; transform: translateX(-50%); z-index: 1;
+    margin: 0; padding: 0.35rem 0.8rem; border-radius: 999px; pointer-events: none; white-space: nowrap;
+    font-size: 0.8rem; line-height: 1.3;
+    background: var(--ks-surface, #fffdf9); color: var(--ks-muted, #6b655c);
+    box-shadow: var(--ks-shadow-control, 0 1px 4px rgb(0 0 0 / 0.2));
+  }
   /* Above the compact attribution, where a thumb reaches on a phone. */
   .locate-slot.under-card { visibility: hidden; }
   .mark {

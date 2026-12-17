@@ -112,7 +112,7 @@ beforeEach(() => {
 });
 
 // Start-up has looked on the phone and found no downloaded region.
-async function searched() {
+async function searched(also: string[] = []) {
   const { configureRegionPacks, checkRegionPack } = await import('$lib/map/region-packs');
   const { currentRegion } = await import('$lib/map/region');
   const { get } = await import('svelte/store');
@@ -120,9 +120,10 @@ async function searched() {
   const nothing = async () => null;
   configureRegionPacks(
     { exists: nothing, size: nothing, readText: nothing, download: async () => '', remove: async () => {}, toUrl: (u) => u, writeText: async () => {}, removeDir: async () => {}, moveDir: async () => {}, listDir: async () => [] },
-    { regions: [{ id, bytes: 1, version: 'v', files: [] }] }
+    { regions: [id, ...also].map((r) => ({ id: r, bytes: 1, version: 'v', files: [] })) }
   );
-  await checkRegionPack(id);
+  // Start-up looks for every region's copy, not only the one on screen (native/start.ts).
+  for (const r of [id, ...also]) await checkRegionPack(r);
 }
 
 describe('MapView controls', () => {
@@ -197,10 +198,10 @@ describe('MapView region switch', () => {
 
   it('says nothing about signal on the website, or in the app while there is a connection', () => {
     render(MapView, { entries: [] });
-    expect(screen.queryByText(/No signal, and the/)).toBeNull();
+    expect(screen.queryByText(/needs signal, or a download/)).toBeNull();
     flag.native = true;
     render(MapView, { entries: [] });
-    expect(screen.queryByText(/No signal, and the/)).toBeNull();
+    expect(screen.queryByText(/needs signal, or a download/)).toBeNull();
   });
 
   it('in the app, with no connection and no download, says why the map is empty', async () => {
@@ -208,8 +209,20 @@ describe('MapView region switch', () => {
     await searched();
     const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     render(MapView, { entries: [] });
-    expect(screen.getByText(/No signal, and the .+ map is not on this phone\./)).toBeTruthy();
+    expect(screen.getByText(/The detailed map of .+ needs signal, or a download in Settings\./)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Downloaded maps' })).toBeTruthy();
+    onLine.mockRestore();
+  });
+
+  it('with no connection, names the region the map has just moved into and has no copy of', async () => {
+    // The country map is in the app, so the map itself stays; only this says what is missing.
+    flag.native = true;
+    await searched(['hex-river']);
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    render(MapView, { entries: [] });
+    currentRegion.set(regionById('hex-river'));
+    flushSync();
+    expect(screen.getByRole('status').textContent).toContain('The detailed map of Hex River needs signal, or a download in Settings.');
     onLine.mockRestore();
   });
 
@@ -220,7 +233,7 @@ describe('MapView region switch', () => {
     render(MapView, { entries: [] });
     const before = styles.length;
     window.dispatchEvent(new Event('online'));
-    await vi.waitFor(() => expect(screen.queryByText(/No signal, and the/)).toBeNull());
+    await vi.waitFor(() => expect(screen.queryByText(/needs signal, or a download/)).toBeNull());
     expect(styles.length).toBe(before + 1);
     onLine.mockRestore();
   });

@@ -1,11 +1,15 @@
 <script lang="ts">
-  /** Over the map, in the app: there is no signal and this region's map was never downloaded. */
+  /**
+   * Over the map, in the app: there is no signal and this region's map was never downloaded.
+   * The country map is in the app, so there is still a map behind this; only the region's
+   * detail is missing.
+   */
   import { base } from '$app/paths';
   let { regionName }: { regionName: string } = $props();
 </script>
 
 <div class="notice" role="status">
-  <p>No signal, and the {regionName} map is not on this phone.</p>
+  <p>The detailed map of {regionName} needs signal, or a download in Settings.</p>
   <p class="more">Routes and write-ups still work. With signal, you can download this map in <a href="{base}/settings">Downloaded maps</a>.</p>
 </div>
 

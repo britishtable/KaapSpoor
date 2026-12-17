@@ -1,17 +1,13 @@
 <script lang="ts">
   /** The home map's "where am I". MapView owns the watch and the camera; this only says and asks. */
   import { NATIVE } from '$lib/native/flag';
-  import type { Region } from '$lib/map/region';
   import type { PositionProblem } from '$lib/position/source';
 
-  let { on, following, problem, elsewhere, ontoggle, onswitch }: {
+  let { on, following, problem, ontoggle }: {
     on: boolean;
     following: boolean;
     problem: PositionProblem | null;
-    /** The region the fix is in, when that is not the one on screen. */
-    elsewhere: Region | null;
     ontoggle: () => void;
-    onswitch: (r: Region) => void;
   } = $props();
 
   const PROBLEMS: Record<PositionProblem, string> = {
@@ -28,9 +24,6 @@
 </script>
 
 <div class="locate">
-  {#if on && elsewhere}
-    <button type="button" class="switch" onclick={() => onswitch(elsewhere!)}>You're in {elsewhere.label} — switch?</button>
-  {/if}
   {#if on && problem}<p class="problem" role="status">{PROBLEMS[problem]}</p>{/if}
   <button type="button" class="me ks-control" class:on aria-pressed={on} aria-label={label} title={label} onclick={ontoggle}>
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -48,11 +41,6 @@
     display: grid; place-items: center;
   }
   .me.on { color: #1d4ed8; }
-  .switch {
-    font: inherit; font-size: 0.85rem; padding: 0.55rem 0.8rem; min-height: 44px;
-    border: 0; border-radius: 999px; background: #1d4ed8; color: #fff; font-weight: 600;
-    box-shadow: var(--ks-shadow-control);
-  }
   .problem {
     margin: 0; max-width: 16rem; font-size: 0.8rem; line-height: 1.35; padding: 0.5rem 0.7rem;
     /* Its own ink: the note stays light in a dark scheme, where inherited text is white. */

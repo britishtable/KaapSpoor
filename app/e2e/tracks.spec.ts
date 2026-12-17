@@ -63,6 +63,36 @@ test.describe('My tracks', () => {
     await expect(page.getByRole('button', { name: 'Follow this track' })).toBeVisible();
   });
 
+  test('a track in the Drakensberg is shown on the country map', async ({ page }) => {
+    // In no region: it is drawn on the sparse map of the country, no closer than that still reads.
+    await page.goto('tracks');
+    const berg = `<gpx><trk><name>Amphitheatre</name><trkseg><trkpt lat="-28.7400" lon="28.8900"/><trkpt lat="-28.7500" lon="28.8950"/><trkpt lat="-28.7600" lon="28.9000"/></trkseg></trk></gpx>`;
+    await page.getByLabel('Import GPX file').setInputFiles({ name: 'berg.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(berg) });
+    await expect(page.getByLabel('Track name')).toHaveValue('Amphitheatre');
+    await expect(page.getByText(/outside the country Spoorsny maps/)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Show on map' }).click();
+    await expect(page.locator('[data-testid="map"][data-map-ready="true"]')).toBeAttached({ timeout: 30_000 });
+    await expect
+      .poll(() => page.evaluate(() => {
+        const map = (document.querySelector('[data-testid="map"]') as unknown as { __maplibreMap?: import('maplibre-gl').Map }).__maplibreMap;
+        return map?.getLayer('my-tracks-line') ? map.queryRenderedFeatures({ layers: ['my-tracks-line'] }).length : 0;
+      }), { timeout: 15_000 })
+      .toBeGreaterThan(0);
+    const seen = await page.evaluate(() => {
+      const map = (document.querySelector('[data-testid="map"]') as unknown as { __maplibreMap: import('maplibre-gl').Map }).__maplibreMap;
+      return { lon: map.getCenter().lng, lat: map.getCenter().lat, zoom: map.getZoom() };
+    });
+    expect(seen.lon).toBeGreaterThan(28.89);
+    expect(seen.lon).toBeLessThan(28.90);
+    expect(seen.lat).toBeGreaterThan(-28.76);
+    expect(seen.lat).toBeLessThan(-28.74);
+    expect(seen.zoom).toBeLessThanOrEqual(12);
+    // The region it was opened in is still the one up: there is none here to change to.
+    await expect(page.getByRole('button', { name: 'Region: Cape Town' })).toBeVisible();
+    await expect(page.getByText('Amphitheatre').first()).toBeVisible();
+    await expect(page.getByText('No detailed map here yet.')).toBeVisible();
+  });
+
   test('a track without heights gets them from the map', async ({ page }) => {
     await page.goto('tracks');
     // Up Platteklip Gorge, as a planner would export it: no heights, no times.

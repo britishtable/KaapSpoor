@@ -163,9 +163,17 @@ describe('My tracks', () => {
       expect(get(guidance)).toMatchObject({ id: t.id, reverse: true });
     });
 
-    it('says so when a track lies outside the mapped areas, and does not offer the map', async () => {
-      await open({ name: 'Joburg loop', segments: [[[28.0, -26.2, null, null], [28.01, -26.2, null, null]]], marks: [] });
-      expect(screen.getByText(/outside Spoorsny's mapped areas/)).toBeTruthy();
+    it('offers the map for a track in no region, anywhere on the country map', async () => {
+      const t = await open({ name: 'Joburg loop', segments: [[[28.0, -26.2, null, null], [28.01, -26.2, null, null]]], marks: [] });
+      expect(screen.queryByText(/outside the country Spoorsny maps/)).toBeNull();
+      await fireEvent.click(screen.getByRole('button', { name: 'Show on map' }));
+      await waitFor(() => expect(h.goto).toHaveBeenCalledOnce());
+      expect(get(trackRequest)).toEqual({ id: t.id });
+    });
+
+    it('says so when a track lies outside the country, and does not offer the map', async () => {
+      await open({ name: 'Brandberg', segments: [[[14.5, -21.1, null, null], [14.6, -19.0, null, null]]], marks: [] });
+      expect(screen.getByText("This track is outside the country Spoorsny maps, so the map can't show it. It is kept here, and can still be followed and exported.")).toBeTruthy();
       expect(screen.queryByRole('button', { name: 'Show on map' })).toBeNull();
       expect(screen.getByRole('button', { name: 'Follow' })).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Export GPX' })).toBeTruthy();

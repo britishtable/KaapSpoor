@@ -13,7 +13,7 @@
     addTracks, deleteTrack, giveHeights, loadTracks, renameTrack, savedTracks, segmentCoords, setTrackVisible, trackGpx, trackLine
   } from '$lib/tracks/store';
   import { trackRequest } from '$lib/tracks/request';
-  import { trackRegion } from '$lib/tracks/layer';
+  import { trackOnMap, trackRegion } from '$lib/tracks/layer';
   import { guidance } from '$lib/map/guidance';
   import { openedTrack } from '$lib/tracks/opened';
   import { terrainReader } from '$lib/tracks/terrain-reader';
@@ -30,7 +30,8 @@
   let coords = $derived(open ? open.segments.flatMap(segmentCoords) : []);
   let hasHeights = $derived(open?.ascentM != null);
   // The map is drawn region by region and cannot leave them: a track elsewhere is kept, not shown.
-  let mapped = $derived(open ? trackRegion(open) !== null : false);
+  // Anywhere on the country map, in a region or not.
+  let mapped = $derived(open ? trackOnMap(open) : false);
 
   onMount(async () => {
     await loadTracks().catch(() => {});
@@ -166,7 +167,7 @@
     {/if}
     {#if open.marks.length}<p class="muted">{open.marks.length} marked {open.marks.length === 1 ? 'spot' : 'spots'}</p>{/if}
     {#if !mapped}
-      <p class="muted">This track is outside Spoorsny's mapped areas, so the map can't show it. It is kept here, and can still be followed and exported.</p>
+      <p class="muted">This track is outside the country Spoorsny maps, so the map can't show it. It is kept here, and can still be followed and exported.</p>
     {/if}
     <div class="actions">
       {#if mapped}<button type="button" class="go" onclick={() => void showOnMap()}>Show on map</button>{/if}

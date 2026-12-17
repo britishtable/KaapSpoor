@@ -1,5 +1,6 @@
 import type { LayerSpecification } from 'maplibre-gl';
 import { regionContaining, type Region } from '$lib/map/region';
+import { inBackdrop } from '$lib/map/backdrop';
 import type { SavedTrack } from './store';
 
 /**
@@ -43,6 +44,15 @@ export function tracksGeoJson(tracks: SavedTrack[]): GeoJSON.FeatureCollection {
 export function trackRegion(t: Pick<SavedTrack, 'bbox'>): Region | null {
   const [w, s, e, n] = t.bbox;
   return regionContaining((w + e) / 2, (s + n) / 2);
+}
+
+/**
+ * Whether the map can show a track at all: its middle is on the country map. A track in no
+ * region is drawn on the backdrop.
+ */
+export function trackOnMap(t: Pick<SavedTrack, 'bbox'>): boolean {
+  const [w, s, e, n] = t.bbox;
+  return inBackdrop((w + e) / 2, (s + n) / 2);
 }
 
 export function myTrackLayers(): LayerSpecification[] {

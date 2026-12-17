@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   BACKDROP_BOUNDS, REGION_FROM_ZOOM, BACKDROP_ARCHIVES,
-  backdropArchiveUrl, backdropSources, backdropLayers, backdropLabels, regionFloor, regionOutlines
+  backdropArchiveUrl, backdropSources, backdropLayers, backdropLabels, regionFloor, regionOutlines, inBackdrop, noDetailHere
 } from './backdrop';
 import { REGIONS, regionById } from './region';
 import { buildStyle } from './style';
@@ -156,5 +156,31 @@ describe('the regions, drawn on the country', () => {
     expect(at(paint('region-outline-line')['line-opacity'], 11)).toBe(0);
     expect(at(paint('region-outline-name')['text-opacity'], 7)).toBe(1);
     expect(at(paint('region-outline-name')['text-opacity'], 11)).toBe(0);
+  });
+});
+
+describe('outside the regions', () => {
+  const karoo = { lon: 22.0, lat: -32.0 };
+
+  it('knows what is inside the country box', () => {
+    expect(inBackdrop(29.3, -29.0)).toBe(true);
+    expect(inBackdrop(18.4, -34.0)).toBe(true);
+    expect(inBackdrop(17.0, -19.0)).toBe(false);
+    expect(inBackdrop(40.0, -30.0)).toBe(false);
+  });
+
+  it('never says a region has no detail', () => {
+    for (const r of REGIONS) {
+      const mid = { lon: (r.bbox.west + r.bbox.east) / 2, lat: (r.bbox.south + r.bbox.north) / 2 };
+      for (const zoom of [4, 9, 10.5, 14, 17]) expect(noDetailHere(mid, zoom), `${r.id} ${zoom}`).toBe(false);
+    }
+  });
+
+  it('says so outside every region only once close in, where the backdrop has run out', () => {
+    // The backdrop is built to zoom 9; a little past it, it still reads as a map.
+    expect(noDetailHere(karoo, 6)).toBe(false);
+    expect(noDetailHere(karoo, 10)).toBe(false);
+    expect(noDetailHere(karoo, 10.5)).toBe(true);
+    expect(noDetailHere(karoo, 14)).toBe(true);
   });
 });

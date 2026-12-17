@@ -278,3 +278,32 @@ test.describe('changing region by moving the map', () => {
     expect(labels).toBe(0);
   });
 });
+
+test.describe('outside the regions', () => {
+  const notice = (page: Page) => page.getByText('No detailed map here yet.');
+
+  test('zoomed in outside every region, the map says there is no detailed map', async ({ page }) => {
+    await openIn(page, 'cape-town');
+    // The Karoo: on the country map, in no region.
+    await jump(page, 22.0, -32.0, 9);
+    await expect(notice(page)).toHaveCount(0);
+    await jump(page, 22.0, -32.0, 12);
+    await expect(notice(page)).toBeVisible();
+    await expect(notice(page)).toHaveAttribute('role', 'status');
+    // The country is still drawn under it.
+    const land = await onMap(page, (map) => map.queryRenderedFeatures({ layers: ['backdrop-countries'] }).length, null);
+    expect(land).toBeGreaterThan(0);
+    await jump(page, 22.0, -32.0, 8);
+    await expect(notice(page)).toHaveCount(0);
+  });
+
+  test('it says nothing inside a region', async ({ page }) => {
+    await openIn(page, 'cape-town');
+    await jump(page, 18.41, -33.96, 14);
+    await expect(notice(page)).toHaveCount(0);
+    // Nor in a region the map has only just moved into.
+    await jump(page, 19.6, -33.4, 12);
+    await expect(page.getByRole('button', { name: 'Region: Hex River' })).toBeVisible();
+    await expect(notice(page)).toHaveCount(0);
+  });
+});

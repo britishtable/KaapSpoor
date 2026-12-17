@@ -1,5 +1,5 @@
 import type { GeoJSONSourceSpecification, LayerSpecification, SourceSpecification } from 'maplibre-gl';
-import { REGIONS, type Region } from './region';
+import { REGIONS, regionContaining, type Region } from './region';
 
 /**
  * The country backdrop: a sparse map of all South Africa, with Lesotho and Eswatini, that
@@ -290,4 +290,21 @@ export function regionOutlines(): { source: GeoJSONSourceSpecification; layers: 
       }
     ]
   };
+}
+
+/** Whether a point is on the country map at all. */
+export function inBackdrop(lon: number, lat: number): boolean {
+  const b = BACKDROP_BOUNDS;
+  return lon >= b.west && lon <= b.east && lat >= b.south && lat <= b.north;
+}
+
+/** From this zoom the backdrop, built to zoom 9, has stopped reading as a map of the place. */
+const BACKDROP_RUNS_OUT = 10.5;
+
+/**
+ * Whether the view is close in on a place no region covers: the backdrop has run out and
+ * there is nothing finer to draw, so the map says so instead of looking broken.
+ */
+export function noDetailHere(centre: { lon: number; lat: number }, zoom: number): boolean {
+  return zoom >= BACKDROP_RUNS_OUT && regionContaining(centre.lon, centre.lat) === null;
 }
