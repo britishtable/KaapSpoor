@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { hikeOf, joinDays, placeWaypoints, withMultiDay, type DayFeature, type MultiDayHikeSpec } from './multi-day';
+import { readMultiDay } from './transform';
+import type { RouteContent, RouteIndexEntry } from '../src/lib/data/types';
+
+const day = (hike: string, n: number, coords: number[][], extra: Partial<DayFeature['properties']> = {}): DayFeature => ({
+  type: 'Feature',
+  properties: {
+    hike, day: n, from: `P${n - 1}`, to: `P${n}`, sleep: null, distanceM: 1000 * n, ascentM: 100 * n, descentM: 10 * n,
+    basis: 'mapped', parts: [{ basis: 'walked', distanceM: 1000 * n }], ...extra
+  },
+  geometry: { type: 'LineString', coordinates: coords }
+});
+const hut = { name: 'Hut', kind: 'hut', lon: 19.01, lat: -33.5 };
+const spec = (extra: Partial<MultiDayHikeSpec> = {}): MultiDayHikeSpec => ({
+  id: 'trek', name: 'The Trek', basis: 'walked', walked: '2026-12', line: [],
+  days: [
+    { from: { name: 'Start', lon: 19.0, lat: -33.5 }, to: { name: 'Hut', lon: 19.01, lat: -33.5 }, sleep: hut },
+    { from: { name: 'Hut', lon: 19.01, lat: -33.5 }, to: { name: 'End', lon: 19.02, lat: -33.5 }, sleep: null }
+  ],
+  waypoints: [
+    { name: 'Late', lon: 19.019, lat: -33.5 },
+    { name: 'Careful!', lon: 19.0049, lat: -33.5001, warning: true }
+  ],
+  ...extra
+});
+const days = [
+  day('trek', 1, [[19.0, -33.5, 300], [19.005, -33.5, 400], [19.01, -33.5, 500]], { sleep: hut }),
+  day('trek', 2, [[19.01, -33.5, 500], [19.015, -33.5, 450], [19.02, -33.5, 400]], { basis: 'approximate' })
+];
+const entry = (id: string): RouteIndexEntry => ({
+  id, title: id, area: ['hex-river'], coords: null, coordsSource: null, coordsAccuracyM: null, coordsOsm: null,
+  mentionedPaths: [], hasLine: true, grade: null, gradeSource: null, graded: false, time: null, heightGain: null,
+  isFullEntry: false, source: 'openstreetmap', difficulty: null
+});
+const contentOf = (e: RouteIndexEntry): RouteContent => ({
+  ...e, sections: {}, description: '', related: [], attachments: [], photoCount: 0, sourceUrl: '', segments: [], lineStats: null
+});
+const shapes = { type: 'FeatureCollection' as const, features: [] };
+
+describe('multi-day hikes', () => {
+  it('totals a hike as the sum of its days, and counts the nights spent somewhere', () => {
+    const h = hikeOf('hex-river', spec(), days);
+    expect([h.days, h.distanceM, h.ascentM, h.descentM, h.sleeps]).toEqual([2, 3000, 300, 30, 1]);
+    expect(h.dayList.map((d) => d.basis)).toEqual(['mapped', 'approximate']);
+    expect(h.walked).toBe('2026-12');
+  });
+
+  it('refuses a file whose days were not built', () => {
+    expect(() => hikeOf('hex-river', spec(), days.slice(0, 1))).toThrow(/tools\/multi-day\/build.py/);
+  });
+
+  it('lists waypoints in walking order, with their day, and keeps a warning a warning', () => {
+    const w = placeWaypoints(spec(), days);
+    expect(w.map((x) => [x.name, x.day, x.warning])).toEqual([['Careful!', 1, true], ['Late', 2, false]]);
+    expect(w[0].offM).toBeLessThan(20);
+    expect(w[1].alongM).toBeGreaterThan(w[0].alongM);
+  });
+
+  it('joins the days into one line, each meeting point once', () => {
+    expect(joinDays(days)).toHaveLength(5);
+  });
+
+  it('makes a hike with no route its own entry, with its line drawn among the route lines', () => {
+    const got = withMultiDay({
+      index: [], content: [], lines: [], shapes,
+      regions: [{ regionId: 'hex-river', file: { region: 'hex-river', hikes: [spec()] }, days: { type: 'FeatureCollection', features: days } }]
+    });
+    const [e] = got.index as (RouteIndexEntry & { multiDay: { days: number } })[];
+    expect(e.id).toBe('hex-river--trek');
+    expect(e.title).toBe('The Trek');
+    expect(e.area).toEqual(['hex-river']);
+    expect(e.multiDay.days).toBe(2);
+    const [c] = got.content as (RouteContent & { multiDay: { dayList: unknown[] } })[];
+    expect(c.lineStats).toEqual({ distanceM: 3000, ascentM: 300 });
+    expect(c.multiDay.dayList).toHaveLength(2);
+    expect(got.lines).toHaveLength(1);
+    // A day drawn from a guess makes the whole line dashed.
+    expect(got.lines[0].properties).toMatchObject({ routeId: 'hex-river--trek', role: 'main', basis: 'approximate' });
+    expect(got.dayLines.get('hex-river')!.features.every((f) => f.properties.routeId === 'hex-river--trek')).toBe(true);
+  });
+
+  it('adds a hike that names its route to that entry, with no second entry or line', () => {
+    const osm = entry('osm-1');
+    const got = withMultiDay({
+      index: [osm], content: [contentOf(osm)], lines: [], shapes,
+      regions: [{ regionId: 'hex-river', file: { region: 'hex-river', hikes: [spec({ route: 'osm-1' })] }, days: { type: 'FeatureCollection', features: days } }]
+    });
+    expect(got.index).toHaveLength(1);
+    expect(got.lines).toHaveLength(0);
+    expect((got.index[0] as RouteIndexEntry & { multiDay: { hike: string } }).multiDay.hike).toBe('trek');
+    expect(got.index[0].title).toBe('osm-1');
+    expect(got.content[0].lineStats).toEqual({ distanceM: 3000, ascentM: 300 });
+    expect(got.dayLines.get('hex-river')!.features[0].properties.routeId).toBe('osm-1');
+  });
+
+  it('fails on a route that does not exist', () => {
+    expect(() => withMultiDay({
+      index: [], content: [], lines: [], shapes,
+      regions: [{ regionId: 'hex-river', file: { region: 'hex-river', hikes: [spec({ route: 'osm-9' })] }, days: { type: 'FeatureCollection', features: days } }]
+    })).toThrow(/no route osm-9/);
+  });
+
+  it('reads nothing for a region with no file, and refuses a file that was never built', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'multi-day-'));
+    expect(readMultiDay(dir, 'cape-town')).toEqual({ file: { region: 'cape-town', hikes: [] }, days: { type: 'FeatureCollection', features: [] } });
+    writeFileSync(join(dir, 'multi-day-cape-town.json'), JSON.stringify({ region: 'cape-town', hikes: [] }));
+    expect(() => readMultiDay(dir, 'cape-town')).toThrow(/build.py/);
+  });
+
+  it('builds the committed Hex hikes: four days of the traverse, and Arangieskop on its OSM route', () => {
+    const data = resolve(__dirname, '../../data');
+    const { file, days: built } = readMultiDay(data, 'hex-river');
+    const traverse = hikeOf('hex-river', file.hikes.find((h) => h.id === 'hex-traverse')!, built.features.filter((f) => f.properties.hike === 'hex-traverse'));
+    expect(traverse.dayList.map((d) => [d.from, d.to])).toEqual([
+      ['Thomas Hut car park (Fairy Glen)', 'Thomas Hut'], ['Thomas Hut', 'Perry Refuge'],
+      ['Perry Refuge', 'Hoare Hut'], ['Hoare Hut', 'Waaihoek car park']
+    ]);
+    expect(traverse.sleeps).toBe(3);
+    expect(traverse.distanceM).toBeGreaterThan(24_500);
+    expect(traverse.waypoints.filter((w) => w.warning)).toHaveLength(2);
+    const arangieskop = file.hikes.find((h) => h.id === 'arangieskop')!;
+    expect(arangieskop.route).toBe('osm-14139322');
+  });
+});

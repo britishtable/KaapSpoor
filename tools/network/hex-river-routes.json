@@ -81,11 +81,11 @@
         },
         {
           "from": "Croquet Green",
-          "min_ele": 1450,
-          "note": "High traverse: faint path round the head of the Witels valley, two steep gullies, a neck, then cairns over three hills. Do NOT take the mapped path down the far side of Croquet Green into the Witels. Line placed from the description and terrain, held above 1450 m.",
-          "approx": [
+          "note": "High traverse: faint path round the head of the Witels valley, two steep gullies, a neck, then cairns over three hills. Do NOT take the mapped path down the far side of Croquet Green into the Witels.",
+          "gpx": "data/multi-day/hex-traverse.gpx",
+          "between": [
             [
-              19.32727,
+              19.327268,
               -33.49524
             ],
             [
@@ -145,18 +145,15 @@
       "name": "Perry Refuge – Pulpit Nek (via Mount Brodie)",
       "from": "Perry Refuge",
       "to": "Pulpit Nek",
-      "source": "Hex traverse trip reports (Ghaznavid 2021, Leo Rust 2008); SummitPost Buffelshoek (southern alternative): up a steep grassy slope to Mount Brodie, down the Brodie Gully to the Brodie-Horseshoe saddle, long side-slope round Horseshoe Peak to Pulpit Nek.",
+      "source": "Hex traverse trip reports (Ghaznavid 2021, Leo Rust 2008); SummitPost Buffelshoek (southern alternative): up a steep grassy slope to Mount Brodie, down the Brodie Gully to the Brodie-Horseshoe saddle, long side-slope round Horseshoe Peak to Pulpit Nek. Walked line (December 2026) replaces the approximate one.",
       "note": "Brodie Gully crux is a proper scramble on an exposed ledge. Intricate route finding; cairns in places.",
       "legs": [
         {
-          "approx": [
+          "gpx": "data/multi-day/hex-traverse.gpx",
+          "between": [
             [
               19.38486,
               -33.49599
-            ],
-            [
-              19.3842,
-              -33.50327
             ],
             [
               19.3904,
@@ -171,22 +168,19 @@
       "name": "Pulpit Nek – Thomas Hut (via Fonteintjiesberg)",
       "from": "Pulpit Nek",
       "to": "Thomas Hut",
-      "source": "Hex traverse trip reports: steep cairned ground between cliff bands up from Pulpit Nek to Fonteintjiesberg, then a gradual ridge down to Thomas Hut.",
+      "source": "Hex traverse trip reports: steep cairned ground between cliff bands up from Pulpit Nek to Fonteintjiesberg, then a gradual ridge down to Thomas Hut. Walked line (December 2026) replaces the approximate one.",
       "note": "The Fonteintjiesberg-Pulpit Nek section is the hardest ground of the traverse. No water between Thomas Hut and Perry.",
       "legs": [
         {
-          "approx": [
+          "gpx": "data/multi-day/hex-traverse.gpx",
+          "between": [
             [
               19.3904,
               -33.51526
             ],
             [
-              19.3988,
-              -33.52374
-            ],
-            [
-              19.40529,
-              -33.54942
+              19.405287,
+              -33.549421
             ]
           ]
         }

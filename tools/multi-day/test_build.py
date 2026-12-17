@@ -1,0 +1,159 @@
+"""Multi-day hikes cut into days: python -m pytest tools/multi-day/test_build.py"""
+import json
+import pathlib
+import re
+import sys
+
+import numpy as np
+import pytest
+
+HERE = pathlib.Path(__file__).parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / 'tools' / 'network'))
+import build  # noqa: E402
+import build_network as bn  # noqa: E402
+
+M_LON = 1 / 92_800
+M_LAT = 1 / 110_900
+
+
+def ramp_dem(tmp_path):
+    # Heights rise 10 m per cell eastwards: about 10 m per 150 m of longitude here.
+    p = tmp_path / 'dem.npy'
+    np.save(p, np.tile(np.arange(100.0) * 10 + 300, (100, 1)))
+    return bn.Dem(str(p), 19.0, -33.1, 19.1, -33.0)
+
+
+def net_feature(fid, coords, basis='osm'):
+    return {'type': 'Feature', 'properties': {'id': fid, 'route': fid, 'basis': basis},
+            'geometry': {'type': 'LineString', 'coordinates': coords}}
+
+
+def write_gpx(tmp_path, pts):
+    (tmp_path / 'data').mkdir(exist_ok=True)
+    body = ''.join(f'<trkpt lat="{la}" lon="{lo}"/>' for lo, la in pts)
+    (tmp_path / 'data' / 'walk.gpx').write_text(f'<gpx><trk><name>w</name><trkseg>{body}</trkseg></trk></gpx>', encoding='utf-8')
+    return 'data/walk.gpx'
+
+
+def place(name, p):
+    return {'name': name, 'lon': p[0], 'lat': p[1]}
+
+
+def test_a_part_is_cut_at_its_nearest_points_and_reversed_when_walked_backwards():
+    pts = [[19.0 + i * 0.001, -33.05] for i in range(10)]
+    assert build.cut(pts, [19.0021, -33.05], [19.0059, -33.05]) == pts[2:7]
+    assert build.cut(pts, [19.0059, -33.05], [19.0021, -33.05]) == pts[2:7][::-1]
+    assert build.cut(pts) == pts
+
+
+def test_an_out_and_back_spur_cuts_where_the_walk_does(tmp_path):
+    # Walk east to the hut junction J, up a spur north to H and back, then on east to the end.
+    J = [19.02, -33.05]
+    H = [19.02, -33.05 + 500 * M_LAT]
+    walk = [[19.0 + i * 0.002, -33.05] for i in range(21)]
+    gpx = write_gpx(tmp_path, walk)
+    spur = [[19.02, -33.05 + k * 50 * M_LAT] for k in range(11)]
+    network = {'spur': net_feature('spur', [p + [500.0] for p in spur])}
+    hike = {'id': 'h', 'line': [{'gpx': gpx, 'to': J}, {'network': 'spur', 'from': J, 'to': H},
+                                {'network': 'spur', 'from': H, 'to': J}, {'gpx': gpx, 'from': J}],
+            'days': [{'from': place('Start', walk[0]), 'to': place('Hut', H), 'sleep': {'name': 'Hut', 'kind': 'hut', 'lon': H[0], 'lat': H[1]}},
+                     {'from': place('Hut', H), 'to': place('End', walk[-1]), 'sleep': None}]}
+    feats = build.build_hike(hike, network, ramp_dem(tmp_path), tmp_path)
+    d1, d2 = (f['geometry']['coordinates'] for f in feats)
+    r = lambda p: [round(p[0], 6), round(p[1], 6)]
+    assert d1[0][:2] == r(walk[0]) and d1[-1][:2] == r(H)
+    assert d2[0][:2] == r(H) and d2[-1][:2] == r(walk[-1])
+    assert [p['basis'] for p in feats[0]['properties']['parts']] == ['walked', 'osm']
+    assert [p['basis'] for p in feats[1]['properties']['parts']] == ['osm', 'walked']
+    assert feats[0]['properties']['parts'][1]['network'] == 'spur'
+    # 500 m up the spur and back is in the days, as well as the 3.7 km of track.
+    total = sum(f['properties']['distanceM'] for f in feats)
+    assert 4600 < total < 4800
+
+
+def test_stats_and_heights_come_from_the_dem(tmp_path):
+    d = ramp_dem(tmp_path)
+    line = [[19.01, -33.05], [19.01 + 1000 * M_LON, -33.05]]
+    network = {'r': net_feature('r', line)}
+    hike = {'id': 'h', 'line': [{'network': 'r'}],
+            'days': [{'from': place('A', line[0]), 'to': place('B', line[1]), 'sleep': None}]}
+    [f] = build.build_hike(hike, network, d, ROOT)
+    p = f['properties']
+    assert abs(p['distanceM'] - 1000) <= 2
+    assert p['ascentM'] > 50 and p['descentM'] == 0
+    assert all(len(c) == 3 for c in f['geometry']['coordinates'])
+    assert p['basis'] == 'mapped'
+
+
+def test_an_approximate_part_makes_the_day_dashed(tmp_path):
+    line = [[19.01, -33.05], [19.02, -33.05]]
+    network = {'g': net_feature('g', line, basis='approximate')}
+    hike = {'id': 'h', 'line': [{'network': 'g'}], 'days': [{'from': place('A', line[0]), 'to': place('B', line[1]), 'sleep': None}]}
+    [f] = build.build_hike(hike, network, ramp_dem(tmp_path), ROOT)
+    assert f['properties']['basis'] == 'approximate'
+
+
+def test_a_day_whose_end_the_line_never_reaches_fails(tmp_path):
+    line = [[19.01, -33.05], [19.02, -33.05]]
+    network = {'r': net_feature('r', line)}
+    hike = {'id': 'h', 'line': [{'network': 'r'}],
+            'days': [{'from': place('A', line[0]), 'to': place('Far', [19.05, -33.0]), 'sleep': None}]}
+    with pytest.raises(SystemExit):
+        build.build_hike(hike, network, ramp_dem(tmp_path), ROOT)
+
+
+# The committed data.
+
+SPEC = json.load(open(ROOT / 'data/multi-day-hex-river.json', encoding='utf-8'))
+DAYS = json.load(open(ROOT / 'data/multi-day-hex-river.geojson', encoding='utf-8'))['features']
+GPX = (ROOT / 'data/multi-day/hex-traverse.gpx').read_text(encoding='utf-8')
+
+
+def hike(hid):
+    return next(h for h in SPEC['hikes'] if h['id'] == hid)
+
+
+def test_the_hex_waypoints_are_the_walkers_own_as_written():
+    wpts = [{'name': n, 'lon': float(lo), 'lat': float(la)}
+            for la, lo, n in re.findall(r'<wpt lat="([^"]+)" lon="([^"]+)"><name>([^<]*)</name></wpt>', GPX)]
+    ours = [{k: w[k] for k in ('name', 'lon', 'lat')} for w in hike('hex-traverse')['waypoints']]
+    assert ours == wpts and len(wpts) == 20
+    assert {w['name'] for w in hike('hex-traverse')['waypoints'] if w.get('warning')} == {
+        "Don't go here by mistake!", "Stay at correct altitude here or you won't get right traverse line"}
+
+
+def test_the_committed_gpx_says_nothing_about_who_walked_it():
+    assert set(re.findall(r'<([a-zA-Z:]+)', GPX)) == {'gpx', 'metadata', 'name', 'wpt', 'trk', 'trkseg', 'trkpt'}
+    assert 'creator="KaapSpoor"' in GPX
+    assert len(re.findall(r'<trkpt ', GPX)) == 728
+    assert '<time>' not in GPX and '<ele>' not in GPX
+
+
+def test_the_hex_traverse_is_four_days_that_meet_end_to_end():
+    days = [f for f in DAYS if f['properties']['hike'] == 'hex-traverse']
+    assert [f['properties']['day'] for f in days] == [1, 2, 3, 4]
+    for a, b in zip(days, days[1:]):
+        assert a['geometry']['coordinates'][-1] == b['geometry']['coordinates'][0]
+    hoare = hike('hex-traverse')['days'][2]['to']
+    assert bn.metres(days[2]['geometry']['coordinates'][-1], [hoare['lon'], hoare['lat']]) < 10
+    assert all(f['properties']['basis'] == 'mapped' for f in days)
+    # Longer than the file's 24.5 km: the spur to Hoare Hut and back is walked too.
+    assert sum(f['properties']['distanceM'] for f in days) > 25_000
+
+
+def test_every_sleeping_place_has_a_write_up():
+    names = {l['name'] for l in json.load(open(ROOT / 'data/landmarks-hex-river.json', encoding='utf-8'))['landmarks']}
+    for h in SPEC['hikes']:
+        for d in h['days'][:-1]:
+            assert d['sleep'] and d['sleep']['name'] in names
+        assert h['days'][-1]['sleep'] is None
+
+
+def test_arangieskop_is_its_osm_route_with_sources_for_what_it_says():
+    a = hike('arangieskop')
+    assert a['route'] == 'osm-14139322' and a['basis'] == 'osm'
+    assert len(a['sources']) >= 2 and all(s['url'].startswith('https://') for s in a['sources'])
+    assert a['permits'][0]['url'] in {s['url'] for s in a['sources']}
+    assert a['variants']['source']['url'] in {s['url'] for s in a['sources']}

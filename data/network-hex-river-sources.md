@@ -11,12 +11,12 @@
 | Route | Basis | Sources |
 |---|---|---|
 | Waaihoek path, Pells Hut to Waaihoek Peak | osm | SummitPost "Waaihoek"; "Buffelshoek Peak" |
-| Pells Hut to Perry Refuge | osm to Croquet Green (1.1 km), then approximate, held above 1450 m | SummitPost "Standard route from Hoare Hut" |
+| Pells Hut to Perry Refuge | osm to Croquet Green (1.1 km), then track (walked December 2026) | SummitPost "Standard route from Hoare Hut" |
 | Perry Refuge to Adderley Street (high route) | approximate (no published route), then osm along Adderley Street | Claude's terrain line: held above ~1150 m, 400 m clear of the Witels and its campsites |
 | Perry Refuge to Sentinel Peak | approximate | SummitPost "Standard route from Hoare Hut" |
 | Sentinel Peak to Buffelshoekpiek | approximate | SummitPost "Buffelshoek Peak" |
-| Perry Refuge to Pulpit Nek (via Mount Brodie) | approximate | Ghaznavid 2021 and 2020 trip reports; Leo Rust 2008; SummitPost "Buffelshoek Peak" |
-| Pulpit Nek to Thomas Hut (via Fonteintjiesberg) | approximate | same trip reports |
+| Perry Refuge to Pulpit Nek (via Mount Brodie) | track (walked December 2026) | Ghaznavid 2021 and 2020 trip reports; Leo Rust 2008; SummitPost "Buffelshoek Peak" |
+| Pulpit Nek to Thomas Hut (via Fonteintjiesberg) | track (walked December 2026) | same trip reports |
 | Fairy Glen to Thomas Hut | osm (`foot=permit`) | Leo Rust 2008 |
 | Waaihoek Peak to Mostertshoek Twins | approximate | SummitPost "Mostertshoek Twins" |
 | Matroosberg from the Ski Hut | osm (private reserve tracks) | sa-venues; dangerousroads |
@@ -46,6 +46,12 @@ https://archive.org/stream/UCTMountainAndSkiClubJournal1998/UCT%20Mountain%20and
 
 Correction 2026-12-06: the first Pells-Perry line followed the mapped path down into the Witels (to 888 m). The described
 route stays high and warns against that path, so the line now leaves it at Croquet Green and is held above 1450 m.
+
+Correction 2026-12-17: the Hex traverse walked in December 2026 (`data/multi-day/hex-traverse.gpx`) replaces the three
+approximate legs under it, `pells-perry-2`, `perry-pulpit` and `pulpit-thomas`, each following the walked line between its
+own two end points (basis `track`, solid). They were made again with `build_network.py --replace-legs`; the other 31
+features are byte-for-byte as they were. The two mapped legs under the walk, `fairy-glen-thomas` and `pells-perry-1`, stay:
+the OSM ways are finer than the walked line.
 
 Removed 2026-12-06: "Pells Hut down the Witels to Adderley Street". Entering the Witels needs a UCT MSC Witels permit
 (experienced leader, club member in the party), and the servitude excludes the Witels River and its campsites in the

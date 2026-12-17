@@ -6,6 +6,8 @@ Usage:
     (osm_relations.py's routes appended; the existing lines kept exactly as they are)
   python tools/network/build_network.py --heights-only <network.geojson> <dem.npy> W S E N
     (heights onto the existing lines in place, and the unjoined ends listed; no OSM)
+  python tools/network/build_network.py --replace-legs <network.geojson> <spec.json> <dem.npy> W S E N <id>[,<id>]
+    (only the named features made again from their gpx legs in the spec; every other line kept exactly)
 
 <osm.geojson> is `osmium export --add-unique-id=type_id` of the region; <dem.npy> is the
 region DEM warped to the bbox W S E N (see the export step in the README).
@@ -425,6 +427,17 @@ def main():
         json.dump(fc, open(path, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
         print(f"{len(fc['features'])} features -> {path}")
         return
+    if sys.argv[1] == '--replace-legs':
+        # Named legs made again from the spec (a walked line replacing a guess), the rest untouched.
+        path, spec, dem, W, S, E, N, ids = sys.argv[2:10]
+        fc = json.load(open(path, encoding='utf-8'))
+        routes = json.load(open(spec, encoding='utf-8'))['routes']
+        fc = replace_legs(fc, routes, ids.split(','), Dem(dem, float(W), float(S), float(E), float(N)))
+        for fid, which, c in unjoined_ends(fc, 25):
+            print(f'unjoined: {fid} {which} {c[0]:.6f},{c[1]:.6f}')
+        json.dump(fc, open(path, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+        print(f"{len(fc['features'])} features -> {path}")
+        return
     if sys.argv[1] == '--heights-only':
         # The existing lines as they are, given heights: no OSM, no re-routing.
         path, dem, W, S, E, N = sys.argv[2:8]
@@ -472,6 +485,55 @@ def from_osm(props):
     return 'osmRelation' in props or 'osmWay' in props
 
 
+def gpx_leg(leg):
+    """A gpx leg's line and how many track points it was made from. With `between`, the stretch of the
+    track between the points nearest the two, which then end exactly on them: they are the leg's own
+    ends, where other lines meet it."""
+    pts = gpx_track(leg['gpx'], leg.get('track'), leg.get('day'))
+    if 'until' in leg:  # an out-and-back track, kept to its turning point
+        pts = pts[:min(range(len(pts)), key=lambda i: metres(pts[i], leg['until'])) + 1]
+    if 'between' in leg:  # the stretch of a recorded day between two points
+        a, b = leg['between']
+        ia = min(range(len(pts)), key=lambda i: metres(pts[i], a))
+        ib = min(range(len(pts)), key=lambda i: metres(pts[i], b))
+        pts = pts[ia:ib + 1] if ia <= ib else pts[ib:ia + 1][::-1]
+        pts = [list(a)] + pts[1:-1] + [list(b)] if len(pts) >= 2 else [list(a), list(b)]
+    return simplify(pts, 4), len(pts)
+
+
+def replace_legs(fc, routes, ids, d):
+    """`fc` with only the features `ids` made again from their spec legs (gpx legs), heights and all.
+    Every other feature is left exactly as it is: no OSM, no DEM routing, nothing else redrawn."""
+    by_id = {f['properties']['id']: f for f in fc['features']}
+    touched = set()
+    for fid in ids:
+        f = by_id[fid]
+        p = f['properties']
+        r = next(r for r in routes if r['id'] == p['route'])
+        i = next(i for i in range(len(r['legs'])) if (r['id'] if len(r['legs']) == 1 else f"{r['id']}-{i + 1}") == fid)
+        leg = r['legs'][i]
+        if 'gpx' not in leg:
+            raise SystemExit(f'{fid}: its spec leg is not a gpx leg')
+        line, n = gpx_leg(leg)
+        line = [[round(x, 6), round(y, 6)] for x, y in line]
+        f['geometry']['coordinates'] = densify_3d(d, line)
+        p['basis'] = 'track'
+        p['source'] = r.get('source', '') + f" Recorded GPX: {leg['gpx'].rsplit('/', 1)[-1]}"
+        note = leg.get('note', r.get('note'))
+        if note is None:
+            p.pop('note', None)
+        else:
+            p['note'] = note
+        touched.add(p['route'])
+        print(f'{fid}: track, {n} points -> {len(line)}')
+    for route in touched:
+        group = [f for f in fc['features'] if f['properties']['route'] == route]
+        bases = {f['properties']['basis'] for f in group}
+        for f in group:
+            f['properties']['routeBasis'] = next(iter(bases)) if len(bases) == 1 else 'mixed'
+    return fc
+
+
 def build_features(routes, g, nodes, d, osm):
     """Each spec route's legs as features, settled against each other and rounded."""
     # Hand-built routes first: a route from OSM (osm_relations.py) that repeats one gives way to it.
@@ -506,17 +568,10 @@ def build_features(routes, g, nodes, d, osm):
                 line = [list(c[:2]) for c in leg['line']]
                 props['basis'] = 'osm'
             elif 'gpx' in leg:
-                pts = gpx_track(leg['gpx'], leg.get('track'), leg.get('day'))
-                if 'until' in leg:  # an out-and-back track, kept to its turning point
-                    pts = pts[:min(range(len(pts)), key=lambda i: metres(pts[i], leg['until'])) + 1]
-                if 'between' in leg:  # the stretch of a recorded day between two points
-                    ia = min(range(len(pts)), key=lambda i: metres(pts[i], leg['between'][0]))
-                    ib = min(range(len(pts)), key=lambda i: metres(pts[i], leg['between'][1]))
-                    pts = pts[ia:ib + 1] if ia <= ib else pts[ib:ia + 1][::-1]
-                line = simplify(pts, 4)
+                line, n = gpx_leg(leg)
                 props['basis'] = 'track'
                 props['source'] += f" Recorded GPX: {leg['gpx'].rsplit('/', 1)[-1]}"
-                print(f"{props['id']}: track, {len(pts)} points -> {len(line)}")
+                print(f"{props['id']}: track, {n} points -> {len(line)}")
             elif 'river' in leg:
                 line = river_leg(osm, leg['river'], leg['between'])
                 props['basis'] = 'approximate'

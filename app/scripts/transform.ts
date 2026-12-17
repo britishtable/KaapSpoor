@@ -18,7 +18,8 @@ import { entriesInRegion, REGIONS } from '../src/lib/map/region';
 import type { FeatureCollection, Polygon } from 'geojson';
 import type { Point3 } from '../src/lib/map/profile';
 import { isRole } from '../src/lib/data/segments';
-import { withTrails } from './trails';
+import { withTrails, type TrailLine } from './trails';
+import { withMultiDay, type DayCollection, type MultiDayFile } from './multi-day';
 import type { TrailNote } from '../src/lib/map/trail-notes';
 import {
   resolvePlan, assemble, planStats, gapM, joins, JUNCTION_TOLERANCE_M, type PlanSegment
@@ -231,6 +232,15 @@ export function readRegionData(
     : { type: 'FeatureCollection', features: [] };
 }
 
+/** A region's multi-day hikes and their built day lines from data/, or none when it has no file. */
+export function readMultiDay(dataDir: string, regionId: string): { file: MultiDayFile; days: DayCollection } {
+  const spec = resolve(dataDir, `multi-day-${regionId}.json`);
+  const built = resolve(dataDir, `multi-day-${regionId}.geojson`);
+  if (!existsSync(spec)) return { file: { region: regionId, hikes: [] }, days: { type: 'FeatureCollection', features: [] } };
+  if (!existsSync(built)) throw new Error(`${built} is missing: run tools/multi-day/build.py ${regionId}`);
+  return { file: JSON.parse(readFileSync(spec, 'utf-8')), days: JSON.parse(readFileSync(built, 'utf-8')) };
+}
+
 /** A region's landmark descriptions from data/, or none. */
 /** A region's sourced trail notes from data/, or none when it has no file. */
 export function readTrailNotes(dataDir: string, regionId: string): { trails: unknown[] } {
@@ -313,12 +323,20 @@ async function main() {
     FeatureCollection<Polygon, { areaId: string; parent: string | null }>;
   // Every region's network routes join the list (scripts/trails.ts).
   const sameAsPath = resolve(dataDir, 'route-same-as.json');
-  const { index, content, networks, allLines } = withTrails({
+  const trails = withTrails({
     guide, lines, shapes: areaShapes, regionIds,
     readNetwork: (id) => readNetwork(dataDir, id) as never,
     notes: Object.fromEntries(regionIds.map((id) => [id, readTrailNotes(dataDir, id).trails as TrailNote[]])),
     sameAs: existsSync(sameAsPath) ? JSON.parse(readFileSync(sameAsPath, 'utf-8')).sameAs : {}
   });
+  const { networks } = trails;
+  // Every region's multi-day hikes join the list too (scripts/multi-day.ts).
+  const multiDay = withMultiDay({
+    index: trails.index, content: trails.content, lines: trails.allLines.features as TrailLine[], shapes: areaShapes,
+    regions: regionIds.map((id) => ({ regionId: id, ...readMultiDay(dataDir, id) }))
+  });
+  const { index, content } = multiDay;
+  const allLines = { ...trails.allLines, features: multiDay.lines };
   const areaProblems = validateAreas(index, areasFile, areaShapes);
   if (areaProblems.length) throw new Error(`Area data is inconsistent:\n${areaProblems.join('\n')}`);
   const out = resolve(here, '../static/data');
@@ -341,6 +359,7 @@ async function main() {
     await writeFile(resolve(out, `exits-${id}.json`), existsSync(exitsPath) ? readFileSync(exitsPath, 'utf-8') : '{"exits":[],"shelters":[]}');
     await writeFile(resolve(out, `network-${id}.geojson`), JSON.stringify(networks.get(id)));
     await writeFile(resolve(out, `trip-${id}.geojson`), JSON.stringify(readRegionData(dataDir, 'trip', id)));
+    await writeFile(resolve(out, `multi-day-${id}.geojson`), JSON.stringify(multiDay.dayLines.get(id)));
   }
   const bySource = new Map<string, number>();
   for (const e of index) if (e.coordsSource) bySource.set(e.coordsSource, (bySource.get(e.coordsSource) ?? 0) + 1);
@@ -351,7 +370,8 @@ async function main() {
       `(${[...bySource].map(([k, v]) => `${k}=${v}`).join(', ')}); ` +
       `${withPaths} name a mapped path, ${vocabulary.size} distinct names used ` +
       `of ${pathNames.length} available; ` +
-      `${index.filter((e) => e.hasLine).length} have a drawn line`
+      `${index.filter((e) => e.hasLine).length} have a drawn line, ` +
+      `${index.filter((e) => 'multiDay' in e).length} are multi-day hikes`
   );
 }
 
