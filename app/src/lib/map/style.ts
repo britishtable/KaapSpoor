@@ -785,6 +785,18 @@ function selfHosted(base: string, region: Region): StyleSpecification {
         }
       },
       {
+        // The edge of the map, as a printed map's neat line: the mask alone reads as blank land, and
+        // a hike framed near the edge (Arangieskop, 120 m inside the Hex River's south edge) looked
+        // drawn over empty country. It strokes the mask's rings. MapLibre rewinds the polygon to
+        // vector-tile winding, where the hole runs counter-clockwise on screen, so a negative offset of
+        // half the width keeps the line wholly inside the region, where the mask above cannot cover
+        // it (measured: a positive one hid it). The world ring it also strokes is never in view (maxBounds).
+        id: 'region-edge',
+        type: 'line',
+        source: 'region-mask',
+        paint: { 'line-color': '#8a8172', 'line-width': 1.5, 'line-offset': -0.75, 'line-dasharray': [4, 3] }
+      },
+      {
         // Last, so it draws over every basemap layer above -- including the
         // roads and place labels that leak past the region on an edge tile.
         // Route pins are added by MapView.svelte at runtime via addLayer(),

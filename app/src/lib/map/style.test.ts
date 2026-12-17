@@ -604,6 +604,36 @@ describe('region mask', () => {
   });
 });
 
+describe('region edge', () => {
+  // The mask alone reads as blank land: a hike framed near the edge (Arangieskop's trailhead is 120 m
+  // inside the Hex River's south edge) looked like it was drawn over empty country. A neat line says
+  // the map ends there.
+  const style = buildStyle('selfhosted', '', regionById('hex-river'));
+  const ids = style.layers.map((l) => l.id);
+  const edge = style.layers.find((l) => l.id === 'region-edge') as {
+    type: string; source: string; paint: Record<string, unknown>;
+  };
+
+  it('is a line round the mask, drawn over every basemap layer and just under the mask', () => {
+    expect(edge.type).toBe('line');
+    expect(edge.source).toBe('region-mask');
+    expect(ids.indexOf('region-edge')).toBe(ids.indexOf('region-mask') - 1);
+  });
+
+  it('sits wholly inside the region, so the mask over it hides none of it', () => {
+    // MapLibre rewinds a GeoJSON polygon to vector-tile winding, where on screen a hole runs
+    // counter-clockwise: left of travel, a negative offset, is inside. (Measured: a positive offset
+    // drew the line outside, under the mask, and it could not be seen.)
+    const width = edge.paint['line-width'] as number;
+    expect(edge.paint['line-offset']).toBe(-width / 2);
+  });
+
+  it('is dashed and darker than the mask, so it reads as the edge of the map, not a road', () => {
+    expect(edge.paint['line-dasharray']).toBeDefined();
+    expect(edge.paint['line-color']).toBe('#8a8172');
+  });
+});
+
 describe('buildStyle per region', () => {
   const hex = regionById('hex-river');
   const style = buildStyle('selfhosted', '/b', hex);
