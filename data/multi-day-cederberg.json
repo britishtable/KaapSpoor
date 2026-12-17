@@ -1,0 +1,310 @@
+{
+  "region": "cederberg",
+  "checked": "2026-12-17",
+  "comment": "Multi-day hikes in the region, hand-kept (docs/superpowers/specs/2026-12-16-purposes-and-multi-day-design.md). tools/multi-day/build.py cuts each line into days and writes multi-day-cederberg.geojson. Facts about a hike come only from its listed sources, read in full on the checked date; points the sources disagree on are left out. The lines are network features of the region: the Middelberg, Elselbank, Wide Crack, Bokveldskloof and Duiwelsgat paths already in it, and the legs added from tools/network/cederberg-multi-day-routes.json, whose source says which OpenStreetMap ways they follow.",
+  "hikes": [
+    {
+      "id": "central-cederberg-circuit",
+      "name": "Central Cederberg Circuit",
+      "basis": "osm",
+      "route": "cederberg--central-cederberg-circuit",
+      "closure": {
+        "text": "Area B and Area C: 'Closed for day and overnight hiking until December 2026.' Maltese Cross and Wolfberg Arch: 'Closed pending flood damage assessments. Planned re-opening 1 July'. Uitkyk Pass: 'CLOSED', 'Road collapse.' Algeria Campsite: 'Closed indefinitely pending infrastructure assessments and recovery.' Ou Kaapse Weg between Algeria Community and the CapeNature Algeria office: 'CLOSED'. The notice does not say which area this circuit crosses; it was still the notice CapeNature's Cederberg page linked on 17 December 2026.",
+        "source": {
+          "title": "Cederberg post fire and flood updates, May 2026 - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Cederberg_Post-Flood-Access-Updates_May-2026.pdf"
+        },
+        "date": "2026-05-27"
+      },
+      "line": [
+        {
+          "network": "central-cederberg-circuit-1"
+        },
+        {
+          "network": "osm-way-222777275",
+          "from": [
+            19.0646483,
+            -32.373714
+          ],
+          "to": [
+            19.121065,
+            -32.3721512
+          ]
+        },
+        {
+          "network": "central-cederberg-circuit-2"
+        },
+        {
+          "network": "osm-way-222807481",
+          "from": [
+            19.148493,
+            -32.375682
+          ],
+          "to": [
+            19.1462784,
+            -32.3776737
+          ]
+        },
+        {
+          "network": "central-cederberg-circuit-3"
+        },
+        {
+          "network": "osm-way-229976810",
+          "from": [
+            19.2735073,
+            -32.46832
+          ],
+          "to": [
+            19.2762499,
+            -32.4727116
+          ]
+        },
+        {
+          "network": "central-cederberg-circuit-4"
+        },
+        {
+          "network": "osm-way-222770213",
+          "from": [
+            19.2036643,
+            -32.5047863
+          ],
+          "to": [
+            19.1650967,
+            -32.5071881
+          ]
+        },
+        {
+          "network": "osm-way-222859219",
+          "from": [
+            19.1649467,
+            -32.5070968
+          ],
+          "to": [
+            19.0852354,
+            -32.4085343
+          ]
+        }
+      ],
+      "days": [
+        {
+          "from": {
+            "name": "Algeria",
+            "lon": 19.06179,
+            "lat": -32.37417
+          },
+          "to": {
+            "name": "Crystal Pools",
+            "lon": 19.13267,
+            "lat": -32.35076
+          },
+          "sleep": {
+            "name": "Crystal Pools",
+            "lon": 19.13267,
+            "lat": -32.35076,
+            "kind": "camp"
+          },
+          "published": {
+            "distanceM": 12800,
+            "source": {
+              "title": "Central Cederberg Circuit - Hiking South Africa (12 July 2018)",
+              "url": "https://hikingsouthafrica.co.za/blogs/trails/central-cederberg-circuit"
+            }
+          },
+          "note": {
+            "text": "“Algeria to Crystal Pools (12.8km; 7 hours).” “After crossing into Middelberg Vlakte, the trail turns right past Middelberg Hut at 3.8km.”",
+            "source": {
+              "title": "Central Cederberg Circuit - Hiking South Africa (12 July 2018)",
+              "url": "https://hikingsouthafrica.co.za/blogs/trails/central-cederberg-circuit"
+            }
+          }
+        },
+        {
+          "from": {
+            "name": "Crystal Pools",
+            "lon": 19.13267,
+            "lat": -32.35076
+          },
+          "to": {
+            "name": "Welbedacht Cave",
+            "lon": 19.18229,
+            "lat": -32.40876
+          },
+          "sleep": {
+            "name": "Welbedacht Cave",
+            "lon": 19.18229,
+            "lat": -32.40876,
+            "kind": "cave"
+          },
+          "published": {
+            "distanceM": 11000,
+            "source": {
+              "title": "Central Cederberg Circuit - Hiking South Africa (12 July 2018)",
+              "url": "https://hikingsouthafrica.co.za/blogs/trails/central-cederberg-circuit"
+            }
+          },
+          "note": {
+            "text": "“Crystal Pools to Welbedacht Cave (11km; 6 hours).” “After 5.7km you’ll reach Sleeppad Hut, perched dramatically above a ravine”.",
+            "source": {
+              "title": "Central Cederberg Circuit - Hiking South Africa (12 July 2018)",
+              "url": "https://hikingsouthafrica.co.za/blogs/trails/central-cederberg-circuit"
+            }
+          }
+        },
+        {
+          "from": {
+            "name": "Welbedacht Cave",
+            "lon": 19.18229,
+            "lat": -32.40876
+          },
+          "to": {
+            "name": "Sanddrif",
+            "lon": 19.26938,
+            "lat": -32.48805
+          },
+          "sleep": {
+            "name": "Sanddrif",
+            "lon": 19.26938,
+            "lat": -32.48805,
+            "kind": "camp"
+          },
+          "note": {
+            "text": "“Welbedacht Cave to Wolfberg Cracks/Sanddrif Campsite (14–17.5km; 7 hours).” “From Welbedacht Cave, the trail climbs Gabriel’s Pass before reaching the Wolfberg Arch”.",
+            "source": {
+              "title": "Central Cederberg Circuit - Hiking South Africa (12 July 2018)",
+              "url": "https://hikingsouthafrica.co.za/blogs/trails/central-cederberg-circuit"
+            }
+          }
+        },
+        {
+          "from": {
+            "name": "Sanddrif",
+            "lon": 19.26938,
+            "lat": -32.48805
+          },
+          "to": {
+            "name": "Sneeuberg Hut",
+            "lon": 19.15217,
+            "lat": -32.4869
+          },
+          "sleep": {
+            "name": "Sneeuberg Hut",
+            "lon": 19.15217,
+            "lat": -32.4869,
+            "kind": "hut"
+          },
+          "note": {
+            "text": "“Wolfberg Cracks to Sneeuberg Hut (19.8km; 9 hours).” “This long day traverses the Valley of the Red Gods, Sanddrif Campsite, the Maltese Cross, and ends at Sneeuberg Hut.”",
+            "source": {
+              "title": "Central Cederberg Circuit - Hiking South Africa (12 July 2018)",
+              "url": "https://hikingsouthafrica.co.za/blogs/trails/central-cederberg-circuit"
+            }
+          }
+        },
+        {
+          "from": {
+            "name": "Sneeuberg Hut",
+            "lon": 19.15217,
+            "lat": -32.4869
+          },
+          "to": {
+            "name": "Uitkyk Pass road",
+            "lon": 19.085235,
+            "lat": -32.408534
+          },
+          "sleep": null,
+          "note": {
+            "text": "“Sneeuwberg Hut to Uitkyk Pass/Algeria (14–20km; 7 hours).” “The final stretch leads past Frikkie-se-vlakte, Koerasieberg, and Duiwelsgatkloof before finishing at Uitkyk Pass.”",
+            "source": {
+              "title": "Central Cederberg Circuit - Hiking South Africa (12 July 2018)",
+              "url": "https://hikingsouthafrica.co.za/blogs/trails/central-cederberg-circuit"
+            }
+          }
+        }
+      ],
+      "waypoints": [
+        {
+          "name": "Middelberg Hut",
+          "lon": 19.08454,
+          "lat": -32.35436
+        },
+        {
+          "name": "Crystal Pool Hut",
+          "lon": 19.13486,
+          "lat": -32.34801
+        },
+        {
+          "name": "Sleeppad Hut",
+          "lon": 19.14589,
+          "lat": -32.37766
+        },
+        {
+          "name": "Wolfberg Arch",
+          "lon": 19.25388,
+          "lat": -32.44346,
+          "note": "No Camping at Wolfberg Arch or Maltese Cross (CapeNature's hiking rules)."
+        },
+        {
+          "name": "Wide Crack (Wolfberg Cracks)",
+          "lon": 19.2748,
+          "lat": -32.4705
+        },
+        {
+          "name": "Valley of the Red Gods",
+          "lon": 19.27205,
+          "lat": -32.48495
+        },
+        {
+          "name": "Maltese Cross",
+          "lon": 19.1772,
+          "lat": -32.51234,
+          "note": "No Camping at Wolfberg Arch or Maltese Cross (CapeNature's hiking rules)."
+        }
+      ],
+      "text": "Hiking South Africa's suggested itinerary, not CapeNature's: \"The standard 5-day route is a 72km circuit and can be done as suggested here or in reverse.\" The article says \"You will have to be fully self-sufficient and carry tents for shelter\", and that \"It is essential to have the Slingsby Hike the Cederberg maps and be able to navigate with it. All trail references and distances shown here are taken from the maps.\" On this map the days are the article's, except that the third night is at the Sanddrif campsite, reached down the Wide Crack and through the Valley of the Red Gods, and the last day ends where the Duiwelsgat path meets the Uitkyk Pass road.",
+      "variants": {
+        "text": "\"It can take anything from 4 to 7 days, depending on how many of the side trips one undertakes\": Tafelberg and Spout Cave from Welbedacht Cave (7km round trip; +1 day), the Wolfberg Narrow Crack (+2 to 3 hours), and Sneeuberg Peak from Sneeuberg Hut (10.5km round trip; +1 day).",
+        "source": {
+          "title": "Central Cederberg Circuit - Hiking South Africa (12 July 2018)",
+          "url": "https://hikingsouthafrica.co.za/blogs/trails/central-cederberg-circuit"
+        }
+      },
+      "sources": [
+        {
+          "title": "Central Cederberg Circuit - Hiking South Africa (12 July 2018)",
+          "url": "https://hikingsouthafrica.co.za/blogs/trails/central-cederberg-circuit"
+        },
+        {
+          "title": "Cederberg post fire and flood updates, May 2026 - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Cederberg_Post-Flood-Access-Updates_May-2026.pdf"
+        },
+        {
+          "title": "Cederberg Wilderness Area - CapeNature",
+          "url": "https://www.capenature.co.za/reserves/cederberg-wilderness-area"
+        },
+        {
+          "title": "Hiking, Trail Running, Climbing or Overnighting in the Cederberg - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/Hiking-and-Overnight-In-the-Cederberg_2026-11-25-082127_vlux.pdf"
+        },
+        {
+          "title": "Algeria Campsite Closure FAQs - CapeNature",
+          "url": "https://www.capenature.co.za/uploads/files/FAQs-for-Algeria-Campsite-Closure_0924.pdf"
+        }
+      ],
+      "permits": [
+        {
+          "who": "CapeNature reservations",
+          "url": "https://www.capenature.co.za/uploads/files/Hiking-and-Overnight-In-the-Cederberg_2026-11-25-082127_vlux.pdf",
+          "phone": "+27 87 087 8250",
+          "email": "reservation.alert@capenature.co.za",
+          "note": "A permit is required (online or from reception). For hiking permits, contact the CapeNature call centre or obtain permits directly from the Algeria office."
+        },
+        {
+          "who": "Sanddrif (Wolfberg Arch and Maltese Cross permits)",
+          "url": "https://www.capenature.co.za/reserves/cederberg-wilderness-area",
+          "phone": "+27 27 482 2825",
+          "note": "CapeNature's page says Wolfberg Arch hikers need a valid permit from Sanddrif, and Maltese Cross hikers a valid hiking permit from Sanddrif."
+        }
+      ]
+    }
+  ]
+}

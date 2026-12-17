@@ -202,3 +202,50 @@ def test_every_winelands_night_has_a_write_up_and_every_figure_a_source():
         assert h['days'][-1]['sleep'] is None
         assert all(d['published']['source']['url'] in urls for d in h['days'] if d.get('published'))
         assert all(p['url'] in urls for p in h['permits'])
+
+
+CEDERBERG = json.load(open(ROOT / 'data/multi-day-cederberg.json', encoding='utf-8'))
+CEDERBERG_DAYS = json.load(open(ROOT / 'data/multi-day-cederberg.geojson', encoding='utf-8'))['features']
+
+
+def test_the_central_cederberg_circuit_is_five_mapped_days_whose_nights_are_where_they_are_named():
+    hike = CEDERBERG['hikes'][0]
+    days = [f for f in CEDERBERG_DAYS if f['properties']['hike'] == 'central-cederberg-circuit']
+    assert [f['properties']['day'] for f in days] == [1, 2, 3, 4, 5]
+    for a, b in zip(days, days[1:]):
+        assert a['geometry']['coordinates'][-1] == b['geometry']['coordinates'][0]
+    for f, d in zip(days, hike['days']):
+        if d['sleep']:
+            assert bn.metres(f['geometry']['coordinates'][-1], [d['sleep']['lon'], d['sleep']['lat']]) < 50
+    # Every stretch is a mapped OpenStreetMap way, none guessed.
+    assert all(p['basis'] == 'osm' for f in days for p in f['properties']['parts'])
+    # Huts, a cave and campsites, as the article and the places' write-ups say.
+    assert [d['sleep']['kind'] for d in hike['days'][:-1]] == ['camp', 'cave', 'camp', 'hut']
+
+
+def test_the_circuit_says_its_closure_first_and_never_reads_as_leave_to_camp_where_capenature_forbids_it():
+    hike = CEDERBERG['hikes'][0]
+    c = hike['closure']
+    assert c['date'] == '2026-05-27' and c['source']['url'].startswith('https://www.capenature.co.za/')
+    assert "'Closed for day and overnight hiking until December 2026.'" in c['text']
+    # No night at the Arch, the Cross or the Cracks, and no word of camping there.
+    assert not any(d['sleep'] and ('Wolfberg' in d['sleep']['name'] or 'Maltese' in d['sleep']['name']) for d in hike['days'])
+    words = json.dumps(hike, ensure_ascii=False).lower()
+    assert 'optional camping' not in words
+    # A range is said in the day's note, never as one published figure.
+    for d in hike['days']:
+        if '–' in d['note']['text'].split(')')[0]:
+            assert 'published' not in d
+
+
+def test_every_cederberg_night_has_a_write_up_and_every_figure_a_source():
+    names = {l['name'] for l in json.load(open(ROOT / 'data/landmarks-cederberg.json', encoding='utf-8'))['landmarks']}
+    for h in CEDERBERG['hikes']:
+        urls = {s['url'] for s in h['sources']}
+        for d in h['days'][:-1]:
+            assert d['sleep'] and d['sleep']['name'] in names
+        assert h['days'][-1]['sleep'] is None
+        assert all(d['published']['source']['url'] in urls for d in h['days'] if d.get('published'))
+        assert all(d['note']['source']['url'] in urls for d in h['days'] if d.get('note'))
+        assert all(p['url'] in urls for p in h['permits'])
+        assert h['closure']['source']['url'] in urls

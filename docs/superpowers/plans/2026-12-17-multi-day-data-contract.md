@@ -13,6 +13,13 @@ the network route `cape-winelands--boland-sphinx`. Its two legs (`boland-sphinx-
 `network-cape-winelands.geojson` with `build_network.py --add` from `tools/network/cape-winelands-multi-day-routes.json`:
 OpenStreetMap ways fetched from the Overpass API, the route as CapeNature's Hottentots Holland map draws it. Measured
 10.5 and 7.7 km; published 12 and about 8 km (CapeNature), shown as published.
+The Cederberg has one: Hiking South Africa's Central Cederberg Circuit (`data/multi-day-cederberg.json`), merged into
+the network route `cederberg--central-cederberg-circuit`, five days from Algeria to the Uitkyk Pass road (71.1 km
+measured; the article gives a 72 km circuit). Its line is the network's Middelberg, Elselbank, Wide Crack, Bokveldskloof
+and Duiwelsgat paths plus four legs (`central-cederberg-circuit-1` to `-4`) added with `build_network.py --add` from
+`tools/network/cederberg-multi-day-routes.json`, OpenStreetMap ways fetched from the OpenStreetMap API. It carries a
+`closure` (CapeNature's flood notice of 27 May 2026) and a `note` on every day (the article's words, its ranges of
+14–17.5 and 14–20 km among them, which are no single published figure).
 
 ## 1. `routes-index.json`: `multiDay` on an entry
 
