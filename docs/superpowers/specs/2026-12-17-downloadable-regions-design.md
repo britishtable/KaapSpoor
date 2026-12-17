@@ -1,6 +1,6 @@
 # Downloadable regions: a small app, maps kept on the phone by choice
 
-Date: 2026-12-17. Status: awaiting the owner's approval.
+Date: 2026-12-17. Status: approved by the owner 2026-12-17.
 
 ## Why
 
@@ -82,7 +82,7 @@ downloads the regions they want, and those then work with no signal. No region i
 
 ### The region manifest
 
-- A build step writes `tiles/regions.json` from the files in `static/tiles/`: for each
+- A build step writes `data/tile-regions.json` from the files in `static/tiles/`: for each
   region its total bytes and, for each file, its bytes and a content hash. The region's
   `version` is a hash of its four file hashes.
 - The manifest is published on the site with the tiles and a copy is built into the app, so
@@ -116,8 +116,11 @@ downloads the regions they want, and those then work with no signal. No region i
 - **No signal and the region is not downloaded:** a notice over the map, "No signal, and
   this region's map is not on this phone", with a button to Downloaded maps. Routes, lists
   and write-ups still work, since they are inside the app.
-- **Before a download starts on mobile data** nothing extra is asked: the button already
-  shows the size. (My call; see below.)
+- **Mobile data (owner's decision, 2026-12-17).** On Wi-Fi a download starts at once. On
+  mobile data the app asks first: "You are on mobile data. Download 46 MB?" with Download and
+  Cancel. The connection type comes from `@capacitor/network`. When the phone cannot say
+  which it is on, the app asks, as for mobile data. With no connection the button is
+  disabled and says "No signal".
 
 ### Moving existing installs
 
@@ -130,7 +133,6 @@ the phone (hikes, tracks, the satellite pack) is touched.
 - Maps are streamed and downloaded from spoorsny.app, not from the GitHub releases: one
   address for both, and release files do not serve the app's ranged reads reliably.
 - The list lives in Settings, with the current region's row repeated in the layers sheet.
-- No "you are on mobile data" confirmation; the size on the button is the warning.
 - A region is all four files or nothing; the 3D terrain file is not optional.
 - An update replaces the old copy only after the new one is complete.
 
