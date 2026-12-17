@@ -261,6 +261,13 @@
             "kind": "hut",
             "lon": 19.87721,
             "lat": -33.71761
+          },
+          "published": {
+            "distanceM": 9500,
+            "source": {
+              "title": "Arangieskop Hiking Trail - Robertson Tourism",
+              "url": "https://www.robertsonr62.com/product-page/arangieskop-hiking-trail"
+            }
           }
         },
         {
@@ -274,7 +281,14 @@
             "lon": 19.890118,
             "lat": -33.748471
           },
-          "sleep": null
+          "sleep": null,
+          "published": {
+            "distanceM": 11400,
+            "source": {
+              "title": "Arangieskop Hiking Trail - Robertson Tourism",
+              "url": "https://www.robertsonr62.com/product-page/arangieskop-hiking-trail"
+            }
+          }
         }
       ],
       "waypoints": [],

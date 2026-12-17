@@ -1,5 +1,6 @@
 import type { SegmentRole } from './segments';
 import type { components } from '../api/schema';
+import type { MultiDayHike, MultiDaySummary } from './multi-day';
 
 export interface Coords { lat: number; lon: number; zoom: number; }
 
@@ -80,6 +81,8 @@ export interface RouteIndexEntry {
   source: RouteSource;
   /** OSM's sac_scale in its own words, for a route OpenStreetMap grades. */
   difficulty: string | null;
+  /** Set exactly when the route is a multi-day hike: what its list row says (data/multi-day-<region>.json). */
+  multiDay?: MultiDaySummary;
 }
 
 /**
@@ -125,6 +128,8 @@ export interface RouteContent extends RouteIndexEntry {
   lineStats: RouteLineStats | null;
   /** What a network route adds: set on every OSM or hand-built route, and on a guide route that is also an OSM route. */
   trail?: TrailExtra;
+  /** The whole hike, days and all, when the route is a multi-day hike. */
+  multiDay?: MultiDayHike;
 }
 
 /** A network route's own facts, beyond the guide's. */

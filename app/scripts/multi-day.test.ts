@@ -124,5 +124,39 @@ describe('multi-day hikes', () => {
     expect(traverse.waypoints.filter((w) => w.warning)).toHaveLength(2);
     const arangieskop = file.hikes.find((h) => h.id === 'arangieskop')!;
     expect(arangieskop.route).toBe('osm-14139322');
+    // The traverse keeps what its line measures; Arangieskop's days carry the figures its source publishes.
+    expect(traverse.dayList.every((d) => d.published === null)).toBe(true);
+    expect([traverse.publishedDistanceM, traverse.sleepKind]).toEqual([null, 'hut']);
+    const a = hikeOf('hex-river', arangieskop, built.features.filter((f) => f.properties.hike === 'arangieskop'));
+    expect(a.dayList.map((d) => d.published?.distanceM)).toEqual([9500, 11400]);
+    expect(a.dayList[0].published!.source.url).toBe('https://www.robertsonr62.com/product-page/arangieskop-hiking-trail');
+    expect(a.publishedDistanceM).toBe(20900);
+  });
+
+  it("carries a day's published distance and sums them only when every day has one", () => {
+    const src = { title: 'Page', url: 'https://example.org/' };
+    const both = spec({ days: spec().days.map((d, i) => ({ ...d, published: { distanceM: 1500 * (i + 1), source: src } })) });
+    const h = hikeOf('hex-river', both, days);
+    expect(h.dayList.map((d) => d.published)).toEqual([{ distanceM: 1500, source: src }, { distanceM: 3000, source: src }]);
+    expect(h.publishedDistanceM).toBe(4500);
+    expect(h.distanceM).toBe(3000);
+    const one = spec({ days: [{ ...spec().days[0], published: { distanceM: 1500, source: src } }, spec().days[1]] });
+    expect(hikeOf('hex-river', one, days).publishedDistanceM).toBeNull();
+  });
+
+  it('names the kind of place every night is spent in, or none when they differ', () => {
+    expect(hikeOf('hex-river', spec(), days).sleepKind).toBe('hut');
+    const camp = { ...hut, kind: 'camp' };
+    const mixed = [days[0], day('trek', 2, days[1].geometry.coordinates, { sleep: camp })];
+    const s = spec({ days: [spec().days[0], { ...spec().days[1], sleep: camp }] });
+    expect(hikeOf('hex-river', s, mixed).sleepKind).toBeNull();
+  });
+
+  it('puts the new summary fields on the index entry', () => {
+    const got = withMultiDay({
+      index: [], content: [], lines: [], shapes,
+      regions: [{ regionId: 'hex-river', file: { region: 'hex-river', hikes: [spec()] }, days: { type: 'FeatureCollection', features: days } }]
+    });
+    expect(got.index[0].multiDay).toMatchObject({ publishedDistanceM: null, sleepKind: 'hut', sleeps: 1 });
   });
 });

@@ -2,10 +2,9 @@
 
 What `npm run build:data` (`app/scripts/transform.ts` + `app/scripts/multi-day.ts`) ships to `app/static/data/` for
 multi-day hikes, for plan 2b to build on. Design: `docs/superpowers/specs/2026-12-16-purposes-and-multi-day-design.md`.
-The TypeScript shapes are exported from `app/scripts/multi-day.ts` (`MultiDaySummary`, `MultiDayHike`, `MultiDayDay`,
-`MultiDayWaypoint`, `DayFeature`). `app/src/lib/data/types.ts` was left alone on purpose: plan 2b adds
-`multiDay?: MultiDaySummary` to `RouteIndexEntry` and `multiDay?: MultiDayHike` to `RouteContent` (moving the
-interfaces into `src/lib/data/` so the app can import them).
+The TypeScript shapes live in `app/src/lib/data/multi-day.ts` (`MultiDaySummary`, `MultiDayHike`, `MultiDayDay`,
+`MultiDayWaypoint`, `DayFeature`, `DayPublished`), imported by both the app and `app/scripts/multi-day.ts` (plan 2b moved
+them there). `RouteIndexEntry.multiDay` is the summary and `RouteContent.multiDay` the whole hike.
 
 Today there are two hikes, both in the Hex River region: the Hex traverse (its own entry, `hex-river--hex-traverse`)
 and Arangieskop (merged into the existing OSM route entry `osm-14139322`, title "Arangieskop Trail").
@@ -20,7 +19,8 @@ what a list row reads ("4 days - 26.1 km - 3 huts": `days`, `distanceM`, `sleeps
  "coords":{"lat":-33.496071,"lon":19.384311,"zoom":12},"coordsSource":"line","coordsAccuracyM":null,"coordsOsm":null,
  "mentionedPaths":[],"hasLine":true,"grade":null,"gradeSource":null,"graded":false,"time":null,"heightGain":null,
  "isFullEntry":false,"source":"kaapspoor","difficulty":null,
- "multiDay":{"hike":"hex-traverse","days":4,"distanceM":26064,"ascentM":2462,"sleeps":3,"basis":"walked","walked":"2026-12"}}
+ "multiDay":{"hike":"hex-traverse","days":4,"distanceM":26064,"ascentM":2462,"sleeps":3,"basis":"walked","walked":"2026-12",
+  "publishedDistanceM":null,"sleepKind":"hut"}}
 ```
 
 | Field | Meaning |
@@ -31,6 +31,8 @@ what a list row reads ("4 days - 26.1 km - 3 huts": `days`, `distanceM`, `sleeps
 | `sleeps` | Days that end with a `sleep` (named overnight place). |
 | `basis` | `walked` (a line someone walked), `osm` (mapped OpenStreetMap ways) or `approximate`. |
 | `walked` | `YYYY-MM` for a walked line, else `null`. Show it as "walked December 2026", never the dates. |
+| `publishedDistanceM` | The days' `published.distanceM` summed when every day has one, else `null`. Shown in place of `distanceM`, said as published. |
+| `sleepKind` | The `kind` every night's place shares (`hut`), else `null`: the row says "3 huts" or "3 nights". |
 
 A standalone hike's `coords` are its line's halfway point; `area` is the smallest area shape holding that point, else
 just the region (the Hex has no areas). A merged hike keeps its entry's own `id`, `title`, `coords` and `area`.
@@ -61,7 +63,10 @@ one waypoint:
 }
 ```
 
-- `dayList[]`: in order. `sleep` is `{name, kind, lon, lat}` or `null` (always `null` on the last day). A sleep's
+- `dayList[]`: in order. `published` is `{distanceM, source: {title, url}}` or `null`: the day's distance as a cited
+  page states it, hand-kept on the day in `data/multi-day-<region>.json` (only a figure the page itself gives) and carried
+  by the transform (the build tool cuts geometry and ignores it). Where it is set the page shows it, labelled published
+  with its source, and not the measured `distanceM`. `sleep` is `{name, kind, lon, lat}` or `null` (always `null` on the last day). A sleep's
   `name` is exactly a `name` in `landmarks-<region>.json` when that place has a write-up (all four today: Thomas Hut,
   Perry Refuge, Hoare Hut, Arangieskop hut); the card's first sentence and link come from there. `basis` is the
   route-lines meaning: `approximate` draws dashed, `mapped` solid. `parts` says what the day is drawn from, in order:
@@ -75,7 +80,9 @@ one waypoint:
 - `sources[]`: `{title, url}`, pages read in full. `permits[]`: `{who, url, email?, phone?}`. `variants`: `{text,
   source}`, `source` `null` when the words are the walker's.
 
-Arangieskop's `multiDay` (summary): 2 days, 17,174 m, +1,614 m, 1 sleep (Arangieskop hut), basis `osm`; one permit
+Arangieskop's `multiDay` (summary): 2 days, 17,174 m measured, 20,900 m published (days 9,500 and 11,400 m, Robertson
+Tourism: "The up route ... is approximately 9.5km long ... and the down route ... is about 11,4 km"), +1,614 m, 1 sleep
+(Arangieskop hut), basis `osm`; one permit
 `{"who": "Langeberg Municipality trail bookings", "url": "https://www.robertsonr62.com/product-page/arangieskop-hiking-trail",
 "email": "trailbookings@langeberg.gov.za", "phone": "+27 23 626 8200"}`; variants "There is an alternative route on Day 2
 for people who feel unsure about taking the very strenuous downhill." (Robertson Tourism).

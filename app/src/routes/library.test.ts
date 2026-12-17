@@ -77,6 +77,8 @@ describe('library page', () => {
 describe('library page selection', () => {
   const content: RouteContent = {
     ...entries[0],
+    // The index's hike summary is not the content's whole hike; this route is no hike.
+    multiDay: undefined,
     sections: { Overview: 'A long walk up a big hill.' },
     description: 'Overview:\nA long walk up a big hill.',
     related: [], attachments: [], photoCount: 0,

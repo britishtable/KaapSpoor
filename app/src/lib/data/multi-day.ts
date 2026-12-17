@@ -1,0 +1,126 @@
+/**
+ * Multi-day hikes as the app reads them: the shapes `npm run build:data` writes (scripts/multi-day.ts
+ * builds them; docs/superpowers/plans/2026-12-17-multi-day-data-contract.md describes them), and the
+ * few words the list, the preview and the page say about them. Nothing here is prose about a hike:
+ * only its numbers, its dates and its names, as the data has them.
+ */
+
+export interface MultiDayPlace { name: string; lon: number; lat: number }
+export interface MultiDaySleep extends MultiDayPlace { kind: string }
+export interface MultiDaySource { title: string; url: string }
+export interface MultiDayPermit { who: string; url: string; email?: string; phone?: string }
+
+/** A day's distance as a cited page gives it, when that differs from what its line measures. */
+export interface DayPublished { distanceM: number; source: MultiDaySource }
+
+export interface DayPart { basis: 'walked' | 'osm' | 'track' | 'approximate'; network?: string; distanceM: number }
+
+export interface MultiDayDay {
+  day: number; from: string; to: string; sleep: MultiDaySleep | null;
+  distanceM: number; ascentM: number; descentM: number;
+  basis: 'mapped' | 'approximate'; parts: DayPart[];
+  /** The published distance, shown in place of the measured one; null when nothing was published. */
+  published: DayPublished | null;
+}
+
+export interface MultiDayWaypoint {
+  name: string; lon: number; lat: number; note: string | null; warning: boolean;
+  /** The day whose line passes nearest, and how far along the whole hike that is. */
+  day: number; alongM: number;
+  /** How far the waypoint lies from the line. */
+  offM: number;
+}
+
+/** What the list and the purpose read: on routes-index.json. */
+export interface MultiDaySummary {
+  hike: string; days: number; distanceM: number; ascentM: number;
+  /** Nights spent somewhere named: days with a `sleep`. */
+  sleeps: number;
+  basis: 'walked' | 'osm' | 'approximate'; walked: string | null;
+  /** The days' published distances summed, when every day has one; else null. */
+  publishedDistanceM: number | null;
+  /** The kind every night's place shares (`hut`), or null when they differ or there are none. */
+  sleepKind: string | null;
+}
+
+/** The whole hike: on routes/<id>.json. */
+export interface MultiDayHike extends MultiDaySummary {
+  name: string; region: string;
+  descentM: number;
+  dayList: MultiDayDay[];
+  waypoints: MultiDayWaypoint[];
+  text: string | null;
+  sources: MultiDaySource[];
+  permits: MultiDayPermit[];
+  variants: { text: string; source: MultiDaySource | null } | null;
+}
+
+/** A day line as tools/multi-day/build.py writes it, told the route it belongs to by the transform. */
+export interface DayFeature {
+  type: 'Feature';
+  properties: {
+    hike: string; day: number; from: string; to: string; sleep: MultiDaySleep | null;
+    distanceM: number; ascentM: number; descentM: number;
+    basis: 'mapped' | 'approximate'; parts: DayPart[];
+    /** Added by the transform: the route entry the hike is, so the map can match a day to the selection. */
+    routeId?: string;
+  };
+  geometry: { type: 'LineString'; coordinates: number[][] };
+}
+export interface DayCollection { type: 'FeatureCollection'; features: DayFeature[] }
+
+export const km = (m: number): string => `${(m / 1000).toFixed(1)} km`;
+
+const PLURAL: Record<string, string> = { hut: 'huts', camp: 'camps', shelter: 'shelters', cave: 'caves' };
+
+/** "3 huts", "1 hut"; "3 nights" when the places differ in kind; nothing for none. */
+export function sleepWord(kind: string | null, n: number): string {
+  if (n === 0) return '';
+  if (kind && PLURAL[kind]) return `${n} ${n === 1 ? kind : PLURAL[kind]}`;
+  return `${n} ${n === 1 ? 'night' : 'nights'}`;
+}
+
+/** A list row's line: "4 days · 26.1 km · 3 huts". A published total is said as published. */
+export function hikeLine(s: MultiDaySummary): string {
+  const distance = s.publishedDistanceM !== null ? `${km(s.publishedDistanceM)} published` : km(s.distanceM);
+  return [`${s.days} ${s.days === 1 ? 'day' : 'days'}`, distance, sleepWord(s.sleepKind, s.sleeps)].filter(Boolean).join(' · ');
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** "walked December 2026" for `2026-12`: the month, never the dates. */
+export function walkedLabel(walked: string | null): string | null {
+  const m = walked?.match(/^(\d{4})-(\d{2})$/);
+  const month = m ? MONTHS[Number(m[2]) - 1] : undefined;
+  return m && month ? `walked ${month} ${m[1]}` : null;
+}
+
+/** A day's distance as shown: the published figure, said as such and with its source, else the measured one. */
+export function dayDistance(d: Pick<MultiDayDay, 'distanceM' | 'published'>): { text: string; published: MultiDaySource | null } {
+  return d.published
+    ? { text: `${km(d.published.distanceM)} published`, published: d.published.source }
+    : { text: km(d.distanceM), published: null };
+}
+
+/** Words a full stop follows without ending the sentence. */
+const ABBREVIATIONS = new Set(['c', 'ca', 'st', 'mt', 'dr', 'mr', 'mrs', 'no', 'approx', 'e.g', 'i.e']);
+
+/**
+ * A write-up's first sentence, whole: up to the first full stop that is followed by a capital and
+ * does not end an abbreviation, so "c. 1950" and "St. James" do not cut it, and "1,760 m." does.
+ */
+export function firstSentence(text: string): string {
+  const end = /[.!?](?=\s+["'A-Z])/g;
+  for (let m = end.exec(text); m; m = end.exec(text)) {
+    const word = text.slice(0, m.index).split(/\s/).pop() ?? '';
+    if (m[0] === '.' && ABBREVIATIONS.has(word.toLowerCase())) continue;
+    return text.slice(0, m.index + 1).trim();
+  }
+  return text.trim();
+}
+
+/** How far off the line a waypoint lies, said only when it is well off it (250 m or more). */
+export function farFromLine(offM: number): string | null {
+  if (offM < 250) return null;
+  return offM < 1000 ? `${Math.round(offM / 10) * 10} m from the line` : `${km(offM)} from the line`;
+}
