@@ -162,3 +162,60 @@ the small locator maps on route pages, 3D inside a region.
 3. Changing region by moving, and the region outlines.
 4. Tracks, live position and the "no detailed map" line outside the regions.
 5. The archives carried in the Android app; checked on the emulator with no signal.
+
+## As built
+
+Written after the work, 2026-12-18. Where this differs from the design above, this is what
+the code does.
+
+**Sizes.** `backdrop-za.pmtiles` 4.1 MB (budget 6) and `backdrop-relief-za.pmtiles` 8.9 MB
+(budget 10): 13 MB carried in the app and added to the site. Cutting each region's trails
+archive at its box took the four from 33.4 MB to 21.5 MB, so the downloads got smaller:
+Cape Town 6.4 to 3.6, Winelands 14.6 to 10.7, Cederberg 2.9 to 1.3, Hex River 9.4 to 6.0.
+Contours, hillshade and terrain were already exact at the box and are unchanged.
+
+**Zooms that survived the look-checks.**
+
+- A region's own map begins at zoom 9 (`REGION_FROM_ZOOM`). Every layer of a region, and its
+  hiking-area washes, start there. Its paper floor fades in from 8.5 to 9.
+- A region that fits a small screen only below zoom 9 (the Winelands on a 360 px phone fitted
+  at 8.66) opens at zoom 9 on its middle, rather than on a view with none of its own detail.
+- The map changes region when it comes to rest at zoom 9 or more with its centre in another
+  region. Where two regions overlap, the one already up stays.
+- Region boxes and names: on from the country view, faded out by zoom 11 (names by 10); names
+  from zoom 5.5. A box takes a tap only below zoom 9.
+- "No detailed map here yet." from zoom 10.5, outside every region.
+- A track in no region is framed no closer than zoom 12.
+
+**What differed from the design.**
+
+- The country's relief does not fade out by zoom 11. A relief raster is grey where the ground
+  is flat, so fading it left bare paper meeting each region's shaded ground as a hard slab.
+  From zoom 9 it is drawn at exactly the region relief's strength (`REGION_RELIEF_OPACITY`),
+  and the ground is one tone across a region's edge.
+- The sea is the backdrop's everywhere, drawn above the region's floor and relief: a region's
+  archive has no sea, and its relief shaded flat water grey. The coast inside a region is
+  therefore the backdrop's simplified one.
+- A region's box line is drawn over the sea (Cape Town's box is mostly water); its tint is
+  under the floor, so the region on screen is not tinted by its own box.
+- The map does not change region by itself while a hiking area is entered or a route is open:
+  a change drops both.
+- Changing region by moving swaps only what differs in the style, so the backdrop is never
+  taken down; the map then puts back the layers it adds for itself. Picking a region from the
+  list still reloads the style and frames the region.
+- Found on the way and fixed: every region change with the map in 3D threw once inside
+  MapLibre. The terrain now comes off before the style changes.
+
+**In the Android app.** The two backdrop archives are the only maps in the build
+(`build-native/tiles`); the debug APK went from 7.9 MB to 21.3 MB. They are read whole and held
+in memory (about 13 MB), without waiting for the phone to be searched for downloaded regions.
+Checked on the emulator in aeroplane mode with nothing downloaded: the app opens on a map, the
+notice names the region, moving into Hex River changes region and names that one, no crash.
+That check found one thing the design had not foreseen: the region's paper floor hid the
+backdrop inside the region's own box, which is where the hiker is. When a region's map cannot
+be had, its floor now comes off and the backdrop names its towns (`showThroughRegion`).
+
+**Still to be seen.** Close in (zoom 13) a region is visibly darker than the backdrop beside
+it, because it has landcover and the backdrop has none; it reads as "the detailed map ends
+here". Below zoom 9 the current region's route lines and pins still draw, as small marks on
+the country view. Neither was changed.

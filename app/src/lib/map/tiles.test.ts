@@ -174,6 +174,51 @@ describe('createTileProtocol (native)', () => {
     expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe(LOCAL);
   });
 
+  describe('the country backdrop, which the app carries', () => {
+    const BACKDROP = '/tiles/backdrop-za.pmtiles';
+    const backdropRequest = (protocol: { tilev4: (...a: never[]) => Promise<unknown> }) =>
+      protocol.tilev4({ url: `pmtiles://${BACKDROP}`, type: 'json' } as never, new AbortController() as never);
+
+    it('is read whole, in one plain request: the phone serves files wrongly by ranges', async () => {
+      const fetchMock = vi.fn(async () => new Response(archive(), { status: 200 }));
+      vi.stubGlobal('fetch', fetchMock);
+      vi.resetModules();
+      const { createTileProtocol, archivesFound } = await import('./tiles');
+      archivesFound();
+      const protocol = createTileProtocol();
+      expect(protocol.get(BACKDROP)!.source.constructor.name).toBe('WholeFileSource');
+      expect(protocol.get('/tiles/backdrop-relief-za.pmtiles')!.source.constructor.name).toBe('WholeFileSource');
+      await backdropRequest(protocol);
+      await backdropRequest(protocol);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit?];
+      expect(url).toBe(BACKDROP);
+      expect(new Headers(init?.headers).has('range')).toBe(false);
+    });
+
+    it('does not wait for the phone to be searched: it is in the app, so the map is there at once', async () => {
+      const fetchMock = vi.fn(async () => new Response(archive(), { status: 200 }));
+      vi.stubGlobal('fetch', fetchMock);
+      vi.resetModules();
+      const { createTileProtocol } = await import('./tiles');
+      // archivesFound() is never called here.
+      await backdropRequest(createTileProtocol());
+      expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe(BACKDROP);
+    });
+
+    it('is not let go when the map leaves a region', async () => {
+      const fetchMock = vi.fn(async () => new Response(archive(), { status: 200 }));
+      vi.stubGlobal('fetch', fetchMock);
+      vi.resetModules();
+      const { createTileProtocol, releaseRegion, archivesFound } = await import('./tiles');
+      archivesFound();
+      await backdropRequest(createTileProtocol());
+      releaseRegion('cape-town');
+      await backdropRequest(createTileProtocol());
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('stops waiting after a few seconds if the phone never answers', async () => {
     vi.useFakeTimers();
     const fetchMock = vi.fn(async () => new Response(archive(), { status: 206 }));

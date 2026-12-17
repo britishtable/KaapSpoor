@@ -160,14 +160,12 @@ export function backdropLayers(): LayerSpecification[] {
 /**
  * The names of towns and cities across the country, drawn above everything. Inside the
  * region on screen they give way at the zoom the region's own names begin, or each town
- * would be named twice.
+ * would be named twice. With no region to give way to (null), they are named everywhere.
  */
-export function backdropLabels(region: Region): LayerSpecification[] {
-  const outsideOrZoomedOut = [
-    'any',
-    ['<', ['zoom'], REGION_FROM_ZOOM],
-    ['!', ['within', { type: 'Polygon', coordinates: [ring(region)] }]]
-  ];
+export function backdropLabels(region: Region | null): LayerSpecification[] {
+  const outsideOrZoomedOut = region
+    ? ['any', ['<', ['zoom'], REGION_FROM_ZOOM], ['!', ['within', { type: 'Polygon', coordinates: [ring(region)] }]]]
+    : true;
   // The most populous first: it wins a crowded spot.
   const biggestFirst = ['-', 0, ['to-number', ['get', 'population'], 0]];
   return [
@@ -307,4 +305,24 @@ const BACKDROP_RUNS_OUT = 10.5;
  */
 export function noDetailHere(centre: { lon: number; lat: number }, zoom: number): boolean {
   return zoom >= BACKDROP_RUNS_OUT && regionContaining(centre.lon, centre.lat) === null;
+}
+
+/** As much of a MapLibre map as showThroughRegion needs. */
+interface StyledMap {
+  getLayer(id: string): unknown;
+  setLayoutProperty(id: string, name: string, value: unknown): unknown;
+  setFilter(id: string, filter: never): unknown;
+}
+
+/**
+ * For a region whose own map cannot be had (in the app, with no signal and no download):
+ * its paper floor comes off and the backdrop names its towns, so the country map is the map
+ * there too. Otherwise the hiker, who is most likely standing in that region, gets paper and
+ * a coastline (seen on the emulator). `through` false puts both back.
+ */
+export function showThroughRegion(map: StyledMap, region: Region, through: boolean): void {
+  if (map.getLayer('region-floor')) map.setLayoutProperty('region-floor', 'visibility', through ? 'none' : 'visible');
+  for (const l of backdropLabels(through ? null : region)) {
+    if (map.getLayer(l.id)) map.setFilter(l.id, (l as unknown as { filter: never }).filter);
+  }
 }

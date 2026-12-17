@@ -1,10 +1,9 @@
 // The Android web build: same code, run-time route data, no server address.
 // Run as `npm run build:native`; output goes to build-native/.
 import { spawnSync } from 'node:child_process';
-import { rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { missingAssets, nativeEnv } from './native-assets.mjs';
+import { keepOnlyBackdrop, missingAssets, nativeEnv } from './native-assets.mjs';
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
@@ -30,6 +29,7 @@ if (missing.length > 0) {
 
 run(process.execPath, [resolve(app, 'node_modules/vite/bin/vite.js'), 'build'], nativeEnv(process.env));
 
-// The app carries no maps: it reads them from the site, or from the regions its user
-// downloaded (src/lib/map/region-packs.ts). Vite copies all of static/, so they are taken out.
-rmSync(resolve(app, 'build-native', 'tiles'), { recursive: true, force: true });
+// The app carries no region's map: it reads them from the site, or from the regions its user
+// downloaded (src/lib/map/region-packs.ts). Vite copies all of static/, so they are taken
+// out. The sparse map of the country stays: with it there is always a map.
+keepOnlyBackdrop(resolve(app, 'build-native', 'tiles'));

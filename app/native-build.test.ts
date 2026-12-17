@@ -22,9 +22,13 @@ describe('the native build', () => {
     }
   });
 
-  it('carries no maps: they are read from the site, or downloaded by region', () => {
+  it("carries the map of the country and no region's map: those are read from the site, or downloaded", () => {
     if (!existsSync(native)) return;
-    expect(files(native).filter((f) => f.endsWith('.pmtiles'))).toEqual([]);
+    const maps = files(native).filter((f) => f.endsWith('.pmtiles')).map((f) => f.slice(native.length + 1).replace(/\\/g, '/'));
+    expect(maps.sort()).toEqual(['tiles/backdrop-relief-za.pmtiles', 'tiles/backdrop-za.pmtiles']);
+    expect(maps.filter((f) => /-(cape-town|hex-river|cape-winelands|cederberg)\.pmtiles$/.test(f))).toEqual([]);
+    // Whole, not stubs: with no signal they are the only map there is.
+    for (const f of maps) expect(statSync(resolve(native, f)).size, f).toBeGreaterThan(1024 * 1024);
   });
 
   it('has no route editor and no prerendered route pages', () => {

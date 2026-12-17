@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   BACKDROP_BOUNDS, REGION_FROM_ZOOM, BACKDROP_ARCHIVES,
-  backdropArchiveUrl, backdropSources, backdropLayers, backdropLabels, regionFloor, regionOutlines, inBackdrop, noDetailHere
+  backdropArchiveUrl, backdropSources, backdropLayers, backdropLabels, regionFloor, regionOutlines, inBackdrop, noDetailHere, showThroughRegion
 } from './backdrop';
 import { REGIONS, regionById } from './region';
 import { buildStyle } from './style';
@@ -182,5 +182,42 @@ describe('outside the regions', () => {
     expect(noDetailHere(karoo, 10)).toBe(false);
     expect(noDetailHere(karoo, 10.5)).toBe(true);
     expect(noDetailHere(karoo, 14)).toBe(true);
+  });
+});
+
+describe("a region whose own map cannot be had (the app, no signal, no download)", () => {
+  // Seen on the emulator: the country map drew, but the region's paper floor covered it
+  // inside the region's box, exactly where the hiker is: paper and a coastline.
+  const region = regionById('cape-town');
+  const fake = () => {
+    const calls: unknown[][] = [];
+    const map = {
+      getLayer: (id: string) => (id === 'not-there' ? undefined : { id }),
+      setLayoutProperty: (...a: unknown[]) => { calls.push(['layout', ...a]); },
+      setFilter: (...a: unknown[]) => { calls.push(['filter', ...a]); }
+    };
+    return { map, calls };
+  };
+  const within = (filter: unknown) => JSON.stringify(filter).includes('"within"');
+
+  it('names towns everywhere when there is no region to give way to', () => {
+    for (const l of backdropLabels(null)) expect(within((l as { filter: unknown }).filter), l.id).toBe(false);
+    for (const l of backdropLabels(region)) expect(within((l as { filter: unknown }).filter), l.id).toBe(true);
+  });
+
+  it("takes the region's floor off and names its towns, so the country map is the map there too", () => {
+    const { map, calls } = fake();
+    showThroughRegion(map, region, true);
+    expect(calls).toContainEqual(['layout', 'region-floor', 'visibility', 'none']);
+    const filters = calls.filter((c) => c[0] === 'filter');
+    expect(filters.map((c) => c[1])).toEqual(['backdrop-towns', 'backdrop-cities']);
+    for (const c of filters) expect(within(c[2])).toBe(false);
+  });
+
+  it("puts both back once the region's map is there", () => {
+    const { map, calls } = fake();
+    showThroughRegion(map, region, false);
+    expect(calls).toContainEqual(['layout', 'region-floor', 'visibility', 'visible']);
+    for (const c of calls.filter((x) => x[0] === 'filter')) expect(within(c[2])).toBe(true);
   });
 });

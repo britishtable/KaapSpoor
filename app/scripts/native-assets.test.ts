@@ -1,10 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { missingAssets, nativeEnv } from './native-assets.mjs';
+import { missingAssets, nativeEnv, keepOnlyBackdrop } from './native-assets.mjs';
 
 let dir: string;
+const MB = 1024 * 1024;
 
 function put(rel: string, bytes = 1) {
   const p = join(dir, rel);
@@ -21,6 +22,9 @@ function complete() {
   put('data/network-hex-river.geojson');
   put('data/routes/a.json');
   put('maplibre/maplibre-gl-worker.mjs');
+  // The one map the app carries: the sparse map of the country, and its relief.
+  put('tiles/backdrop-za.pmtiles', MB);
+  put('tiles/backdrop-relief-za.pmtiles', MB);
 }
 
 beforeEach(() => {
@@ -29,9 +33,18 @@ beforeEach(() => {
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 describe('missingAssets', () => {
-  it('asks for no map files: the app reads them from the site or from downloaded regions', () => {
+  it("asks for no region's map: the app reads those from the site or from downloaded regions", () => {
     complete();
     expect(missingAssets(dir).filter((m) => m.includes('.pmtiles'))).toEqual([]);
+  });
+
+  it.each(['tiles/backdrop-za.pmtiles', 'tiles/backdrop-relief-za.pmtiles'])('names %s when it is absent, or too small to be the real one', (rel) => {
+    // Without it the app has no map at all when there is no signal.
+    complete();
+    rmSync(join(dir, rel));
+    expect(missingAssets(dir)).toEqual([expect.stringContaining(rel)]);
+    put(rel, MB - 1);
+    expect(missingAssets(dir)).toEqual([expect.stringContaining(rel)]);
   });
 
   it('is empty for a complete folder', () => {
@@ -70,5 +83,22 @@ describe('nativeEnv', () => {
     expect(
       nativeEnv({ VITE_API_BASE_URL: 'http://localhost:8080', BASE_PATH: '/KaapSpoor', PATH: 'x' })
     ).toEqual({ VITE_API_BASE_URL: '', BASE_PATH: '', VITE_KS_NATIVE: '1', PATH: 'x' });
+  });
+});
+
+describe('keepOnlyBackdrop', () => {
+  it("leaves the country backdrop in the app's tiles folder and takes every region's map out", () => {
+    for (const r of ['cape-town', 'hex-river', 'cape-winelands', 'cederberg']) {
+      for (const a of ['trails', 'contours', 'hillshade', 'terrain']) put(`tiles/${a}-${r}.pmtiles`);
+    }
+    put('tiles/backdrop-za.pmtiles');
+    put('tiles/backdrop-relief-za.pmtiles');
+    put('tiles/README.txt');
+    keepOnlyBackdrop(join(dir, 'tiles'));
+    expect(readdirSync(join(dir, 'tiles')).sort()).toEqual(['backdrop-relief-za.pmtiles', 'backdrop-za.pmtiles']);
+  });
+
+  it('is quiet about a folder that is not there', () => {
+    expect(() => keepOnlyBackdrop(join(dir, 'tiles'))).not.toThrow();
   });
 });

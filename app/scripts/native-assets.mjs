@@ -1,11 +1,16 @@
 // What the native build needs on disk before it starts. Fonts and route data are
 // gitignored, so a missing one would not fail the build: the app would install
-// fine and be broken the first time it is offline. The maps themselves are not
-// in the app: it reads them from the site, or from regions the hiker downloaded.
-import { existsSync, readdirSync, statSync } from 'node:fs';
+// fine and be broken the first time it is offline. The regions' maps are not in
+// the app: it reads them from the site, or from regions the hiker downloaded. The
+// sparse map of the country is, so there is always a map.
+import { existsSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const MIN_FONT_GLYPHS = 100;
+/** The country backdrop (src/lib/map/backdrop.ts): the two archives the app carries. */
+export const CARRIED_TILES = ['backdrop-za.pmtiles', 'backdrop-relief-za.pmtiles'];
+// Both are several megabytes (tools/tiles/report-size.mjs); less than this is a stub or a cut-off copy.
+const MIN_CARRIED_BYTES = 1024 * 1024;
 
 function sizeOf(path) {
   return existsSync(path) ? statSync(path).size : -1;
@@ -32,7 +37,24 @@ export function missingAssets(staticDir) {
   if (countFiles(join(staticDir, 'data', 'routes'), '.json') < 1) {
     missing.push('data/routes/*.json (no route files)');
   }
+  for (const f of CARRIED_TILES) {
+    if (sizeOf(join(staticDir, 'tiles', f)) < MIN_CARRIED_BYTES) {
+      missing.push(`tiles/${f} (absent or under 1 MB: build it with tools/tiles/build-backdrop.sh)`);
+    }
+  }
   return missing;
+}
+
+/**
+ * Takes every region's map out of the built app's tiles folder, leaving the country backdrop.
+ * Vite copies all of static/ into the build.
+ * @param {string} tilesDir
+ */
+export function keepOnlyBackdrop(tilesDir) {
+  if (!existsSync(tilesDir)) return;
+  for (const name of readdirSync(tilesDir)) {
+    if (!CARRIED_TILES.includes(name)) rmSync(join(tilesDir, name), { recursive: true, force: true });
+  }
 }
 
 /**

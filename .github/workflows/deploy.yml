@@ -34,6 +34,9 @@ jobs:
           for r in $REGIONS; do
             gh release download "tiles-$r-v2" --pattern '*.pmtiles' --dir static/tiles --clobber
           done
+          # The sparse map of the whole country that every region is drawn on
+          # (tools/tiles/build-backdrop.sh): one release, not one per area.
+          gh release download "tiles-backdrop-v1" --pattern '*.pmtiles' --dir static/tiles --clobber
           gh release download "tiles-cape-town-v2" --pattern 'fonts.tar.gz' --dir static --clobber
           tar xzf static/fonts.tar.gz -C static && rm static/fonts.tar.gz
           # Presence is not validity: a truncated or half-uploaded asset still
@@ -41,23 +44,27 @@ jobs:
           # size), and that glyphs actually landed, so a corrupt download fails
           # here rather than deploying a blank map — the same silent-failure
           # class as the maplibre worker 404.
+          # The trails floors are for archives cut at their region's box
+          # (tools/tiles/clip-archive.sh), which made them about a third smaller.
           floor() { test "$(stat -c%s "static/tiles/$1.pmtiles")" -gt "$2" || { echo "::error::$1.pmtiles is too small"; exit 1; }; }
-          floor trails-cape-town     3800000
+          floor trails-cape-town     2100000
           floor contours-cape-town    660000
           floor hillshade-cape-town  1270000
           floor terrain-cape-town     570000
-          floor trails-hex-river     5600000
+          floor trails-hex-river     3600000
           floor contours-hex-river   9700000
           floor hillshade-hex-river 12300000
           floor terrain-hex-river    6300000
-          floor trails-cape-winelands     8500000
+          floor trails-cape-winelands     6400000
           floor contours-cape-winelands   6000000
           floor hillshade-cape-winelands  7300000
           floor terrain-cape-winelands    3800000
-          floor trails-cederberg     1700000
+          floor trails-cederberg      780000
           floor contours-cederberg   5900000
           floor hillshade-cederberg  6200000
           floor terrain-cederberg    3700000
+          floor backdrop-za          2400000
+          floor backdrop-relief-za   5300000
           test "$(find static/fonts -name '*.pbf' | wc -l)" -gt 100
           ls -la static/tiles
           find static/fonts -name '*.pbf' | wc -l

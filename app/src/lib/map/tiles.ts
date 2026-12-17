@@ -4,22 +4,26 @@ import { NATIVE } from '$lib/native/flag';
 import { WholeFileSource } from '$lib/native/tile-source';
 import { tileArchiveUrl, TILE_ARCHIVES } from './style';
 import { regionById } from './region';
+import { BACKDROP_ARCHIVES, backdropArchiveUrl } from './backdrop';
 
 /**
  * The pmtiles:// protocol for a map. On the web it is the plain Protocol, reading the site's
- * archives by ranges. The Android app carries no maps: an archive that is not on the phone is
- * read the same way from its public address, and one the hiker downloaded is registered here
- * under that address, so the map reads the phone's copy instead.
+ * archives by ranges. The Android app carries no region's map: an archive that is not on the
+ * phone is read the same way from its public address, and one the hiker downloaded is
+ * registered here under that address, so the map reads the phone's copy instead. The one map
+ * the app does carry is the country backdrop, so there is always a map to show.
  */
 export function createTileProtocol(): Protocol {
   const protocol = new Protocol();
-  for (const source of extra) protocol.add(new PMTiles(source));
+  for (const source of [...carried, ...extra]) protocol.add(new PMTiles(source));
   if (NATIVE) {
     // The map asks for its first tiles before start-up has looked on the phone. Answered then,
     // a downloaded region would be read from the site: with no signal, a blank map.
     const read = protocol.tilev4;
     protocol.tilev4 = async (params, abort) => {
-      await found;
+      // The backdrop is inside the app: nothing on the phone could stand in for it, so it
+      // does not wait, and the map is there at once.
+      if (!carried.some((s) => params.url.startsWith(`pmtiles://${s.getKey()}`))) await found;
       return read(params, abort);
     };
     // MapLibre calls the protocol in its promise form, which is tilev4.
@@ -42,6 +46,12 @@ const found = new Promise<void>((resolve) => {
 export function archivesFound(): void {
   markFound();
 }
+
+// The country backdrop, inside the app. Read whole like every file the WebView serves from the
+// phone (see WholeFileSource), and kept: about 13 MB, under every region's map.
+const carried: WholeFileSource[] = NATIVE
+  ? BACKDROP_ARCHIVES.map((name) => new WholeFileSource(backdropArchiveUrl(name, base)))
+  : [];
 
 // Archives on the phone (a downloaded region, a satellite pack), and the protocols they must reach.
 const extra: WholeFileSource[] = [];

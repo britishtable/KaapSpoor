@@ -32,7 +32,7 @@
   import { selection, setHovered, setSelected, clearSelection } from '$lib/map/selection';
   import { doneRouteIds } from '$lib/journal/store';
   import { REGIONS, currentRegion, regionForView, type Region } from '$lib/map/region';
-  import { BACKDROP_BOUNDS, REGION_FROM_ZOOM, noDetailHere } from '$lib/map/backdrop';
+  import { BACKDROP_BOUNDS, REGION_FROM_ZOOM, noDetailHere, showThroughRegion } from '$lib/map/backdrop';
   import { CONE_IMAGE, CONE_TRAVEL_IMAGE, coneImage, POSITION_SOURCE, POSITION_LAYERS, positionFeatures } from '$lib/map/position-layer';
   import { EMIT_MS, SAVER_EMIT_MS, facing, startFacing } from '$lib/position/heading';
   import { onMissingImage } from '$lib/map/landmark-icons';
@@ -264,6 +264,13 @@
   let unavailable = $derived(
     mapUnavailable({ native: NATIVE, packStatus: $regionPacks[$currentRegion.id]?.status, online, ...mapReads })
   );
+
+  // With the region's own map out of reach, the country map shows through its box. Run
+  // again on every style, which starts with the floor on.
+  $effect(() => {
+    const through = unavailable;
+    if (map && loaded) showThroughRegion(map, shownRegion, through);
+  });
 
   onMount(() => {
     // maplibre-gl resolves its worker script relative to import.meta.url of
