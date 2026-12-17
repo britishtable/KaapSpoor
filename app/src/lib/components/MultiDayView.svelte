@@ -6,7 +6,7 @@
    */
   import type { PurposeViewProps } from './purpose-views';
   import { purposeDef } from '../data/purposes';
-  import { closureLabel, hikeLine } from '../data/multi-day';
+  import { hikeLine } from '../data/multi-day';
   import PurposeList from './PurposeList.svelte';
   import RouteRow from './RouteRow.svelte';
 
@@ -17,7 +17,6 @@
 <PurposeList label="Multi-day hikes" count={routes.length} empty={purposeDef('multi-day')!.empty(where, purpose)}
   {area} {regionName} {onback} {onclear} {elsewhere} {onregion}>
   {#each routes as route (route.id)}
-    <RouteRow {route} done={doneIds.has(route.id)} detail={route.multiDay ? hikeLine(route.multiDay) : undefined}
-      caveat={route.multiDay?.closure ? closureLabel(route.multiDay.closure) : undefined} />
+    <RouteRow {route} done={doneIds.has(route.id)} detail={route.multiDay ? hikeLine(route.multiDay) : undefined} />
   {/each}
 </PurposeList>

@@ -95,3 +95,18 @@ test("the Central Cederberg Circuit says CapeNature's closure notice first, on i
 
   await expect.poll(() => drawnDays(page), { timeout: 30_000 }).toEqual(['1', '2', '3', '4', '5']);
 });
+
+test("with no purpose on, the circuit's closure notice is on its row in the Cederberg's routes, in search and on its page", async ({ page }) => {
+  await ready(page, '', 'cederberg');
+  const row = rows(page).filter({ hasText: CIRCUIT });
+  await expect(row).toHaveCount(1);
+  await expect(row.locator('.caveat')).toHaveText('Closure notice of 27 May 2026');
+
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Search' }).fill('Central Cederberg');
+  await expect(page.getByRole('option', { name: /^Central Cederberg Circuit/ })).toContainText('Closure notice of 27 May 2026');
+
+  await page.goto('route/cederberg--central-cederberg-circuit');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(CIRCUIT);
+  await expect(page.getByTestId('route-closure')).toHaveText('Closure notice of 27 May 2026');
+});
