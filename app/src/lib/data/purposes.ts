@@ -25,6 +25,11 @@ export interface PurposeDef {
   blurb: string;
   /** The routes it lists and the map pins, in its order: none for a purpose that lists no routes. */
   routes(entries: RouteIndexEntry[], p: PurposeState): RouteIndexEntry[];
+  /**
+   * Whether it lists written-up places. Such a purpose's places draw on the map in their own layer
+   * over a quieted base map, and its count waits for the landmark files to load.
+   */
+  listsPlaces: boolean;
   /** The written-up places it lists and the map draws: none for a purpose that lists no places. */
   places(list: Landmark[], p: PurposeState): Landmark[];
   /** The panel's line when it has nothing to show in `where` (a region or an area). */
@@ -48,6 +53,7 @@ export const PURPOSES: PurposeDef[] = [
   {
     id: 'scrambles', label: 'Scrambles', blurb: 'Graded routes, by how hard you want',
     routes: scrambleRoutes,
+    listsPlaces: false,
     places: () => [],
     empty: (where) => `No scrambles at this grade in ${where}.`
   },
@@ -56,6 +62,7 @@ export const PURPOSES: PurposeDef[] = [
     id: 'explore', label: 'Explore', blurb: 'Places with a story: huts, ruins, caves, wrecks, waterfalls',
     // Route lines and pins are what Explore quiets (the design's table).
     routes: () => [],
+    listsPlaces: true,
     places: (list, p) => (p.hidden?.length ? list.filter((l) => !p.hidden!.includes(l.kind)) : list),
     empty: (where, p) => (p.hidden?.length ? `No places of the kinds chosen in ${where}.` : `No places with a write-up in ${where}.`)
   }

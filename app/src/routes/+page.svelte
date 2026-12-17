@@ -26,19 +26,21 @@
   import { areaState, enterArea, hoverArea, showCard, areaFromUrl } from '$lib/map/area-state';
   import { purposeState, resetPurposeState, setPurposeState } from '$lib/map/purpose-state';
   import {
-    FULL_RANGE, PURPOSES, homeHref, purposeCount, purposeElsewhere, purposeFromUrl, purposeRows, stepUp,
+    FULL_RANGE, PURPOSES, homeHref, purposeCount, purposeDef as defOf, purposeElsewhere, purposeFromUrl, purposePlaces, purposeRows, stepUp,
     type PurposeId, type PurposeState
   } from '$lib/data/purposes';
-  import type { GradeRange } from '$lib/data/grade';
+  import { loadWriteUps, placesInShape, shapeCentre } from '$lib/data/explore';
+  import type { Landmark } from '$lib/map/landmarks';
+  import { placeRequest } from '$lib/map/place-request';
   import PurposeControl from '$lib/components/PurposeControl.svelte';
-  import GradeRangeControl from '$lib/components/GradeRangeControl.svelte';
   import PurposeChip from '$lib/components/PurposeChip.svelte';
-  import PurposeList from '$lib/components/PurposeList.svelte';
+  import { PURPOSE_VIEWS } from '$lib/components/purpose-views';
   import { areaFitMaxZoom, washMaxZoom } from '$lib/map/area-style';
   import { entriesInRegion, currentRegion, REGIONS, regionById } from '$lib/map/region';
   import { cardPlacement } from '$lib/map/card-placement';
   import MapToolbar from '$lib/components/MapToolbar.svelte';
   import type { PageData } from './$types';
+  import type { FeatureCollection, Polygon } from 'geojson';
 
   let { data }: { data: PageData } = $props();
   let opts = $state<FilterOptions>({ status: 'all', located: 'all' });
@@ -84,7 +86,7 @@
   // coming back renders from the address again, never from what was on before.
   onDestroy(resetPurposeState);
   let purpose = $derived($purposeState);
-  let purposeDef = $derived(PURPOSES.find((p) => p.id === purpose.id) ?? null);
+  let purposeDef = $derived(defOf(purpose.id));
   // The purpose's matches, in its order: what the map pins and draws while it is on. The
   // unchanged `shown` when no purpose is on.
   let purposeShown = $derived(purposeRows(shown, purpose));
@@ -248,15 +250,16 @@
     if (id === purpose.id) return;
     void go({ area: areaId, purpose: { id, grades: FULL_RANGE } });
   }
-  // A grade change takes the current entry's place: Back leaves the purpose in one step, not once per toggle.
-  // It keeps the entry's state as well: a replace without it drops `areaFrom`, and the back link in an
-  // entered area would then push the region instead of stepping back out to it.
-  function setGrades(grades: GradeRange) {
-    void go({ area: areaId, purpose: { id: purpose.id, grades } }, { replaceState: true, state: page.state });
+  // A change made with the purpose's own control (Scrambles' grades, Explore's kinds) takes the current
+  // entry's place: Back leaves the purpose in one step, not once per toggle. It keeps the entry's state
+  // as well: a replace without it drops `areaFrom`, and the back link in an entered area would then
+  // push the region instead of stepping back out to it.
+  function setPurpose(p: PurposeState) {
+    void go({ area: areaId, purpose: p }, { replaceState: true, state: page.state });
   }
   /** The purpose's line for another region: switch to it, as the toolbar's region chip does, keeping the purpose. */
   async function purposeRegion(regionId: string, id: PurposeId) {
-    const want = { id, grades: purpose.id === id ? purpose.grades : FULL_RANGE };
+    const want: PurposeState = purpose.id === id ? purpose : { id, grades: FULL_RANGE };
     // Out of this region's area first, so the region-change effect has nothing left to leave. Leaving
     // an area for another region takes its entry's place, as the toolbar's region change does: Back
     // would otherwise go into an area of a region no longer on the map.
@@ -267,10 +270,25 @@
     currentRegion.set(regionById(regionId));
   }
 
-  let counts = $derived({ scrambles: purposeCount(regional, 'scrambles') });
+  // Every region's write-ups (landmarks-<region>.json), read once in the browser: Explore's places, and
+  // its count in the picker, which leaves Explore out until they are here.
+  let writeUps = $state.raw<Record<string, Landmark[]> | null>(null);
+  onMount(() => {
+    void loadWriteUps(fetch, base, REGIONS.map((r) => r.id)).then((w) => (writeUps = w));
+  });
+  let placesHere = $derived(writeUps ? (writeUps[$currentRegion.id] ?? []) : null);
+
+  let counts = $derived(
+    Object.fromEntries(
+      PURPOSES.flatMap((p) => (p.listsPlaces && placesHere === null ? [] : [[p.id, purposeCount(regional, p.id, placesHere ?? [])]]))
+    ) as Partial<Record<PurposeId, number>>
+  );
   // For a purpose with none here: the other region with the most.
   let elsewhere = $derived(
-    purposeElsewhere(REGIONS.map((r) => ({ id: r.id, label: r.label, entries: entriesInRegion(data.entries, r) })), $currentRegion.id)
+    purposeElsewhere(
+      REGIONS.map((r) => ({ id: r.id, label: r.label, entries: entriesInRegion(data.entries, r), places: writeUps?.[r.id] ?? [] })),
+      $currentRegion.id
+    )
   );
   // The hardest scramble the reader has logged anywhere, not only in the open region.
   let stepUpRange = $derived(stepUp(data.entries.filter((e) => doneIds.has(e.id))));
@@ -278,6 +296,56 @@
   // level) included, which `insideArea` leaves out.
   let purposeArea = $derived(level.kind === 'top' || areaId === null ? null : (byId.get(areaId) ?? null));
   let purposeList = $derived(purposeArea ? routesInArea(purposeShown, purposeArea.id) : purposeShown);
+
+  // An entered area narrows a purpose of places to those inside its shape: they are not filed under
+  // areas as routes are. The shapes are read when first needed (the map has them in its cache).
+  let areaShapes = $state.raw<FeatureCollection<Polygon, { areaId: string }> | null>(null);
+  let shapesAsked = false;
+  $effect(() => {
+    if (!browser || !purposeDef?.listsPlaces || purposeArea === null || shapesAsked) return;
+    shapesAsked = true;
+    void fetch(`${base}/data/areas.geojson`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((shapes) => (areaShapes = shapes))
+      .catch(() => (shapesAsked = false));
+  });
+  let areaRings = $derived(
+    purposeArea && areaShapes
+      ? areaShapes.features.filter((f) => f.properties.areaId === purposeArea!.id).map((f) => f.geometry.coordinates[0])
+      : null
+  );
+  // The purpose's places before its own choice (Explore's kinds): the region's, or the area's; null while loading.
+  let purposePlaceList = $derived(
+    !purposeDef?.listsPlaces || placesHere === null ? (purposeDef?.listsPlaces ? null : [])
+    : purposeArea ? (areaRings ? placesInShape(placesHere, areaRings) : null)
+    : placesHere
+  );
+  // What the map draws for a purpose of places: the region's, its own choice applied. Null otherwise,
+  // which leaves the base map's landmarks as the reader has them.
+  let mapPlaces = $derived(purposeDef?.listsPlaces ? purposePlaces(placesHere ?? [], purpose) : null);
+  // How many the panel lists: the sheet's bar says it.
+  let listedCount = $derived(purposeList.length + (purposePlaceList ? purposePlaces(purposePlaceList, purpose).length : 0));
+
+  // Where "nearest" is measured from: fixed when the list is formed (a purpose chosen, the region
+  // changed, an area entered or left), never as the map moves, so the list does not shift under a
+  // finger. The area's middle inside one; else where the map is looking; else the region's opening frame.
+  const regionMiddle = (r: typeof $currentRegion): [number, number] => {
+    const b = r.focus ?? r.bbox;
+    return [(b.west + b.east) / 2, (b.south + b.north) / 2];
+  };
+  let listCentre = $state<[number, number]>([0, 0]);
+  $effect(() => {
+    void `${purpose.id}|${$currentRegion.id}|${purposeArea?.id ?? ''}|${areaRings !== null}`;
+    untrack(() => {
+      listCentre = (areaRings && shapeCentre(areaRings)) || mapView?.centre() || regionMiddle($currentRegion);
+    });
+  });
+
+  /** A place chosen in a purpose's list: there, with its card open, as a search pick does. The phone's sheet folds to show it. */
+  function goToPlace(l: Landmark) {
+    placeRequest.set({ name: l.name, kind: l.kind, lon: l.lon, lat: l.lat, regionId: $currentRegion.id });
+    sheetFolded = true;
+  }
 
   /** A wash clicked or a row chosen: going in on a computer, its card on a phone. */
   function choose(id: string) {
@@ -339,7 +407,7 @@
     : sheetCard ? sheetCard.name
     // Under a purpose the bar is the list's title (PurposeList hides its own heading in the sheet),
     // so an entered area is named in it; the region is the toolbar's chip just above.
-    : purposeDef ? `${purposeDef.label}${purposeArea ? ` in ${purposeArea.name}` : ''} · ${purposeList.length}`
+    : purposeDef ? `${purposeDef.label}${purposeArea ? ` in ${purposeArea.name}` : ''} · ${listedCount}`
     : insideArea ? insideArea.name
     : level.kind === 'sides' ? 'Table Mountain'
     : topAreas.length ? 'Hiking areas' : 'Routes'
@@ -378,6 +446,7 @@
       {trailNames}
       liftedId={$selection.hoveredId}
       dotColor={insideArea?.color ?? null}
+      places={mapPlaces}
     />
     <MapToolbar />
     <!-- On the map, not in the panel: the tuned map is never taken for the whole one, even
@@ -433,16 +502,22 @@
         </button>
       {/if}
       {#if purposeDef}
-        <!-- Under a purpose the panel is one flat list, the region's or the area entered. -->
-        <GradeRangeControl value={purpose.grades} stepUp={stepUpRange} onchange={setGrades} />
-        <PurposeList
-          label={purposeDef.label}
-          rows={purposeList}
-          {doneIds}
+        <!-- Under a purpose the panel is one flat list, the region's or the area entered: the
+             purpose's own view (purpose-views.ts), its control above its rows. -->
+        {@const View = PURPOSE_VIEWS[purposeDef.id]}
+        <View
+          {purpose}
+          routes={purposeList}
+          places={purposePlaceList}
+          centre={listCentre}
           area={purposeArea}
           regionName={$currentRegion.label}
+          {doneIds}
+          stepUp={stepUpRange}
+          onchange={setPurpose}
           onback={() => leaveTo(null)}
           onclear={() => choosePurpose(null)}
+          onplace={goToPlace}
         />
       {:else if level.kind === 'top'}
         {#if topAreas.length}

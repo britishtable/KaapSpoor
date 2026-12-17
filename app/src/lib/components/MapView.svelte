@@ -49,6 +49,7 @@
   import { NATIVE } from '$lib/native/flag';
   import { noteFor, type TrailNote } from '$lib/map/trail-notes';
   import { landmarkFor, landmarkPopup, type Landmark } from '$lib/map/landmarks';
+  import { EXPLORE_LAYER, EXPLORE_SOURCE, exploreFeatures, exploreLayer, quietLandmarks } from '$lib/map/explore-layer';
   import { placeRequest, placeFate } from '$lib/map/place-request';
   import { featureInfo } from '$lib/map/feature-info';
   import InfoCard from './InfoCard.svelte';
@@ -102,7 +103,8 @@
     onviewarea = () => {},
     trailNames = {},
     liftedId = null,
-    dotColor = null
+    dotColor = null,
+    places = null
   }: {
     entries: RouteIndexEntry[];
     /** What the opening view frames, and what a fit to no area returns to.
@@ -145,6 +147,9 @@
     liftedId?: string | null;
     /** Given, the pins draw as open dots ringed in this colour. */
     dotColor?: string | null;
+    /** Given (Explore is on): these written-up places draw in a layer of their own, and the
+     *  base map's other landmarks fade. */
+    places?: Landmark[] | null;
   } = $props();
 
   let container: HTMLDivElement;
@@ -427,6 +432,10 @@
         paint: { 'text-color': '#22201c', 'text-halo-color': '#fff', 'text-halo-width': 1.6 }
       });
 
+      // Explore's places, over every other landmark and under the hiker's dot.
+      map.addSource(EXPLORE_SOURCE, { type: 'geojson', data: exploreFeatures(places ?? []) });
+      map.addLayer(exploreLayer());
+
       // The hiker's dot, last so it sits above every pin.
       if (!map.hasImage(CONE_IMAGE)) map.addImage(CONE_IMAGE, coneImage(60, 0.35));
       if (!map.hasImage(CONE_TRAVEL_IMAGE)) map.addImage(CONE_TRAVEL_IMAGE, coneImage(30, 0.2));
@@ -435,6 +444,7 @@
 
       // A new style starts with every layer visible and no terrain: both go on again.
       applyVisibility(map, $layerVisibility);
+      quietLandmarks(map, places !== null);
       // The style's own starting zooms, before "Show details" moves any of them.
       detailBase = minzoomsOf(map);
       applyDetail(map, detailBase, $detail);
@@ -626,7 +636,7 @@
   }
 
   const LANDMARK_LAYERS = [
-    'peaks-dot-small', 'peaks-dot', 'peaks-headline', 'peaks-major', 'peaks-minor', 'landmark-places',
+    EXPLORE_LAYER, 'peaks-dot-small', 'peaks-dot', 'peaks-headline', 'peaks-major', 'peaks-minor', 'landmark-places',
     ...POI_KINDS.flatMap(([k]) => [`pois-${k}`, `pois-${k}-dot`])
   ];
 
@@ -660,6 +670,15 @@
       actions: [{ label: 'Navigate here', tone: 'primary', run: () => navigateTo(pop.title, lon, lat) }]
     });
   }
+
+  // Explore's places, and the base map quieted under them, whenever they change; a new style
+  // (a region switch) has them added again in addRuntimeLayers.
+  $effect(() => {
+    const list = places;
+    if (!map || !loaded) return;
+    (map.getSource(EXPLORE_SOURCE) as GeoJSONSource | undefined)?.setData(exploreFeatures(list ?? []));
+    quietLandmarks(map, list !== null);
+  });
 
   // A place picked in the search: go there and open its card, as a tap on it would. It waits
   // for that region's landmarks, which load after its map does, so a pick in another region
@@ -1523,6 +1542,13 @@
     // (West)). Outside an area the clusters stay, as they were.
     void (map.getSource('routes') as GeoJSONSource | undefined)?.setClusterOptions({ cluster: dotColor === null });
   });
+
+  /** Where the map is looking, or null before it is made. */
+  export function centre(): [number, number] | null {
+    if (!map) return null;
+    const c = map.getCenter();
+    return [c.lng, c.lat];
+  }
 
   /**
    * An area's shape on screen, in map-container pixels and cut to the visible

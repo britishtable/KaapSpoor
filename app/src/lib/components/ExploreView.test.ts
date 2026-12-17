@@ -89,7 +89,7 @@ describe('PlaceRow', () => {
     const onchoose = vi.fn();
     render(PlaceRow, { props: { place: PLACES[1], onchoose } });
     const row = screen.getByRole('button', { name: 'Old Fort' });
-    expect(row).toHaveAccessibleDescription('Old Fort has a story.');
+    expect(document.getElementById(row.getAttribute('aria-describedby')!)?.textContent).toBe('Old Fort has a story.');
     await fireEvent.click(row);
     expect(onchoose).toHaveBeenCalledWith(PLACES[1]);
   });
