@@ -104,6 +104,24 @@ def test_a_day_whose_end_the_line_never_reaches_fails(tmp_path):
         build.build_hike(hike, network, ramp_dem(tmp_path), ROOT)
 
 
+def test_any_region_builds_from_its_own_files(tmp_path):
+    # Nothing is Hex-only: a region's hikes, network and landmarks are found by its id.
+    line = [[19.01, -33.05], [19.02, -33.05], [19.03, -33.05]]
+    (tmp_path / 'data').mkdir()
+    (tmp_path / 'data' / 'network-cape-winelands.geojson').write_text(json.dumps(
+        {'type': 'FeatureCollection', 'features': [net_feature('r', line)]}), encoding='utf-8')
+    (tmp_path / 'data' / 'landmarks-cape-winelands.json').write_text(json.dumps(
+        {'landmarks': [{'name': 'Hut', 'kind': 'hut', 'lon': line[1][0], 'lat': line[1][1]}]}), encoding='utf-8')
+    hut = {'name': 'Hut', 'kind': 'hut', 'lon': line[1][0], 'lat': line[1][1]}
+    (tmp_path / 'data' / 'multi-day-cape-winelands.json').write_text(json.dumps({'region': 'cape-winelands', 'hikes': [
+        {'id': 'h', 'line': [{'network': 'r'}],
+         'days': [{'from': place('A', line[0]), 'to': place('Hut', line[1]), 'sleep': hut},
+                  {'from': place('Hut', line[1]), 'to': place('B', line[2]), 'sleep': None}]}]}), encoding='utf-8')
+    fc = build.build('cape-winelands', ramp_dem(tmp_path), tmp_path)
+    assert [f['properties']['day'] for f in fc['features']] == [1, 2]
+    assert fc['features'][0]['properties']['sleep'] == hut
+
+
 # The committed data.
 
 SPEC = json.load(open(ROOT / 'data/multi-day-hex-river.json', encoding='utf-8'))
