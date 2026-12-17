@@ -93,6 +93,7 @@ describe('multi-day hikes', () => {
     expect(got.lines).toHaveLength(0);
     expect((got.index[0] as RouteIndexEntry & { multiDay: { hike: string } }).multiDay.hike).toBe('trek');
     expect(got.index[0].title).toBe('osm-1');
+    expect(got.content[0].lineStats).toEqual({ distanceM: 3000, ascentM: 300 });
     expect(got.dayLines.get('hex-river')!.features[0].properties.routeId).toBe('osm-1');
   });
 

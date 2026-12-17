@@ -169,7 +169,8 @@ export function withMultiDay(args: {
         if (at < 0) throw new Error(`multi-day ${spec.id}: no route ${spec.route}`);
         const c = content.findIndex((e) => e.id === id);
         index[at] = { ...index[at], multiDay: summaryOf(hike) } as RouteIndexEntry;
-        content[c] = { ...content[c], multiDay: hike } as RouteContent;
+        // Its numbers are the hike's, days summed, not those of the longest stretch of the route's line.
+        content[c] = { ...content[c], lineStats: { distanceM: hike.distanceM, ascentM: hike.ascentM }, multiDay: hike } as RouteContent;
       } else {
         if (at >= 0) throw new Error(`multi-day ${spec.id}: the id ${id} is taken`);
         const whole = joinDays(mine);
