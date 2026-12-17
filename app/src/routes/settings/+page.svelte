@@ -4,6 +4,7 @@
   import { hikes, routeNotes, viewer, replaceAll } from '$lib/journal/store';
   import { serialize, parse, merge, exportableHikes } from '$lib/journal/io';
   import { NATIVE } from '$lib/native/flag';
+  import DownloadedMaps from '$lib/components/DownloadedMaps.svelte';
 
   let mode = $state<'merge' | 'replace'>('merge');
   let pending = $state<string | null>(null);
@@ -62,6 +63,8 @@
 
 <div class="page">
   <h1>Settings</h1>
+
+  <DownloadedMaps />
 
   <section>
     <h2>Export</h2>

@@ -1,0 +1,75 @@
+<script lang="ts">
+  /**
+   * Settings' list of what is kept on the phone: each region's map, and under a region that
+   * has one, its satellite pack. Renders nothing on the website.
+   */
+  import { regionPacksOn, offeredRegions, usedBytes } from '$lib/map/region-packs';
+  import { packs, packsAvailable, downloadPack, deletePack } from '$lib/map/packs';
+  import { imagery, PACKS } from '$lib/map/imagery';
+  import type { Connection } from '$lib/native/connection';
+  import RegionPackRow from './RegionPackRow.svelte';
+
+  let { connection }: { connection?: () => Promise<Connection> } = $props();
+
+  const mb = (b: number) => `${Math.round(b / 1_000_000)} MB`;
+  let satBytes = $derived(
+    Object.entries($packs).reduce((n, [id, s]) => n + (s.state === 'ready' ? (PACKS[id]?.bytes ?? 0) : 0), 0)
+  );
+  let used = $derived($usedBytes + satBytes);
+
+  function deleteSatellite(id: string) {
+    if ($imagery === 'sat-offline') imagery.set('map');
+    void deletePack(id);
+  }
+</script>
+
+{#if $regionPacksOn}
+  <section class="maps" aria-labelledby="maps-h">
+    <h2 id="maps-h">Downloaded maps</h2>
+    <p class="lead">
+      With signal the map loads as you look at it. Download a region to use its map with no signal.
+    </p>
+    <p class="used">{used > 0 ? `Using ${mb(used)} on this phone` : 'Nothing downloaded yet'}</p>
+    <ul>
+      {#each $offeredRegions as r (r.id)}
+        <li>
+          <RegionPackRow regionId={r.id} {connection} />
+          {#if PACKS[r.id] && packsAvailable()}
+            {@const sat = $packs[r.id]}
+            <div class="sat">
+              <span class="name">Satellite imagery</span>
+              {#if sat?.state === 'downloading'}
+                <span class="state" role="status">Downloading… {Math.round(sat.progress * 100)}%</span>
+              {:else if sat?.state === 'ready'}
+                <span class="state">On this phone · {mb(PACKS[r.id]!.bytes)}</span>
+                <button type="button" class="link" onclick={() => deleteSatellite(r.id)}>Delete satellite imagery</button>
+              {:else}
+                {#if sat?.state === 'error'}<span class="state err" role="status">Download failed: {sat.error}</span>{/if}
+                <button type="button" class="link" onclick={() => void downloadPack(r.id)}>
+                  {sat?.state === 'error' ? 'Try again' : 'Download satellite imagery'} ({mb(PACKS[r.id]!.bytes)})
+                </button>
+              {/if}
+            </div>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+  </section>
+{/if}
+
+<style>
+  .maps { display: grid; gap: 0.4rem; margin: 1.5rem 0; }
+  h2 { margin: 0; font-size: 1.2rem; }
+  .lead, .used { margin: 0; font-size: 0.9rem; line-height: 1.4; }
+  .used { color: var(--ks-muted, #6b655c); }
+  ul { list-style: none; margin: 0.3rem 0 0; padding: 0; }
+  li { border-top: 1px solid var(--ks-page-outline, #d8d2c6); }
+  .sat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.8rem; padding: 0 0 0.5rem 0.9rem; font-size: 0.85rem; }
+  .sat .name { font-weight: 600; }
+  .state { color: var(--ks-muted, #6b655c); font-size: 0.8rem; }
+  .err { color: var(--ks-error, #b3261e); }
+  .link {
+    min-height: 44px; padding: 0; border: 0; background: none; color: var(--ks-link, #2f6f9f);
+    font: inherit; font-size: 0.85rem; text-decoration: underline;
+  }
+</style>

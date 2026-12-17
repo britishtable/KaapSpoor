@@ -104,4 +104,20 @@ describe('LayersSheet', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Use online imagery' }));
     expect(get(imagery)).toBe('sat-online');
   });
+
+  it("offers to keep the region's map on the phone, in the app only", async () => {
+    const { configureRegionPacks, checkRegionPack } = await import('$lib/map/region-packs');
+    const view = render(LayersSheet);
+    await fireEvent.click(screen.getByRole('button', { name: 'Layers' }));
+    expect(screen.queryByText('Not downloaded')).toBeNull();
+    const nothing = async () => null;
+    configureRegionPacks(
+      { exists: nothing, size: nothing, readText: nothing, download: async () => '', remove: async () => {}, toUrl: (u) => u, writeText: async () => {}, removeDir: async () => {}, moveDir: async () => {} },
+      { regions: [{ id: 'hex-river', bytes: 56_901_465, version: 'v', files: [] }] }
+    );
+    await checkRegionPack('hex-river');
+    expect(await screen.findByRole('button', { name: 'Download (57 MB)' })).toBeTruthy();
+    expect(screen.getByText('Not downloaded')).toBeTruthy();
+    view.unmount();
+  });
 });

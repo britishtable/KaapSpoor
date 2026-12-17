@@ -1,0 +1,102 @@
+<script lang="ts">
+  /**
+   * One region's map: download it to the phone, see it is there, update it, delete it.
+   * Wi-Fi starts a download at once; on mobile data, or when the phone cannot say which it is
+   * on, the hiker is asked first. Renders nothing on the website, which has no downloads.
+   */
+  import { regionPacks, regionPacksOn, offeredRegions, downloadRegionPack, deleteRegionPack } from '$lib/map/region-packs';
+  import { regionById } from '$lib/map/region';
+  import type { Connection } from '$lib/native/connection';
+
+  let {
+    regionId,
+    connection = async () => (await import('$lib/native/connection')).connection()
+  }: { regionId: string; connection?: () => Promise<Connection> } = $props();
+
+  const mb = (b: number) => `${Math.round(b / 1_000_000)} MB`;
+
+  let st = $derived($regionPacks[regionId]);
+  let offered = $derived($offeredRegions.find((r) => r.id === regionId));
+  let size = $derived(offered ? mb(offered.bytes) : '');
+  let onPhone = $derived(!!st?.version);
+  let asking = $state(false);
+  let noSignal = $state(false);
+
+  async function start() {
+    noSignal = false;
+    const via = await connection();
+    if (via === 'none') {
+      noSignal = true;
+      return;
+    }
+    if (via === 'wifi') void downloadRegionPack(regionId);
+    else asking = true;
+  }
+  function confirm() {
+    asking = false;
+    void downloadRegionPack(regionId);
+  }
+</script>
+
+{#if $regionPacksOn && offered}
+  <div class="row" data-region={regionId}>
+    <div class="head">
+      <span class="name">{regionById(regionId).label}</span>
+      <span class="state">
+        {#if st?.status === 'downloading'}
+          <span role="status">Downloading… {Math.round(st.progress * 100)}%</span>
+        {:else if onPhone}
+          On this phone · {mb(st?.bytes ?? offered.bytes)}
+        {:else}
+          Not downloaded
+        {/if}
+      </span>
+    </div>
+    {#if st?.status === 'downloading'}
+      <progress max="1" value={st.progress} aria-label="Downloading {regionById(regionId).label}"></progress>
+    {:else}
+      {#if st?.error}<p class="err" role="status">Download failed: {st.error}</p>{/if}
+      {#if noSignal}<p class="err" role="status">No signal. Connect to download this map.</p>{/if}
+      {#if asking}
+        <div class="ask" role="alert">
+          <p>You are on mobile data. Download {size}?</p>
+          <button type="button" class="get" onclick={confirm}>Download</button>
+          <button type="button" class="link" onclick={() => (asking = false)}>Cancel</button>
+        </div>
+      {:else}
+        <div class="acts">
+          {#if onPhone && st?.updateTo}
+            <button type="button" class="get" onclick={start}>{st?.error ? 'Try again' : 'Update'} ({size})</button>
+          {:else if !onPhone}
+            <button type="button" class="get" onclick={start}>{st?.error ? 'Try again' : 'Download'} ({size})</button>
+          {/if}
+          {#if onPhone}
+            <button type="button" class="link" onclick={() => void deleteRegionPack(regionId)}>Delete</button>
+          {/if}
+        </div>
+        {#if onPhone && st?.updateTo}<p class="help">A newer map is available. The one on this phone stays in use until the new one has downloaded.</p>{/if}
+      {/if}
+    {/if}
+  </div>
+{/if}
+
+<style>
+  .row { display: grid; gap: 0.25rem; padding: 0.55rem 0; width: 100%; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; }
+  .name { font-size: 0.95rem; font-weight: 600; }
+  .state, .help { font-size: 0.8rem; color: var(--ks-muted, #6b655c); }
+  .help, .err, .ask p { margin: 0; line-height: 1.35; }
+  .err { font-size: 0.8rem; color: var(--ks-error, #b3261e); }
+  progress { width: 100%; height: 6px; accent-color: var(--ks-ink, #22201c); }
+  .acts { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .get {
+    min-height: 44px; padding: 0 1.05rem; border: 0; border-radius: 999px;
+    background: var(--ks-ink, #22201c); color: #fff; font: inherit; font-size: 0.85rem; font-weight: 600;
+  }
+  .link {
+    min-height: 44px; padding: 0 0.2rem; border: 0; background: none; color: var(--ks-link, #2f6f9f);
+    font: inherit; font-size: 0.85rem; text-decoration: underline;
+  }
+  .ask { background: #fff6e5; color: #22201c; border-radius: var(--ks-radius-row, 0.5rem); padding: 0.55rem 0.7rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1rem; }
+  .ask p { flex: 1 0 100%; font-size: 0.85rem; }
+</style>

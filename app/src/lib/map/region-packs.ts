@@ -58,12 +58,22 @@ export function configureRegionPacks(f: PackFs, builtIn: TileManifest, siteManif
   bundled = builtIn;
   site = null;
   fetchSite = siteManifest ?? null;
+  offered.set(manifest().regions);
+  on.set(true);
 }
 
 export const regionPacksAvailable = () => fs !== null;
 
+const on = writable(false);
+/** True once the app has given this its file access: the website never does, and shows no downloads. */
+export const regionPacksOn: Readable<boolean> = { subscribe: on.subscribe };
+
 /** What there is to download: the site's list once fetched, else the copy inside the app. */
 export const manifest = (): TileManifest => site ?? bundled;
+
+const offered = writable<TileRegion[]>([]);
+/** The same, for a screen to follow: it changes when the site's list arrives. */
+export const offeredRegions: Readable<TileRegion[]> = { subscribe: offered.subscribe };
 
 const regionOf = (id: string): TileRegion | undefined => manifest().regions.find((r) => r.id === id);
 
@@ -78,6 +88,7 @@ export function useSiteManifest(value: unknown): void {
   const parsed = parseManifest(value);
   if (!parsed) return;
   site = parsed;
+  offered.set(parsed.regions);
   store.update((all) => Object.fromEntries(Object.entries(all).map(([id, s]) => [id, withUpdate(id, s)])));
 }
 

@@ -7,6 +7,7 @@
   import { imagery, PACKS, type Imagery } from '$lib/map/imagery';
   import { packs, packsAvailable, downloadPack, deletePack } from '$lib/map/packs';
   import { currentRegion } from '$lib/map/region';
+  import RegionPackRow from './RegionPackRow.svelte';
   import { ICON_KINDS } from '$lib/map/landmark-icons';
   import { detail, detailLabel, MAX_LEAD } from '$lib/map/detail';
 
@@ -55,6 +56,8 @@
           <input type="radio" name="imagery" checked={$imagery === 'map'} onchange={() => choose('map')} />
           <span class="txt"><span class="name">Map</span><span class="help">The drawn map: paths, contours and shading.</span></span>
         </label>
+        <!-- In the app only: keep this region's map on the phone, for use with no signal. -->
+        <div class="keep"><RegionPackRow regionId={$currentRegion.id} /></div>
         {#if offlineOffered}
           <div class="radio">
             <input
@@ -177,6 +180,8 @@
     background: repeating-linear-gradient(90deg, var(--b) 0 5px, transparent 5px 9px);
   }
   .sw.text { font-size: 0.72rem; font-weight: 600; color: var(--a); text-align: center; line-height: 20px; }
+  .keep { padding-left: calc(20px + 0.55rem); }
+  .keep:empty { display: none; }
   .radio { display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.35rem 0; }
   .radio .name { font-size: 0.9rem; }
   .get {
