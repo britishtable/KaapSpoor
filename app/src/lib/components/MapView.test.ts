@@ -124,4 +124,21 @@ describe('MapView region switch', () => {
     const f = regionById('hex-river').focus!;
     expect(fits.at(-1)).toEqual([[f.west, f.south], [f.east, f.north]]);
   });
+
+  it('says nothing about signal on the website, or in the app while there is a connection', () => {
+    render(MapView, { entries: [] });
+    expect(screen.queryByText(/No signal, and the/)).toBeNull();
+    flag.native = true;
+    render(MapView, { entries: [] });
+    expect(screen.queryByText(/No signal, and the/)).toBeNull();
+  });
+
+  it('in the app, with no connection and no download, says why the map is empty', () => {
+    flag.native = true;
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    render(MapView, { entries: [] });
+    expect(screen.getByText(/No signal, and the .+ map is not on this phone\./)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Downloaded maps' })).toBeTruthy();
+    onLine.mockRestore();
+  });
 });

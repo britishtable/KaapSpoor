@@ -73,6 +73,9 @@
   import { imagery, imagerySource, imageryLayer, HIDDEN_UNDER_IMAGERY } from '$lib/map/imagery';
   import { packs } from '$lib/map/packs';
   import { POI_KINDS } from '$lib/map/style';
+  import { regionPacks } from '$lib/map/region-packs';
+  import { mapUnavailable, tileWatch } from '$lib/map/map-availability';
+  import MapUnavailable from './MapUnavailable.svelte';
   import { layerVisibility, applyVisibility } from '$lib/map/layer-groups';
   import { detail, applyDetail, minzoomsOf } from '$lib/map/detail';
   import { terrain3d, TERRAIN_EXAGGERATION, TERRAIN_PITCH } from '$lib/map/terrain';
@@ -202,6 +205,25 @@
   // that swaps styles compares against it and must not depend on its own write.
   let shownRegion: Region = $currentRegion;
 
+  // In the app a region's map comes from the site unless it was downloaded: with no signal
+  // and no download there is nothing to draw, and the hiker is told why (MapUnavailable).
+  const watch = tileWatch();
+  let mapReads = $state(watch.counts());
+  let online = $state(globalThis.navigator?.onLine ?? true);
+  const noteReads = () => {
+    const now = watch.counts();
+    if (now.tileErrors !== mapReads.tileErrors || now.tilesLoaded !== mapReads.tilesLoaded) mapReads = now;
+  };
+  const wentOnline = () => {
+    online = true;
+    watch.reset();
+    noteReads();
+  };
+  const wentOffline = () => (online = false);
+  let unavailable = $derived(
+    mapUnavailable({ native: NATIVE, packStatus: $regionPacks[$currentRegion.id]?.status, online, ...mapReads })
+  );
+
   onMount(() => {
     // maplibre-gl resolves its worker script relative to import.meta.url of
     // whichever bundle chunk it ends up in, which after a Vite build is a
@@ -230,6 +252,19 @@
     // binding, rendered pin counts) read this property off the map container.
     // It is inert in production — nothing in the app reads it back.
     (container as HTMLDivElement & { __maplibreMap?: MapLibreMap }).__maplibreMap = map;
+
+    if (NATIVE) {
+      map.on('error', (e) => {
+        watch.error(e as { sourceId?: string });
+        noteReads();
+      });
+      map.on('data', (e) => {
+        watch.data(e as { dataType?: string; sourceId?: string; tile?: unknown });
+        noteReads();
+      });
+      window.addEventListener('online', wentOnline);
+      window.addEventListener('offline', wentOffline);
+    }
     // Landmark icons are drawn the first time the map asks for one (each style swap asks again).
     // A resolver, not a styleimagemissing listener: in MapLibre 6 a listener is too late for the
     // tile that asked, and that tile draws without its icons.
@@ -1187,6 +1222,8 @@
     if (!map || region.id === shownRegion.id) return;
     const left = shownRegion;
     shownRegion = region;
+    watch.reset();
+    noteReads();
     clearSelection();
     closeCard();
     loaded = false;
@@ -1209,6 +1246,8 @@
     }
     removeProtocol('pmtiles');
     if (liveToken) stopLive(liveToken);
+    globalThis.window?.removeEventListener('online', wentOnline);
+    globalThis.window?.removeEventListener('offline', wentOffline);
   });
 
   // The breadcrumb track. The Android app resumes it at start-up (native/start.ts); the web
@@ -1763,6 +1802,7 @@
      are not queryable from Playwright. -->
 <div class="wrap">
   <div class="map" bind:this={container} data-testid="map" data-map-ready={loaded}></div>
+  {#if unavailable}<MapUnavailable regionName={$currentRegion.label} />{/if}
   <GuideStrip fix={$livePosition.fix} {mapBearing} facing={$facing?.deg ?? null} info={dayInfo ?? pointInfo} />
   <InfoCard />
   <EmergencySheet fix={sheet?.fix ?? null} recorded={sheet?.recorded ?? false} shelters={shelterList} exits={exits.exits} />
