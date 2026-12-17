@@ -21,7 +21,7 @@ describe('exploreFeatures', () => {
     ]);
     expect(fc.features[0]).toEqual({
       type: 'Feature',
-      properties: { name: 'Wolfberg Cracks', kind: 'kloof', icon: 'lm-mark', rank: 10 },
+      properties: { name: 'Wolfberg Cracks', kind: 'kloof', icon: 'lm-mark', rank: 11 },
       geometry: { type: 'Point', coordinates: [19.2762, -32.47215] }
     });
     expect(fc.features[1].properties!.rank).toBe(0);

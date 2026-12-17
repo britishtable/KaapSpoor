@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import raw from '../../../../data/landmarks-hex-river.json?raw';
 import rawCape from '../../../../data/landmarks-cape-town.json?raw';
-import { landmarkFor, landmarkPopup, type Landmark } from './landmarks';
+import rawCederberg from '../../../../data/landmarks-cederberg.json?raw';
+import rawCederbergNames from '../../../../data/map-names-cederberg.json?raw';
+import { kindLabel, landmarkFor, landmarkPopup, type Landmark } from './landmarks';
 import { regionById } from './region';
 
 const data = JSON.parse(raw) as { landmarks: Landmark[] };
@@ -26,6 +28,50 @@ describe.each(files)('data/landmarks-%s.json', (region, file) => {
     expect(l.lat).toBeGreaterThanOrEqual(b.south);
     expect(l.lat).toBeLessThanOrEqual(b.north);
   });
+});
+
+describe('data/landmarks-cederberg.json', () => {
+  const ced = (JSON.parse(rawCederberg) as { landmarks: Landmark[] }).landmarks;
+  const names = (JSON.parse(rawCederbergNames) as { names: { name: string; lon: number; lat: number }[] }).names;
+  const metres = (a: { lon: number; lat: number }, b: { lon: number; lat: number }) =>
+    Math.hypot((b.lon - a.lon) * Math.cos((a.lat * Math.PI) / 180), b.lat - a.lat) * 111_320;
+  const b = regionById('cederberg').bbox;
+
+  it.each(ced.map((l) => [l.name, l] as const))('%s has a named kind, text, sources and a place in the region', (_, l) => {
+    expect(kindLabel(l.kind)).not.toBe('Landmark');
+    expect(l.text.length).toBeGreaterThan(20);
+    expect(l.sources.length).toBeGreaterThan(0);
+    for (const s of l.sources) expect(s.url).toMatch(/^https?:\/\//);
+    expect(l.lon).toBeGreaterThanOrEqual(b.west);
+    expect(l.lon).toBeLessThanOrEqual(b.east);
+    expect(l.lat).toBeGreaterThanOrEqual(b.south);
+    expect(l.lat).toBeLessThanOrEqual(b.north);
+  });
+
+  it.each(ced.map((l) => [l.name, l] as const))(
+    "%s stands on a name the map tiles carry, or says which of its sources its position comes from",
+    (_, l) => {
+      if (l.position) {
+        expect(l.sources.map((s) => s.url)).toContain(l.position);
+        // A cited position is for a place the tiles have no point for: the flag never hides one they have.
+        expect(names.some((n) => metres(l, n) <= 50)).toBe(false);
+      } else {
+        expect(names.some((n) => metres(l, n) <= 50)).toBe(true);
+      }
+    }
+  );
+
+  it('has the Maltese Cross, the Wolfberg Arch and Lot\'s Wife as rock formations at their cited OpenStreetMap positions', () => {
+    for (const name of ['Maltese Cross', 'Wolfberg Arch', "Lot's Wife"]) {
+      const l = ced.find((x) => x.name === name)!;
+      expect(l.kind).toBe('rock');
+      expect(l.position).toMatch(/^https:\/\/www\.openstreetmap\.org\/(node|way)\/\d+$/);
+    }
+  });
+});
+
+describe('kindLabel', () => {
+  it('names a rock formation', () => expect(kindLabel('rock')).toBe('Rock formation'));
 });
 
 describe('landmarkFor', () => {
@@ -69,6 +115,11 @@ describe('landmarkFor, by kind', () => {
     const one = [E('Thomas Hut', 'hut', 19.40529, -33.54942)];
     expect(landmarkFor(one, { name: 'Thomas Hut - MCSA', lon: 19.40529, lat: -33.54942, kind: 'hut' })?.name).toBe('Thomas Hut');
     expect(landmarkFor(one, { lon: 19.4062, lat: -33.5494, kind: 'hut' })?.name).toBe('Thomas Hut');
+  });
+  it("finds a place the tiles have no point for from Explore's own point, and gives no base-map feature of another kind its text", () => {
+    const cross = [E('Maltese Cross', 'rock', 19.1771985, -32.51234), E('Sneeuberg', 'peak', 19.15321, -32.50751)];
+    expect(landmarkFor(cross, { name: 'Maltese Cross', lon: 19.1771985, lat: -32.51234, kind: 'rock' })?.name).toBe('Maltese Cross');
+    expect(landmarkFor(cross, { lon: 19.1772, lat: -32.5124, kind: 'peak' })).toBeNull();
   });
   it('still matches a peak to a peak', () => {
     expect(landmarkFor(list, { name: 'Waaihoekpiek', lon: 19.3166, lat: -33.4716, kind: 'peak' })?.name).toBe('Waaihoek Peak');

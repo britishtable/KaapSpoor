@@ -11,13 +11,13 @@ import type { Landmark } from '$lib/map/landmarks';
  * for, then the high points and ways through, then what is mostly a name on the ground.
  */
 export const EXPLORE_KIND_ORDER = [
-  'history', 'cave', 'waterfall', 'viewpoint', 'hut', 'shelter', 'camp', 'peak', 'pass', 'saddle',
+  'history', 'cave', 'waterfall', 'rock', 'viewpoint', 'hut', 'shelter', 'camp', 'peak', 'pass', 'saddle',
   'kloof', 'river', 'stream', 'cliff', 'ridge', 'range', 'place', 'water', 'beacon', 'trailhead',
   'picnic', 'food', 'info', 'gate', 'toilets'
 ];
 
 const PLURAL: Record<string, string> = {
-  history: 'History', cave: 'Caves', waterfall: 'Waterfalls', viewpoint: 'Viewpoints', hut: 'Huts',
+  history: 'History', cave: 'Caves', waterfall: 'Waterfalls', rock: 'Rock formations', viewpoint: 'Viewpoints', hut: 'Huts',
   shelter: 'Shelters', camp: 'Campsites', peak: 'Peaks', pass: 'Passes', saddle: 'Saddles', kloof: 'Kloofs',
   river: 'Rivers', stream: 'Streams', cliff: 'Cliffs', ridge: 'Ridges', range: 'Mountain ranges',
   place: 'Named places', water: 'Water', beacon: 'Trig beacons', trailhead: 'Trailheads', picnic: 'Picnic spots',

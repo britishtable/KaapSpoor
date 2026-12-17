@@ -85,6 +85,21 @@ test('picking a place in this region opens its card where it is', async ({ page 
     .toBeLessThan(0.01);
 });
 
+test('a place the map tiles have no point for, the Maltese Cross, is found and opens its card at its cited position', async ({ page }) => {
+  await ready(page);
+  await searchFor(page, 'maltese cross');
+  await expect(option(page, /^Maltese Cross rock formation/i)).toContainText('Cederberg');
+  await option(page, /^Maltese Cross rock formation/i).click();
+  await expect(chip(page, 'Cederberg')).toBeVisible();
+  const card = page.getByRole('dialog', { name: 'Maltese Cross' });
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  await expect(card).toContainText('Rock formation');
+  await expect(card).toContainText('openstreetmap.org');
+  await expect
+    .poll(async () => { const c = await centre(page); return Math.max(Math.abs(c.lng - 19.1771985), Math.abs(c.lat - -32.51234)); }, { timeout: 30_000 })
+    .toBeLessThan(0.01);
+});
+
 test('picking a route in the other region switches region and previews it', async ({ page }) => {
   await ready(page);
   await searchFor(page, 'pells hut waaihoek');

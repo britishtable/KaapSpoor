@@ -10,6 +10,15 @@ export interface Landmark {
   lat: number;
   text: string;
   sources: { title: string; url: string }[];
+  /**
+   * Where lon and lat come from, for a place the map tiles have no point for (the Maltese Cross):
+   * the URL of one of `sources`, such as its OpenStreetMap element. Without it the position is the
+   * tiles' own point for the place. Such a place shows only where the app draws from this file:
+   * Explore's layer, the search, and the 'place' labels.
+   */
+  position?: string;
+  /** The date its pages were read, when that is not the file's own 'checked' date. */
+  checked?: string;
 }
 
 /** Matches a tapped feature to an entry within this distance. */
@@ -67,7 +76,7 @@ const KIND: Record<string, string> = {
   place: 'Place', cliff: 'Cliff', viewpoint: 'Viewpoint', water: 'Water', camp: 'Campsite', range: 'Mountain range',
   waterfall: 'Waterfall', gate: 'Gate', trailhead: 'Trailhead', toilets: 'Toilets', beacon: 'Trig beacon',
   history: 'Historic site', picnic: 'Picnic spot', food: 'Café or restaurant', info: 'Information board', shelter: 'Shelter',
-  kloof: 'Kloof', ridge: 'Ridge', stream: 'Stream'
+  kloof: 'Kloof', ridge: 'Ridge', stream: 'Stream', rock: 'Rock formation'
 };
 
 /** What a kind of place is called: "Hut", "Trig beacon"; "Landmark" for a kind with no name of its own. */

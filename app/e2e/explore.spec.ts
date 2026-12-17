@@ -132,6 +132,41 @@ test('Wolfberg Cracks, a kloof the tiles name only as "Wolfbergskeure", is liste
   expect(others).toBe(0);
 });
 
+test('the Maltese Cross, which the tiles have no point for, is listed, drawn at its cited position and opens from the list and the map', async ({ page }) => {
+  await ready(page, '?for=explore', 'cederberg');
+  await expect(page.getByRole('button', { name: 'Region: Cederberg' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Rock formations', level: 3 })).toBeVisible();
+  for (const name of ['Maltese Cross', 'Wolfberg Arch', "Lot's Wife"]) {
+    await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Maltese Cross', exact: true }).click();
+  const c = card(page, 'Maltese Cross');
+  await expect(c).toBeVisible({ timeout: 20_000 });
+  await expect(c).toContainText('Rock formation');
+  await expect(c).toContainText(/five-storey/);
+  await expect(c).toContainText('openstreetmap.org');
+  // Explore's layer draws it where its cited source puts it, and nothing else on the map names it.
+  const drawn = async () =>
+    onMap(page, (map) => {
+      const f = map.queryRenderedFeatures(undefined, { layers: ['explore-places'] }).find((x) => x.properties?.name === 'Maltese Cross');
+      return f ? (f.geometry as GeoJSON.Point).coordinates : null;
+    });
+  await expect.poll(drawn, { timeout: 30_000 }).not.toBeNull();
+  const [lon, lat] = (await drawn())!;
+  expect(Math.abs(lon - 19.1771985)).toBeLessThan(1e-4);
+  expect(Math.abs(lat - -32.51234)).toBeLessThan(1e-4);
+  const others = await onMap(page, (map) =>
+    map.queryRenderedFeatures().filter((f) => f.layer.id !== 'explore-places' && f.properties?.name === 'Maltese Cross').length
+  );
+  expect(others).toBe(0);
+  // A tap on its mark opens the same card.
+  await c.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(card(page, 'Maltese Cross')).toHaveCount(0);
+  const at = await onMap(page, (map) => map.project([19.1771985, -32.51234]));
+  await page.locator('[data-testid="map"] canvas').click({ position: { x: at.x, y: at.y } });
+  await expect(card(page, 'Maltese Cross')).toBeVisible({ timeout: 20_000 });
+});
+
 test('the Hex River, with few write-ups, lists every one of them', async ({ page }) => {
   await ready(page, '?for=explore', 'hex-river');
   await expect(page.getByRole('button', { name: 'Region: Hex River' })).toBeVisible();

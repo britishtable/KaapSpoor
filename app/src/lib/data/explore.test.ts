@@ -16,6 +16,12 @@ describe('exploreGroups', () => {
     expect(groups.map((g) => g.label)).toEqual(['History', 'Caves', 'Waterfalls', 'Huts', 'Peaks']);
   });
 
+  it('lists rock formations (the Maltese Cross, the Wolfberg Arch) among the places gone out of the way for, before viewpoints and huts', () => {
+    const groups = exploreGroups([place('U', 'hut'), place('V', 'viewpoint'), place('Maltese Cross', 'rock'), place('W', 'waterfall')], [0, 0]);
+    expect(groups.map((g) => g.kind)).toEqual(['waterfall', 'rock', 'viewpoint', 'hut']);
+    expect(groups[1].label).toBe('Rock formations');
+  });
+
   it('orders a kind nearest the centre first, then by name', () => {
     const groups = exploreGroups(
       [place('Far', 'cave', 0.3, 0), place('Near', 'cave', 0.01, 0), place('B', 'cave', 0.1, 0), place('A', 'cave', -0.1, 0)],
@@ -36,7 +42,7 @@ describe('exploreGroups', () => {
 describe('kindPlural', () => {
   it.each([
     ['history', 'History'], ['cave', 'Caves'], ['hut', 'Huts'], ['pass', 'Passes'], ['camp', 'Campsites'],
-    ['place', 'Named places'], ['water', 'Water'], ['nonsense', 'Other places']
+    ['place', 'Named places'], ['water', 'Water'], ['rock', 'Rock formations'], ['nonsense', 'Other places']
   ])('%s is %s', (k, label) => expect(kindPlural(k)).toBe(label));
 });
 
