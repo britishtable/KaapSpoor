@@ -215,6 +215,55 @@ test.describe('changing region by moving the map', () => {
     expect(errors).toEqual([]);
   });
 
+  test('closing a route while the map rests in another region brings that region up, with no further move', async ({ page }) => {
+    // Found in review: the region is held while a route is open, and when the route closed
+    // only an accident looked again (an unrelated effect resized the map on every change of
+    // selection). Without it the map sat on the bare country view until it was next moved.
+    await openIn(page, 'cape-town');
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Search' }).fill('Kasteelspoort path (KP)');
+    await page.getByRole('option', { name: 'Kasteelspoort path (KP)' }).first().click();
+    await expect(page.getByTestId('preview-body')).toBeVisible();
+    await jump(page, 19.6, -33.4, 11);
+    await onMap(page, () => null, null);
+    // The route is open: a glance at the Hex River changes nothing.
+    await expect(chip(page)).toHaveAccessibleName('Region: Cape Town');
+    await page.getByRole('button', { name: 'Close preview' }).click();
+    await expect(chip(page)).toHaveAccessibleName('Region: Hex River');
+    await ready(page);
+    const seen = await onMap(page, (map) => ({
+      lon: map.getCenter().lng, zoom: map.getZoom(),
+      trails: map.queryRenderedFeatures().filter((f) => f.source === 'trails').length
+    }), null);
+    expect(seen.lon).toBeCloseTo(19.6, 3);
+    expect(seen.zoom).toBeCloseTo(11, 3);
+    expect(seen.trails).toBeGreaterThan(0);
+  });
+
+  test('shutting the emergency sheet while the map rests in another region brings that region up', async ({ page }) => {
+    // Found in review: the region is held while the sheet is open, and when it shut nothing
+    // looked again, so the map sat on the bare country view until it was next moved.
+    await openIn(page, 'cape-town');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('menuitem', { name: 'Emergency' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Emergency' });
+    await expect(sheet).toBeVisible();
+    await jump(page, 19.6, -33.4, 11);
+    await onMap(page, () => null, null);
+    // The sheet reads its ways out from the region: a glance at the Hex River changes nothing.
+    await expect(chip(page)).toHaveAccessibleName('Region: Cape Town');
+    await sheet.getByRole('button', { name: 'Close' }).click();
+    await expect(chip(page)).toHaveAccessibleName('Region: Hex River');
+    await ready(page);
+    const seen = await onMap(page, (map) => ({
+      lon: map.getCenter().lng, zoom: map.getZoom(),
+      trails: map.queryRenderedFeatures().filter((f) => f.source === 'trails').length
+    }), null);
+    expect(seen.lon).toBeCloseTo(19.6, 3);
+    expect(seen.zoom).toBeCloseTo(11, 3);
+    expect(seen.trails).toBeGreaterThan(0);
+  });
+
   test('looking at another region from far out changes nothing', async ({ page }) => {
     await openIn(page, 'cape-town');
     await jump(page, 19.6, -33.4, 8);

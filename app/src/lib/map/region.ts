@@ -1,9 +1,10 @@
 /**
- * The region this build ships.
+ * A region: one box of the country with its own detailed map.
  *
- * Each region is a standalone map, not a tile of a continuous surface — see
- * tools/tiles/regions.json, which builds the archives named here. The app has
- * no region picker; adding one is a later phase.
+ * Every region is drawn on the one sparse map of the country (backdrop.ts), and only one
+ * region's detail is loaded at a time. tools/tiles/regions.json builds the archives named
+ * here. The region changes by moving the map into another one (regionForView), by a tap on
+ * its box on the country view (regionTapped), or from the list.
  */
 export interface Region {
   id: string;
@@ -26,7 +27,7 @@ import type { RouteIndexEntry } from '$lib/data/types';
 import { REGION_FROM_ZOOM } from './backdrop';
 
 /**
- * Every region the app ships, each a standalone map. Must equal the entries in
+ * Every region the app ships, each with its own archives. Must equal the entries in
  * tools/tiles/regions.json, which builds their archives; a test pins the two.
  */
 export const REGIONS: Region[] = [
@@ -111,10 +112,10 @@ export function regionAt(coords: { lat: number; lon: number }): Region {
 }
 
 /**
- * The routes this build can actually show, which is the only set worth
- * offering: the camera is clamped to the region (see MapView's maxBounds) and
- * no basemap exists outside it, so a route beyond the bbox is unreachable on
- * the map and its pin, if drawn, sits over blank background.
+ * The routes that belong to a region, which is the set offered while it is up: only that
+ * region's detailed map is loaded, so a route beyond the bbox would be a pin on the bare
+ * country map. The camera itself is free across the country; moving it into another
+ * region brings up that region and its routes.
  *
  * Membership is decided per AREA, not per route. Deciding per route would drop
  * every route with no coordinate at all, and the panel is the only place those
@@ -172,4 +173,25 @@ export function viewMayChangeRegion(s: { enteredArea: boolean; routeOpen: boolea
 /** Whether the view is on a region's own map: close enough for it to be drawn, centre in its box. */
 export function lookingAtRegion(centre: { lon: number; lat: number }, zoom: number, region: Region): boolean {
   return zoom >= REGION_FROM_ZOOM && isInRegion(centre, region);
+}
+
+/**
+ * The region a tap on the country view goes to, or null when the tap is not for a region:
+ * close in, where the boxes have faded and taps belong to the map; inside an entered area;
+ * or when a pin or a marked place under the finger took it. Where boxes overlap (the
+ * Winelands and the Hex River do) the one already up is kept, as it is when the map is
+ * moved; with neither up, the one whose middle is nearer the tap.
+ */
+export function regionTapped(
+  at: { lon: number; lat: number },
+  zoom: number,
+  current: Region,
+  s: { enteredArea: boolean; taken: boolean }
+): Region | null {
+  if (zoom >= REGION_FROM_ZOOM || s.enteredArea || s.taken) return null;
+  const under = REGIONS.filter((r) => isInRegion(at, r));
+  if (under.length === 0) return null;
+  if (under.some((r) => r.id === current.id)) return current;
+  const far = (r: Region) => Math.hypot((r.bbox.west + r.bbox.east) / 2 - at.lon, (r.bbox.south + r.bbox.north) / 2 - at.lat);
+  return under.reduce((a, b) => (far(b) < far(a) ? b : a));
 }

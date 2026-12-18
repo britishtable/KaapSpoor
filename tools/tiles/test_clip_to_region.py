@@ -1,9 +1,9 @@
 """Tests for clip_to_region.py: a region's vector tiles end at the region's own box."""
 import mapbox_vector_tile
 import pytest
-from shapely.geometry import LineString, Point, Polygon, shape
+from shapely.geometry import LineString, MultiLineString, MultiPoint, Point, Polygon, shape
 
-from clip_to_region import box_in_tile, clip_tile
+from clip_to_region import _valid, box_in_tile, clip_tile
 
 # Zoom 0 is one tile for the whole world: the box below is its north-east quarter exactly,
 # which in tile units (y down, extent 4096) is x 2048..4096, y 0..2048.
@@ -134,3 +134,45 @@ def test_a_whole_file_is_cut_in_place_whichever_way_its_tiles_are_stored(tmp_pat
     assert [(z, x, y) for z, x, y, _ in rows] == [(0, 0, 0)]
     assert [f["properties"]["name"] for f in read(bytes(rows[0][3]))["roads"]["features"]] == ["in"]
     assert db.execute("SELECT value FROM metadata WHERE name='name'").fetchone() == ("kept",)
+
+
+def test_a_broken_polygon_is_mended_whole_not_cut_down():
+    # A bow-tie: two triangles of 10 000 square units each, meeting at a point. Mending it by
+    # buffering keeps one of them and silently drops the other.
+    bow = Polygon([(2100, 100), (2300, 300), (2300, 100), (2100, 300)])
+    assert not bow.is_valid
+    mended = _valid(bow)
+    assert mended.is_valid
+    assert mended.area == pytest.approx(20000)
+
+
+def test_a_hole_is_kept_when_its_polygon_is_cut():
+    # A lake with an island: the cut takes the lake's west end and leaves the island in it.
+    lake = Polygon(
+        [(1000, 500), (3000, 500), (3000, 1500), (1000, 1500)],
+        [[(2500, 800), (2800, 800), (2800, 1200), (2500, 1200)]],
+    )
+    out = read(clip_tile(tile([feature(lake, name="lake")]), Z, X, Y, BOX))
+    [f] = out["roads"]["features"]
+    cut = shape(f["geometry"])
+    assert cut.is_valid and inside(f["geometry"])
+    assert len(cut.interiors) == 1
+    assert cut.area == pytest.approx((3000 - 2048) * 1000 - 300 * 400)
+
+
+def test_only_the_parts_inside_are_kept_of_a_feature_in_several_parts():
+    paths = MultiLineString([[(100, 100), (500, 500)], [(2500, 100), (3000, 600)]])
+    huts = MultiPoint([(100, 100), (3000, 1000), (3500, 1500)])
+    out = read(clip_tile(tile([feature(paths, name="paths"), feature(huts, name="huts")]), Z, X, Y, BOX))
+    by_name = {f["properties"]["name"]: shape(f["geometry"]) for f in out["roads"]["features"]}
+    assert by_name["paths"].length == pytest.approx(LineString([(2500, 100), (3000, 600)]).length)
+    assert sorted(p.coords[0] for p in getattr(by_name["huts"], "geoms", [by_name["huts"]])) == [(3000.0, 1000.0), (3500.0, 1500.0)]
+    assert all(inside(f["geometry"]) for f in out["roads"]["features"])
+
+
+def test_a_features_id_is_kept():
+    # An id of 0 cannot be told from no id once a tile is read (the reader gives 0 for both),
+    # so 0 is written as no id. Map data never numbers a feature 0, and the app reads none.
+    with_id = dict(feature(Point(3000, 1000), name="seven"), id=7)
+    out = read(clip_tile(tile([with_id, feature(Point(3100, 1000), name="none")]), Z, X, Y, BOX))
+    assert {f["properties"]["name"]: f["id"] for f in out["roads"]["features"]} == {"seven": 7, "none": 0}

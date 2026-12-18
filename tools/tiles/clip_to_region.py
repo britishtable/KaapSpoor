@@ -20,6 +20,7 @@ import sys
 import mapbox_vector_tile
 from shapely.geometry import box, shape
 from shapely.geometry.base import BaseGeometry
+from shapely.validation import make_valid
 
 Box = tuple[float, float, float, float]  # west, south, east, north, in degrees
 
@@ -65,11 +66,21 @@ def _same_kind(cut: BaseGeometry, kind: str) -> BaseGeometry | None:
     return None
 
 
+def _valid(geometry: BaseGeometry) -> BaseGeometry:
+    """A geometry that can be cut: a tile's rounding leaves some polygons crossing themselves.
+
+    Mended whole. Buffering by nothing, the usual trick, keeps one lobe of a polygon that
+    crosses itself and silently drops the rest.
+    """
+    return geometry if geometry.is_valid else make_valid(geometry)
+
+
 def clip_tile(data: bytes, z: int, x: int, y: int, region: Box) -> bytes | None:
     """One tile with everything outside the region's box cut away; None when nothing is left.
 
     Layer names, extents, attributes and feature ids are kept. A gzipped tile comes back
-    gzipped.
+    gzipped. An id of 0 is written as no id: the reader gives 0 for both, and no id is the
+    one that is always true of map data, which never numbers a feature 0.
     """
     zipped = data[:2] == b"\x1f\x8b"
     layers = mapbox_vector_tile.decode(gzip.decompress(data) if zipped else data, default_options=_READ)
@@ -80,10 +91,7 @@ def clip_tile(data: bytes, z: int, x: int, y: int, region: Box) -> bytes | None:
         inside = box(west, north, east, south)
         kept = []
         for f in layer["features"]:
-            geometry = shape(f["geometry"])
-            if not geometry.is_valid:
-                geometry = geometry.buffer(0)
-            cut = _same_kind(geometry.intersection(inside), f["geometry"]["type"])
+            cut = _same_kind(_valid(shape(f["geometry"])).intersection(inside), f["geometry"]["type"])
             if cut is None:
                 continue
             feature = {"geometry": cut, "properties": f["properties"]}

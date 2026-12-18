@@ -29,7 +29,6 @@
   // One line for the profile: the segments end to end. A gap shows as a step, not a climb.
   let coords = $derived(open ? open.segments.flatMap(segmentCoords) : []);
   let hasHeights = $derived(open?.ascentM != null);
-  // The map is drawn region by region and cannot leave them: a track elsewhere is kept, not shown.
   // Anywhere on the country map, in a region or not.
   let mapped = $derived(open ? trackOnMap(open) : false);
 

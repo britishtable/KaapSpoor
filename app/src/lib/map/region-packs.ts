@@ -113,8 +113,10 @@ function serve(id: string, region: TileRegion, uris: string[]): void {
 }
 
 /** What is whole on the phone for a region: its note and the four files' URIs, else null. */
-async function onPhone(id: string, region: TileRegion): Promise<{ version: string; bytes: number; uris: string[] } | null> {
-  const dir = dirOf(id);
+const onPhone = (id: string, region: TileRegion) => wholeAt(dirOf(id), region);
+
+/** A whole copy in one folder: its note and every file the region has, else null. */
+async function wholeAt(dir: string, region: TileRegion): Promise<{ version: string; bytes: number; uris: string[] } | null> {
   const text = await fs!.readText(noteOf(dir));
   if (!text) return null;
   let note: { version?: unknown; bytes?: unknown };
@@ -134,15 +136,18 @@ async function onPhone(id: string, region: TileRegion): Promise<{ version: strin
 }
 
 /**
- * Tidies what a swap left behind if the app was closed in the middle of one: with no whole
- * copy in place, the one set aside goes back; with one in place, the one set aside goes.
- * A half-downloaded newer copy goes either way.
+ * Tidies what a swap left behind if the app was closed in the middle of one, or the swap
+ * could not be undone: with no whole copy in place, the one set aside goes back; with one in
+ * place, the one set aside goes. A half-downloaded newer copy goes either way. Whole is the
+ * note and every file, not the note alone; for a region no list names, the note is all there is.
  */
 async function settle(regionId: string): Promise<void> {
   const dir = dirOf(regionId);
   const aside = asideOf(dir);
+  const region = regionOf(regionId) ?? bundled.regions.find((r) => r.id === regionId);
+  const whole = async (d: string) => (region ? (await wholeAt(d, region)) !== null : (await fs!.readText(noteOf(d))) !== null);
   await fs!.removeDir(`${dir}.new`);
-  if ((await fs!.readText(noteOf(aside))) !== null && (await fs!.readText(noteOf(dir))) === null) {
+  if ((await whole(aside)) && !(await whole(dir))) {
     await fs!.removeDir(dir);
     await fs!.moveDir(aside, dir);
   } else {
@@ -208,6 +213,9 @@ export async function downloadRegionPack(regionId: string): Promise<void> {
   const fresh = `${dir}.new`;
   try {
     set(regionId, { status: 'downloading', progress: 0, ...had });
+    // A copy an earlier try left set aside goes back first, or this try would delete it
+    // before it had a new one in place.
+    await settle(regionId).catch(() => {});
     await refreshManifest();
     const region = regionOf(regionId);
     if (!region) throw new Error('This region is no longer offered');
@@ -242,8 +250,9 @@ export async function downloadRegionPack(regionId: string): Promise<void> {
       if (!found) throw new Error('The downloaded map could not be read back');
     } catch (e) {
       if (hadWhole) {
-        await fs.removeDir(dir);
-        await fs.moveDir(aside, dir);
+        // If it cannot go back now it waits aside, whole, for the next try or the next start.
+        await fs.removeDir(dir).catch(() => {});
+        await fs.moveDir(aside, dir).catch(() => {});
       }
       throw e;
     }
@@ -253,8 +262,8 @@ export async function downloadRegionPack(regionId: string): Promise<void> {
   } catch (e) {
     const error = e instanceof Error ? e.message : String(e);
     await fs.removeDir(fresh).catch(() => {});
-    // An update that failed leaves the old copy in use; a first download leaves nothing.
-    const old = before?.version ? await oldCopy(regionId).catch(() => null) : null;
+    // A failure leaves in use whatever whole copy is on the phone; a first download leaves nothing.
+    const old = await oldCopy(regionId).catch(() => null);
     if (old) {
       // Served again whether or not the swap had let go of it: registering twice is harmless.
       serve(regionId, old.region, old.found.uris);

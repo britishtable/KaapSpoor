@@ -85,7 +85,7 @@ Contours and the rasters come from heights GDAL already cut to the box and need 
 `verify-layers.sh` fails an archive with anything outside its box.
 
 The cut needs a Python environment at `$WORK/venv` (see the header of `clip-archive.sh`).
-Tests: `$WORK/venv/bin/pytest test_clip_to_region.py`.
+Tests: `$WORK/venv/bin/pytest test_clip_to_region.py test_fetch_cell.py`.
 
 ### The country backdrop
 

@@ -61,15 +61,15 @@ echo "==> vector tiles"
 # --- relief ---------------------------------------------------------------------------------
 # The 90 m Copernicus heights: at zoom 8 a pixel is about 500 m on the ground here, so the
 # 30 m cells the regions use would be 7 GB of download for nothing. Cells are 1x1 degree,
-# named by their south-west corner; a cell that is all sea does not exist.
+# named by their south-west corner; a cell that is all sea does not exist (fetch-cell.sh
+# tells that from a download that failed, which stops the build here).
 BUCKET=https://copernicus-dem-90m.s3.eu-central-1.amazonaws.com
 echo "==> height cells"
 for lat in $(seq 21 37); do
   for lon in $(seq 14 35); do
     printf 'Copernicus_DSM_COG_30_S%02d_00_E%03d_00_DEM\n' "$lat" "$lon"
   done
-done | xargs -P 12 -I{} sh -c \
-  "[ -s '$WORK/downloads/dem90/{}.tif' ] || curl -sfL -o '$WORK/downloads/dem90/{}.tif' '$BUCKET/{}/{}.tif' || rm -f '$WORK/downloads/dem90/{}.tif'"
+done | xargs -P 12 -I{} bash "$REPO_TILES_DIR/fetch-cell.sh" "$BUCKET" {} "$WORK/downloads/dem90"
 echo "    $(ls "$WORK/downloads/dem90" | wc -l) cells"
 
 RELIEF_MAXZOOM=8

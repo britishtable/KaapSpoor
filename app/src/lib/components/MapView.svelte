@@ -31,7 +31,7 @@
   import { summariseGrade } from '$lib/data/grade';
   import { selection, setHovered, setSelected, clearSelection } from '$lib/map/selection';
   import { doneRouteIds } from '$lib/journal/store';
-  import { REGIONS, currentRegion, lookingAtRegion, regionForView, viewMayChangeRegion, type Region } from '$lib/map/region';
+  import { currentRegion, lookingAtRegion, regionForView, regionTapped, viewMayChangeRegion, type Region } from '$lib/map/region';
   import { BACKDROP_BOUNDS, REGION_FROM_ZOOM, noDetailHere, showThroughRegion } from '$lib/map/backdrop';
   import { CONE_IMAGE, CONE_TRAVEL_IMAGE, coneImage, POSITION_SOURCE, POSITION_LAYERS, positionFeatures } from '$lib/map/position-layer';
   import { EMIT_MS, SAVER_EMIT_MS, facing, startFacing } from '$lib/position/heading';
@@ -250,6 +250,17 @@
     keepCamera = true;
     currentRegion.set(next);
   }
+
+  // What held the region in place has let go (a route closed, an area left, guidance ended,
+  // the emergency sheet shut): look again at once. Without this the map stayed on the bare
+  // country view, over another region, until it was next moved.
+  $effect(() => {
+    void enteredArea;
+    void $selection.selectedId;
+    void $guidance;
+    void $emergencyOpen;
+    untrack(followView);
+  });
 
   // In the app a region's map comes from the site unless it was downloaded: with no signal
   // and no download there is nothing to draw, and the hiker is told why (MapUnavailable).
@@ -972,7 +983,10 @@
   let saverSeen: boolean | null = null;
   $effect(() => {
     const on = $batterySaver;
-    if (map && loaded) map.setPixelRatio(on ? 1 : (globalThis.devicePixelRatio || 1));
+    // Untracked: setting it resizes the map, which fires 'moveend' there and then, and
+    // everything those handlers read (the selection, the entered area) would become this
+    // effect's to run again on: a resize and a redraw on every hover.
+    if (map && loaded) untrack(() => map!.setPixelRatio(on ? 1 : (globalThis.devicePixelRatio || 1)));
     const changed = saverSeen !== null && saverSeen !== on;
     saverSeen = on;
     if (changed && untrack(() => $livePosition.on)) {
@@ -1255,8 +1269,11 @@
       // On the country view a region is its box, and a tap on the box goes to it. From
       // where a region's own map begins, the box is fading out and taps belong to the map.
       map.on('click', 'region-outline-fill', (e) => {
-        if (!map || map.getZoom() >= REGION_FROM_ZOOM || enteredArea !== null) return;
-        const region = REGIONS.find((r) => r.id === e.features?.[0]?.properties?.id);
+        if (!map) return;
+        const region = regionTapped({ lon: e.lngLat.lng, lat: e.lngLat.lat }, map.getZoom(), $currentRegion, {
+          enteredArea: enteredArea !== null,
+          taken: takerAt(e) !== null
+        });
         if (!region) return;
         if (region.id === $currentRegion.id) frameRegion(regionFrame(region));
         else currentRegion.set(region);
@@ -1430,7 +1447,8 @@
       // If MapLibre could not apply the difference it has started the style afresh, which
       // does end in 'style.load'; the new style's layers are not there yet in that case.
       map.setStyle(buildStyle(basemap, base, region), { diff: true });
-      if (map.getLayer('region-floor') && !map.getSource('routes')) addRuntimeLayers();
+      // Untracked: this effect is about the region, not about anything the layers read.
+      if (map.getLayer('region-floor') && !map.getSource('routes')) untrack(addRuntimeLayers);
     } else {
       map.setStyle(buildStyle(basemap, base, region), { diff: false });
       frameRegion(regionFrame(region));

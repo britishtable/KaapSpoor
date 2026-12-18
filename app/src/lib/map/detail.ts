@@ -7,10 +7,12 @@
  * The trails archive carries the data that early (classify_pois.py writes each landmark's
  * tippecanoe minzoom TILE_LEAD = MAX_LEAD below its kind's; the profile keeps paths from z9), so
  * every step shows what is there rather than empty tiles. Past 3, a whole region's paths at once
- * get heavy on a phone.
+ * get heavy on a phone. Nothing comes in before the region's own map does (REGION_FROM_ZOOM):
+ * further out is the country view, where a region is its box and a lone hut would float on it.
  */
 import { writable } from 'svelte/store';
 import { POI_KINDS } from './style';
+import { REGION_FROM_ZOOM } from './backdrop';
 
 /** Zoom levels sooner, 0 to MAX_LEAD. */
 export type Detail = number;
@@ -47,7 +49,7 @@ export function applyDetail(map: MapLike, base: Record<string, number>, detail: 
   const lead = Math.min(MAX_LEAD, Math.max(0, Math.round(detail)));
   for (const [id, min] of Object.entries(base)) {
     const layer = map.getLayer(id);
-    if (layer) map.setLayerZoomRange(id, Math.max(0, min - lead), layer.maxzoom ?? 24);
+    if (layer) map.setLayerZoomRange(id, Math.max(Math.min(min, REGION_FROM_ZOOM), min - lead), layer.maxzoom ?? 24);
   }
 }
 

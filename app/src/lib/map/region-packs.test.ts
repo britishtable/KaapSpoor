@@ -23,7 +23,7 @@ const V2 = manifestOf('2222222222222222', [11, 21, 31, 41]);
 const KEY = (n: string) => `https://spoorsny.app/tiles/${n}-hex-river.pmtiles`;
 
 /** An in-memory phone: path → size (files) or text. */
-function fakeFs(opts: { failOn?: string; short?: string; failMoveFrom?: string } = {}) {
+function fakeFs(opts: { failOn?: string; short?: string; failMoveFrom?: string; failMovesFrom?: string[] } = {}) {
   const files = new Map<string, number | string>();
   const fs: PackFs = {
     exists: async (p) => (files.has(p) ? `file://${p}` : null),
@@ -55,7 +55,7 @@ function fakeFs(opts: { failOn?: string; short?: string; failMoveFrom?: string }
       ...new Set([...files.keys()].filter((k) => k.startsWith(`${dir}/`)).map((k) => k.slice(dir.length + 1).split('/')[0]))
     ],
     moveDir: async (from, to) => {
-      if (opts.failMoveFrom === from) throw new Error('storage full');
+      if (opts.failMoveFrom === from || opts.failMovesFrom?.includes(from)) throw new Error(from.endsWith('.old') ? 'could not be put back' : 'storage full');
       for (const k of [...files.keys()]) {
         if (k.startsWith(`${from}/`)) {
           files.set(`${to}/${k.slice(from.length + 1)}`, files.get(k)!);
@@ -268,6 +268,58 @@ describe('region packs', () => {
     expect([...files.keys()].some((k) => k.includes('.new') || k.includes('.old'))).toBe(false);
     // The old copy was let go of for the swap, so it is taken up again.
     expect(registerArchive).toHaveBeenCalledWith(KEY('trails'), 'https://localhost/_f/packs/map-hex-river/trails.pmtiles');
+  });
+
+  it('keeps the old copy through a swap that could not be undone and a second try that fails too', async () => {
+    // Found in review: with the old copy stuck aside, the next try deleted it before it had
+    // a new one in place, and a second failure left the phone with no map of the region.
+    const opts: { failMovesFrom?: string[] } = {};
+    const { fs, files, serve } = fakeFs(opts);
+    mod.configureRegionPacks(fs, V1);
+    await mod.downloadRegionPack('hex-river');
+    mod.useSiteManifest(V2);
+    serve(V2);
+    // Neither the new copy can take its place nor the old one go back.
+    opts.failMovesFrom = ['packs/map-hex-river.new', 'packs/map-hex-river.old'];
+    await mod.downloadRegionPack('hex-river');
+    expect(files.get('packs/map-hex-river.old/trails.pmtiles')).toBe(10);
+    // The old copy can move again; the new one still cannot take its place.
+    opts.failMovesFrom = ['packs/map-hex-river.new'];
+    registerArchive.mockClear();
+    await mod.downloadRegionPack('hex-river');
+    expect(files.get('packs/map-hex-river/trails.pmtiles')).toBe(10);
+    expect(state()).toMatchObject({ status: 'ready', version: '1111111111111111', error: 'storage full' });
+    expect(registerArchive).toHaveBeenCalledWith(KEY('trails'), 'https://localhost/_f/packs/map-hex-river/trails.pmtiles');
+    expect([...files.keys()].some((k) => k.includes('.new') || k.includes('.old'))).toBe(false);
+  });
+
+  it('says what went wrong with the new copy, not with putting the old one back', async () => {
+    const opts: { failMovesFrom?: string[] } = {};
+    const { fs, serve } = fakeFs(opts);
+    mod.configureRegionPacks(fs, V1);
+    await mod.downloadRegionPack('hex-river');
+    mod.useSiteManifest(V2);
+    serve(V2);
+    opts.failMovesFrom = ['packs/map-hex-river.new', 'packs/map-hex-river.old'];
+    await mod.downloadRegionPack('hex-river');
+    expect(state()).toMatchObject({ status: 'error', error: 'storage full' });
+  });
+
+  it('does not trade a whole copy set aside for a broken one in its place', async () => {
+    // Found in review: the note alone was taken as proof that the copy in place is whole.
+    const { fs, files } = fakeFs();
+    mod.configureRegionPacks(fs, V1);
+    await mod.downloadRegionPack('hex-river');
+    await fs.moveDir('packs/map-hex-river', 'packs/map-hex-river.old');
+    // In place: a note, and three of the four files.
+    files.set('packs/map-hex-river/pack.json', files.get('packs/map-hex-river.old/pack.json')!);
+    for (const n of ['trails', 'contours', 'hillshade']) files.set(`packs/map-hex-river/${n}.pmtiles`, 1);
+    registerArchive.mockClear();
+    await mod.checkRegionPack('hex-river');
+    expect(state()).toMatchObject({ status: 'ready', version: '1111111111111111' });
+    expect(files.get('packs/map-hex-river/terrain.pmtiles')).toBeDefined();
+    expect(files.get('packs/map-hex-river/trails.pmtiles')).toBe(10);
+    expect(registerArchive).toHaveBeenCalledTimes(4);
   });
 
   it('leaves nothing behind once an update is in place', async () => {

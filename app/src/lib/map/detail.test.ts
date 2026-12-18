@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MAX_LEAD, SOONER_LAYERS, applyDetail, minzoomsOf, readStoredDetail } from './detail';
 import { buildStyle, POI_KINDS } from './style';
 import { REGIONS } from './region';
+import { REGION_FROM_ZOOM } from './backdrop';
 
 /** A map stand-in that records zoom ranges the way MapLibre keeps them. */
 function fakeMap(layers: { id: string; minzoom?: number; maxzoom?: number }[]) {
@@ -38,7 +39,7 @@ describe('show details sooner', () => {
     const base = minzoomsOf(map);
     applyDetail(map, base, 2);
     expect(map.byId.get('paths')!.minzoom).toBe(10);
-    expect(map.byId.get('pois-hut-dot')!.minzoom).toBe(8);
+    expect(map.byId.get('pois-hut-dot')!.minzoom).toBe(9);
     expect(map.byId.get('contours-index')!.minzoom).toBe(10);
     // Applying twice does not keep lowering: it works from the style's own values.
     applyDetail(map, base, 3);
@@ -65,5 +66,26 @@ describe('show details sooner', () => {
   it("keeps the earlier two-way choice: 'sooner' was two levels", () => {
     expect(readStoredDetail('sooner')).toBe(2);
     expect(readStoredDetail('standard')).toBe(0);
+  });
+});
+
+describe("show details sooner, on the country map", () => {
+  // Found in review: sooner brought a region's huts and peaks in at zoom 7 and 8, over the
+  // country view, where nothing else of the region is drawn.
+  it.each(REGIONS.map((r) => [r.id, r] as const))("%s: nothing of the region comes in before the region's own map does", (_id, region) => {
+    const layers = buildStyle('selfhosted', '', region).layers as { id: string; minzoom?: number; maxzoom?: number }[];
+    const map = fakeMap(layers);
+    applyDetail(map, minzoomsOf(map), MAX_LEAD);
+    for (const id of SOONER_LAYERS) {
+      const l = map.byId.get(id);
+      if (l) expect(l.minzoom ?? 0, id).toBeGreaterThanOrEqual(REGION_FROM_ZOOM);
+    }
+  });
+
+  it('still brings in sooner whatever starts above that zoom', () => {
+    const map = fakeMap([{ id: 'paths', minzoom: 12 }, { id: 'pois-hut-dot', minzoom: 10 }]);
+    applyDetail(map, minzoomsOf(map), 2);
+    expect(map.byId.get('paths')!.minzoom).toBe(10);
+    expect(map.byId.get('pois-hut-dot')!.minzoom).toBe(REGION_FROM_ZOOM);
   });
 });

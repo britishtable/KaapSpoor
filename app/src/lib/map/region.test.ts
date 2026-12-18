@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { SHIPPED_REGION, REGIONS, regionById, isInRegion, readStoredRegion, entriesInRegion, regionForView, viewMayChangeRegion, lookingAtRegion } from './region';
+import { SHIPPED_REGION, REGIONS, regionById, isInRegion, readStoredRegion, entriesInRegion, regionForView, viewMayChangeRegion, lookingAtRegion, regionTapped } from './region';
 import type { RouteIndexEntry } from '$lib/data/types';
 import regions from '../../../../tools/tiles/regions.json';
 
@@ -206,5 +206,43 @@ describe('lookingAtRegion: whether the view is on a region\'s own map', () => {
     // Found in review: the "needs signal" card for Cape Town sat over a track in the Drakensberg.
     expect(lookingAtRegion({ lon: 18.41, lat: -33.96 }, 8.9, capeTown)).toBe(false);
     expect(lookingAtRegion({ lon: 28.9, lat: -28.75 }, 12, capeTown)).toBe(false);
+  });
+});
+
+describe('regionTapped: which region a tap on the country view goes to', () => {
+  const capeTown = regionById('cape-town');
+  const hex = regionById('hex-river');
+  const winelands = regionById('cape-winelands');
+  const free = { enteredArea: false, taken: false };
+  const inHexOnly = { lon: 19.8, lat: -33.3 };
+  // Inside both the Winelands and the Hex River boxes.
+  const inBoth = { lon: 19.2, lat: -33.6 };
+
+  it('is the region whose box was tapped', () => {
+    expect(regionTapped(inHexOnly, 7, capeTown, free)?.id).toBe('hex-river');
+  });
+
+  it('is none outside every box, close in, or inside an entered area', () => {
+    expect(regionTapped({ lon: 25, lat: -29 }, 7, capeTown, free)).toBeNull();
+    expect(regionTapped(inHexOnly, 9, capeTown, free)).toBeNull();
+    expect(regionTapped(inHexOnly, 7, capeTown, { ...free, enteredArea: true })).toBeNull();
+  });
+
+  it('is none when something on the map took the tap: a pin is opened, the region is not also framed', () => {
+    // Found in review: a tap on a pin below zoom 9 did both.
+    expect(regionTapped(inHexOnly, 7, capeTown, { ...free, taken: true })).toBeNull();
+  });
+
+  it('where two boxes overlap, stays with the one already up', () => {
+    // Found in review: the tap went to whichever box happened to be drawn last.
+    expect(regionTapped(inBoth, 7, hex, free)?.id).toBe('hex-river');
+    expect(regionTapped(inBoth, 7, winelands, free)?.id).toBe('cape-winelands');
+  });
+
+  it('where two boxes overlap and neither is up, goes to the one whose middle is nearer', () => {
+    // (19.2, -33.6) is 0.46 degrees from the middle of the Hex River and 0.33 from the Winelands'.
+    expect(regionTapped(inBoth, 7, capeTown, free)?.id).toBe('cape-winelands');
+    // Still inside both, up in the Winelands' north-east corner: the Hex River's middle is nearer.
+    expect(regionTapped({ lon: 19.28, lat: -33.52 }, 7, capeTown, free)?.id).toBe('hex-river');
   });
 });
