@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { SHIPPED_REGION, REGIONS, regionById, isInRegion, readStoredRegion, entriesInRegion, regionForView } from './region';
+import { SHIPPED_REGION, REGIONS, regionById, isInRegion, readStoredRegion, entriesInRegion, regionForView, viewMayChangeRegion, lookingAtRegion } from './region';
 import type { RouteIndexEntry } from '$lib/data/types';
 import regions from '../../../../tools/tiles/regions.json';
 
@@ -175,5 +175,36 @@ describe('regionForView: the region whose map should be up for where the camera 
   it('takes the first region listed when the centre is in two and the current is neither', () => {
     // Deterministic, not clever: REGIONS order. Hex River is listed before the Winelands.
     expect(regionForView(overlap, 12, capeTown)).toBe(hex);
+  });
+});
+
+describe('viewMayChangeRegion: when moving the map is allowed to change the region', () => {
+  const free = { enteredArea: false, routeOpen: false, guiding: false, emergency: false, switching: false };
+
+  it('is allowed when nothing depends on the region', () => {
+    expect(viewMayChangeRegion(free)).toBe(true);
+  });
+
+  it.each(['enteredArea', 'routeOpen', 'switching'] as const)('is not while %s', (k) => {
+    expect(viewMayChangeRegion({ ...free, [k]: true })).toBe(false);
+  });
+
+  it.each(['guiding', 'emergency'] as const)('is not while %s: the way out and the line followed are read from the region', (k) => {
+    // Found in review: a glance at the next valley swapped the exits and shelters the
+    // emergency sheet reads, and dropped the line being followed.
+    expect(viewMayChangeRegion({ ...free, [k]: true })).toBe(false);
+  });
+});
+
+describe('lookingAtRegion: whether the view is on a region\'s own map', () => {
+  const capeTown = regionById('cape-town');
+  it('is, close in with the centre in its box', () => {
+    expect(lookingAtRegion({ lon: 18.41, lat: -33.96 }, 9, capeTown)).toBe(true);
+    expect(lookingAtRegion({ lon: 18.41, lat: -33.96 }, 14, capeTown)).toBe(true);
+  });
+  it('is not from the country view, nor anywhere else', () => {
+    // Found in review: the "needs signal" card for Cape Town sat over a track in the Drakensberg.
+    expect(lookingAtRegion({ lon: 18.41, lat: -33.96 }, 8.9, capeTown)).toBe(false);
+    expect(lookingAtRegion({ lon: 28.9, lat: -28.75 }, 12, capeTown)).toBe(false);
   });
 });

@@ -197,13 +197,18 @@ describe('createTileProtocol (native)', () => {
     });
 
     it('does not wait for the phone to be searched: it is in the app, so the map is there at once', async () => {
+      // Fake clocks, or the four-second give-up on the search would let a waiting read pass.
+      vi.useFakeTimers();
       const fetchMock = vi.fn(async () => new Response(archive(), { status: 200 }));
       vi.stubGlobal('fetch', fetchMock);
       vi.resetModules();
       const { createTileProtocol } = await import('./tiles');
-      // archivesFound() is never called here.
-      await backdropRequest(createTileProtocol());
+      // archivesFound() is never called, and no time passes.
+      void backdropRequest(createTileProtocol());
+      await vi.advanceTimersByTimeAsync(0);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
       expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe(BACKDROP);
+      vi.useRealTimers();
     });
 
     it('is not let go when the map leaves a region', async () => {

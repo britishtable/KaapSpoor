@@ -31,7 +31,7 @@
   import { summariseGrade } from '$lib/data/grade';
   import { selection, setHovered, setSelected, clearSelection } from '$lib/map/selection';
   import { doneRouteIds } from '$lib/journal/store';
-  import { REGIONS, currentRegion, regionForView, type Region } from '$lib/map/region';
+  import { REGIONS, currentRegion, lookingAtRegion, regionForView, viewMayChangeRegion, type Region } from '$lib/map/region';
   import { BACKDROP_BOUNDS, REGION_FROM_ZOOM, noDetailHere, showThroughRegion } from '$lib/map/backdrop';
   import { CONE_IMAGE, CONE_TRAVEL_IMAGE, coneImage, POSITION_SOURCE, POSITION_LAYERS, positionFeatures } from '$lib/map/position-layer';
   import { EMIT_MS, SAVER_EMIT_MS, facing, startFacing } from '$lib/position/heading';
@@ -77,7 +77,7 @@
   import type { RouteStatus } from '$lib/position/route-status';
   import { profilePoints, type Point3 } from '$lib/map/profile';
   import { showCard, closeCard, infoCard, type Card } from '$lib/map/info-card';
-  import { imagery, imagerySource, imageryLayer, HIDDEN_UNDER_IMAGERY } from '$lib/map/imagery';
+  import { imagery, imagerySource, imageryBefore, imageryLayer, HIDDEN_UNDER_IMAGERY } from '$lib/map/imagery';
   import { packs } from '$lib/map/packs';
   import { POI_KINDS } from '$lib/map/style';
   import { regionPacks } from '$lib/map/region-packs';
@@ -220,7 +220,12 @@
     if (!map) return;
     const c = map.getCenter();
     nothingFiner = noDetailHere({ lon: c.lng, lat: c.lat }, map.getZoom());
+    onRegion = lookingAtRegion({ lon: c.lng, lat: c.lat }, map.getZoom(), shownRegion);
   }
+  // Whether the view is on the current region's own map. The "needs signal" card is about
+  // that map, so it shows only there: not over a track or a position somewhere else in the
+  // country, where the country map is all there is to see anyway.
+  let onRegion = $state(true);
 
   /**
    * Moving the map into another region brings that region up (regionForView has the rules).
@@ -228,10 +233,17 @@
    * be lost to a glance at the next valley.
    */
   function followView(): void {
-    if (!map || !loaded || enteredArea !== null || $selection.selectedId !== null) return;
-    // A region picked a moment ago and not yet framed: the camera is still on the old one,
-    // and following it would pick the old one straight back.
-    if ($currentRegion.id !== shownRegion.id) return;
+    if (!map || !loaded) return;
+    const may = viewMayChangeRegion({
+      enteredArea: enteredArea !== null,
+      routeOpen: $selection.selectedId !== null,
+      guiding: !!$guidance,
+      emergency: $emergencyOpen,
+      // A region picked a moment ago and not yet framed: the camera is still on the old one,
+      // and following it would pick the old one straight back.
+      switching: $currentRegion.id !== shownRegion.id
+    });
+    if (!may) return;
     const c = map.getCenter();
     const next = regionForView({ lon: c.lng, lat: c.lat }, map.getZoom(), shownRegion);
     if (next.id === shownRegion.id) return;
@@ -595,9 +607,8 @@
     const src = imagerySource(kind, base, shownRegion);
     if (src) {
       map.addSource('imagery', src);
-      // Just above the background: every drawn line and label stays on top.
-      const above = map.getStyle().layers[1]?.id;
-      map.addLayer(imageryLayer(), above);
+      // Over the backdrop's fills, the floor and the sea; under every drawn line and label.
+      map.addLayer(imageryLayer(), imageryBefore(map.getStyle().layers));
     }
     for (const id of HIDDEN_UNDER_IMAGERY) {
       if (!map.getLayer(id)) continue;
@@ -1424,6 +1435,8 @@
       map.setStyle(buildStyle(basemap, base, region), { diff: false });
       frameRegion(regionFrame(region));
     }
+    // Where the view is, against the region now up (the card and the no-detail line).
+    untrack(noteDetail);
     // The old style's sources are gone with setStyle; their archives can go too.
     releaseRegion(left.id);
   });
@@ -1863,8 +1876,14 @@
     if (request.nonce === fittedNonce) return;
     fittedNonce = request.nonce;
     if (request.id === null) {
+      // Back out to the whole region, but no further than where its own map begins: a
+      // region wider than a phone fits below that, on the country view with none of it drawn.
       const bounds = openingBounds();
-      if (bounds) map.fitBounds(bounds, fitOptions(48, request.maxZoom));
+      if (!bounds) return;
+      const options = fitOptions(48, request.maxZoom);
+      const fit = map.cameraForBounds(bounds, options);
+      if (fit?.zoom !== undefined && fit.zoom < REGION_FROM_ZOOM) map.easeTo({ center: fit.center, zoom: REGION_FROM_ZOOM });
+      else map.fitBounds(bounds, options);
       return;
     }
     const feature = shapes.features.find((f) => f.properties.areaId === request.id);
@@ -1988,7 +2007,7 @@
      are not queryable from Playwright. -->
 <div class="wrap">
   <div class="map" bind:this={container} data-testid="map" data-map-ready={loaded}></div>
-  {#if unavailable}<MapUnavailable regionName={$currentRegion.label} />{/if}
+  {#if unavailable && onRegion}<MapUnavailable regionName={$currentRegion.label} />{/if}
   {#if nothingFiner}<p class="no-detail" role="status">No detailed map here yet.</p>{/if}
   <GuideStrip fix={$livePosition.fix} {mapBearing} facing={$facing?.deg ?? null} info={dayInfo ?? pointInfo} />
   <InfoCard />

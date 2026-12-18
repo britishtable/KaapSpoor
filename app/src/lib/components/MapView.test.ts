@@ -14,7 +14,7 @@ const controls: string[] = [];
 const styles: { sources: Record<string, { url?: string }> }[] = [];
 const bounds: unknown[] = [];
 const zooms: number[] = [];
-const camera = { zoom: 10 };
+const camera = { zoom: 10, lng: 18.4, lat: -34.0 };
 const ground = { on: false };
 const calls: string[] = [];
 const fits: unknown[] = [];
@@ -36,7 +36,14 @@ vi.mock('maplibre-gl', () => {
     }
     fitBounds(b: unknown) {
       fits.push(b);
+      // A fit leaves the camera on the middle of what it framed.
+      const [[w, so], [e, n]] = b as [[number, number], [number, number]];
+      camera.lng = (w + e) / 2;
+      camera.lat = (so + n) / 2;
       return this;
+    }
+    getCenter() {
+      return { lng: camera.lng, lat: camera.lat };
     }
     setStyle(style: { sources: Record<string, { url?: string }> }) {
       styles.push(style);

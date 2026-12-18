@@ -77,5 +77,17 @@ export function imageryLayer(): RasterLayerSpecification {
   return { id: 'imagery', type: 'raster', source: 'imagery', paint: { 'raster-fade-duration': 0 } };
 }
 
+/**
+ * The layer imagery is drawn just under. On the country backdrop that is the first layer after
+ * the backdrop's fills, the region's paper floor and the sea, all of which are opaque and
+ * would hide it (they did: satellite showed paper). Every line and name stays on top. In a
+ * style with no backdrop, just above the background.
+ */
+export function imageryBefore(layers: { id: string }[]): string | undefined {
+  const ids = layers.map((l) => l.id);
+  const lastUnder = Math.max(...['region-floor', 'hillshade', 'backdrop-ocean', 'region-outline-line'].map((id) => ids.indexOf(id)));
+  return ids[lastUnder >= 0 ? lastUnder + 1 : 1];
+}
+
 /** Drawn-map fills that would hide the imagery under them. */
 export const HIDDEN_UNDER_IMAGERY = ['landcover', 'hillshade'];

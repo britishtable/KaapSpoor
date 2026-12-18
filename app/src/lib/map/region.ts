@@ -158,3 +158,18 @@ export function regionForView(centre: { lon: number; lat: number }, zoom: number
   if (isInRegion(centre, current)) return current;
   return regionContaining(centre.lon, centre.lat) ?? current;
 }
+
+/**
+ * Whether moving the map may change the region. Not while something the hiker is using is
+ * read from the region up: an entered area, an open route, the line being followed, or the
+ * emergency sheet's ways out and shelters. A glance at the next valley must not swap those.
+ * Nor while a region picked a moment ago is still being put up.
+ */
+export function viewMayChangeRegion(s: { enteredArea: boolean; routeOpen: boolean; guiding: boolean; emergency: boolean; switching: boolean }): boolean {
+  return !(s.enteredArea || s.routeOpen || s.guiding || s.emergency || s.switching);
+}
+
+/** Whether the view is on a region's own map: close enough for it to be drawn, centre in its box. */
+export function lookingAtRegion(centre: { lon: number; lat: number }, zoom: number, region: Region): boolean {
+  return zoom >= REGION_FROM_ZOOM && isInRegion(centre, region);
+}

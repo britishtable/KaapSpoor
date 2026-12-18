@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { imageryLayer, imagerySource, readStoredImagery, ESRI_TILES, PACKS, packKey } from './imagery';
+import { imageryBefore, imageryLayer, imagerySource, readStoredImagery, ESRI_TILES, PACKS, packKey } from './imagery';
+import { buildStyle } from './style';
 import { regionById } from './region';
 
 describe('imagery choice', () => {
@@ -35,5 +36,35 @@ describe('imagery sources', () => {
   });
   it('draws imagery as a raster layer', () => {
     expect(imageryLayer()).toMatchObject({ id: 'imagery', type: 'raster', source: 'imagery' });
+  });
+});
+
+describe('where imagery goes in the style', () => {
+  // Found in review: it went in just above the background, which since the country backdrop
+  // is under the region's opaque paper floor and the sea. Satellite showed paper.
+  const layers = buildStyle('selfhosted', '', regionById('hex-river')).layers;
+  const ids = layers.map((l) => l.id);
+  const before = imageryBefore(layers);
+
+  it('is over the floor, the sea and every fill of the backdrop', () => {
+    const at = ids.indexOf(before!);
+    expect(at).toBeGreaterThan(-1);
+    for (const id of ['region-floor', 'backdrop-ocean', 'backdrop-parks', 'backdrop-water', 'region-outline-fill', 'region-outline-line']) {
+      expect(ids.indexOf(id), id).toBeLessThan(at);
+    }
+  });
+
+  it("is under every line and name of the region's own map", () => {
+    const at = ids.indexOf(before!);
+    for (const l of layers as { id: string; type: string; source?: string }[]) {
+      if ((l.source === 'trails' || l.source === 'contours') && (l.type === 'line' || l.type === 'symbol')) {
+        expect(ids.indexOf(l.id), l.id).toBeGreaterThanOrEqual(at);
+      }
+    }
+  });
+
+  it('is just above the background in a style with no backdrop', () => {
+    expect(imageryBefore([{ id: 'background' }, { id: 'osm' }, { id: 'pins' }])).toBe('osm');
+    expect(imageryBefore([{ id: 'background' }])).toBeUndefined();
   });
 });

@@ -307,3 +307,28 @@ test.describe('outside the regions', () => {
     await expect(notice(page)).toHaveCount(0);
   });
 });
+
+test.describe('on a phone, coming back out of a hiking area', () => {
+  test.use({ viewport: { width: 360, height: 640 } });
+
+  for (const [region, area] of [['cape-winelands', /^Jonkershoek/], ['cape-town', /^Silvermine/]] as const) {
+    test(`${region}: the map lands on the region's own detail, not the country view`, async ({ page }) => {
+      // Found in review: the fit back to the whole region had no floor, and a region wider
+      // than the phone landed under zoom 9, where none of it is drawn.
+      await openIn(page, region);
+      await page.getByRole('button', { name: 'Hiking areas' }).click().catch(() => {});
+      await page.getByRole('button', { name: area }).first().click();
+      await expect(page).toHaveURL(/\?area=/);
+      await onMap(page, () => null, null);
+      await page.goBack();
+      await expect(page).not.toHaveURL(/\?area=/);
+      await page.waitForTimeout(1500);
+      const seen = await onMap(page, (map) => ({
+        zoom: map.getZoom(),
+        own: map.queryRenderedFeatures().filter((f) => f.source === 'trails').length
+      }), null);
+      expect(seen.zoom).toBeGreaterThanOrEqual(9);
+      expect(seen.own).toBeGreaterThan(0);
+    });
+  }
+});
