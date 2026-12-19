@@ -46,3 +46,23 @@ draft, not legal advice; the owner has it checked before a wide launch.
 ## Not in this step
 
 Terms of use and the content licence; Google sign-in; email verification and password reset.
+
+## Password reset (added the same day)
+
+The owner asked for this before accounts go public: without it a forgotten password locks someone
+out of their account and out of deleting it.
+
+- **Asking:** "Forgot password?" on the sign-in form takes an email address. The server
+  (`POST /api/v1/auth/password-reset`) answers 204 whether or not the address has an account, and
+  sends at most one email a minute per account.
+- **The link:** `https://spoorsny.app/reset-password#token=…`. The token is 32 random bytes, kept
+  only as a hash, good once and for an hour; a newer link replaces an older one. It rides in the
+  fragment so the site's host never sees it.
+- **Setting:** the page posts the token and a new password (10 characters or more) to
+  `/api/v1/auth/password-reset/confirm`. Every session of the account ends, and the address counts
+  as verified. The Android app uses the same web page.
+- **Email:** Resend (the owner already uses it for Student Trove), from `no-reply@spoorsny.app`,
+  behind a one-method `Mailer` so the sender can change. Without a key the server logs that it
+  cannot send and the request still answers 204.
+
+Email verification at sign-up is still not built.

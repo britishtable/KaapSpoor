@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 import 'fake-indexeddb/auto';
 import {
-	session, configureSession, restoreSession, keepSessionIn, deleteAccount, signIn, register, signOut, getAccessToken, api,
+	session, configureSession, restoreSession, keepSessionIn, deleteAccount, requestPasswordReset, resetPassword, signIn, register, signOut, getAccessToken, api,
 	SessionError, type StoredSession, type TokenStorage
 } from './session';
 import { viewer, hikes, replaceAll, logHike } from '$lib/journal/store';
@@ -305,5 +305,34 @@ describe('deleting the account', () => {
 		restoreSession();
 		await expect(deleteAccount('pw', false)).rejects.toThrow(/Can't reach Spoorsny/);
 		expect(get(session)).toEqual(user);
+	});
+});
+
+describe('a forgotten password', () => {
+	it('asks the server to email a link', async () => {
+		const { f, calls } = fakeFetch(() => new Response(null, { status: 204 }));
+		configureSession({ storage: memoryStorage(), fetch: f, baseUrl: BASE });
+		await requestPasswordReset('t@example.com');
+		expect(new URL(calls[0].url).pathname).toBe('/api/v1/auth/password-reset');
+		expect(await calls[0].json()).toEqual({ email: 't@example.com' });
+		expect(calls[0].headers.get('Authorization')).toBeNull();
+	});
+
+	it('sets the new password from the link, and says why when the link is spent', async () => {
+		let spent = false;
+		const { f, calls } = fakeFetch(() => spent ? json({ detail: 'This link has expired or was already used. Ask for a new one.' }, 400)
+			: new Response(null, { status: 204 }));
+		configureSession({ storage: memoryStorage(), fetch: f, baseUrl: BASE });
+		await resetPassword('tok', 'a-new-password');
+		expect(new URL(calls[0].url).pathname).toBe('/api/v1/auth/password-reset/confirm');
+		expect(await calls[0].json()).toEqual({ token: 'tok', password: 'a-new-password' });
+		spent = true;
+		await expect(resetPassword('tok', 'a-new-password')).rejects.toThrow(/expired or was already used/);
+	});
+
+	it('says so when the server cannot be reached', async () => {
+		configureSession({ storage: memoryStorage(), fetch: (async () => { throw new TypeError('fail'); }) as typeof fetch, baseUrl: BASE });
+		await expect(requestPasswordReset('t@example.com')).rejects.toThrow(/Can't reach Spoorsny/);
+		await expect(resetPassword('tok', 'a-new-password')).rejects.toThrow(/Can't reach Spoorsny/);
 	});
 });

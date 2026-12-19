@@ -19,11 +19,13 @@ function setup() {
 	let saved: StoredSession | null = null;
 	const storage: TokenStorage = { load: () => saved, save: (s) => { saved = s; }, clear: () => { saved = null; } };
 	const paths: string[] = [];
+	const resets: string[] = [];
 	const deletions: { password: string; removeContributions: boolean }[] = [];
 	const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
 		const req = input instanceof Request ? input : new Request(input, init);
 		const p = new URL(req.url).pathname;
 		paths.push(p);
+		if (p === '/api/v1/auth/password-reset') { resets.push((await req.json()).email); return new Response(null, { status: 204 }); }
 		if (p.startsWith('/api/v1/auth/')) {
 			return p.endsWith('logout') ? new Response(null, { status: 204 })
 				: json({ accessToken: 'a', accessExpiresAt: new Date(Date.now() + 600000).toISOString(), refreshToken: 'r' });
@@ -38,7 +40,7 @@ function setup() {
 		return json({ id: 'u1', displayName: 'Thandi', initials: 'T', role: 'USER' });
 	}) as typeof fetch;
 	configureSession({ storage, fetch: f, baseUrl: 'http://srv' });
-	return { paths, deletions };
+	return { paths, deletions, resets };
 }
 
 beforeEach(async () => {
@@ -193,5 +195,33 @@ describe('account page', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 		expect(screen.queryByRole('button', { name: 'Delete my account' })).toBeNull();
 		expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
+	});
+
+	it('a forgotten password asks for the email, sends it, and says the same whoever asks', async () => {
+		const { resets } = setup();
+		render(Page);
+		await fireEvent.input(screen.getByLabelText('Email'), { target: { value: ' t@example.com ' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Forgot password?' }));
+		expect(screen.queryByLabelText('Password')).toBeNull();
+		// The address typed on the sign-in form is carried over (an email field drops the spaces itself).
+		expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('t@example.com');
+		await fireEvent.click(screen.getByRole('button', { name: 'Send reset link' }));
+		expect((await screen.findByRole('status')).textContent).toMatch(/if that address has an account/i);
+		expect(resets).toEqual(['t@example.com']);
+		await fireEvent.click(screen.getByRole('button', { name: 'Back to sign in' }));
+		expect(screen.getByLabelText('Password')).toBeTruthy();
+	});
+
+	it('signing out after creating an account shows the sign-in form, with its way back in', async () => {
+		setup();
+		render(Page);
+		await fireEvent.click(screen.getByRole('button', { name: /create account/i }));
+		await fireEvent.input(screen.getByLabelText('Display name'), { target: { value: 'Thandi' } });
+		await fireEvent.input(screen.getByLabelText('Email'), { target: { value: 't@example.com' } });
+		await fireEvent.input(screen.getByLabelText('Password'), { target: { value: 'long-enough-pw' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+		expect(await screen.findByRole('button', { name: 'Forgot password?' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
 	});
 });

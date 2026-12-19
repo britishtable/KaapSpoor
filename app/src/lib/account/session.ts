@@ -153,6 +153,28 @@ export async function signOut(): Promise<void> {
 	} catch { /* best effort: the local session is already gone */ }
 }
 
+/** A public auth call that answers with no body: throws a SessionError saying why when it fails. */
+async function ask(call: (c: ReturnType<typeof authClient>) => Promise<{ error?: unknown; response: Response }>): Promise<void> {
+	let res;
+	try {
+		res = await call(authClient());
+	} catch (e) {
+		if (e instanceof SessionError) throw e;
+		throw new SessionError(NETWORK_MESSAGE);
+	}
+	if (!res.response.ok) throw new SessionError(problemDetail(res.error));
+}
+
+/** Asks for a reset link to be emailed. The server answers the same whether or not the address has an account. */
+export function requestPasswordReset(email: string): Promise<void> {
+	return ask((c) => c.POST('/api/v1/auth/password-reset', { body: { email } }));
+}
+
+/** Sets a new password with the token from an emailed link. Every device is signed out by the server. */
+export function resetPassword(token: string, password: string): Promise<void> {
+	return ask((c) => c.POST('/api/v1/auth/password-reset/confirm', { body: { token, password } }));
+}
+
 /**
  * Deletes the account on the server for good, then signs this device out. Hikes on the device stay.
  * A wrong password, or no signal, throws a SessionError and leaves everything as it was.

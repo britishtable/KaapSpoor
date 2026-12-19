@@ -1,11 +1,12 @@
 <script lang="ts">
   import { apiBaseUrl } from '$lib/api/config';
   import { base } from '$app/paths';
-  import { session, signIn, register, signOut, deleteAccount, SessionError } from '$lib/account/session';
+  import { session, signIn, register, signOut, deleteAccount, requestPasswordReset, SessionError } from '$lib/account/session';
   import { syncState } from '$lib/sync/sync';
   import { now } from '$lib/journal/store';
 
-  let mode = $state<'signin' | 'create'>('signin');
+  let mode = $state<'signin' | 'create' | 'forgot'>('signin');
+  let linkSent = $state(false);
   let displayName = $state('');
   let email = $state('');
   let password = $state('');
@@ -16,6 +17,26 @@
   function switchMode() {
     mode = mode === 'signin' ? 'create' : 'signin';
     error = null;
+  }
+  function forgot(on: boolean) {
+    mode = on ? 'forgot' : 'signin';
+    linkSent = false;
+    password = '';
+    error = null;
+  }
+  async function sendLink(e: SubmitEvent) {
+    e.preventDefault();
+    error = null;
+    if (email.trim() === '') { error = 'Enter the email address you signed up with.'; return; }
+    busy = true;
+    try {
+      await requestPasswordReset(email.trim());
+      linkSent = true;
+    } catch (err) {
+      error = err instanceof SessionError ? err.message : 'Something went wrong. Try again.';
+    } finally {
+      busy = false;
+    }
   }
 
   async function submit(e: SubmitEvent) {
@@ -58,6 +79,7 @@
 
   async function leave() {
     error = null;
+    mode = 'signin';
     await signOut();
   }
 
@@ -137,6 +159,20 @@
     {/if}
   {:else}
     {#if deleted}<p class="done" role="status">Your account has been deleted. The hikes on this device are still here.</p>{/if}
+    {#if mode === 'forgot'}
+    <form onsubmit={sendLink} novalidate>
+      <h2>Reset your password</h2>
+      <p class="hint">We'll email you a link to choose a new one.</p>
+      <div class="field">
+        <label for="acc-email">Email</label>
+        <input class="ks-input" id="acc-email" type="email" autocomplete="email" bind:value={email} required />
+      </div>
+      {#if error}<p class="err" role="alert">{error}</p>{/if}
+      {#if linkSent}<p class="done" role="status">If that address has an account, we've sent a link to it. The link works for 1 hour. Check your spam folder if it doesn't arrive.</p>{/if}
+      <button class="ks-btn ks-btn-wide ks-btn-primary" type="submit" disabled={busy}>Send reset link</button>
+      <button class="ks-btn ks-btn-wide ks-btn-quiet" type="button" onclick={() => forgot(false)}>Back to sign in</button>
+    </form>
+    {:else}
     <form onsubmit={submit} novalidate>
       <h2>{mode === 'signin' ? 'Sign in' : 'Create account'}</h2>
       {#if mode === 'create'}
@@ -157,12 +193,14 @@
       </div>
       {#if error}<p class="err" role="alert">{error}</p>{/if}
       <button class="ks-btn ks-btn-wide ks-btn-primary" type="submit" disabled={busy}>{mode === 'signin' ? 'Sign in' : 'Create account'}</button>
+      {#if mode === 'signin'}<button class="ks-btn ks-btn-wide ks-btn-quiet" type="button" onclick={() => forgot(true)}>Forgot password?</button>{/if}
       <button class="ks-btn ks-btn-wide ks-btn-quiet" type="button" onclick={switchMode}>
         {mode === 'signin' ? 'New here? Create account' : 'Already have an account? Sign in'}
       </button>
       <p class="hint">You don't need an account to browse routes or keep a hike log. An account lets your hikes sync between devices.</p>
       <p class="hint">The <a href="{base}/privacy">privacy policy</a> says what an account keeps about you and how to delete it.</p>
     </form>
+    {/if}
   {/if}
 </div>
 
