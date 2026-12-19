@@ -24,11 +24,14 @@
   }
   onMount(() => {
     if (NATIVE) void import('$lib/native/start').then((m) => m.startNative());
-    restoreSession();
-    // Sync only once the local hikes and queued reports are loaded, so the first run sees them.
+    // The phone keeps its sign-in in its secure store, which answers later; the website reads its own at once.
+    const signedIn = NATIVE
+      ? import('$lib/native/session').then((m) => m.restoreNativeSession()).catch(() => restoreSession())
+      : Promise.resolve(restoreSession());
+    // Sync only once the sign-in, the local hikes and the queued reports are loaded, so the first run sees them.
     let stop: (() => void) | null = null;
     let gone = false;
-    Promise.allSettled([hydrate(), hydrateOutbox()]).then(() => { if (!gone) stop = startSync(); });
+    Promise.allSettled([signedIn, hydrate(), hydrateOutbox()]).then(() => { if (!gone) stop = startSync(); });
     return () => { gone = true; stop?.(); };
   });
 </script>

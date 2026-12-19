@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 import 'fake-indexeddb/auto';
 import {
-	session, configureSession, restoreSession, signIn, register, signOut, getAccessToken, api,
+	session, configureSession, restoreSession, keepSessionIn, signIn, register, signOut, getAccessToken, api,
 	SessionError, type StoredSession, type TokenStorage
 } from './session';
 import { viewer, hikes, replaceAll, logHike } from '$lib/journal/store';
@@ -259,5 +259,19 @@ describe('sign out and storage', () => {
 		expect(() => restoreSession()).not.toThrow();
 		expect(get(session)).toBeNull();
 		await expect(signOut()).resolves.toBeUndefined();
+	});
+});
+
+describe('where the sign-in is kept', () => {
+	it('can be moved to another store, which restore then reads and sign-in then writes', async () => {
+		const { f } = fakeFetch((req) => new URL(req.url).pathname.endsWith('/me') ? json(user) : json(pair(7)));
+		configureSession({ storage: memoryStorage(), fetch: f, baseUrl: BASE });
+		const phone = memoryStorage(stored());
+		keepSessionIn(phone);
+		expect(get(session)).toBeNull();
+		restoreSession();
+		expect(get(session)).toEqual(user);
+		await signIn('t@example.com', 'pw');
+		expect(phone.value?.refreshToken).toBe('r7');
 	});
 });

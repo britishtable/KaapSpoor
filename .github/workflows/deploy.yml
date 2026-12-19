@@ -84,7 +84,11 @@ jobs:
       # The site is served from the root of its own address, spoorsny.app, so
       # the deploy build has no base path. The subpath e2e run above stays: it
       # is what keeps the app working if it is ever served under a path again.
+      # Only this build, the one that is published, has accounts: the browser tests above build
+      # without the server's address, so they never sign anyone up on the live server.
       - run: npm run build
+        env:
+          VITE_API_BASE_URL: https://api.spoorsny.app
       - run: node scripts/check-size.mjs build
       - uses: actions/upload-pages-artifact@v3
         with:

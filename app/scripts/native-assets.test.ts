@@ -79,10 +79,10 @@ describe('missingAssets', () => {
 });
 
 describe('nativeEnv', () => {
-  it('forces the server and base path empty and sets the flag', () => {
+  it('points the app at the live server, empties the base path and sets the flag', () => {
     expect(
       nativeEnv({ VITE_API_BASE_URL: 'http://localhost:8080', BASE_PATH: '/KaapSpoor', PATH: 'x' })
-    ).toEqual({ VITE_API_BASE_URL: '', BASE_PATH: '', VITE_KS_NATIVE: '1', PATH: 'x' });
+    ).toEqual({ VITE_API_BASE_URL: 'https://api.spoorsny.app', BASE_PATH: '', VITE_KS_NATIVE: '1', PATH: 'x' });
   });
 });
 

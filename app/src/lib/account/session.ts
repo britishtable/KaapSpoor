@@ -28,7 +28,7 @@ export class SessionError extends Error {
 	}
 }
 
-/** localStorage-backed storage. Plan 6 swaps in native secure storage. */
+/** localStorage-backed storage, for the website. The phone keeps its sign-in elsewhere: see keepSessionIn. */
 export const localTokenStorage: TokenStorage = {
 	load() {
 		try {
@@ -87,6 +87,14 @@ export function configureSession(opts: { storage?: TokenStorage; fetch?: typeof 
 	baseUrlOverride = opts.baseUrl;
 	inflight = null;
 	setCurrent(null);
+}
+
+/**
+ * Keeps the sign-in somewhere other than localStorage (the phone's secure store). Call before
+ * restoreSession; nothing else about the session changes.
+ */
+export function keepSessionIn(s: TokenStorage): void {
+	storage = s;
 }
 
 export function restoreSession(): void {

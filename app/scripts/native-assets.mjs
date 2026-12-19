@@ -57,13 +57,16 @@ export function keepOnlyBackdrop(tilesDir) {
   }
 }
 
+/** Where the installed app finds accounts, reviews and reports. */
+export const LIVE_SERVER = 'https://api.spoorsny.app';
+
 /**
  * The environment for the native `vite build`. A process variable beats
- * .env.local in Vite even when it is empty, so a developer's local server
- * address cannot reach the app.
+ * .env.local in Vite, so a developer's local server address cannot reach
+ * the app: an installed app always talks to the live server.
  * @param {Record<string, string | undefined>} env
  * @returns {Record<string, string | undefined>}
  */
 export function nativeEnv(env) {
-  return { ...env, VITE_API_BASE_URL: '', BASE_PATH: '', VITE_KS_NATIVE: '1' };
+  return { ...env, VITE_API_BASE_URL: LIVE_SERVER, BASE_PATH: '', VITE_KS_NATIVE: '1' };
 }
