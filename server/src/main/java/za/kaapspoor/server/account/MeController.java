@@ -11,6 +11,8 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,10 +33,18 @@ public class MeController {
     /** displayName is validated by {@link DisplayNames#validate}, which rejects a missing one. */
     public record UpdateMeRequest(@Schema(requiredMode = REQUIRED) String displayName) {}
 
-    private final AppUserRepository users;
+    /** password may be omitted by an account that has none (provider sign-in). */
+    public record DeleteMeRequest(
+            String password,
+            @Schema(requiredMode = REQUIRED, description = "Also delete my reviews, reports and confirmations")
+                    boolean removeContributions) {}
 
-    MeController(AppUserRepository users) {
+    private final AppUserRepository users;
+    private final AccountDeletionService deletion;
+
+    MeController(AppUserRepository users, AccountDeletionService deletion) {
         this.users = users;
+        this.deletion = deletion;
     }
 
     @GetMapping
@@ -48,6 +58,13 @@ public class MeController {
         AppUser user = current(jwt);
         user.rename(DisplayNames.validate(request.displayName()));
         return toResponse(user);
+    }
+
+    /** Deletes the account for good. A wrong password is 403 and changes nothing. */
+    @PostMapping("/deletion")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@AuthenticationPrincipal Jwt jwt, @RequestBody DeleteMeRequest request) {
+        deletion.delete(UUID.fromString(jwt.getSubject()), request.password(), request.removeContributions());
     }
 
     private AppUser current(Jwt jwt) {

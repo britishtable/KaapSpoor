@@ -74,6 +74,10 @@ public class TokenService {
         if (!now.isBefore(token.getExpiresAt())) {
             throw new InvalidTokenException();
         }
+        // A deleted account's tokens are deleted with it; one minted alongside the deletion is refused here.
+        if (token.getUser().getDeletedAt() != null) {
+            throw new InvalidTokenException();
+        }
         token.markUsed(now);
         return issueInFamily(token.getUser(), token.getFamilyId(), now);
     }

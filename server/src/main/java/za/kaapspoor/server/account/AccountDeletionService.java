@@ -1,0 +1,79 @@
+package za.kaapspoor.server.account;
+
+import java.sql.Timestamp;
+import java.time.Clock;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * Deletes an account at its owner's request.
+ *
+ * <p>The account row stays as a marker, emptied of everything personal, because reviews and reports
+ * point at it; the public queries already show such a row as "Former member". Everything private goes.
+ * What the person shared with other hikers (reviews, reports, confirmations) goes or stays as they choose.
+ */
+@Service
+public class AccountDeletionService {
+
+    public static final String FORMER_MEMBER = "Former member";
+
+    private final JdbcTemplate jdbc;
+    private final Clock clock;
+    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+
+    AccountDeletionService(JdbcTemplate jdbc, Clock clock) {
+        this.jdbc = jdbc;
+        this.clock = clock;
+    }
+
+    /**
+     * @param password the account's password; ignored for an account that has none (provider sign-in)
+     * @param removeContributions also delete the person's reviews, reports and confirmations
+     * @throws ResponseStatusException 401 when the account is already gone, 403 when the password is wrong
+     */
+    @Transactional
+    public void delete(UUID userId, String password, boolean removeContributions) {
+        // The row lock is the one hike and report writes take, so none can land half-way through.
+        List<String> hashes = jdbc.query(
+                "select password_hash from app_user where id = ? and deleted_at is null for update",
+                (rs, n) -> rs.getString(1), userId);
+        if (hashes.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+        String hash = hashes.get(0);
+        if (hash != null && (password == null || !encoder.matches(password, hash))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "That password isn't right.");
+        }
+
+        jdbc.update("delete from refresh_token where user_id = ?", userId);
+        jdbc.update("delete from identity where user_id = ?", userId);
+
+        if (removeContributions) {
+            jdbc.update("delete from report_confirmation where user_id = ?"
+                    + " or report_id in (select id from report where user_id = ?)", userId, userId);
+            jdbc.update("delete from report where user_id = ?", userId);
+            jdbc.update("delete from hike where user_id = ?", userId);
+        } else {
+            jdbc.update("update report set hike_id = null where user_id = ?", userId);
+            jdbc.update("delete from hike where user_id = ? and (deleted_at is not null or not (" + REVIEWED + "))",
+                    userId);
+            jdbc.update("update hike set notes = '', plan = null, started_at = null, finished_at = null"
+                    + " where user_id = ?", userId);
+        }
+
+        jdbc.update("update app_user set email = null, email_verified = false, password_hash = null,"
+                        + " display_name = ?, deleted_at = ? where id = ?",
+                FORMER_MEMBER, Timestamp.from(clock.instant()), userId);
+    }
+
+    /** A hike that carries any review answer: the same test the public review query makes. */
+    private static final String REVIEWED = "review_difficulty is not null or review_enjoyment is not null"
+            + " or review_safety is not null or review_navigation is not null"
+            + " or review_water is not null or review_note is not null";
+}
