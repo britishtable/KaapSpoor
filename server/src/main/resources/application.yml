@@ -9,6 +9,11 @@ management:
       exposure:
         include: health
 kaapspoor:
+  # Where emailed links point: the website.
+  web-base-url: https://spoorsny.app
+  # The key is deployment config (KAAPSPOOR_MAIL_RESEND_API_KEY). Unset, no email can be sent.
+  mail:
+    from: Spoorsny <no-reply@spoorsny.app>
   cors:
     allowed-origins: http://localhost:5173,https://spoorsny.app,https://www.spoorsny.app,https://britishtable.github.io,https://localhost,capacitor://localhost
   # Audiences (client ids) are deployment config, e.g. KAAPSPOOR_OIDC_GOOGLE_AUDIENCES. Unset rejects every token.

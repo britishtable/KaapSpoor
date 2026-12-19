@@ -20,8 +20,11 @@ public class AuthController {
     private final PasswordAuthService passwordAuth;
     private final OidcAuthService oidcAuth;
     private final TokenService tokens;
+    private final PasswordResetService passwordReset;
 
-    AuthController(PasswordAuthService passwordAuth, OidcAuthService oidcAuth, TokenService tokens) {
+    AuthController(PasswordAuthService passwordAuth, OidcAuthService oidcAuth, TokenService tokens,
+            PasswordResetService passwordReset) {
+        this.passwordReset = passwordReset;
         this.passwordAuth = passwordAuth;
         this.oidcAuth = oidcAuth;
         this.tokens = tokens;
@@ -60,5 +63,19 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(@Valid @RequestBody AuthRequests.RefreshToken request) {
         tokens.revoke(request.refreshToken());
+    }
+
+    /** Emails a reset link if the address has an account. The answer is the same either way. */
+    @PostMapping("/password-reset")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void requestPasswordReset(@Valid @RequestBody AuthRequests.PasswordReset request) {
+        passwordReset.request(request.email());
+    }
+
+    /** Sets a new password from an emailed link, and signs every device out. */
+    @PostMapping("/password-reset/confirm")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void confirmPasswordReset(@Valid @RequestBody AuthRequests.PasswordResetConfirm request) {
+        passwordReset.confirm(request.token(), request.password());
     }
 }

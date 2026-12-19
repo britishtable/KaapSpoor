@@ -52,6 +52,7 @@ public class AccountDeletionService {
         }
 
         jdbc.update("delete from refresh_token where user_id = ?", userId);
+        jdbc.update("delete from password_reset where user_id = ?", userId);
         jdbc.update("delete from identity where user_id = ?", userId);
 
         if (removeContributions) {

@@ -59,6 +59,28 @@ public final class AuthRequests {
         }
     }
 
+    public record PasswordReset(@Schema(requiredMode = REQUIRED) @NotBlank String email) {
+
+        public PasswordReset {
+            email = trim(email);
+        }
+
+        @Override
+        public String toString() {
+            return "PasswordReset[email=" + email + "]";
+        }
+    }
+
+    public record PasswordResetConfirm(
+            @Schema(requiredMode = REQUIRED) @NotBlank String token,
+            @Schema(requiredMode = REQUIRED) @NotBlank @Size(min = 10, max = 72) String password) {
+
+        @Override
+        public String toString() {
+            return "PasswordResetConfirm[<redacted>]";
+        }
+    }
+
     public record RefreshToken(@Schema(requiredMode = REQUIRED) @NotBlank String refreshToken) {
 
         @Override
