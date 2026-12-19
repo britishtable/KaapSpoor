@@ -31,6 +31,37 @@ or the managed provider's equivalent role). The alternative is to have an admini
 extension in the database beforehand, after which the statement is a no-op and the application role
 needs no extra privilege.
 
+## Hosting
+
+The server runs on Fly.io (app `spoorsny-api`, Frankfurt, one 512 MB machine; `fly.toml`) against a
+Neon Postgres database in the same city. `Dockerfile` builds the image; `.github/workflows/server-deploy.yml`
+tests and deploys it when `server/**` changes on `main`. Measured locally with a 512 MB limit: started in
+8 seconds and held about 300 MB.
+
+Set up once:
+
+1. **Neon:** create a project in AWS Frankfurt (`eu-central-1`), database `spoorsny`. In its SQL editor run
+   `CREATE EXTENSION IF NOT EXISTS postgis;` so the app's role needs no extra privilege. Use the
+   **direct** connection string, not the pooled one: Flyway's migrations need a real session.
+2. **Fly:** `fly apps create spoorsny-api`, then
+
+   ```sh
+   fly secrets set -a spoorsny-api \
+     KAAPSPOOR_JWT_SECRET="$(openssl rand -base64 48 | tr -d '\r\n')" \
+     SPRING_DATASOURCE_URL="jdbc:postgresql://<neon-host>/spoorsny?sslmode=require" \
+     SPRING_DATASOURCE_USERNAME="<neon-role>" \
+     SPRING_DATASOURCE_PASSWORD="<neon-password>"
+   ```
+
+   On Windows `openssl` ends its output with a carriage return; left in, the server refuses the
+   secret at start ("Illegal base64 character d").
+3. **GitHub:** `fly tokens create deploy -a spoorsny-api`, saved as the repository secret `FLY_API_TOKEN`.
+4. **Address:** `fly certs add api.spoorsny.app -a spoorsny-api`, and the DNS record it asks for.
+
+The image carries `routes-index.json`, the routes the live site lists (the workflow fetches
+`https://spoorsny.app/data/routes-index.json`; for a local build copy `app/build/data/routes-index.json`
+beside the `Dockerfile`). New routes reach the server at its next deploy.
+
 ## Running the app against a local server
 
 Start the server (see Configuration), then create `app/.env.local` with:

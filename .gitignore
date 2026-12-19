@@ -36,3 +36,4 @@ tools/network/*-trip.json
 
 # Tracks dropped in the repo root are the user's own hikes too
 /*.gpx
+server/routes-index.json

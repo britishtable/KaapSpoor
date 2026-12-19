@@ -1,0 +1,28 @@
+# The Spoorsny server on Fly.io. Deployed by .github/workflows/server-deploy.yml.
+#
+# Secrets, set once with `fly secrets set` and never written here:
+#   KAAPSPOOR_JWT_SECRET, SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME,
+#   SPRING_DATASOURCE_PASSWORD (the Neon database; see README.md).
+app = "spoorsny-api"
+# Frankfurt: beside the Neon database, which has no African region.
+primary_region = "fra"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # One machine, always up: a stopped one takes a Spring start (tens of seconds) to answer,
+  # and the app's sync would time out on it.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/actuator/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "90s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
