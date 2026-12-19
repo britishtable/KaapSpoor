@@ -74,7 +74,7 @@
   li { padding-top: 0.45rem; padding-bottom: 0.45rem; }
   .sat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.8rem; padding: 0; font-size: 0.85rem; }
   .sat .name { font-weight: 600; }
-  .state { color: var(--ks-muted, #6b655c); font-size: 0.8rem; }
+  .state { color: var(--ks-muted, #5d6862); font-size: 0.8rem; }
   .err { color: var(--ks-error, #b3261e); }
   .link {
     min-height: 44px; padding: 0; border: 0; background: none; color: var(--ks-link, #2f6f9f);

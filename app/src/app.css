@@ -2,42 +2,46 @@
   color-scheme: light dark;
   /* Text colours that keep WCAG AA (>= 4.5:1) on the light and the dark canvas. */
   --ks-error: #b91c1c;
-  --ks-accent-text: #c2410c;
+  --ks-accent-text: #2f5d4e;
   /* The hiker's own position, on the profile and the live control. */
   --ks-here: #1d4ed8;
   /* Map chrome: the bar, card and sheets float over a light map in either scheme, so they
-     stay light, warm and quiet: one surface, one ink, one accent. */
-  --ks-surface: #fffdf9;
-  --ks-ink: #22201c;
-  --ks-muted: #6b655c;
-  --ks-chip: #f1ece3;
-  --ks-accent: #c1663f;
+     stay light and quiet: one surface, one ink, one accent. */
+  --ks-surface: #fafaf7;
+  --ks-ink: #1b2420;
+  --ks-muted: #5d6862;
+  --ks-chip: #e9ece6;
+  --ks-accent: #3f7a66;
   /* The rest of the chrome's vocabulary, so every button, popover and card over the map is cut
-     from the same cloth: a hairline, a pressed chip, two warm shadows (a control, a popover),
+     from the same cloth: a hairline, a pressed chip, two soft shadows (a control, a popover),
      three corner sizes (a row inside a popover, a popover, a card) and one focus ring. */
-  --ks-line: #e6dfd3;
-  --ks-chip-strong: #e6dfd2;
-  --ks-shadow-control: 0 2px 10px rgb(20 16 8 / 0.16);
-  --ks-shadow-pop: 0 8px 28px rgb(20 16 8 / 0.24);
+  --ks-line: #dfe3dc;
+  --ks-chip-strong: #dde2da;
+  --ks-shadow-control: 0 2px 10px rgb(12 20 16 / 0.16);
+  --ks-shadow-pop: 0 8px 28px rgb(12 20 16 / 0.24);
   --ks-radius-row: 10px;
   --ks-radius-pop: 14px;
   --ks-radius-card: 16px;
   /* Visible (>= 3:1) on the light chrome, on the map and on the dark canvas alike. */
-  --ks-focus: #c2410c;
+  --ks-focus: #2f8a6d;
   /* The accent, deep enough for white text on it (5:1), and the chrome's link colour. */
-  --ks-accent-fill: #aa5a37;
+  --ks-accent-fill: #2f5d4e;
+  /* The same, pressed or pointed at. */
+  --ks-accent-fill-strong: #254a3e;
+  /* The painted footprint that marks a path on the mountain: the one bright thing, used small. */
+  --ks-mark: #f2c230;
   --ks-link: #2f6f9f;
   /* The panel beside the map and the pages follow the scheme: muted text and a hairline that
      keep their contrast on either canvas. */
-  --ks-page-muted: #6b655c;
+  --ks-page-muted: #5d6862;
   --ks-page-line: color-mix(in srgb, currentColor 15%, transparent);
-  /* The canvas itself: the list beside the map and every page wear the chrome's warm paper and
-     ink by day and a warm dark by night, so the app is one material, not a warm map bar beside
+  /* The canvas itself: the list beside the map and every page wear the chrome's stone paper and
+     ink by day and a green-black by night, so the app is one material, not a map bar beside
      a system-white or system-black panel. Ink on paper is 16:1 by day, 13.6:1 by night. */
-  --ks-page: #fffdf9;
-  --ks-page-ink: #22201c;
+  --ks-page: #f6f6f2;
+  --ks-page-ink: #1b2420;
   /* A surface lifted off the canvas: a group of settings, a list of tracks. */
-  --ks-page-raised: #f6f0e6;
+  --ks-page-raised: #eaede7;
   /* The edge of a control on the canvas (a button, a field, a choice): 3.2:1 by day, 4.5:1 by
      night. The hairline above is for dividers, which need no such contrast. */
   --ks-page-outline: color-mix(in srgb, currentColor 50%, transparent);
@@ -49,14 +53,14 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --ks-error: #f87171;
-    --ks-accent-text: #fb923c;
+    --ks-accent-text: #8fc7b0;
     --ks-here: #93c5fd;
-    --ks-page-muted: #b3ab9f;
-    --ks-page: #24211c;
-    --ks-page-ink: #f1ece3;
+    --ks-page-muted: #a7b0aa;
+    --ks-page: #1c211f;
+    --ks-page-ink: #e9ede8;
     --ks-caveat: #f0a654;
     --ks-path-name: #d9a583;
-    --ks-page-raised: #2f2b25;
+    --ks-page-raised: #272d2a;
   }
 }
 body {
@@ -173,8 +177,8 @@ button, a, select, label, [role='option'] { -webkit-tap-highlight-color: transpa
 .ks-btn:active:not(:disabled) { background: var(--ks-page-tonal-strong); }
 .ks-btn:disabled { opacity: 0.5; }
 .ks-btn-primary { background: var(--ks-accent-fill); color: #fff; }
-@media (hover: hover) { .ks-btn-primary:hover:not(:disabled) { background: #96502f; } }
-.ks-btn-primary:active:not(:disabled) { background: #96502f; }
+@media (hover: hover) { .ks-btn-primary:hover:not(:disabled) { background: var(--ks-accent-fill-strong); } }
+.ks-btn-primary:active:not(:disabled) { background: var(--ks-accent-fill-strong); }
 .ks-btn-quiet { background: transparent; }
 .ks-btn-danger { color: var(--ks-error); }
 .ks-btn-small { min-height: 40px; padding: 0 1rem; font-size: 0.9rem; }
@@ -204,7 +208,7 @@ button, a, select, label, [role='option'] { -webkit-tap-highlight-color: transpa
 }
 .ks-switch::before {
   content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
-  background: #fff; box-shadow: 0 1px 3px rgb(20 16 8 / 0.3); transition: transform 140ms ease;
+  background: #fff; box-shadow: 0 1px 3px rgb(12 20 16 / 0.3); transition: transform 140ms ease;
 }
 .ks-switch::after { content: ''; position: absolute; inset: -8px 0; }
 .ks-switch:checked { background: var(--ks-accent-fill); }
@@ -214,6 +218,6 @@ button, a, select, label, [role='option'] { -webkit-tap-highlight-color: transpa
 .ks-choice { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--ks-page-tonal); }
 .ks-choice label { position: relative; display: flex; align-items: center; min-height: 38px; padding: 0 1.1rem; border-radius: 999px; font-weight: 600; font-size: 0.92rem; }
 .ks-choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.ks-choice label:has(input:checked) { background: var(--ks-page); box-shadow: 0 1px 3px rgb(20 16 8 / 0.2); }
+.ks-choice label:has(input:checked) { background: var(--ks-page); box-shadow: 0 1px 3px rgb(12 20 16 / 0.2); }
 .ks-choice label:has(input:focus-visible) { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .ks-btn, .ks-switch, .ks-switch::before { transition: none; } }

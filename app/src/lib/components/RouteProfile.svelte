@@ -167,17 +167,17 @@
     touch-action: none;
   }
   svg:focus-visible {
-    outline: 2px solid #c2410c;
+    outline: 2px solid var(--ks-focus);
     outline-offset: 2px;
   }
   /* Area wash at ~10% opacity: the series colour, never saturated. */
   .fill {
-    fill: color-mix(in srgb, #c2410c 10%, transparent);
+    fill: color-mix(in srgb, var(--ks-accent-fill) 10%, transparent);
     stroke: none;
   }
   .line {
     fill: none;
-    stroke: #c2410c;
+    stroke: var(--ks-accent-fill);
     stroke-width: 2;
     stroke-linejoin: round;
     stroke-linecap: round;
@@ -191,7 +191,7 @@
   /* End-marker: >=8px, filled with the series colour, ringed in the surface
      colour so it stays legible where it sits on the line. */
   .marker {
-    fill: #c2410c;
+    fill: var(--ks-accent-fill);
     stroke: var(--ks-page);
     stroke-width: 2;
   }

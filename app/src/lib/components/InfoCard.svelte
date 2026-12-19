@@ -77,7 +77,7 @@
     position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 4;
     max-width: 30rem; margin: 0 auto; max-height: 45%;
     display: flex; flex-direction: column;
-    background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c);
+    background: var(--ks-surface, #fafaf7); color: var(--ks-ink, #1b2420);
     border-radius: var(--ks-radius-card); box-shadow: var(--ks-shadow-pop);
     animation: rise 160ms ease-out;
   }
@@ -90,40 +90,40 @@
     min-width: 2.4rem; padding-right: 0.7rem; margin-right: 0.1rem; border-right: 1px solid rgb(36 31 26 / 0.16);
   }
   .rp-level { font-size: 1.45rem; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
-  .rp-stars { color: var(--ks-accent, #c1663f); font-size: 0.55rem; letter-spacing: 0.06em; margin-top: 0.25rem; }
+  .rp-stars { color: var(--ks-accent, #3f7a66); font-size: 0.55rem; letter-spacing: 0.06em; margin-top: 0.25rem; }
   h2 { margin: 0; font-size: 1.05rem; font-weight: 650; line-height: 1.25; }
-  .sub { margin: 0.1rem 0 0; font-size: 0.8rem; color: var(--ks-muted, #6b655c); }
+  .sub { margin: 0.1rem 0 0; font-size: 0.8rem; color: var(--ks-muted, #5d6862); }
   .close {
     flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%;
-    background: var(--ks-chip, #f1ece3); color: #4a453d; display: grid; place-items: center;
+    background: var(--ks-chip, #e9ece6); color: #3d4742; display: grid; place-items: center;
   }
   .close:hover, .close:active, .act:not(.primary):hover, .act:not(.primary):active { background: var(--ks-chip-strong); }
   .body { overflow-y: auto; overscroll-behavior: contain; padding: 0.2rem 1rem 0.9rem; }
   .prof { display: block; width: 100%; height: 56px; margin-top: 0.4rem; }
-  .range { margin: 0.1rem 0 0; font-size: 0.72rem; color: var(--ks-muted, #6b655c); text-align: right; }
+  .range { margin: 0.1rem 0 0; font-size: 0.72rem; color: var(--ks-muted, #5d6862); text-align: right; }
   .text { margin: 0.35rem 0 0; font-size: 0.9rem; line-height: 1.45; }
   .line { margin: 0.4rem 0 0; font-size: 0.84rem; line-height: 1.4; }
   .line.water { color: #1f5f8b; }
-  .line.muted { color: var(--ks-muted, #6b655c); }
+  .line.muted { color: var(--ks-muted, #5d6862); }
   .line.warn { color: #9a3412; }
-  .src { margin: 0.55rem 0 0; font-size: 0.74rem; color: var(--ks-muted, #6b655c); }
+  .src { margin: 0.55rem 0 0; font-size: 0.74rem; color: var(--ks-muted, #5d6862); }
   .src a { color: var(--ks-link, #2f6f9f); }
   .edit { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; align-items: flex-start; }
   .edit textarea {
     width: 100%; box-sizing: border-box; font: inherit; font-size: 0.9rem; padding: 0.5rem 0.6rem;
-    border: 1px solid #cfc6b8; border-radius: var(--ks-radius-row); background: #fff; color: inherit; resize: vertical;
+    border: 1px solid #c5ccc4; border-radius: var(--ks-radius-row); background: #fff; color: inherit; resize: vertical;
   }
   .acts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
   .act {
     min-height: 40px; padding: 0 0.95rem; border: 0; border-radius: 999px; font: inherit; font-size: 0.85rem;
-    font-weight: 600; background: var(--ks-chip, #f1ece3); color: var(--ks-ink, #22201c);
+    font-weight: 600; background: var(--ks-chip, #e9ece6); color: var(--ks-ink, #1b2420);
   }
-  .act.primary { background: var(--ks-ink, #22201c); color: #fff; }
+  .act.primary { background: var(--ks-ink, #1b2420); color: #fff; }
   .act.danger { color: #9a3412; }
   .go {
     display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px;
     /* The accent a shade deeper: white on --ks-accent itself is 4:1, under AA for text this size. */
-    padding: 0 0.9rem; border-radius: 999px; background: var(--ks-accent-fill, #aa5a37); color: #fff;
+    padding: 0 0.9rem; border-radius: 999px; background: var(--ks-accent-fill, #2f5d4e); color: #fff;
     text-decoration: none; font-size: 0.85rem; font-weight: 600;
   }
 </style>

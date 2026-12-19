@@ -221,7 +221,7 @@
   .search { position: relative; flex: 1; min-width: 0; max-width: 30rem; }
   .field {
     display: flex; align-items: center; gap: 0.5rem; height: 40px; padding: 0 0.25rem 0 0.8rem;
-    border-radius: 999px; background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c);
+    border-radius: 999px; background: var(--ks-surface, #fafaf7); color: var(--ks-ink, #1b2420);
     box-shadow: var(--ks-shadow-control);
   }
   .field svg { flex: none; }
@@ -230,32 +230,32 @@
     font: inherit; font-size: 1rem; outline: none;
   }
   /* The field is the thing in focus: its ring is the whole pill's, in the ink, not the input's own. */
-  .field:focus-within { box-shadow: var(--ks-shadow-control), 0 0 0 2px var(--ks-ink, #22201c); }
+  .field:focus-within { box-shadow: var(--ks-shadow-control), 0 0 0 2px var(--ks-ink, #1b2420); }
   .close {
     position: relative; flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: inherit;
     display: grid; place-items: center;
   }
-  .close:hover, .close:active { background: var(--ks-chip, #f1ece3); }
+  .close:hover, .close:active { background: var(--ks-chip, #e9ece6); }
   .close:focus-visible { outline-offset: -2px; }
   .results {
     position: absolute; top: 48px; left: 0; right: 0; max-height: min(60vh, 28rem); overflow-y: auto;
     /* Its own ink: the list stays light in a dark scheme, so inherited text would vanish on it. */
-    padding: 0.35rem; background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c); border-radius: var(--ks-radius-pop);
+    padding: 0.35rem; background: var(--ks-surface, #fafaf7); color: var(--ks-ink, #1b2420); border-radius: var(--ks-radius-pop);
     box-shadow: var(--ks-shadow-pop);
   }
   .head {
     margin: 0.45rem 0.7rem 0.15rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
-    color: var(--ks-muted, #6b655c);
+    color: var(--ks-muted, #5d6862);
   }
   [role='option'] {
     display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 0.3rem 0.7rem;
     border-radius: var(--ks-radius-row); cursor: pointer;
   }
-  [role='option'].active { background: var(--ks-chip, #f1ece3); }
+  [role='option'].active { background: var(--ks-chip, #e9ece6); }
   [role='option']:active { background: var(--ks-chip-strong); }
   .name { font-size: 0.95rem; font-weight: 600; overflow-wrap: anywhere; }
-  .detail { font-size: 0.8rem; color: var(--ks-muted, #6b655c); }
-  [role='option'].more { min-height: 44px; color: var(--ks-muted, #6b655c); font-size: 0.85rem; }
-  [role='option'].more:hover, [role='option'].more.active { color: var(--ks-ink, #22201c); }
-  .none { margin: 0.6rem 0.7rem; font-size: 0.9rem; color: var(--ks-muted, #6b655c); }
+  .detail { font-size: 0.8rem; color: var(--ks-muted, #5d6862); }
+  [role='option'].more { min-height: 44px; color: var(--ks-muted, #5d6862); font-size: 0.85rem; }
+  [role='option'].more:hover, [role='option'].more.active { color: var(--ks-ink, #1b2420); }
+  .none { margin: 0.6rem 0.7rem; font-size: 0.9rem; color: var(--ks-muted, #5d6862); }
 </style>

@@ -15,5 +15,5 @@
     display: inline-flex; align-items: center; gap: 0.3rem;
     font-size: 0.8rem; font-weight: 650;
   }
-  .tool[aria-pressed='true'] { background: var(--ks-ink, #22201c); color: #fff; }
+  .tool[aria-pressed='true'] { background: var(--ks-ink, #1b2420); color: #fff; }
 </style>

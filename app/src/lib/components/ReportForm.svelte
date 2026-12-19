@@ -250,7 +250,7 @@
   .wide { width: 100%; }
   .primary { background: var(--ks-accent-fill); color: #fff; font-weight: 600; }
   .primary:disabled { opacity: 0.45; cursor: default; }
-  .guide { margin: 0; padding: 0.5rem 0.7rem; border-left: 3px solid #c2410c; }
+  .guide { margin: 0; padding: 0.5rem 0.7rem; border-left: 3px solid var(--ks-accent-fill); }
   .field { display: grid; gap: 0.3rem; }
   .field label { font-weight: 600; }
   textarea, input[type='datetime-local'] {
@@ -266,6 +266,6 @@
   .row { display: flex; gap: 0.5rem; }
   .saved { gap: 0.6rem; }
   .chip:focus-visible, .plain:focus-visible, .wide:focus-visible, textarea:focus-visible, input:focus-visible {
-    outline: 3px solid #c2410c; outline-offset: 2px;
+    outline: 3px solid var(--ks-focus); outline-offset: 2px;
   }
 </style>

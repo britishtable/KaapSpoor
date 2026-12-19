@@ -408,7 +408,7 @@
   .danger { border-color: var(--ks-error); color: var(--ks-error); }
   .disclosure { justify-content: flex-start; width: 100%; }
   button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-    outline: 3px solid #c2410c; outline-offset: 2px;
+    outline: 3px solid var(--ks-focus); outline-offset: 2px;
   }
   .since { margin: 0; font-weight: 600; }
   .err { margin: 0; color: var(--ks-error); font-size: 0.9em; }
@@ -427,7 +427,7 @@
   .row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
   .ask { font-weight: 600; }
   .hikes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
-  .hikes li { padding: 0.25rem 0.6rem; border-left: 3px solid #c2410c; display: grid; gap: 0.3rem; }
+  .hikes li { padding: 0.25rem 0.6rem; border-left: 3px solid var(--ks-accent-fill); display: grid; gap: 0.3rem; }
   .head { display: flex; gap: 0.6rem; align-items: baseline; }
   .tag { font-size: 0.8em; padding: 0 0.4rem; border: 1px solid var(--ks-accent-text); border-radius: 0.3rem; color: var(--ks-accent-text); }
   .notes { margin: 0; }

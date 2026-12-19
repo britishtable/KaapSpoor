@@ -370,7 +370,7 @@
   .map { width: 100%; height: 100%; }
   aside { padding: 1rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6rem; }
   fieldset { display: grid; gap: 0.3rem; border: 1px solid #ddd; }
-  fieldset.active { border-color: #c2410c; }
+  fieldset.active { border-color: var(--ks-accent-fill); }
   .hint, .message { font-size: 0.85rem; }
   .message { color: #b45309; }
   .gaps { font-size: 0.85rem; color: #b45309; }

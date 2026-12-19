@@ -118,7 +118,7 @@
   ul { margin: 0.4rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; }
   li {
     display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; gap: 0.4rem 0.6rem; align-items: center;
-    padding: 0.25rem 0.6rem; border-left: 3px solid #c2410c;
+    padding: 0.25rem 0.6rem; border-left: 3px solid var(--ks-accent-fill);
   }
   .role { font-size: 0.8em; opacity: 0.7;  }
   .name { font-weight: 600; }

@@ -78,7 +78,7 @@
   p { margin: 0; }
   .muted { opacity: 0.75; }
   .summary { margin: 0; display: grid; gap: 0.6rem; }
-  .q { padding: 0.25rem 0.6rem; border-left: 3px solid #c2410c; display: grid; gap: 0.1rem; }
+  .q { padding: 0.25rem 0.6rem; border-left: 3px solid var(--ks-accent-fill); display: grid; gap: 0.1rem; }
   dt { font-weight: 600; }
   dd { margin: 0; }
   .list { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.9rem; }
@@ -91,5 +91,5 @@
     border: 0; border-radius: 999px;
     background: var(--ks-page-tonal); color: inherit;
   }
-  button:focus-visible { outline: 3px solid #c2410c; outline-offset: 2px; }
+  button:focus-visible { outline: 3px solid var(--ks-focus); outline-offset: 2px; }
 </style>

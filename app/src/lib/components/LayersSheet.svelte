@@ -147,25 +147,25 @@
     width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
   }
   .detail { display: grid; gap: 0.3rem; padding: 0.3rem 0 0.4rem; }
-  .detail input { width: 100%; accent-color: var(--ks-ink, #22201c); }
-  .open[aria-expanded='true'] { background: var(--ks-ink, #22201c); color: #fff; }
+  .detail input { width: 100%; accent-color: var(--ks-ink, #1b2420); }
+  .open[aria-expanded='true'] { background: var(--ks-ink, #1b2420); color: #fff; }
   .sheet {
     position: absolute; right: 0; top: 48px;
     width: min(22rem, calc(100vw - 20px));
     max-height: min(65vh, 34rem); overflow-y: auto; overscroll-behavior: contain;
-    background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c); border-radius: var(--ks-radius-card);
+    background: var(--ks-surface, #fafaf7); color: var(--ks-ink, #1b2420); border-radius: var(--ks-radius-card);
     padding: 0.3rem 0.9rem 0.9rem; box-shadow: var(--ks-shadow-pop);
   }
   h2 {
     margin: 0.7rem 0 0.2rem; font-size: 0.72rem; font-weight: 600;
-    text-transform: uppercase; letter-spacing: 0.08em; color: var(--ks-muted, #6b655c);
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--ks-muted, #5d6862);
   }
   label { display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.35rem 0; }
   /* The ink, as the slider: the browser's blue is the one colour here that is nobody's. */
-  input { width: 20px; height: 20px; margin: 0.1rem 0 0; flex: none; accent-color: var(--ks-ink, #22201c); }
+  input { width: 20px; height: 20px; margin: 0.1rem 0 0; flex: none; accent-color: var(--ks-ink, #1b2420); }
   .txt { display: flex; flex-direction: column; }
   .name { font-size: 0.9rem; }
-  .help { font-size: 0.74rem; color: var(--ks-muted, #6b655c); line-height: 1.35; }
+  .help { font-size: 0.74rem; color: var(--ks-muted, #5d6862); line-height: 1.35; }
   .sw { flex: none; width: 26px; height: 20px; position: relative; margin-top: 0.05rem; }
   svg.sw { width: 20px; height: 20px; margin: 0.05rem 3px 0; }
   .sw.dot::after {
@@ -186,7 +186,7 @@
   .radio .name { font-size: 0.9rem; }
   .get {
     align-self: flex-start; margin-top: 0.3rem; min-height: 40px; padding: 0 0.95rem; border: 0;
-    border-radius: 999px; background: var(--ks-ink, #22201c); color: #fff; font: inherit; font-size: 0.82rem; font-weight: 600;
+    border-radius: 999px; background: var(--ks-ink, #1b2420); color: #fff; font: inherit; font-size: 0.82rem; font-weight: 600;
   }
   .link { align-self: flex-start; border: 0; background: none; padding: 0.3rem 0; min-height: 40px; color: var(--ks-link, #2f6f9f); font: inherit; font-size: 0.78rem; text-decoration: underline; }
   .err { color: #b3261e; }
@@ -195,6 +195,6 @@
   .ask .link { margin-left: 0.6rem; }
   .done {
     width: 100%; margin-top: 0.6rem; min-height: 44px; border: 0; border-radius: 999px;
-    background: var(--ks-ink, #22201c); color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600;
+    background: var(--ks-ink, #1b2420); color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600;
   }
 </style>

@@ -13,7 +13,7 @@
 <style>
   .banner {
     display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 0 1rem; min-height: 48px; background: #c2410c; color: #fff; font-weight: 600;
+    padding: 0 1rem; min-height: 48px; background: var(--ks-accent-fill); color: #fff; font-weight: 600;
   }
   a {
     color: inherit; min-height: 48px; min-width: 48px; display: inline-flex;

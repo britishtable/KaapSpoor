@@ -69,7 +69,7 @@
     background: var(--ks-page-tonal); color: inherit;
   }
   button[aria-pressed='true'] { border: 2px solid var(--ks-here); }
-  button:focus-visible { outline: 3px solid #c2410c; outline-offset: 2px; }
+  button:focus-visible { outline: 3px solid var(--ks-focus); outline-offset: 2px; }
   p { margin: 0; font-variant-numeric: tabular-nums; }
   /* Read at arm's length, walking, in sun: the one large line on the page after its title. */
   .status { margin-top: 0.4rem; font-size: 1.4rem; line-height: 1.25; font-weight: 700; }

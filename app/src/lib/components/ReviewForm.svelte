@@ -174,6 +174,6 @@
     background: transparent; color: inherit;
   }
   .chip:focus-visible, .plain:focus-visible, .wide:focus-visible, textarea:focus-visible {
-    outline: 3px solid #c2410c; outline-offset: 2px;
+    outline: 3px solid var(--ks-focus); outline-offset: 2px;
   }
 </style>

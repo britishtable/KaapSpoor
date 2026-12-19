@@ -123,7 +123,7 @@
     border: 0; border-radius: 999px;
     background: var(--ks-page-tonal); color: inherit;
   }
-  button:focus-visible { outline: 3px solid #c2410c; outline-offset: 2px; }
+  button:focus-visible { outline: 3px solid var(--ks-focus); outline-offset: 2px; }
   .later { border-color: transparent; text-decoration: underline; }
   .err { color: var(--ks-error); }
   .hint { margin: 0 0 1rem; font-size: 0.9em; }

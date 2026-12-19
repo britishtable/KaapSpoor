@@ -466,7 +466,7 @@
 
 <style>
   .locator-figure { margin: 1rem 0; }
-  .locator:global(.picking) { cursor: crosshair; outline: 3px solid #c2410c; outline-offset: 2px; }
+  .locator:global(.picking) { cursor: crosshair; outline: 3px solid var(--ks-focus); outline-offset: 2px; }
   .locator {
     /* The page may ask for a taller map where it has the room. */
     height: var(--ks-locator-height, 14rem);

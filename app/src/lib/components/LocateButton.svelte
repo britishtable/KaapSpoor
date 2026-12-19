@@ -44,7 +44,7 @@
   .problem {
     margin: 0; max-width: 16rem; font-size: 0.8rem; line-height: 1.35; padding: 0.5rem 0.7rem;
     /* Its own ink: the note stays light in a dark scheme, where inherited text is white. */
-    background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c);
+    background: var(--ks-surface, #fafaf7); color: var(--ks-ink, #1b2420);
     border-radius: var(--ks-radius-row); box-shadow: var(--ks-shadow-control);
   }
 </style>

@@ -287,7 +287,7 @@
   .list li { padding: 0.25rem 0.6rem; border-left: 4px solid var(--pin); display: grid; gap: 0.25rem;
     border-radius: 0 0.3rem 0.3rem 0; }
   .list li:focus { outline: none; }
-  .list li:focus-visible { outline: 3px solid #c2410c; outline-offset: 2px; }
+  .list li:focus-visible { outline: 3px solid var(--ks-focus); outline-offset: 2px; }
   .list li.past { border-left-style: dotted; opacity: 0.85; }
   .flash { background: color-mix(in srgb, var(--pin) 14%, transparent); }
   @media (prefers-reduced-motion: no-preference) {
@@ -317,9 +317,9 @@
     justify-content: center; text-decoration: none; color: inherit; border-radius: 0.4rem;
     border: 1px solid var(--ks-page-outline);
   }
-  .btn:focus-visible { outline: 3px solid #c2410c; outline-offset: 2px; }
+  .btn:focus-visible { outline: 3px solid var(--ks-focus); outline-offset: 2px; }
   .slim { padding: 0 1rem; }
-  button:focus-visible, summary:focus-visible { outline: 3px solid #c2410c; outline-offset: 2px; }
+  button:focus-visible, summary:focus-visible { outline: 3px solid var(--ks-focus); outline-offset: 2px; }
   .history summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
   .history .list { margin-top: 0.4rem; }
 </style>

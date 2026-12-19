@@ -252,7 +252,7 @@ export function regionOutlines(): { source: GeoJSONSourceSpecification; layers: 
         type: 'fill',
         source: 'region-outlines',
         paint: {
-          'fill-color': '#c1663f',
+          'fill-color': '#3f7a66',
           'fill-opacity': ['interpolate', ['linear'], ['zoom'], REGION_FROM_ZOOM, 0.12, 11, 0]
         }
       },
@@ -261,7 +261,7 @@ export function regionOutlines(): { source: GeoJSONSourceSpecification; layers: 
         type: 'line',
         source: 'region-outlines',
         paint: {
-          'line-color': '#aa5a37',
+          'line-color': '#2f5d4e',
           'line-width': 1.2,
           'line-opacity': ['interpolate', ['linear'], ['zoom'], REGION_FROM_ZOOM, 0.9, 11, 0]
         }

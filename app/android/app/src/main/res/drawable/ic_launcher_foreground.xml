@@ -6,10 +6,10 @@
     android:viewportWidth="512"
     android:viewportHeight="512">
     <group android:scaleX="0.64" android:scaleY="0.64" android:translateX="93.44" android:translateY="90.88">
-        <path android:strokeColor="#FFFFFDF9" android:strokeWidth="38" android:strokeLineCap="round" android:pathData="M338 172 C300 118 180 128 180 204 C180 262 332 250 332 318" />
+        <path android:strokeColor="#FFFAFAF7" android:strokeWidth="38" android:strokeLineCap="round" android:pathData="M338 172 C300 118 180 128 180 204 C180 262 332 250 332 318" />
         <!-- the dotted tail: stroke-dasharray="0 47" as circles -->
-        <path android:fillColor="#FFFFFDF9" android:pathData="M317,318a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM299.02,359.89a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM256.65,378.67a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM209.95,377a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM167.45,357.8a15,15 0,1 1,30,0a15,15 0,1 1,-30,0Z" />
-        <path android:fillColor="#FFB85A34" android:pathData="M303,172a35,35 0,1 1,70,0a35,35 0,1 1,-70,0Z" />
-        <path android:fillColor="#FF22201C" android:pathData="M313,172a25,25 0,1 1,50,0a25,25 0,1 1,-50,0Z" />
+        <path android:fillColor="#FFFAFAF7" android:pathData="M317,318a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM299.02,359.89a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM256.65,378.67a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM209.95,377a15,15 0,1 1,30,0a15,15 0,1 1,-30,0ZM167.45,357.8a15,15 0,1 1,30,0a15,15 0,1 1,-30,0Z" />
+        <path android:fillColor="#FF2F5D4E" android:pathData="M303,172a35,35 0,1 1,70,0a35,35 0,1 1,-70,0Z" />
+        <path android:fillColor="#FFF2C230" android:pathData="M313,172a25,25 0,1 1,50,0a25,25 0,1 1,-50,0Z" />
     </group>
 </vector>

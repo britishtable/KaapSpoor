@@ -55,7 +55,7 @@
       border-radius: var(--ks-radius-card) var(--ks-radius-card) 0 0;
       background: var(--ks-page);
       max-height: 55vh;
-      box-shadow: 0 -4px 16px rgb(20 16 8 / 0.16);
+      box-shadow: 0 -4px 16px rgb(12 20 16 / 0.16);
     }
     .bar {
       flex: none;

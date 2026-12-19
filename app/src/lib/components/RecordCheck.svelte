@@ -73,21 +73,21 @@
 <style>
   .scrim {
     position: absolute; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center;
-    background: rgb(20 16 8 / 0.35);
+    background: rgb(12 20 16 / 0.35);
   }
   .sheet {
     width: 100%; max-width: 30rem; max-height: 92%; overflow-y: auto; margin: 8px; box-sizing: border-box;
     margin-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    background: var(--ks-surface, #fffdf9); color: var(--ks-ink, #22201c); border-radius: 18px;
-    padding: 1rem 1rem 1.1rem; box-shadow: 0 10px 30px rgb(20 16 8 / 0.3);
+    background: var(--ks-surface, #fafaf7); color: var(--ks-ink, #1b2420); border-radius: 18px;
+    padding: 1rem 1rem 1.1rem; box-shadow: 0 10px 30px rgb(12 20 16 / 0.3);
   }
   h2 { margin: 0 0 0.4rem; font-size: 1.15rem; }
   ul { list-style: none; margin: 0; padding: 0; }
   li { padding: 0.7rem 0; border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
   li:first-child { border-top: 0; }
   p { margin: 0; font-size: 0.93rem; line-height: 1.4; }
-  .how { margin-top: 0.3rem; font-size: 0.85rem; color: var(--ks-muted, #6b655c); }
-  .done p { color: var(--ks-muted, #6b655c); }
+  .how { margin-top: 0.3rem; font-size: 0.85rem; color: var(--ks-muted, #5d6862); }
+  .done p { color: var(--ks-muted, #5d6862); }
   .tick { color: #2e7d32; font-weight: 700; }
   button {
     min-height: 48px; padding: 0 1rem; font: inherit; font-size: 0.95rem; box-sizing: border-box;
