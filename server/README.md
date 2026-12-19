@@ -40,15 +40,19 @@ tests and deploys it when `server/**` changes on `main`. Measured locally with a
 
 Set up once:
 
-1. **Neon:** create a project in AWS Frankfurt (`eu-central-1`), database `spoorsny`. In its SQL editor run
-   `CREATE EXTENSION IF NOT EXISTS postgis;` so the app's role needs no extra privilege. Use the
-   **direct** connection string, not the pooled one: Flyway's migrations need a real session.
+1. **Neon:** done 2026-12-19. Project `spoorsny` (`hidden-resonance-03900468`, AWS Frankfurt, Postgres 18),
+   database `neondb`, PostGIS switched on, migrations V1 to V6 applied and the routes loaded by a local run
+   of the image. The repo is linked with `neon init`; the connection details are in the git-ignored
+   `.env.local` at the repo root. The server takes the **unpooled** one (`DATABASE_URL_UNPOOLED`): Flyway's
+   migrations need a real session. Flyway warns that Postgres 18 is newer than it has been tested with.
+   `neon.ts` lists services the project has switched on (Neon's own sign-in, a bucket, realtime); the
+   server uses none of them, only Postgres.
 2. **Fly:** `fly apps create spoorsny-api`, then
 
    ```sh
    fly secrets set -a spoorsny-api \
      KAAPSPOOR_JWT_SECRET="$(openssl rand -base64 48 | tr -d '\r\n')" \
-     SPRING_DATASOURCE_URL="jdbc:postgresql://<neon-host>/spoorsny?sslmode=require" \
+     SPRING_DATASOURCE_URL="jdbc:postgresql://<neon-host>/neondb?sslmode=require" \
      SPRING_DATASOURCE_USERNAME="<neon-role>" \
      SPRING_DATASOURCE_PASSWORD="<neon-password>"
    ```
