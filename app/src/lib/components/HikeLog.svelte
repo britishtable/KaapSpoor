@@ -399,12 +399,12 @@
   h2 { margin: 1rem 0 0; }
   button, .btn {
     min-height: 48px; padding: 0 1rem; font: inherit; cursor: pointer; box-sizing: border-box;
-    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
-    background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 999px;
+    background: var(--ks-page-tonal); color: inherit; display: inline-flex; align-items: center; justify-content: center;
     text-decoration: none;
   }
   .wide { width: 100%; }
-  .primary { background: #c2410c; border-color: #c2410c; color: #fff; font-weight: 600; }
+  .primary { background: var(--ks-accent-fill); color: #fff; font-weight: 600; }
   .danger { border-color: var(--ks-error); color: var(--ks-error); }
   .disclosure { justify-content: flex-start; width: 100%; }
   button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
@@ -418,7 +418,7 @@
   .field label:not(.check) { font-weight: 600; }
   input[type='date'], select, textarea {
     font: inherit; min-height: 48px; padding: 0.4rem 0.6rem; box-sizing: border-box; width: 100%;
-    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
+    border: 1px solid var(--ks-page-outline); border-radius: 12px;
     background: transparent; color: inherit;
   }
   textarea { min-height: 6rem; }
@@ -432,7 +432,7 @@
   .tag { font-size: 0.8em; padding: 0 0.4rem; border: 1px solid var(--ks-accent-text); border-radius: 0.3rem; color: var(--ks-accent-text); }
   .notes { margin: 0; }
   .review-line { margin: 0; font-weight: 600; }
-  .still { display: grid; gap: 0.6rem; padding: 0.75rem; border-radius: 0.4rem;
+  .still { display: grid; gap: 0.6rem; padding: 0.75rem; border-radius: 12px;
     border: 1px solid var(--ks-page-outline); }
   .still h3 { margin: 0; }
   .still-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
@@ -441,6 +441,6 @@
   .still .notes { overflow-wrap: anywhere; white-space: pre-wrap; }
   .answers { display: flex; gap: 0.4rem; }
   .answers button { flex: 1 1 0; padding: 0 0.5rem; }
-  button[aria-pressed='true'] { background: #c2410c; border-color: #c2410c; color: #fff; font-weight: 600; }
+  button[aria-pressed='true'] { background: var(--ks-accent-fill); color: #fff; font-weight: 600; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 </style>

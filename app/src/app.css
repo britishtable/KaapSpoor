@@ -36,6 +36,8 @@
      a system-white or system-black panel. Ink on paper is 16:1 by day, 13.6:1 by night. */
   --ks-page: #fffdf9;
   --ks-page-ink: #22201c;
+  /* A surface lifted off the canvas: a group of settings, a list of tracks. */
+  --ks-page-raised: #f6f0e6;
   /* The edge of a control on the canvas (a button, a field, a choice): 3.2:1 by day, 4.5:1 by
      night. The hairline above is for dividers, which need no such contrast. */
   --ks-page-outline: color-mix(in srgb, currentColor 50%, transparent);
@@ -54,6 +56,7 @@
     --ks-page-ink: #f1ece3;
     --ks-caveat: #f0a654;
     --ks-path-name: #d9a583;
+    --ks-page-raised: #2f2b25;
   }
 }
 body {
@@ -144,3 +147,73 @@ button, a, select, label, [role='option'] { -webkit-tap-highlight-color: transpa
 @media (pointer: coarse) {
   .maplibregl-map .maplibregl-ctrl-group button { width: 44px; height: 44px; }
 }
+
+/* ---- The pages behind the menu (Settings, My tracks, Account, a route) ----------------------
+   The same cloth as the map's chrome, on the page's own canvas: round controls, one filled
+   action a screen, quiet ones beside it, and rows of settings gathered on a lifted surface.
+   Everything here follows the colour scheme, as the pages do. */
+:root {
+  /* The fill of a quiet button, on the canvas or on a lifted surface. */
+  --ks-page-tonal: color-mix(in srgb, var(--ks-page-ink) 9%, transparent);
+  --ks-page-tonal-strong: color-mix(in srgb, var(--ks-page-ink) 16%, transparent);
+}
+.ks-page { padding: 0.5rem 1rem 3rem; max-width: 30rem; margin: 0 auto; }
+.ks-page h1 { margin: 0.25rem 0 1.25rem; font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.015em; }
+.ks-muted { color: var(--ks-page-muted); }
+
+/* A button on a page. Tonal by default; one .ks-btn-primary a screen. */
+.ks-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 48px; padding: 0 1.25rem; box-sizing: border-box;
+  border: 0; border-radius: 999px; background: var(--ks-page-tonal); color: inherit;
+  font: inherit; font-weight: 600; text-decoration: none;
+  transition: background-color 120ms ease;
+}
+@media (hover: hover) { .ks-btn:hover:not(:disabled) { background: var(--ks-page-tonal-strong); } }
+.ks-btn:active:not(:disabled) { background: var(--ks-page-tonal-strong); }
+.ks-btn:disabled { opacity: 0.5; }
+.ks-btn-primary { background: var(--ks-accent-fill); color: #fff; }
+@media (hover: hover) { .ks-btn-primary:hover:not(:disabled) { background: #96502f; } }
+.ks-btn-primary:active:not(:disabled) { background: #96502f; }
+.ks-btn-quiet { background: transparent; }
+.ks-btn-danger { color: var(--ks-error); }
+.ks-btn-small { min-height: 40px; padding: 0 1rem; font-size: 0.9rem; }
+.ks-btn-wide { width: 100%; }
+
+/* Rows that belong together (a group of settings, a list of tracks) on one lifted surface. */
+.ks-group { margin: 0; padding: 0; list-style: none; background: var(--ks-page-raised); border-radius: var(--ks-radius-card); overflow: hidden; }
+.ks-group > * { padding: 0.9rem 1rem; }
+.ks-group > * + * { border-top: 1px solid var(--ks-page-line); }
+/* What a group is, said above it. */
+.ks-group-title { margin: 1.75rem 0 0.5rem; padding: 0 0.25rem; font-size: 0.95rem; font-weight: 600; color: var(--ks-page-muted); }
+.ks-row-title { margin: 0; font-weight: 600; }
+.ks-row-about { margin: 0.15rem 0 0; font-size: 0.88rem; line-height: 1.4; color: var(--ks-page-muted); }
+
+/* A text field. */
+.ks-input {
+  width: 100%; min-height: 48px; padding: 0.4rem 0.85rem; box-sizing: border-box;
+  border: 1px solid var(--ks-page-outline); border-radius: 12px;
+  background: var(--ks-page); color: inherit; font: inherit;
+}
+
+/* A switch: a checkbox with role="switch", drawn as one. 44 px to hit. */
+.ks-switch {
+  appearance: none; flex: none; position: relative; width: 46px; height: 28px; margin: 8px 0;
+  border-radius: 999px; background: var(--ks-page-tonal-strong); cursor: pointer;
+  transition: background-color 140ms ease;
+}
+.ks-switch::before {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgb(20 16 8 / 0.3); transition: transform 140ms ease;
+}
+.ks-switch::after { content: ''; position: absolute; inset: -8px 0; }
+.ks-switch:checked { background: var(--ks-accent-fill); }
+.ks-switch:checked::before { transform: translateX(18px); }
+
+/* One of a few choices, side by side: radio buttons drawn as one control. */
+.ks-choice { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--ks-page-tonal); }
+.ks-choice label { position: relative; display: flex; align-items: center; min-height: 38px; padding: 0 1.1rem; border-radius: 999px; font-weight: 600; font-size: 0.92rem; }
+.ks-choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.ks-choice label:has(input:checked) { background: var(--ks-page); box-shadow: 0 1px 3px rgb(20 16 8 / 0.2); }
+.ks-choice label:has(input:focus-visible) { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ks-btn, .ks-switch, .ks-switch::before { transition: none; } }

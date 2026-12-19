@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { base } from '$app/paths';
   import { apiBaseUrl } from '$lib/api/config';
   import { session, signIn, register, signOut, SessionError } from '$lib/account/session';
   import { syncState } from '$lib/sync/sync';
@@ -62,73 +61,61 @@
   }
 </script>
 
-<div class="page">
+<div class="ks-page">
   <h1>Account</h1>
 
   {#if !available}
-    <p>Accounts aren't available in this build yet. Your hikes are saved on this device.</p>
+    <div class="ks-group"><p class="note">Accounts aren't available in this build yet. Your hikes are saved on this device.</p></div>
   {:else if $session}
-    <p class="who">Signed in as {$session.displayName}</p>
-    <p class="status" role="status">{statusLine}</p>
-    {#if $syncState.lastSyncedAt}<p class="hint">Last synced {relative($syncState.lastSyncedAt)}</p>{/if}
-    <p class="hint">Your hikes stay on this device.</p>
-    <button class="wide" onclick={leave}>Sign out</button>
+    <div class="ks-group">
+      <div>
+        <p class="who">Signed in as {$session.displayName}</p>
+      </div>
+      <div>
+        <p class="status" role="status">{statusLine}</p>
+        {#if $syncState.lastSyncedAt}<p class="ks-row-about">Last synced {relative($syncState.lastSyncedAt)}</p>{/if}
+        <p class="ks-row-about">Your hikes stay on this device.</p>
+      </div>
+    </div>
+    <button class="ks-btn ks-btn-wide out" onclick={leave}>Sign out</button>
   {:else}
     <form onsubmit={submit} novalidate>
       <h2>{mode === 'signin' ? 'Sign in' : 'Create account'}</h2>
       {#if mode === 'create'}
         <div class="field">
           <label for="acc-name">Display name</label>
-          <input id="acc-name" type="text" autocomplete="name" bind:value={displayName} required />
+          <input class="ks-input" id="acc-name" type="text" autocomplete="name" bind:value={displayName} required />
         </div>
       {/if}
       <div class="field">
         <label for="acc-email">Email</label>
-        <input id="acc-email" type="email" autocomplete="email" bind:value={email} required />
+        <input class="ks-input" id="acc-email" type="email" autocomplete="email" bind:value={email} required />
       </div>
       <div class="field">
         <label for="acc-password">Password</label>
-        <input id="acc-password" type="password" autocomplete={mode === 'signin' ? 'current-password' : 'new-password'}
+        <input class="ks-input" id="acc-password" type="password" autocomplete={mode === 'signin' ? 'current-password' : 'new-password'}
           bind:value={password} required aria-describedby={mode === 'create' ? 'acc-hint' : undefined} />
         {#if mode === 'create'}<span id="acc-hint" class="hint">At least 10 characters</span>{/if}
       </div>
       {#if error}<p class="err" role="alert">{error}</p>{/if}
-      <button class="wide primary" type="submit" disabled={busy}>{mode === 'signin' ? 'Sign in' : 'Create account'}</button>
-      <button class="link" type="button" onclick={switchMode}>
+      <button class="ks-btn ks-btn-wide ks-btn-primary" type="submit" disabled={busy}>{mode === 'signin' ? 'Sign in' : 'Create account'}</button>
+      <button class="ks-btn ks-btn-wide ks-btn-quiet" type="button" onclick={switchMode}>
         {mode === 'signin' ? 'New here? Create account' : 'Already have an account? Sign in'}
       </button>
       <p class="hint">You don't need an account to browse routes or keep a hike log. An account lets your hikes sync between devices.</p>
     </form>
   {/if}
-
-  <p><a href="{base}/">Back</a></p>
 </div>
 
 <style>
-  .page { padding: 1rem; max-width: 28rem; margin: 0 auto; display: grid; gap: 0.75rem; }
-  h1, h2 { margin: 0; }
-  h2 { margin-top: 0.5rem; }
-  form { display: grid; gap: 0.75rem; }
-  .field { display: grid; gap: 0.3rem; }
-  .field label { font-weight: 600; }
-  input {
-    font: inherit; min-height: 48px; padding: 0.4rem 0.6rem; box-sizing: border-box; width: 100%;
-    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
-    background: transparent; color: inherit;
-  }
-  button {
-    min-height: 48px; padding: 0 1rem; font: inherit; cursor: pointer; box-sizing: border-box;
-    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
-    background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center;
-  }
-  button:disabled { opacity: 0.6; cursor: default; }
-  .wide { width: 100%; }
-  .primary { background: #c2410c; border-color: #c2410c; color: #fff; font-weight: 600; }
-  .link { border: none; text-decoration: underline; }
-  button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #c2410c; outline-offset: 2px; }
-  .who { margin: 0; font-weight: 600; font-size: 1.15em; }
-  .err { margin: 0; color: var(--ks-error); font-size: 0.9em; }
-  .hint { margin: 0; font-size: 0.85em; opacity: 0.75; }
-  .status { margin: 0; }
-  a { color: inherit; }
+  h2 { margin: 0 0 0.25rem; font-size: 1.2rem; }
+  form { display: grid; gap: 0.9rem; }
+  .field { display: grid; gap: 0.35rem; }
+  .field label { font-weight: 600; font-size: 0.92rem; }
+  .who { margin: 0; font-weight: 700; font-size: 1.15rem; }
+  .status, .note { margin: 0; }
+  .note { line-height: 1.45; }
+  .out { margin-top: 1rem; }
+  .err { margin: 0; color: var(--ks-error); font-size: 0.9rem; }
+  .hint { margin: 0; font-size: 0.85rem; line-height: 1.4; color: var(--ks-page-muted); }
 </style>

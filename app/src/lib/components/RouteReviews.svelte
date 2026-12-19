@@ -88,8 +88,8 @@
   .text { overflow-wrap: anywhere; white-space: pre-wrap; max-width: 65ch; }
   button {
     min-height: 48px; padding: 0 1rem; font: inherit; cursor: pointer; box-sizing: border-box; width: 100%;
-    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
-    background: transparent; color: inherit;
+    border: 0; border-radius: 999px;
+    background: var(--ks-page-tonal); color: inherit;
   }
   button:focus-visible { outline: 3px solid #c2410c; outline-offset: 2px; }
 </style>

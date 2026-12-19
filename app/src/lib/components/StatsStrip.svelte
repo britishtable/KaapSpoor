@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { RouteContent } from '../data/types';
+  import { summariseGrade } from '../data/grade';
   /**
    * `hasPlan` is true once the route page has resolved a real plan (a chosen
    * main). RoutePlan then owns the drawn-line figures — distance and ascent —
@@ -10,13 +11,34 @@
    * reverse (final review, I5). An undrawn route has no plan and behaves
    * exactly as before: this strip is the only place its figures appear.
    */
-  let { route, hasPlan = false }: { route: RouteContent; hasPlan?: boolean } = $props();
+  let { route, hasPlan = false, compact = false }: { route: RouteContent; hasPlan?: boolean; compact?: boolean } = $props();
   // A multi-day hike's figures are its days' (MultiDayHike), and one of them may be a published
   // distance the whole line's measure would contradict: the line's own figures are not repeated here.
+  let short = $derived(summariseGrade(route.grade));
   let lineFigures = $derived(!!route.lineStats && !hasPlan && !route.multiDay);
 </script>
 
+{#if compact}
+  <!-- The overview beside the map: the short figures in one line, and the grade as its level
+       and stars alone. The guide's sentences about them are the route page's. -->
+  <dl class="brief">
+    {#if route.grade}
+      <div><dt>Grade</dt><dd>{#if short.level}{short.level}{#if short.stars}&nbsp;{short.stars}{/if}{:else}{route.grade}{/if}{#if route.gradeSource === 'prose'}<span class="caveat" title="Inferred from prose, not a labelled field">~</span>{/if}</dd></div>
+    {/if}
+    {#if route.lineStats && lineFigures}
+      <div><dt>Distance</dt><dd>{(route.lineStats.distanceM / 1000).toFixed(1)} km</dd></div>
+      {#if route.lineStats.ascentM !== null}
+        <div><dt>Ascent</dt><dd title="Estimated from a 30 m elevation model">≈ {route.lineStats.ascentM} m</dd></div>
+      {/if}
+    {/if}
+    {#if route.heightGain && !(route.lineStats && lineFigures && route.lineStats.ascentM !== null)}
+      <div class="long"><dt>Height gain</dt><dd>{route.heightGain}</dd></div>
+    {/if}
+    {#if route.time}<div class="long"><dt>Time</dt><dd>{route.time}</dd></div>{/if}
+  </dl>
+{:else}
 <dl class="stats">
+
   {#if route.grade}
     <div><dt>Grade</dt><dd>{route.grade}{#if route.gradeSource === 'prose'}<span class="caveat" title="Inferred from prose, not a labelled field">~</span>{/if}</dd></div>
   {/if}
@@ -34,11 +56,21 @@
     {/if}
   {/if}
 </dl>
+{/if}
 
 <style>
-  /* A row apart is closer than a column apart: wrapped, the facts still read as one block. */
-  .stats { display: flex; gap: 0.6rem 1.5rem; flex-wrap: wrap; margin: 0; }
-  dt { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
-  dd { margin: 0; }
+  /* Set like the legend in a map sheet's margin: what it is on the left, its value beside it,
+     a hairline between. The guide's own figures are sentences more often than numbers
+     ("2 hrs up, 2 down depending on fitness"), so each gets the row's whole width. */
+  .stats { display: grid; margin: 0; border-top: 1px solid var(--ks-page-line); }
+  .stats > div { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); gap: 0.75rem; align-items: baseline; padding: 0.5rem 0; border-bottom: 1px solid var(--ks-page-line); }
+  dt { font-size: 0.85rem; color: var(--ks-page-muted); }
+  dd { margin: 0; line-height: 1.35; font-variant-numeric: tabular-nums; }
+  .brief { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin: 0; }
+  .brief dt { font-size: 0.8rem; }
+  .brief dd { font-weight: 600; }
+  /* A sentence from the guide: its own row, one line of it. */
+  .brief .long { flex: 1 0 100%; min-width: 0; }
+  .brief .long dd { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .caveat { opacity: 0.7; cursor: help; }
 </style>

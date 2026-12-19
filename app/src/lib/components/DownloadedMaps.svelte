@@ -34,12 +34,12 @@
 
 {#if $regionPacksOn}
   <section class="maps" aria-labelledby="maps-h">
-    <h2 id="maps-h">Downloaded maps</h2>
+    <h2 id="maps-h" class="ks-group-title">Downloaded maps</h2>
     <p class="lead">
       With signal the map loads as you look at it. Download a region to use its map with no signal.
     </p>
     <p class="used">{used > 0 ? `Using ${mb(used)} on this phone` : 'Nothing downloaded yet'}</p>
-    <ul>
+    <ul class="ks-group">
       {#each rows as id (id)}
         <li>
           <RegionPackRow regionId={id} {connection} />
@@ -67,13 +67,12 @@
 {/if}
 
 <style>
-  .maps { display: grid; gap: 0.4rem; margin: 1.5rem 0; }
-  h2 { margin: 0; font-size: 1.2rem; }
-  .lead, .used { margin: 0; font-size: 0.9rem; line-height: 1.4; }
-  .used { color: var(--ks-muted, #6b655c); }
-  ul { list-style: none; margin: 0.3rem 0 0; padding: 0; }
-  li { border-top: 1px solid var(--ks-page-outline, #d8d2c6); }
-  .sat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.8rem; padding: 0 0 0.5rem 0.9rem; font-size: 0.85rem; }
+  .maps { display: grid; gap: 0.4rem; }
+  h2 { margin-bottom: 0.1rem; }
+  .lead, .used { margin: 0; padding: 0 0.25rem; font-size: 0.9rem; line-height: 1.4; }
+  .used { color: var(--ks-page-muted); margin-bottom: 0.4rem; }
+  li { padding-top: 0.45rem; padding-bottom: 0.45rem; }
+  .sat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.8rem; padding: 0; font-size: 0.85rem; }
   .sat .name { font-weight: 600; }
   .state { color: var(--ks-muted, #6b655c); font-size: 0.8rem; }
   .err { color: var(--ks-error, #b3261e); }

@@ -307,10 +307,10 @@
   .answers button { flex: 1 1 0; }
   button {
     min-height: 48px; padding: 0 0.75rem; font: inherit; cursor: pointer; box-sizing: border-box;
-    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
-    background: transparent; color: inherit;
+    border: 0; border-radius: 999px;
+    background: var(--ks-page-tonal); color: inherit;
   }
-  button[aria-pressed='true'] { background: #c2410c; border-color: #c2410c; color: #fff; font-weight: 600; }
+  button[aria-pressed='true'] { background: var(--ks-accent-fill); color: #fff; font-weight: 600; }
   .wide { width: 100%; margin-top: 0.2rem; }
   .btn {
     min-height: 48px; padding: 0 1rem; box-sizing: border-box; display: inline-flex; align-items: center;

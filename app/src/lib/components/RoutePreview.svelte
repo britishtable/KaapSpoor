@@ -5,6 +5,7 @@
   import StatsStrip from './StatsStrip.svelte';
   import ProvenanceNote from './ProvenanceNote.svelte';
   import MentionedPaths from './MentionedPaths.svelte';
+  import { routeSummary } from '../data/summary';
   import TrailFacts from './TrailFacts.svelte';
   import MultiDayHike from './MultiDayHike.svelte';
   import type { Landmark } from '../map/landmarks';
@@ -21,6 +22,7 @@
     | { status: 'failed' };
 
   let view = $state<View>({ status: 'loading' });
+  const summary = (r: RouteContent) => routeSummary(r.sections);
 
   $effect(() => {
     const id = routeId;
@@ -74,9 +76,9 @@
     {@const r = view.route}
     <div class="body" data-testid="preview-body">
       <p class="crumb">{r.area.map(humanizeArea).join(' / ')}</p>
-      <StatsStrip route={r} />
+      <StatsStrip route={r} compact />
       <!-- Wrapped for separation: StatsStrip's values and the note both carry
-           zero margin, so unwrapped the note butts straight onto the height-gain
+           zero margin, so unwrapped the note butts straight onto the last
            figure and reads as part of that field rather than as a statement
            about the position. Found by looking at it, not by a test. -->
       <div class="provenance"><ProvenanceNote route={r} /></div>
@@ -85,15 +87,17 @@
         <MultiDayHike hike={r.multiDay} routeId={r.id} chosen={$openHike?.routeId === r.id ? $openHike.day : null} onday={chooseDay} {onplace} />
       {/if}
       <MentionedPaths names={r.mentionedPaths} />
-      {#if r.trail}<TrailFacts trail={r.trail} source={r.source} />{/if}
-
-      {#each Object.entries(r.sections) as [heading, text]}
-        {#if heading}<h3>{heading}</h3>{/if}
-        <p class="prose">{text}</p>
-      {/each}
-
-      <a class="more" href="{base}/route/{r.id}">Open the full route page</a>
+      <!-- What the route is, in a few lines. The whole write-up is the route page's: printed
+           here it buried the way on to that page under several screens of text. -->
+      {#if summary(r)}
+        <p class="prose">{summary(r)}</p>
+      {:else if r.trail}
+        <!-- A trail from the path network has no write-up: its facts are all there is to say. -->
+        <TrailFacts trail={r.trail} source={r.source} />
+      {/if}
     </div>
+    <!-- Outside the scrolling body, so the way on is always in reach. -->
+    <div class="on"><a class="ks-btn ks-btn-primary ks-btn-wide" href="{base}/route/{r.id}">Open full route</a></div>
   {/if}
 </section>
 
@@ -119,24 +123,12 @@
     :global(aside.sheet) h2 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     :global(aside.sheet) header button { position: absolute; top: 8px; right: 0.75rem; z-index: 1; width: 44px; height: 44px; }
   }
-  .body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--ks-inset, 0.5rem) 0.75rem; }
+  .body { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 0 var(--ks-inset, 0.5rem) 0.75rem; }
   .crumb { margin: 0 0 0.75rem; font-size: 0.85em; opacity: 0.7; }
-  h3 { margin: 1rem 0 0.25rem; font-size: 0.95rem; }
   .provenance { margin: 0.75rem 0; }
-  /* NOT white-space: pre-line, though the newlines in the source tempt it. They
-     are not paragraph breaks -- the crawl split label/value pairs across them,
-     so preserving them renders lines that begin with ": " and ", " (measured on
-     Spring Step-Over, whose Location section became three fragments). The route
-     page collapses them and reads as prose; this now matches it. */
-  .prose { margin: 0.5rem 0; line-height: 1.5; }
+  /* Four lines of it: enough to know the route, short enough to leave the map in view. */
+  .prose { margin: 0.75rem 0 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .muted { padding: 0 0.5rem; color: var(--ks-page-muted); }
   .failed { padding: 0 0.5rem; color: var(--ks-error); }
-  /* The way on from the preview, so it is a button to press, not a line of underlined text. */
-  .more {
-    display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 1.1rem; padding: 0 1rem;
-    border-radius: 999px; box-shadow: inset 0 0 0 1px var(--ks-page-outline);
-    color: inherit; font-weight: 600; font-size: 0.92rem; text-decoration: none;
-  }
-  .more:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
-  .more:active { background: color-mix(in srgb, currentColor 14%, transparent); }
+  .on { flex: none; padding: 0.6rem var(--ks-inset, 0.5rem) 0.75rem; border-top: 1px solid var(--ks-page-line); }
 </style>

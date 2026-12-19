@@ -120,8 +120,8 @@
   .answers button { flex: 1 1 0; padding: 0 0.5rem; }
   button {
     min-height: 48px; padding: 0 0.75rem; font: inherit; cursor: pointer; box-sizing: border-box;
-    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
-    background: transparent; color: inherit;
+    border: 0; border-radius: 999px;
+    background: var(--ks-page-tonal); color: inherit;
   }
   button:focus-visible { outline: 3px solid #c2410c; outline-offset: 2px; }
   .later { border-color: transparent; text-decoration: underline; }

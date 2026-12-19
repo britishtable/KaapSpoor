@@ -111,11 +111,11 @@
      one thing to do. 44 px to hit, 36 px to look at. */
   .get {
     position: relative; min-height: 36px; margin: 4px 0; padding: 0 0.95rem;
-    border: 1px solid var(--ks-page-outline, #8a857d); border-radius: 999px;
-    background: none; color: inherit; font: inherit; font-size: 0.85rem; font-weight: 600;
+    border: 0; border-radius: 999px;
+    background: var(--ks-page-tonal); color: inherit; font: inherit; font-size: 0.85rem; font-weight: 600;
   }
   .get::after { content: ''; position: absolute; inset: -5px 0; }
-  .get:active { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .get:active { background: var(--ks-page-tonal-strong); }
   .link {
     min-height: 44px; padding: 0 0.2rem; border: 0; background: none; color: var(--ks-link, #2f6f9f);
     font: inherit; font-size: 0.85rem; text-decoration: underline;

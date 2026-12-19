@@ -151,96 +151,95 @@
 
 <svelte:head><title>My tracks · Spoorsny</title></svelte:head>
 
-<div class="page">
+<div class="ks-page">
   {#if open}
-    <p class="back"><button type="button" class="plain" onclick={() => show(null)}>‹ All tracks</button></p>
+    <button type="button" class="ks-btn ks-btn-small ks-btn-quiet all" onclick={() => show(null)}>‹ All tracks</button>
     <input class="name" aria-label="Track name" value={open.name} onchange={(e) => void renameTrack(open!.id, e.currentTarget.value)} />
     <p class="line">{trackLine(open)}</p>
     {#if hasHeights}
       <div class="profile"><RouteProfile {coords} /></div>
-      {#if open.heightsFrom === 'map'}<p class="muted">Heights read from the map: the file had none.</p>{/if}
+      {#if open.heightsFrom === 'map'}<p class="note">Heights read from the map: the file had none.</p>{/if}
     {:else if reading === open.id}
-      <p class="muted">Reading heights from the map…</p>
+      <p class="note">Reading heights from the map…</p>
     {:else}
-      <p class="muted">No heights in this track</p>
+      <p class="note">No heights in this track</p>
     {/if}
-    {#if open.marks.length}<p class="muted">{open.marks.length} marked {open.marks.length === 1 ? 'spot' : 'spots'}</p>{/if}
+    {#if open.marks.length}<p class="note">{open.marks.length} marked {open.marks.length === 1 ? 'spot' : 'spots'}</p>{/if}
     {#if !mapped}
-      <p class="muted">This track is outside the country Spoorsny maps, so the map can't show it. It is kept here, and can still be followed and exported.</p>
+      <p class="note">This track is outside the country Spoorsny maps, so the map can't show it. It is kept here, and can still be followed and exported.</p>
     {/if}
     <div class="actions">
-      {#if mapped}<button type="button" class="go" onclick={() => void showOnMap()}>Show on map</button>{/if}
-      <button type="button" onclick={() => void follow(false)}>Follow</button>
-      <button type="button" onclick={() => void follow(true)}>Follow in reverse</button>
-      <button type="button" onclick={() => void exportGpx()}>Export GPX</button>
-      <button type="button" class:danger={confirming} onclick={() => void remove()}>{confirming ? 'Tap again to delete' : 'Delete'}</button>
+      {#if mapped}<button type="button" class="ks-btn ks-btn-primary ks-btn-wide" onclick={() => void showOnMap()}>Show on map</button>{/if}
+      <div class="pair">
+        <button type="button" class="ks-btn" onclick={() => void follow(false)}>Follow</button>
+        <button type="button" class="ks-btn" onclick={() => void follow(true)}>Follow in reverse</button>
+      </div>
+      <div class="pair">
+        <button type="button" class="ks-btn ks-btn-quiet" onclick={() => void exportGpx()}>Export GPX</button>
+        <button type="button" class="ks-btn ks-btn-quiet ks-btn-danger" class:sure={confirming} onclick={() => void remove()}>{confirming ? 'Tap again to delete' : 'Delete'}</button>
+      </div>
     </div>
     {#if problem}<p class="error" role="alert">{problem}</p>{/if}
   {:else}
-    <h1>My tracks</h1>
-    <label class="import" class:busy>
-      <input type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" aria-label="Import GPX file" onchange={onFile} disabled={busy} />
-      <span>{busy ? 'Importing…' : 'Import GPX'}</span>
-    </label>
+    <div class="top">
+      <h1>My tracks</h1>
+      <label class="import" class:busy>
+        <input type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" aria-label="Import GPX file" onchange={onFile} disabled={busy} />
+        <span class="ks-btn ks-btn-small ks-btn-primary">{busy ? 'Importing…' : 'Import GPX'}</span>
+      </label>
+    </div>
     {#if problem}<p class="error" role="alert">{problem}</p>{/if}
-    {#if note}<p class="muted" role="status">{note}</p>{/if}
+    {#if note}<p class="note" role="status">{note}</p>{/if}
     {#if ready && $savedTracks.length === 0}
-      <p class="empty">Import a GPX file from a watch or another app to see it on the map and follow it. Tracks you record and save are kept here too. They stay on this device.</p>
+      <div class="ks-group"><p class="empty">Import a GPX file from a watch or another app to see it on the map and follow it. Tracks you record and save are kept here too. They stay on this device.</p></div>
     {/if}
-    <ul>
-      {#each $savedTracks as t (t.id)}
-        <li>
-          <button type="button" class="row" onclick={() => show(t.id)}>
-            <span class="tname">{t.name}</span>
-            <span class="tline">{trackLine(t)}</span>
-          </button>
-          <input type="checkbox" role="switch" aria-label="Show {t.name} on the map" checked={t.visible}
-            onchange={(e) => void setTrackVisible(t.id, e.currentTarget.checked)} />
-        </li>
-      {/each}
-    </ul>
-    <p><a href="{base}/">Back to the map</a></p>
+    {#if $savedTracks.length}
+      <ul class="ks-group">
+        {#each $savedTracks as t (t.id)}
+          <li>
+            <button type="button" class="row" onclick={() => show(t.id)}>
+              <span class="tname">{t.name}</span>
+              <span class="tline">{trackLine(t)}</span>
+            </button>
+            <input type="checkbox" role="switch" class="ks-switch" aria-label="Show {t.name} on the map" checked={t.visible}
+              onchange={(e) => void setTrackVisible(t.id, e.currentTarget.checked)} />
+          </li>
+        {/each}
+      </ul>
+      <p class="note key">The switch shows a track on the map.</p>
+    {/if}
   {/if}
 </div>
 
 <style>
-  .page { padding: 1rem 1rem 3rem; max-width: 28rem; margin: 0 auto; }
-  h1 { margin: 0.5rem 0 1rem; }
-  ul { list-style: none; margin: 1rem 0; padding: 0; }
-  li { display: flex; align-items: center; gap: 0.5rem; border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
-  li:last-child { border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+  .top h1 { margin: 0.25rem 0; }
+  ul { margin-top: 0.5rem; }
+  li { display: flex; align-items: center; gap: 0.75rem; padding-top: 0.25rem; padding-bottom: 0.25rem; }
   .row {
-    flex: 1; min-width: 0; display: grid; gap: 0.15rem; text-align: left; padding: 0.7rem 0;
-    border: 0; border-radius: 0; background: transparent; min-height: 56px;
+    flex: 1; min-width: 0; display: grid; gap: 0.15rem; text-align: left; padding: 0.55rem 0;
+    border: 0; background: transparent; color: inherit; font: inherit; min-height: 56px;
   }
   .tname { font-weight: 600; overflow-wrap: anywhere; }
-  .tline, .muted, .line { font-size: 0.9rem; color: var(--ks-muted, #6b655c); }
-  .line { margin: 0.4rem 0 0.8rem; }
-  .muted { margin: 0.4rem 0; }
-  input[role='switch'] { width: 1.5rem; height: 1.5rem; margin: 0 0.25rem; accent-color: #c2410c; flex: none; }
-  button, .import span {
-    min-height: 48px; padding: 0 1rem; font: inherit; box-sizing: border-box; color: inherit;
-    border: 1px solid var(--ks-page-outline, color-mix(in srgb, currentColor 30%, transparent)); border-radius: 0.4rem;
-    background: transparent;
-  }
-  .import { display: inline-block; position: relative; }
-  .import span { display: inline-flex; align-items: center; font-weight: 600; }
-  .import input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
-  .import:focus-within span { outline: 2px solid #c2410c; outline-offset: 2px; }
+  .tline, .note, .line { font-size: 0.9rem; color: var(--ks-page-muted); }
+  .line { margin: 0.2rem 0 0.9rem; }
+  .note { margin: 0.5rem 0; line-height: 1.4; }
+  .key { padding: 0 0.25rem; font-size: 0.85rem; }
+  .import { display: inline-block; position: relative; flex: none; }
+  .import input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+  .import:focus-within span { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
   .import.busy span { opacity: 0.55; }
-  .plain { border-color: transparent; padding: 0; }
-  .back { margin: 0.25rem 0 0.5rem; }
+  .all { margin: 0 0 0.5rem -0.75rem; }
   .name {
-    width: 100%; box-sizing: border-box; font: inherit; font-size: 1.35rem; font-weight: 700; color: inherit;
-    padding: 0.4rem 0.5rem; margin-left: -0.5rem; background: transparent;
-    border: 1px solid transparent; border-radius: 0.4rem;
+    width: 100%; box-sizing: border-box; font: inherit; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; color: inherit;
+    padding: 0.35rem 0.6rem; margin-left: -0.6rem; background: transparent;
+    border: 1px solid transparent; border-radius: 12px;
   }
-  .name:hover, .name:focus { border-color: var(--ks-page-outline, color-mix(in srgb, currentColor 30%, transparent)); }
-  .profile { margin: 0.5rem 0; }
-  .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
-  .go { background: #c2410c; border-color: #c2410c; color: #fff; font-weight: 600; }
-  .danger { border-color: var(--ks-error, #b3261e); color: var(--ks-error, #b3261e); }
-  .empty { line-height: 1.45; }
-  .error { margin: 0.6rem 0 0; color: var(--ks-error, #b3261e); }
-  a { color: inherit; }
+  .name:hover, .name:focus { border-color: var(--ks-page-outline); }
+  .profile { margin: 0.5rem 0; padding: 0.75rem; background: var(--ks-page-raised); border-radius: var(--ks-radius-card); }
+  .actions { display: grid; gap: 0.6rem; margin-top: 1.25rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .sure { background: color-mix(in srgb, var(--ks-error) 14%, transparent); }
+  .empty { margin: 0; line-height: 1.45; }
+  .error { margin: 0.6rem 0 0; color: var(--ks-error); }
 </style>

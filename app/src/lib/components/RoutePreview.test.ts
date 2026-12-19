@@ -100,6 +100,18 @@ describe('RoutePreview', () => {
     expect(screen.queryByTestId('preview-loading')).toBeNull();
   });
 
+  it('gives one short summary, not the whole write-up: that is the route page', async () => {
+    render(RoutePreview, { routeId: 'a' });
+    (await requestFor('a')).ok({
+      ...content('a', 'Blind Gully'),
+      sections: { Location: 'Park at the top of the avenue.', Overview: 'A long walk up a big hill.', 'Route Description': 'Left at the cairn, then up.' }
+    });
+    await waitFor(() => expect(screen.getByText('A long walk up a big hill.')).toBeTruthy());
+    expect(screen.queryByText('Park at the top of the avenue.')).toBeNull();
+    expect(screen.queryByText('Left at the cairn, then up.')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Route Description' })).toBeNull();
+  });
+
   it('says so when the fetch fails, rather than rendering an empty panel', async () => {
     render(RoutePreview, { routeId: 'a' });
     (await requestFor('a')).fail();

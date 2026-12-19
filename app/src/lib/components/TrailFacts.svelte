@@ -60,7 +60,7 @@
 <style>
   .trail { max-width: 68ch; }
   .trail p { margin: 0.4rem 0; }
-  .label { font-size: 0.75em; text-transform: uppercase; opacity: 0.7; margin-right: 0.35rem; }
+  .label { font-size: 0.75em; opacity: 0.7; margin-right: 0.35rem; }
   .legs { margin: 0.4rem 0; padding-left: 1.25rem; }
   .legs li { margin: 0.25rem 0; }
   .note { font-size: 0.9em; opacity: 0.85; }

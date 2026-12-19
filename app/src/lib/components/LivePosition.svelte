@@ -65,8 +65,8 @@
   .live { display: grid; gap: 0.25rem; margin: 0 0 1rem; }
   button {
     min-height: 48px; width: 100%; padding: 0 1rem; font: inherit; cursor: pointer;
-    border: 1px solid var(--ks-page-outline); border-radius: 0.4rem;
-    background: transparent; color: inherit;
+    border: 0; border-radius: 999px;
+    background: var(--ks-page-tonal); color: inherit;
   }
   button[aria-pressed='true'] { border: 2px solid var(--ks-here); }
   button:focus-visible { outline: 3px solid #c2410c; outline-offset: 2px; }

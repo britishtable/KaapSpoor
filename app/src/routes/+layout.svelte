@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import { base } from '$app/paths';
   import { page } from '$app/state';
+  import { afterNavigate } from '$app/navigation';
   import { hydrate } from '$lib/journal/store';
   import { restoreSession } from '$lib/account/session';
   import { startSync } from '$lib/sync/sync';
@@ -12,6 +13,15 @@
   import UpgradeBanner from '$lib/components/UpgradeBanner.svelte';
   import type { LayoutProps } from './$types';
   let { children }: LayoutProps = $props();
+  // Back to the map as it was left (its area, its open route), when the map is where this page
+  // was reached from; a page opened on its own goes to the map afresh.
+  let fromApp = false;
+  afterNavigate(({ from }) => { if (from) fromApp = true; });
+  function back(e: MouseEvent) {
+    if (!fromApp || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    history.back();
+  }
   onMount(() => {
     if (NATIVE) void import('$lib/native/start').then((m) => m.startNative());
     restoreSession();
@@ -23,20 +33,29 @@
   });
 </script>
 
-<!-- The map page has its own bar (MapToolbar), so it keeps the whole screen. -->
+<!-- The map page has its own bar (MapToolbar), so it keeps the whole screen. Every other page
+     is one step off the map, and its bar is the way back to it. -->
 {#if page.route.id !== '/'}
-  <header><a href="{base}/">Spoorsny</a> · <a href="{base}/tracks">My tracks</a> · <a href="{base}/settings">Settings</a> · <a href="{base}/account">Account</a></header>
+  <header>
+    <a class="back" href="{base}/" onclick={back}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      Map
+    </a>
+  </header>
 {/if}
 <UpgradeBanner />
 <ActiveHikeBanner />
 <main>{@render children()}</main>
 
 <style>
-  /* The pages' bar: the name first and firm, the two places after it quiet until pointed at. */
-  header { padding: 0.75rem 1rem; border-bottom: 1px solid var(--ks-page-line); font-size: 0.92rem; color: var(--ks-page-muted); }
-  header a { display: inline-block; padding: 0.35rem 0.15rem; color: var(--ks-page-ink); text-decoration: none; border-radius: 4px; }
-  header a:first-child { font-weight: 700; letter-spacing: 0.01em; }
-  header a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  /* The pages' bar: one round control, the map's own kind, that goes back to the map. */
+  header { padding: 0.6rem 0.75rem 0.25rem; }
+  .back {
+    display: inline-flex; align-items: center; gap: 0.15rem; min-height: 40px; padding: 0 0.95rem 0 0.55rem;
+    border-radius: 999px; background: var(--ks-page-tonal); color: var(--ks-page-ink);
+    font-weight: 600; font-size: 0.95rem; text-decoration: none;
+  }
+  .back:hover, .back:active { background: var(--ks-page-tonal-strong); }
   /* body now has a definite height (see app.css), so main's flex-basis
      resolves to a real pixel height rather than content size. That makes
      .split's `height: 100%` on the home page resolve against the viewport

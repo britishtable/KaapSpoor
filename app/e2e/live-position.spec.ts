@@ -93,7 +93,7 @@ test.describe('live position', () => {
     await page.getByRole('button', { name: 'Show where I am' }).click();
     await expect.poll(() => watching(page)).toBe(1);
     // A client-side navigation: the document, and so the counter, lives on.
-    await page.getByRole('link', { name: 'Home' }).first().click();
+    await page.getByRole('link', { name: 'Map' }).first().click();
     await expect(page.getByRole('button', { name: 'Stop showing where I am' })).toHaveCount(0);
     await expect.poll(() => watching(page)).toBe(0);
   });
