@@ -38,6 +38,8 @@ Neon Postgres database in the same city. `Dockerfile` builds the image; `.github
 tests and deploys it when `server/**` changes on `main`. Measured locally with a 512 MB limit: started in
 8 seconds and held about 300 MB.
 
+Live since 2026-12-19 at `https://api.spoorsny.app` (also `https://spoorsny-api.fly.dev`). The steps below are done and are kept for rebuilding it. DNS for `spoorsny.app` is in the `studenttrove` Cloudflare profile (`cf --profile studenttrove`); the `api` records are DNS-only, not proxied, so Fly's certificate can renew.
+
 Set up once:
 
 1. **Neon:** done 2026-12-19. Project `spoorsny` (`hidden-resonance-03900468`, AWS Frankfurt, Postgres 18),
