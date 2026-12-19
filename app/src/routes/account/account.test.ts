@@ -19,6 +19,7 @@ function setup() {
 	let saved: StoredSession | null = null;
 	const storage: TokenStorage = { load: () => saved, save: (s) => { saved = s; }, clear: () => { saved = null; } };
 	const paths: string[] = [];
+	const deletions: { password: string; removeContributions: boolean }[] = [];
 	const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
 		const req = input instanceof Request ? input : new Request(input, init);
 		const p = new URL(req.url).pathname;
@@ -28,10 +29,16 @@ function setup() {
 				: json({ accessToken: 'a', accessExpiresAt: new Date(Date.now() + 600000).toISOString(), refreshToken: 'r' });
 		}
 		if (p === '/api/v1/hikes') return json({ hikes: [], next: 0, hasMore: false });
+		if (p === '/api/v1/me/deletion') {
+			const body = await req.json();
+			deletions.push(body);
+			return body.password === 'a-long-password' ? new Response(null, { status: 204 })
+				: json({ detail: "That password isn't right." }, 403);
+		}
 		return json({ id: 'u1', displayName: 'Thandi', initials: 'T', role: 'USER' });
 	}) as typeof fetch;
 	configureSession({ storage, fetch: f, baseUrl: 'http://srv' });
-	return { paths };
+	return { paths, deletions };
 }
 
 beforeEach(async () => {
@@ -134,5 +141,57 @@ describe('account page', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 		await fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
 		await waitFor(() => expect(screen.getByLabelText('Email')).toBeTruthy());
+	});
+
+	it('links to the privacy policy from the sign-in form and when signed in', async () => {
+		setup();
+		render(Page);
+		expect(screen.getByRole('link', { name: /privacy/i }).getAttribute('href')).toMatch(/\/privacy$/);
+		await signInOnPage();
+		expect(screen.getByRole('link', { name: /privacy/i }).getAttribute('href')).toMatch(/\/privacy$/);
+	});
+
+	it('deletes the account only after a second step with the password, keeping reviews unless asked', async () => {
+		const { deletions } = setup();
+		render(Page);
+		await signInOnPage();
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete account' }));
+		expect(deletions).toEqual([]);
+		expect(screen.getByText(/can't be undone/i)).toBeTruthy();
+		const box = screen.getByLabelText(/also remove my reviews and reports/i) as HTMLInputElement;
+		expect(box.checked).toBe(false);
+		await fireEvent.input(screen.getByLabelText('Password'), { target: { value: 'a-long-password' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete my account' }));
+		await waitFor(() => expect(screen.getByLabelText('Email')).toBeTruthy());
+		expect(deletions).toEqual([{ password: 'a-long-password', removeContributions: false }]);
+		expect(screen.getByRole('status').textContent).toMatch(/account has been deleted/i);
+		// The form does not keep the deleted account's details.
+		expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('');
+		expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
+	});
+
+	it('sends the choice to remove reviews and reports', async () => {
+		const { deletions } = setup();
+		render(Page);
+		await signInOnPage();
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete account' }));
+		await fireEvent.click(screen.getByLabelText(/also remove my reviews and reports/i));
+		await fireEvent.input(screen.getByLabelText('Password'), { target: { value: 'a-long-password' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete my account' }));
+		await waitFor(() => expect(deletions).toEqual([{ password: 'a-long-password', removeContributions: true }]));
+	});
+
+	it('a wrong password keeps the account and says so; cancel goes back', async () => {
+		setup();
+		render(Page);
+		await signInOnPage();
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete account' }));
+		await fireEvent.input(screen.getByLabelText('Password'), { target: { value: 'wrong-password' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete my account' }));
+		expect((await screen.findByRole('alert')).textContent).toMatch(/password isn't right/i);
+		expect(screen.getByText('Signed in as Thandi')).toBeTruthy();
+		await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+		expect(screen.queryByRole('button', { name: 'Delete my account' })).toBeNull();
+		expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
 	});
 });

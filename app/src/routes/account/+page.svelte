@@ -1,6 +1,7 @@
 <script lang="ts">
   import { apiBaseUrl } from '$lib/api/config';
-  import { session, signIn, register, signOut, SessionError } from '$lib/account/session';
+  import { base } from '$app/paths';
+  import { session, signIn, register, signOut, deleteAccount, SessionError } from '$lib/account/session';
   import { syncState } from '$lib/sync/sync';
   import { now } from '$lib/journal/store';
 
@@ -59,6 +60,40 @@
     error = null;
     await signOut();
   }
+
+  // Deleting takes a second step: the password again, and the choice about what was shared.
+  let deleting = $state(false);
+  let removeShared = $state(false);
+  let deleted = $state(false);
+  function askDelete() {
+    deleting = true;
+    removeShared = false;
+    password = '';
+    error = null;
+  }
+  function cancelDelete() {
+    deleting = false;
+    password = '';
+    error = null;
+  }
+  async function confirmDelete(e: SubmitEvent) {
+    e.preventDefault();
+    error = null;
+    busy = true;
+    try {
+      await deleteAccount(password, removeShared);
+      deleting = false;
+      deleted = true;
+      mode = 'signin';
+      displayName = '';
+      email = '';
+    } catch (err) {
+      error = err instanceof SessionError ? err.message : 'Something went wrong. Try again.';
+    } finally {
+      password = '';
+      busy = false;
+    }
+  }
 </script>
 
 <div class="ks-page">
@@ -77,8 +112,31 @@
         <p class="ks-row-about">Your hikes stay on this device.</p>
       </div>
     </div>
-    <button class="ks-btn ks-btn-wide out" onclick={leave}>Sign out</button>
+    {#if deleting}
+      <form class="gone" onsubmit={confirmDelete} novalidate>
+        <h2>Delete your account?</h2>
+        <p class="note">This removes your account and every hike saved to it, and it can't be undone. The hikes on this device stay here.</p>
+        <label class="pick">
+          <input type="checkbox" bind:checked={removeShared} />
+          <span>Also remove my reviews and reports
+            <span class="ks-row-about">Left unticked, they stay for other hikers, shown as "Former member".</span>
+          </span>
+        </label>
+        <div class="field">
+          <label for="acc-del-password">Password</label>
+          <input class="ks-input" id="acc-del-password" type="password" autocomplete="current-password" bind:value={password} required />
+        </div>
+        {#if error}<p class="err" role="alert">{error}</p>{/if}
+        <button class="ks-btn ks-btn-wide del" type="submit" disabled={busy || password === ''}>Delete my account</button>
+        <button class="ks-btn ks-btn-wide ks-btn-quiet" type="button" onclick={cancelDelete}>Cancel</button>
+      </form>
+    {:else}
+      <button class="ks-btn ks-btn-wide out" onclick={leave}>Sign out</button>
+      <button class="ks-btn ks-btn-wide ks-btn-quiet ks-btn-danger" onclick={askDelete}>Delete account</button>
+      <p class="hint foot"><a href="{base}/privacy">Privacy policy</a></p>
+    {/if}
   {:else}
+    {#if deleted}<p class="done" role="status">Your account has been deleted. The hikes on this device are still here.</p>{/if}
     <form onsubmit={submit} novalidate>
       <h2>{mode === 'signin' ? 'Sign in' : 'Create account'}</h2>
       {#if mode === 'create'}
@@ -103,6 +161,7 @@
         {mode === 'signin' ? 'New here? Create account' : 'Already have an account? Sign in'}
       </button>
       <p class="hint">You don't need an account to browse routes or keep a hike log. An account lets your hikes sync between devices.</p>
+      <p class="hint">The <a href="{base}/privacy">privacy policy</a> says what an account keeps about you and how to delete it.</p>
     </form>
   {/if}
 </div>
@@ -116,6 +175,15 @@
   .status, .note { margin: 0; }
   .note { line-height: 1.45; }
   .out { margin-top: 1rem; }
+  .gone { margin-top: 1.25rem; }
+  .pick { display: flex; gap: 0.7rem; align-items: flex-start; font-weight: 600; }
+  .pick input { width: 1.25rem; height: 1.25rem; margin: 0.15rem 0 0; flex: none; accent-color: var(--ks-accent-fill); }
+  .pick .ks-row-about { display: block; font-weight: 400; }
+  .del { background: var(--ks-error); color: #fff; }
+  .del:disabled { opacity: 0.5; }
+  .foot { margin-top: 1rem; text-align: center; }
+  .done { margin: 0 0 1rem; padding: 0.8rem 1rem; border-radius: var(--ks-radius-card); background: var(--ks-page-raised); line-height: 1.45; }
+  .hint a, .foot a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   .err { margin: 0; color: var(--ks-error); font-size: 0.9rem; }
   .hint { margin: 0; font-size: 0.85rem; line-height: 1.4; color: var(--ks-page-muted); }
 </style>

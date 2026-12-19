@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 import 'fake-indexeddb/auto';
 import {
-	session, configureSession, restoreSession, keepSessionIn, signIn, register, signOut, getAccessToken, api,
+	session, configureSession, restoreSession, keepSessionIn, deleteAccount, signIn, register, signOut, getAccessToken, api,
 	SessionError, type StoredSession, type TokenStorage
 } from './session';
 import { viewer, hikes, replaceAll, logHike } from '$lib/journal/store';
@@ -273,5 +273,37 @@ describe('where the sign-in is kept', () => {
 		expect(get(session)).toEqual(user);
 		await signIn('t@example.com', 'pw');
 		expect(phone.value?.refreshToken).toBe('r7');
+	});
+});
+
+describe('deleting the account', () => {
+	it('asks the server with the password and the choice, then signs this device out', async () => {
+		const { f, calls } = fakeFetch(() => new Response(null, { status: 204 }));
+		const st = memoryStorage(stored());
+		configureSession({ storage: st, fetch: f, baseUrl: BASE });
+		restoreSession();
+		await deleteAccount('pw', true);
+		expect(new URL(calls[0].url).pathname).toBe('/api/v1/me/deletion');
+		expect(calls[0].headers.get('Authorization')).toBe('Bearer a1');
+		expect(await calls[0].json()).toEqual({ password: 'pw', removeContributions: true });
+		expect(get(session)).toBeNull();
+		expect(st.value).toBeNull();
+	});
+
+	it('stays signed in and says why when the password is wrong', async () => {
+		const { f } = fakeFetch(() => json({ detail: "That password isn't right." }, 403));
+		const st = memoryStorage(stored());
+		configureSession({ storage: st, fetch: f, baseUrl: BASE });
+		restoreSession();
+		await expect(deleteAccount('nope', false)).rejects.toThrow("That password isn't right.");
+		expect(get(session)).toEqual(user);
+		expect(st.value).not.toBeNull();
+	});
+
+	it('stays signed in when the server cannot be reached', async () => {
+		configureSession({ storage: memoryStorage(stored()), fetch: (async () => { throw new TypeError('fail'); }) as typeof fetch, baseUrl: BASE });
+		restoreSession();
+		await expect(deleteAccount('pw', false)).rejects.toThrow(/Can't reach Spoorsny/);
+		expect(get(session)).toEqual(user);
 	});
 });

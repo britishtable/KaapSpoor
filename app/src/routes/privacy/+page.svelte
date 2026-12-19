@@ -1,0 +1,110 @@
+<script lang="ts">
+  import { base } from '$app/paths';
+  // Every claim on this page was checked against the code on the date below. When what the app
+  // keeps or sends changes, this page changes with it and the date moves.
+  const UPDATED = '19 December 2026';
+  const MAIL = 'developer@studenttrove.co.za';
+</script>
+
+<svelte:head><title>Privacy policy · Spoorsny</title></svelte:head>
+
+<div class="ks-page policy">
+  <h1>Privacy policy</h1>
+  <p class="ks-muted">Last updated {UPDATED}</p>
+
+  <p>Spoorsny is a hiking app and website made by Student Trove in South Africa. This page says what
+    it keeps about you, why, and how to see it or remove it. Student Trove is the responsible party
+    under the Protection of Personal Information Act (POPIA). Write to
+    <a href="mailto:{MAIL}">{MAIL}</a> about anything here.</p>
+
+  <h2>Without an account</h2>
+  <p>You can use everything except syncing, reviews and reports without an account, and then nothing
+    about you is sent to us.</p>
+  <ul>
+    <li>Your hike log, route notes, imported and recorded tracks and settings are kept on your
+      device only. On Android they are left out of the phone's cloud backup.</li>
+    <li>Your position is used on the device to show where you are and to record a track. It is not
+      sent to us.</li>
+    <li>There are no adverts, no analytics and no tracking.</li>
+  </ul>
+
+  <h2>With an account</h2>
+  <p>An account lets your hikes sync between devices and lets you post reviews and reports. We keep:</p>
+  <ul>
+    <li><strong>Your email address and display name.</strong> The email is how you sign in. We do
+      not send marketing email.</li>
+    <li><strong>Your password,</strong> stored only as a one-way hash that we cannot read back.</li>
+    <li><strong>Sign-in tokens,</strong> so you stay signed in. They are stored hashed and stop
+      working after 60 days without use.</li>
+    <li><strong>The hikes you log:</strong> the route, the date, your notes, your plan and the start
+      and finish times. These are private to you.</li>
+    <li><strong>Reviews and reports you choose to post.</strong> See the next section.</li>
+  </ul>
+  <p>We keep this because you asked us to, by creating the account, and for no other purpose. We do
+    not sell it or share it for anyone's marketing.</p>
+
+  <h2>What other people can see</h2>
+  <ul>
+    <li><strong>A review</strong> appears on the route's page with your display name, the month of
+      the hike, your answers and anything you wrote.</li>
+    <li><strong>A report</strong> (a fallen tree, a closure, a fire) appears on the route with your
+      display name, the category, your note, the time, and a place on the map if you chose to add one.</li>
+  </ul>
+  <p>Your email address, your hike log and your private notes are never shown to anyone.</p>
+
+  <h2>Where it is kept</h2>
+  <p>Account data is stored in Frankfurt, Germany: the server runs on Fly.io and the database is
+    with Neon. Both act on our instructions. Data there is covered by the European Union's data protection
+    law (the GDPR). By creating an account you agree to your data being kept there. Connections are
+    encrypted, and the Android app keeps your sign-in in the phone's secure key store.</p>
+
+  <h2>Other services the app contacts</h2>
+  <p>These receive a request from your device, which includes your internet address, as any website
+    does. None is told who you are.</p>
+  <ul>
+    <li><strong>GitHub</strong> hosts the website and the map downloads.</li>
+    <li><strong>Open-Meteo</strong> supplies the mountain forecast. It is asked for the middle of the
+      region you are viewing, not for your position.</li>
+    <li><strong>Esri</strong> supplies satellite imagery, only while that layer is switched on.</li>
+    <li><strong>OpenTopoMap</strong> supplies its map tiles, only if that base map is in use.</li>
+  </ul>
+
+  <h2>How long we keep it</h2>
+  <p>Until you delete your account. Deleting takes effect at once. Copies in the database's backups
+    are gone within 30 days.</p>
+
+  <h2>Seeing, correcting and deleting your data</h2>
+  <ul>
+    <li><strong>See or export:</strong> Settings has "Export my data", which saves your hikes and
+      notes as a file. For a copy of what the server holds, write to us.</li>
+    <li><strong>Correct:</strong> write to us to change your display name or email address.</li>
+    <li><strong>Delete:</strong> on the <a href="{base}/account">account page</a>, sign in and choose
+      "Delete account". This works on the website as well as in the app. Your account and every
+      hike saved to it are removed. You choose whether your reviews and reports are removed too; if
+      you leave them, they stay for other hikers under the name "Former member", with nothing
+      linking them to you except what you wrote in them. Hikes on your device are not touched.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>An account is for people aged 18 or over, or younger with a parent's or guardian's consent.</p>
+
+  <h2>If something goes wrong</h2>
+  <p>If your information is accessed by someone who should not have it, we will tell you and the
+    Information Regulator as soon as we reasonably can.</p>
+
+  <h2>Complaints</h2>
+  <p>Write to us first at <a href="mailto:{MAIL}">{MAIL}</a>. You may also complain to South
+    Africa's Information Regulator at
+    <a href="https://inforegulator.org.za" rel="noopener">inforegulator.org.za</a>.</p>
+
+  <h2>Changes</h2>
+  <p>When this policy changes, the date at the top changes.</p>
+</div>
+
+<style>
+  .policy { max-width: 42rem; line-height: 1.55; }
+  .policy h2 { margin: 1.75rem 0 0.4rem; font-size: 1.15rem; }
+  .policy p { margin: 0 0 0.75rem; }
+  .policy ul { margin: 0 0 0.75rem; padding-left: 1.2rem; display: grid; gap: 0.45rem; }
+  .policy a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+</style>

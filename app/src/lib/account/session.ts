@@ -153,6 +153,24 @@ export async function signOut(): Promise<void> {
 	} catch { /* best effort: the local session is already gone */ }
 }
 
+/**
+ * Deletes the account on the server for good, then signs this device out. Hikes on the device stay.
+ * A wrong password, or no signal, throws a SessionError and leaves everything as it was.
+ * @param removeContributions also delete the person's reviews and reports
+ */
+export async function deleteAccount(password: string, removeContributions: boolean): Promise<void> {
+	const c = api();
+	if (!c || !current) throw new SessionError("You're not signed in.");
+	let res;
+	try {
+		res = await c.POST('/api/v1/me/deletion', { body: { password, removeContributions } });
+	} catch {
+		throw new SessionError(NETWORK_MESSAGE);
+	}
+	if (!res.response.ok) throw new SessionError(problemDetail(res.error));
+	dropSession();
+}
+
 function nearExpiry(s: StoredSession): boolean {
 	return Date.parse(s.accessExpiresAt) - Date.now() < REFRESH_MARGIN_MS;
 }
